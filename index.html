@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09070f">
 <title>futbolesiri</title>
 <style>
 :root{
@@ -17,13 +18,12 @@
   --mono:'Consolas','Courier New',monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 body{font-family:var(--disp);-webkit-user-select:none;user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input{font:inherit;color:inherit}
 #app{height:100%}
 
-/* ---------- ana ekran ---------- */
 .home{height:100%;display:grid;grid-template-columns:30vw 1fr;}
 .home .side{
   border-right:2px solid var(--line);padding:5vh 2vw;display:flex;flex-direction:column;justify-content:space-between;
@@ -57,7 +57,6 @@ input{font:inherit;color:inherit}
 .row.off .ttl{color:transparent;-webkit-text-stroke:1.5px var(--mute)}
 .row.off .no{color:var(--mute)}
 
-/* ---------- oyun 1 ---------- */
 .g{height:100%;display:grid;grid-template-rows:auto 1fr auto auto;padding:2.2vh 3vw 2.4vh;gap:1.2vh}
 .top{display:flex;align-items:center;justify-content:space-between;gap:2vw}
 .back,.sbtn{
@@ -101,7 +100,6 @@ input{font:inherit;color:inherit}
 }
 .ansbox b{color:var(--mute);font-weight:400;display:block;font-size:.8em;letter-spacing:.16em;text-transform:uppercase;margin-bottom:.4vh}
 
-/* ---------- puan tablosu ---------- */
 .board{display:flex;gap:1.2vw;align-items:stretch;padding-top:1.4vh;border-top:2px solid var(--line)}
 .p{
   flex:1;min-width:0;border:2px solid var(--line);background:var(--bg2);padding:1vh 1vw 1.2vh;position:relative;
@@ -128,7 +126,6 @@ input{font:inherit;color:inherit}
 }
 .tools button:active{background:var(--line)}
 
-/* ---------- oyun 2: açık artırma ---------- */
 .a{height:100%;display:grid;grid-template-rows:auto 1fr;padding:2.2vh 2.4vw 2.4vh;gap:1.6vh;
   background:repeating-linear-gradient(135deg,transparent 0 22px,rgba(157,77,255,.045) 22px 23px)}
 .a-main{display:grid;grid-template-columns:24vw 1fr 24vw;gap:2vw;min-height:0}
@@ -176,28 +173,136 @@ input{font:inherit;color:inherit}
 .seg button.on{background:var(--v);border-color:var(--v);color:#fff}
 .a-dsc{font-family:var(--mono);color:var(--v2);font-size:max(14px,1.1vw);min-height:1.5em}
 .a-form .big{margin-top:2.4vh;align-self:flex-start}
-.a-end{display:grid;grid-template-rows:auto 1fr auto;gap:4vh;min-height:0;padding:0 2vw}
-.a-win{font-size:min(8.4vw,15vh);font-weight:700;line-height:.9;letter-spacing:-.05em;text-transform:uppercase;transform:rotate(-1.4deg)}
+.a-end{display:grid;grid-template-rows:auto auto 1fr auto;gap:2.4vh;min-height:0;padding:0 2vw}
+.a-win br{display:none}
+.a-win{font-size:min(6.2vw,11vh);font-weight:700;line-height:.9;letter-spacing:-.05em;text-transform:uppercase;transform:rotate(-1.4deg)}
 .a-win small{display:block;font-family:var(--mono);font-size:max(15px,1.3vw);color:var(--v2);font-weight:400;letter-spacing:.04em;text-transform:none;margin-top:1.4vh}
 .a-res{display:grid;grid-template-columns:1fr 1fr;gap:2vw;min-height:0}
 .a-res .a-p.win{border-color:var(--v);box-shadow:.5vw .5vw 0 #3a1a6e}
 .a-res .sub{font-family:var(--mono);color:var(--mute);font-size:max(15px,1.2vw)}
+
+.a-ana{font-family:var(--mono);color:var(--mute);font-size:max(14px,1.15vw);line-height:1.7}
+.a-ana b{color:var(--v2);font-weight:400}
+.a-res .a-p .mo{font-size:max(60px,7vw)}
+.lst{display:flex;flex-direction:column;border-top:2px solid var(--line);margin-top:1vh;padding-top:1vh;min-height:0;overflow-y:auto}
+.lst div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;overflow-wrap:anywhere;gap:1vw;font-family:var(--mono);font-size:max(13px,1.05vw);padding:.3vh 0;color:var(--v2)}
+.lst div b{color:var(--ink);min-width:2.4em;text-align:right}
+.lst div i{font-style:normal;color:var(--mute);min-width:3.4em;text-align:right}
+
+@media (max-aspect-ratio:1/1){
+html,body{height:100dvh}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
+.home{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+.home .side{border-right:0;border-bottom:2px solid var(--line);padding:26px 22px 20px;gap:10px;justify-content:flex-start}
+.home .mark{position:static;writing-mode:horizontal-tb;transform:rotate(-2deg);font-size:clamp(64px,24vw,150px);line-height:.88;-webkit-text-stroke:1.5px var(--v);margin:10px 0 6px;text-align:left}
+.home .side .dot{width:12px;height:12px;box-shadow:4px 4px 0 #3a1a6e}
+.home .side small{font-size:13px}
+.list{padding:20px 22px;justify-content:flex-start;overflow-y:auto}
+.list .cap{font-size:13px;margin-bottom:12px}
+.row{grid-template-columns:clamp(54px,16vw,90px) 1fr auto;padding:16px 0}
+.row .no{font-size:clamp(34px,11vw,64px)}
+.row .ttl{font-size:clamp(22px,7.4vw,44px)}
+.row .dsc{font-size:13px;margin-top:6px}
+.row .arr{font-size:clamp(24px,7vw,40px)}
+.row:not(.off):active{transform:translateX(6px)}
+
+.g{padding:14px 16px 16px;gap:10px;overflow-y:auto;grid-template-columns:minmax(0,1fr)}
+.top{gap:10px}
+.back,.sbtn{font-size:13px;padding:9px 10px;white-space:nowrap;flex:none}
+.crumb{font-size:11px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.top .crumb:nth-child(2){flex:1;text-align:center}
+.stage{grid-template-columns:1fr;grid-template-rows:1fr auto 1fr}
+.stage .w{font-size:clamp(30px,10.5vw,90px);min-height:0;padding:0 4px}
+.stage .w.l{transform:rotate(-2deg)}
+.stage .w.r{transform:rotate(1.5deg)}
+.stage .x{font-size:clamp(34px,10vw,70px);text-align:center;padding:0;-webkit-text-stroke:1.5px var(--v)}
+.stage .w.blur .t{filter:blur(2.4vw)}
+.hint{font-size:14px}
+.big{font-size:20px;padding:13px 34px;box-shadow:5px 5px 0 #3a1a6e}
+.big:active{transform:translate(4px,4px);box-shadow:1px 1px 0 #3a1a6e}
+.ansbox{position:fixed;left:0;right:0;bottom:0;top:auto;transform:none;max-width:none;width:100%;z-index:20;font-size:14px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));line-height:1.7;border:0;border-top:2px dashed var(--v);box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+.board{flex-wrap:wrap;gap:10px;padding-top:12px}
+.p{flex:1 1 calc(50% - 5px);padding:8px 10px 10px;column-gap:8px}
+.p .n{font-size:15px;padding:2px 0 6px}
+.p .sc{font-size:clamp(38px,11vw,60px)}
+.p .pm{gap:6px}
+.p .pm button{width:clamp(40px,11.5vw,56px);height:clamp(40px,11.5vw,56px);font-size:26px}
+.p .rm{font-size:18px;right:6px;top:0;padding:2px 6px}
+.tools{flex:1 1 100%;flex-direction:row;gap:8px}
+.tools button{flex:1;font-size:13px;padding:10px}
+
+.a{padding:12px 12px 14px;gap:10px;grid-template-columns:minmax(0,1fr)}
+#cnt{flex:none}
+.a-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px}
+.a-c{grid-column:1/3;grid-row:1;gap:10px}
+.a-main>.a-p:first-child{grid-column:1;grid-row:2}
+.a-main>.a-p:last-child{grid-column:2;grid-row:2}
+.a-p{padding:10px 12px;gap:4px}
+.a-p .tags{min-height:20px;gap:6px}
+.a-p .tags i{font-size:11px;padding:2px 7px}
+.a-p .nm{font-size:15px}
+.a-p .mo{font-size:clamp(46px,15vw,84px)}
+.a-p .mo small{margin-left:3px}
+.a-p .cs{gap:4px;margin-top:4px;padding-top:6px;max-height:64px;overflow-y:auto}
+.a-p .cs span{font-size:11px;padding:2px 6px}
+.a-p .cs em{font-size:12px}
+.a-p.turn{box-shadow:4px 4px 0 #3a1a6e}
+.cardwrap{padding:0 12px 12px 0}
+.card{box-shadow:5px 5px 0 #3a1a6e,10px 10px 0 #1c0f36;padding:14px}
+.card .ct{font-size:12px}
+.card .gn{font-size:14px}
+.card .cf{font-size:11px;padding-top:8px}
+.card.blur .gn,.card.blur .s,.card.blur .nat{filter:blur(2.4vw)}
+.acts{min-height:0;gap:8px}
+.a-info{font-size:14px;min-height:2.8em}
+.a-btns{gap:8px;width:100%}
+.a-btns .big{width:100%}
+.rb{font-size:22px;padding:10px 6px;min-width:0;flex:1 1 0}
+.rb.pas{font-size:17px}
+
+.a-setup{grid-template-columns:1fr;gap:16px;padding:0 4px 20px;overflow-y:auto;align-content:start;align-items:start}
+.a-setup>div:first-child{display:contents}
+.a-big{font-size:clamp(44px,15vw,90px);transform:rotate(-1.5deg);-webkit-text-stroke:1.5px var(--v);order:1;margin:6px 0}
+.a-form{order:2}
+.a-rules{order:3;font-size:13px;line-height:1.7;margin-top:6px;max-width:none}
+.a-form label{font-size:12px}
+.a-form input{font-size:18px;padding:12px}
+.seg button{font-size:18px;padding:12px 6px}
+.a-dsc{font-size:13px}
+.a-form .big{align-self:stretch;margin-top:14px}
+
+.a-end{padding:0 2px;gap:12px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;overflow-y:auto;align-content:start}
+.a-ana{font-size:12px;line-height:1.6}
+.a-res .a-p .mo{font-size:clamp(46px,15vw,84px)}
+.lst{overflow:visible}
+.lst div{font-size:11.5px;gap:6px}
+.a-res{min-height:auto}
+.a-res .a-p{overflow:visible;min-height:auto}
+.a-end{padding-bottom:16px}
+.a-win br{display:inline}
+.a-win{font-size:clamp(40px,14vw,90px);transform:rotate(-1deg)}
+.a-win small{font-size:13px;margin-top:8px}
+.a-res{gap:10px;align-items:start;align-content:start}
+.a-res .a-p.win{box-shadow:4px 4px 0 #3a1a6e}
+.a-res .sub{font-size:13px}
+.a-res .a-p .cs{max-height:none;overflow-y:auto}
+.a-end .a-btns .big{width:auto;flex:1;padding:13px 8px;font-size:17px}
+}
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+.ansbox{font-size:12px;padding:8px 12px}
+}
 </style>
 </head>
 <body>
 <div id="app"></div>
 
 <script>
-/* =========================================================
-   ZİL — okul tahtası oyunları
-   Yeni oyun eklemek için en alttaki GAMES listesine bir kayıt ekle.
-   ========================================================= */
 
 const $ = (s, r=document) => r.querySelector(s);
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
 
-/* ---------- puan tablosu (her oyun kendi anahtarıyla) ---------- */
 function Board(key){
   let players = null;
   try{ players = JSON.parse(localStorage.getItem(key)); }catch(e){}
@@ -245,9 +350,6 @@ function Board(key){
   return el;
 }
 
-/* =========================================================
-   OYUN 01 — ORTAK OYUNCU
-   ========================================================= */
 const PAIRS = [
   ["Real Madrid","Manchester United",["Cristiano Ronaldo","David Beckham","Ángel Di María","Raphaël Varane","Casemiro"]],
   ["Real Madrid","Al Nassr",["Cristiano Ronaldo"]],
@@ -368,12 +470,7 @@ const Game1 = {
   }
 };
 
-/* =========================================================
-   OYUN 02 — AÇIK ARTIRMA
-   seviye: 1 = bilindik, 2 = biraz daha zor, 3 = iyice zor
-   ========================================================= */
 const FOOTBALLERS = [
-  // --- seviye 1
   ["Cristiano Ronaldo","Portekiz",1],["Lionel Messi","Arjantin",1],["Neymar","Brezilya",1],["Kylian Mbappé","Fransa",1],
   ["Erling Haaland","Norveç",1],["Robert Lewandowski","Polonya",1],["Karim Benzema","Fransa",1],["Mohamed Salah","Mısır",1],
   ["Kevin De Bruyne","Belçika",1],["Luka Modrić","Hırvatistan",1],["Harry Kane","İngiltere",1],["Vinícius Júnior","Brezilya",1],
@@ -385,7 +482,6 @@ const FOOTBALLERS = [
   ["Sadio Mané","Senegal",1],["Son Heung-min","Güney Kore",1],["Lamine Yamal","İspanya",1],["Gareth Bale","Galler",1],
   ["Paul Pogba","Fransa",1],["Ronaldo Nazário","Brezilya",1],["Didier Drogba","Fildişi Sahili",1],["Mesut Özil","Almanya",1],
   ["Diego Maradona","Arjantin",1],["Pelé","Brezilya",1],
-  // --- seviye 2
   ["Mauro Icardi","Arjantin",2],["Edin Džeko","Bosna-Hersek",2],["Dries Mertens","Belçika",2],["Wesley Sneijder","Hollanda",2],
   ["Fernando Muslera","Uruguay",2],["Kerem Aktürkoğlu","Türkiye",2],["Cengiz Ünder","Türkiye",2],["Burak Yılmaz","Türkiye",2],
   ["Toni Kroos","Almanya",2],["Thomas Müller","Almanya",2],["Joshua Kimmich","Almanya",2],["Marcus Rashford","İngiltere",2],
@@ -402,7 +498,6 @@ const FOOTBALLERS = [
   ["Gerard Piqué","İspanya",2],["Kaká","Brezilya",2],["Marcelo","Brezilya",2],["Casemiro","Brezilya",2],
   ["Thiago Silva","Brezilya",2],["Dani Alves","Brezilya",2],["Raphaël Varane","Fransa",2],["N'Golo Kanté","Fransa",2],
   ["Olivier Giroud","Fransa",2],["Marco Reus","Almanya",2],
-  // --- seviye 3
   ["Nani","Portekiz",3],["Ricardo Quaresma","Portekiz",3],["Diego Costa","İspanya",3],["Arjen Robben","Hollanda",3],
   ["Robin van Persie","Hollanda",3],["Dirk Kuyt","Hollanda",3],["Bafétimbi Gomis","Fransa",3],["Mbaye Diagne","Senegal",3],
   ["Vedat Muriç","Kosova",3],["Cenk Tosun","Türkiye",3],["Olcay Şahan","Türkiye",3],["Gökhan Töre","Türkiye",3],
@@ -417,7 +512,38 @@ const FOOTBALLERS = [
   ["Luís Figo","Portekiz",3],["Rui Costa","Portekiz",3],["Claude Makélélé","Fransa",3],["Patrick Vieira","Fransa",3],
   ["Nicolas Anelka","Fransa",3],["Franck Ribéry","Fransa",3],["Mario Gómez","Almanya",3],["Miroslav Klose","Almanya",3],
   ["Michael Ballack","Almanya",3],["Lukas Podolski","Almanya",3],["Bastian Schweinsteiger","Almanya",3],["Sami Khedira","Almanya",3],
+  ["Kenan Yıldız","Türkiye",2],["Orkun Kökçü","Türkiye",2],["Ferdi Kadıoğlu","Türkiye",2],["Barış Alper Yılmaz","Türkiye",2],
+  ["Eren Elmalı","Türkiye",3],["Zeki Çelik","Türkiye",3],["Çağlar Söyüncü","Türkiye",3],["Altay Bayındır","Türkiye",3],["Kaan Ayhan","Türkiye",3],
+  ["Yunus Akgün","Türkiye",3],["İsmail Yüksek","Türkiye",3],["Abdülkadir Ömür","Türkiye",3],["Semih Kılıçsoy","Türkiye",3],["Mert Günok","Türkiye",3],
 ];
+
+const POWER = {
+"Cristiano Ronaldo":97,"Lionel Messi":98,"Neymar":91,"Kylian Mbappé":95,"Erling Haaland":94,"Robert Lewandowski":93,"Karim Benzema":92,"Mohamed Salah":92,
+"Kevin De Bruyne":94,"Luka Modrić":91,"Harry Kane":91,"Vinícius Júnior":92,"Jude Bellingham":91,"Zlatan Ibrahimović":91,"Ronaldinho":94,"Zinedine Zidane":97,
+"Thierry Henry":94,"David Beckham":86,"Wayne Rooney":89,"Andrés Iniesta":93,"Xavi Hernández":93,"Sergio Ramos":90,"Manuel Neuer":92,"Gianluigi Buffon":93,
+"Arda Turan":82,"Hakan Şükür":80,"Arda Güler":82,"Hakan Çalhanoğlu":84,"Emre Belözoğlu":80,"Antoine Griezmann":88,"Eden Hazard":90,"Luis Suárez":90,
+"Sadio Mané":88,"Son Heung-min":87,"Lamine Yamal":90,"Gareth Bale":88,"Paul Pogba":86,"Ronaldo Nazário":96,"Didier Drogba":88,"Mesut Özil":87,
+"Diego Maradona":98,"Pelé":99,
+"Mauro Icardi":82,"Edin Džeko":83,"Dries Mertens":82,"Wesley Sneijder":87,"Fernando Muslera":79,"Kerem Aktürkoğlu":77,"Cengiz Ünder":76,"Burak Yılmaz":79,
+"Toni Kroos":91,"Thomas Müller":87,"Joshua Kimmich":88,"Marcus Rashford":82,"Bruno Fernandes":88,"Rúben Dias":87,"Virgil van Dijk":89,"Alisson Becker":89,
+"Thibaut Courtois":90,"Jan Oblak":88,"Declan Rice":86,"Bukayo Saka":87,"Phil Foden":87,"Federico Valverde":87,"Rodri":91,"Victor Osimhen":86,
+"Khvicha Kvaratskhelia":85,"Rafael Leão":85,"Lautaro Martínez":86,"Paulo Dybala":86,"Ángel Di María":87,"Sergio Agüero":90,"Gonzalo Higuaín":86,"Radamel Falcao":87,
+"James Rodríguez":85,"Edinson Cavani":87,"Diego Forlán":85,"Yaya Touré":88,"Samuel Eto'o":89,"Riyad Mahrez":85,"Kalidou Koulibaly":87,"Achraf Hakimi":86,
+"Hakim Ziyech":82,"Álvaro Morata":80,"Pierre-Emerick Aubameyang":85,"Dušan Tadić":82,"Mario Mandžukić":83,"Ivan Rakitić":85,"İlkay Gündoğan":86,"Yusuf Yazıcı":74,
+"Ozan Kabak":74,"Fernando Torres":88,"Andrea Pirlo":91,"Francesco Totti":90,"Gerard Piqué":87,"Kaká":91,"Marcelo":87,"Casemiro":87,
+"Thiago Silva":87,"Dani Alves":89,"Raphaël Varane":86,"N'Golo Kanté":88,"Olivier Giroud":82,"Marco Reus":85,
+"Kenan Yıldız":82,"Orkun Kökçü":79,"Ferdi Kadıoğlu":80,"Barış Alper Yılmaz":77,
+"Nani":81,"Ricardo Quaresma":80,"Diego Costa":85,"Arjen Robben":90,"Robin van Persie":89,"Dirk Kuyt":83,"Bafétimbi Gomis":78,"Mbaye Diagne":75,
+"Vedat Muriç":74,"Cenk Tosun":74,"Olcay Şahan":70,"Gökhan Töre":70,"Salih Uçan":68,"Roberto Soldado":79,"Wilfried Bony":77,"Papiss Cissé":77,
+"Demba Ba":79,"Emmanuel Emenike":72,"Alex de Souza":85,"Tomáš Rosický":82,"Petr Čech":88,"Pavel Nedvěd":90,"Hernán Crespo":85,"Juan Román Riquelme":88,
+"Carlos Tevez":87,"Javier Mascherano":85,"Dimitar Berbatov":86,"Hristo Stoichkov":90,"Gheorghe Hagi":89,"Roberto Baggio":92,"Alessandro Del Piero":90,"Paolo Maldini":92,
+"Fabio Cannavaro":89,"Mario Balotelli":80,"Ciro Immobile":85,"Jamie Vardy":80,"Roberto Firmino":84,"Gabriel Jesus":82,"Richarlison":79,"Mateja Kežman":80,
+"Nemanja Vidić":87,"Branislav Ivanović":82,"Ricardo Carvalho":85,"Deco":87,"Luís Figo":91,"Rui Costa":88,"Claude Makélélé":85,"Patrick Vieira":88,
+"Nicolas Anelka":83,"Franck Ribéry":88,"Mario Gómez":84,"Miroslav Klose":86,"Michael Ballack":87,"Lukas Podolski":80,"Bastian Schweinsteiger":87,"Sami Khedira":83,
+"Eren Elmalı":72,"Zeki Çelik":74,"Çağlar Söyüncü":76,"Altay Bayındır":75,"Kaan Ayhan":75,"Yunus Akgün":73,"İsmail Yüksek":73,"Abdülkadir Ömür":72,"Semih Kılıçsoy":70,"Mert Günok":73,
+};
+FOOTBALLERS.forEach(f => { f[3] = POWER[f[0]] || ({1:88,2:82,3:76}[f[2]]); });
+
 
 const Game2 = {
   mount(root){
@@ -436,7 +562,6 @@ const Game2 = {
     const halt = () => { if(timer){ clearTimeout(timer); timer = null; } if(botT){ clearTimeout(botT); botT = null; } };
     const nm = i => (cfg.bot && i===1) ? 'Bot' : ((cfg.names[i] || '').trim() || ('Oyuncu '+(i+1)));
 
-    /* ---------- kurulum ---------- */
     function setup(){
       halt();
       root.innerHTML = `
@@ -450,7 +575,7 @@ const Game2 = {
                 ortada blurlu bir futbolcu döner, durunca açık artırma başlar.<br>
                 sırası gelen <b>1 ₺'den açmak zorunda</b>, diğeri artırır ya da pas der.<br>
                 açan kişi her kartta değişir. parası biten oyuncu artık teklif veremez, kartlar kalan oyuncuya 1 ₺'ye gider.<br>
-                en çok kartı alan kazanır, eşitlikte kalan parası fazla olan.
+                her futbolcunun <b>gizli bir güç puanı</b> var, oyun sonunda açıklanır.<br>en güçlü kadroyu kuran kazanır. efsaneler yüksek, az bilinenler düşük puanlıdır.
               </p>
             </div>
             <div class="a-form">
@@ -488,7 +613,6 @@ const Game2 = {
       $('#start', root).onclick = play;
     }
 
-    /* ---------- oyun ---------- */
     function play(){
       halt();
       const lvl = DIFFS[cfg.diff][2];
@@ -547,9 +671,8 @@ const Game2 = {
         card.classList.remove('blur'); void card.offsetWidth; card.classList.add('pop');
         $('#cfoot', root).textContent = 'açık artırma';
         const a = S.pl[0].money>=1, b = S.pl[1].money>=1;
-        // bot: bu kart için en fazla ne kadar verir (kalan paraya, kalan kart sayısına ve futbolcunun seviyesine göre)
-        const left = S.N - S.i, mult = {1:1.8, 2:1.3, 3:1.0}[S.cur[2]] || 1.2;
-        S.botMax = Math.max(1, Math.min(S.pl[1].money, Math.round(S.pl[1].money / Math.max(left,1) * mult + (Math.random()*2-1))));
+        const left = S.N - S.i, weight = Math.max(.3, (S.cur[3] - 65) / 20);
+        S.botMax = Math.max(1, Math.min(S.pl[1].money, Math.round(S.pl[1].money / Math.max(left,1) * weight * 1.4 + (Math.random()*2-1))));
         if(a && b){ S.phase='bid'; S.bid=0; S.leader=-1; S.turn=S.starter; }
         else { S.phase='solo'; S.winner = a ? 0 : 1; }
         render();
@@ -557,7 +680,7 @@ const Game2 = {
       function sell(w){
         S.winner = w; S.phase = 'sold';
         S.pl[w].money -= S.bid;
-        S.pl[w].cards.push(S.cur);
+        S.pl[w].cards.push({ n:S.cur[0], nat:S.cur[1], pw:S.cur[3], price:S.bid });
         $('#cfoot', root).textContent = 'satıldı · ' + S.bid + ' ₺';
         render();
       }
@@ -578,7 +701,7 @@ const Game2 = {
             '<div class="tags">' + (S.starter===k ? '<i>açar</i>' : '') + (S.phase==='bid' && S.leader===k ? '<i class="hi">önde</i>' : '') + '</div>' +
             '<div class="nm">' + esc(p.n) + '</div>' +
             '<div class="mo">' + p.money + '<small>₺</small></div>' +
-            '<div class="cs">' + (p.cards.length ? p.cards.map(c=>'<span>'+esc(c[0])+'</span>').join('') : '<em>henüz kart yok</em>') + '</div>';
+            '<div class="cs">' + (p.cards.length ? p.cards.map(c=>'<span>'+esc(c.n)+'</span>').join('') : '<em>henüz kart yok</em>') + '</div>';
         });
         btns.innerHTML = '';
         if(botT){ clearTimeout(botT); botT = null; }
@@ -631,31 +754,55 @@ const Game2 = {
       spin(); render();
     }
 
-    /* ---------- sonuç ---------- */
     function finish(S){
       halt();
-      const c0 = S.pl[0].cards.length, c1 = S.pl[1].cards.length;
-      let w = -1, why = 'kart sayısı ve para eşit';
-      if(c0 !== c1){ w = c0 > c1 ? 0 : 1; why = 'daha çok kart aldı'; }
-      else if(S.pl[0].money !== S.pl[1].money){ w = S.pl[0].money > S.pl[1].money ? 0 : 1; why = 'kartlar eşit, kalan parası fazla'; }
+      const tot = p => p.cards.reduce((x,c)=>x+c.pw, 0);
+      const T = S.pl.map(tot);
+      const avg = (k) => S.pl[k].cards.length ? T[k] / S.pl[k].cards.length : 0;
+      let w = -1, why = 'takım gücü ve para eşit';
+      if(T[0] !== T[1]){ w = T[0] > T[1] ? 0 : 1; why = 'takım gücü ' + T[w] + ' – ' + T[1-w]; }
+      else if(S.pl[0].money !== S.pl[1].money){ w = S.pl[0].money > S.pl[1].money ? 0 : 1; why = 'güç eşit, kalan parası fazla'; }
       const left = S.N - S.i;
+      const all = [];
+      S.pl.forEach((p,k)=>p.cards.forEach(c=>all.push(Object.assign({k}, c))));
+      const lines = [];
+      if(w >= 0){
+        const l = 1 - w, parts = [];
+        const dc = S.pl[w].cards.length - S.pl[l].cards.length;
+        if(dc > 0) parts.push(dc + ' kart fazla aldı');
+        if(S.pl[w].cards.length && S.pl[l].cards.length && avg(w) > avg(l)) parts.push('kadro ortalaması ' + avg(w).toFixed(1) + ' (rakip ' + avg(l).toFixed(1) + ')');
+        const bw = S.pl[w].cards.slice().sort((x,y)=>y.pw-x.pw)[0], bl = S.pl[l].cards.slice().sort((x,y)=>y.pw-x.pw)[0];
+        if(bw && (!bl || bw.pw > bl.pw)) parts.push('en iyi oyuncusu ' + esc(bw.n) + ' (' + bw.pw + ')');
+        lines.push('<b>' + esc(S.pl[w].n) + '</b> farkı şöyle yarattı: ' + (parts.join(', ') || 'daha ucuza daha iyi kadro kurdu') + '.');
+      }
+      if(all.length){
+        const deal = all.slice().sort((x,y)=>(y.pw/y.price)-(x.pw/x.price) || y.pw-x.pw)[0];
+        lines.push('en iyi alım: <b>' + esc(deal.n) + '</b>, ' + deal.pw + ' güç, sadece ' + deal.price + ' ₺ (' + esc(S.pl[deal.k].n) + ')');
+        const exp = all.slice().sort((x,y)=>y.price-x.price || x.pw-y.pw)[0];
+        lines.push('en pahalı kart: <b>' + esc(exp.n) + '</b>, ' + exp.price + ' ₺ (' + esc(S.pl[exp.k].n) + ')' + (exp.pw <= 82 ? ', biraz pahalıya patladı' : ''));
+      }
+      if(left > 0) lines.push(left + ' kart satılmadan kaldı');
       root.innerHTML = `
         <section class="a">
           <div class="top"><button class="back">← bölümler</button><span class="crumb">02 / açık artırma · bitti</span><span></span></div>
           <div class="a-end">
-            <div class="a-win">${w<0 ? 'berabere' : esc(S.pl[w].n)+'<br>kazandı'}<small>${why}${left>0 ? ' · ' + left + ' kart satılmadan kaldı' : ''}</small></div>
+            <div class="a-win">${w<0 ? 'berabere' : esc(S.pl[w].n)+' <br>kazandı'}<small>${why}</small></div>
+            <div class="a-ana">${lines.map(x=>'<div>' + x + '</div>').join('')}</div>
             <div class="a-res" id="res"></div>
             <div class="a-btns"><button class="big" id="again">tekrar oyna</button><button class="big ghost" id="home">bölümler</button></div>
           </div>
         </section>`;
       const res = $('#res', root);
       S.pl.forEach((p,k)=>{
+        const sorted = p.cards.slice().sort((x,y)=>y.pw-x.pw);
+        const spent = START - p.money;
         const d = document.createElement('div');
         d.className = 'a-p' + (w===k ? ' win' : '');
         d.innerHTML = '<div class="nm">' + esc(p.n) + '</div>' +
-          '<div class="mo">' + p.cards.length + '<small>kart</small></div>' +
-          '<div class="sub">kalan para: ' + p.money + ' ₺</div>' +
-          '<div class="cs">' + (p.cards.length ? p.cards.map(c=>'<span>'+esc(c[0])+'</span>').join('') : '<em>hiç kart alınmadı</em>') + '</div>';
+          '<div class="mo">' + T[k] + '<small>güç</small></div>' +
+          '<div class="sub">' + p.cards.length + ' kart · ortalama ' + (p.cards.length ? avg(k).toFixed(1) : '0') + '</div>' +
+          '<div class="sub">harcanan ' + spent + ' ₺ · kalan ' + p.money + ' ₺' + (spent > 0 ? ' · ₺ başına ' + (T[k]/spent).toFixed(1) + ' güç' : '') + '</div>' +
+          '<div class="lst">' + (sorted.length ? sorted.map(c=>'<div><span>'+esc(c.n)+'</span><b>'+c.pw+'</b><i>'+c.price+' ₺</i></div>').join('') : '<em class="sub">hiç kart alınmadı</em>') + '</div>';
         res.appendChild(d);
       });
       $('.back', root).onclick = () => Home.show();
@@ -668,16 +815,12 @@ const Game2 = {
   }
 };
 
-/* =========================================================
-   Oyun listesi — yenisini eklemek için buraya satır ekle
-   ========================================================= */
 const GAMES = [
   { no:'01', title:'Ortak Oyuncu', desc:'iki takım çıkar, ikisinde de oynamış futbolcuyu bul', game:Game1 },
-  { no:'02', title:'Açık Artırma', desc:'20 ₺, blurlu futbolcu kartları, en çok kartı alan kazanır', game:Game2 },
+  { no:'02', title:'Açık Artırma', desc:'20 ₺, blurlu futbolcu kartları, en güçlü kadroyu kuran kazanır', game:Game2 },
   { no:'03', title:'yakında' },
 ];
 
-/* ---------- ana ekran ---------- */
 const app = $('#app');
 let unmount = null;
 const Home = {
