@@ -159,6 +159,8 @@ const Bomb = (() => {
 
   /* ---------- oyun ---------- */
   return {
+    // Çevrimiçi düello (social.js) aynı isim havuzunu, bombayı ve sesleri kullanır
+    lib: { loadData, norm, idx: () => IDX, nextLetter, seedName, famousFor, BOMB_SVG, mix, lerp, sound: { beat, boom, chime, buzz } },
     mount(root) {
       let alive = true, raf = 0, timers = [];
       const later = (f, ms) => { const t = setTimeout(() => { if (alive) f(); }, ms); timers.push(t); return t; };
@@ -235,11 +237,15 @@ const Bomb = (() => {
         note.textContent = me ? 'Rekorun liderlik tablosuna kaydedilir. Senin en iyin: ' + st.best : 'Giriş yaparsan rekorun liderlik tablosuna yazılır. Bu cihazdaki en iyin: ' + st.best;
         if (!fe) { lb.querySelector('.bm-lb-e').textContent = 'liderlik tablosu yüklenemedi'; return; }
         try {
-          const rows = await fe.top('bomba', 10);
+          const all = (await fe.scores({ game: 'bomba' })).filter(r => r.mode === 'solo');
+          const best = new Map();
+          all.forEach(r => { const b = best.get(r.uid); if (!b || r.score > b.score) best.set(r.uid, r); });
+          const rows = [...best.values()].sort((a, b) => b.score - a.score).slice(0, 10);
           if (!lb.isConnected) return;
-          lb.innerHTML = '<p class="bm-lb-h">Liderlik tablosu</p>' + (rows.length
+          lb.innerHTML = '<p class="bm-lb-h">Liderlik tablosu <button type="button" class="bm-lb-all">tümü →</button></p>' + (rows.length
             ? '<ol>' + rows.map((r, i) => `<li class="${me && r.uid === me.uid ? 'me' : ''}"><i>${i + 1}</i><span>@${esc(r.username)}</span><b>${r.score}</b></li>`).join('') + '</ol>'
             : '<p class="bm-lb-e">Henüz kimse yok. İlk rekoru sen kır.</p>');
+          const allBtn = lb.querySelector('.bm-lb-all'); if (allBtn) allBtn.onclick = () => window.Social && Social.leaderboard();
         } catch (e) { if (lb.isConnected) lb.querySelector('.bm-lb-e').textContent = 'liderlik tablosu açılamadı'; }
       }
 
@@ -467,8 +473,8 @@ const Bomb = (() => {
           let lbText = 'Giriş yaparsan rekorun liderlik tablosuna yazılır.';
           const fe = await waitFE();
           if (fe && fe.user()) {
-            try { const r = await fe.submitScore('bomba', G.score); lbText = r === 'new' ? 'Liderlik tablosuna yeni rekorunla girdin!' : 'Liderlik tablosundaki rekorun: ' + r; }
-            catch (e) { lbText = 'Liderlik tablosuna yazılamadı (bağlantı ya da Firestore kuralları).'; console.error('[bomba] skor yazılamadı', e); }
+            const ok = await fe.logScore('bomba', G.score, { mode: 'solo', pb: record });
+            lbText = ok ? (record ? 'Yeni rekorun liderlik tablosuna yazıldı!' : 'Skorun liderlik tablosuna yazıldı.') : 'Liderlik tablosuna yazılamadı (bağlantı ya da Firestore kuralları).';
           }
           extra = `<p class="geo-sub">rekorun <b>${st.best}</b> · ${lbText}</p>`;
         }

@@ -6,6 +6,9 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function uid() { return request.auth.uid; }
+    function myName() { return get(/databases/$(database)/documents/users/$(uid())).data.username; }
+    function isFriend(other) { return exists(/databases/$(database)/documents/users/$(uid())/friends/$(other)); }
+    function d() { return request.resource.data; }
 
     // Kullanıcı adı -> uid eşlemesi. Belge kimliği = kullanıcı adı, bu yüzden benzersizdir.
     match /usernames/{name} {
@@ -25,13 +28,17 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['username', 'createdAt'])
         && request.resource.data.username is string
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid();
-      allow update, delete: if false;
+      allow update: if signedIn() && userId == uid()
+        && d().diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'state'])
+        && d().lastSeen == request.time
+        && d().state in ['online', 'away', 'offline'];
+      allow delete: if false;
 
       // users/{uid}/progress/{anahtar}: oyun verileri (skorlar, ilerleme, ayarlar) — sadece sahibi
       match /progress/{key} {
         allow read: if signedIn() && userId == uid();
         allow create, update: if signedIn() && userId == uid()
-          && key in ['board', 'g1seen', 'g2cfg', 'g3', 'g4cfg', 'geoSeen', 'crest', 'bomb', 'bombcfg']
+          && key in ['board', 'g1seen', 'g2cfg', 'g3', 'g4cfg', 'geoSeen', 'crest', 'bomb', 'bombcfg', 'geoBest']
           && request.resource.data.keys().hasOnly(['v', 'at'])
           && request.resource.data.v is string
           && request.resource.data.v.size() <= 200000
@@ -69,18 +76,80 @@ service cloud.firestore {
       allow update: if false;
     }
 
-    // leaderboards/{oyun}/scores/{uid}: herkes görür; sadece sahibi, kendi kullanıcı adıyla ve yalnızca rekoru yükseltirken yazar
-    match /leaderboards/{game}/scores/{userId} {
+    // scores/{otomatik}: her oyun sonucu bir kayıt. Herkes okur (liderlik tablosu); sadece kendi adına, değiştirilemez.
+    match /scores/{sid} {
       allow read: if true;
-      allow create, update: if signedIn() && userId == uid()
-        && game in ['bomba']
-        && request.resource.data.keys().hasOnly(['username', 'score', 'at'])
-        && request.resource.data.score is int
-        && request.resource.data.score >= 0 && request.resource.data.score <= 2000
-        && request.resource.data.at == request.time
-        && request.resource.data.username == get(/databases/$(database)/documents/users/$(uid())).data.username
-        && (resource == null || request.resource.data.score > resource.data.score);
+      allow create: if signedIn()
+        && d().keys().hasOnly(['uid', 'username', 'game', 'score', 'pts', 'mode', 'win', 'pb', 'day', 'week', 'at'])
+        && d().uid == uid()
+        && d().username == myName()
+        && d().game in ['bomba', 'arma', 'geo']
+        && d().score is int && d().score >= 0 && d().score <= 60000
+        && d().pts is int && d().pts >= 0 && d().pts <= 60500
+        && d().mode in ['solo', 'duel']
+        && d().win is bool && d().pb is bool
+        && d().day is string && d().day.size() == 10
+        && d().week is string && d().week.size() <= 8
+        && d().at == request.time;
+      allow update, delete: if false;
+    }
+
+    // invites/{otomatik}: oyun davetleri. Sadece iki taraf görür; sadece arkadaşa gönderilir.
+    match /invites/{iid} {
+      allow read: if signedIn() && (resource.data.from == uid() || resource.data.to == uid());
+      allow create: if signedIn()
+        && d().keys().hasOnly(['from', 'fromName', 'to', 'toName', 'game', 'status', 'room', 'at'])
+        && d().from == uid() && d().fromName == myName()
+        && isFriend(d().to)
+        && d().game in ['bomba', 'arma']
+        && d().status == 'pending' && d().room == null
+        && d().at == request.time;
+      // davet edilen kabul/red eder (kabulde oda kimliği yazılır); gönderen geri alabilir
+      allow update: if signedIn()
+        && d().diff(resource.data).affectedKeys().hasOnly(['status', 'room'])
+        && ((resource.data.to == uid() && d().status in ['accepted', 'declined'])
+            || (resource.data.from == uid() && d().status == 'cancelled'));
+      allow delete: if signedIn() && (resource.data.from == uid() || resource.data.to == uid());
+    }
+
+    // rooms/{otomatik}: düello odaları. Sadece iki oyuncu okur/yazar; oyuncular ve oyun türü değişmez.
+    match /rooms/{rid} {
+      function players() { return resource.data.players; }
+      allow read: if signedIn() && uid() in players();
+      allow create: if signedIn()
+        && d().keys().hasOnly(['game', 'players', 'names', 'state', 'status', 'createdAt'])
+        && d().game in ['bomba', 'arma']
+        && d().players is list && d().players.size() == 2
+        && uid() in d().players
+        && isFriend(d().players[0] == uid() ? d().players[1] : d().players[0])
+        && d().status == 'live'
+        && d().createdAt == request.time;
+      allow update: if signedIn() && uid() in players()
+        && d().players == players() && d().game == resource.data.game
+        && d().diff(resource.data).affectedKeys().hasOnly(['state', 'status']);
       allow delete: if false;
+
+      match /messages/{mid} {
+        function inRoom() { return uid() in get(/databases/$(database)/documents/rooms/$(rid)).data.players; }
+        allow read: if signedIn() && inRoom();
+        allow create: if signedIn() && inRoom()
+          && d().keys().hasOnly(['from', 'name', 'text', 'at'])
+          && d().from == uid() && d().name == myName()
+          && d().text is string && d().text.size() > 0 && d().text.size() <= 300
+          && d().at == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // lobby/{otomatik}: ana sayfadaki genel sohbet. Giriş yapan herkes okur ve yazar; mesajlar değiştirilemez.
+    match /lobby/{mid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && d().keys().hasOnly(['from', 'name', 'text', 'at'])
+        && d().from == uid() && d().name == myName()
+        && d().text is string && d().text.size() > 0 && d().text.size() <= 300
+        && d().at == request.time;
+      allow update, delete: if false;
     }
 
     // chats/{uidA}_{uidB}/messages/{id} — sadece iki taraf okur, sadece arkadaşlar yazar.

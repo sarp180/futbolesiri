@@ -146,6 +146,8 @@ const Crest = (() => {
   const loggedIn = () => !!Store.push; // firebase.js giriş yapılınca eşitlemeyi bağlar
 
   return {
+    // Çevrimiçi düello (social.js) aynı kulüp listesini ve puanlamayı kullanır
+    lib: { CLUBS, Q, BASE, LEVELS, mult, url, preload },
     mount(root) {
       let alive = true, mode = 'tumu';
       let S = null; // tur durumu
@@ -297,6 +299,7 @@ const Crest = (() => {
         st.bestStreak = Math.max(st.bestStreak, S.best);
         st.history = [{ s: S.score, c: S.right, m: mode, at: Date.now() }].concat(st.history).slice(0, 20);
         Store.set('crest', st); // giriş yapılmışsa Firebase hesabına da yazılır
+        if (window.FE) FE.logScore('arma', S.score, { mode: 'solo', pb: record }); // liderlik tablosu
         root.innerHTML = `
           <section class="cr cr-end">
             <div class="geo-card wide">
