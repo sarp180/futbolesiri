@@ -1480,14 +1480,21 @@ const FB = (() => {
       PAIRS.forEach(p => { if(p[2].includes(f[0])){ [p[0],p[1]].forEach(t => { if(!clubs.includes(t)) clubs.push(t); }); } });
       all.push({ name:f[0], nat:f[1], tier:f[2], word, clubs });
     });
-  return { all, norm, OVR, esc, EXTRA };
+  const MORE = "Alisson Ederson Ronaldo Messi Neymar Mbappe Haaland Salah Kane Saka Rice Odegaard Foden Palmer Rashford Fernandes Garnacho Hojlund Onana Mount Casemiro Antony Martial Pogba Lukaku Lampard Gerrard Terry Cole Ferdinand Vidic Evra Scholes Giggs Neville Keane Cantona Schmeichel Shearer Owen Fowler Carragher Hyypia Alonso Mascherano Suarez Sturridge Henderson Wijnaldum Firmino Mane Robertson Alexander Arnold Konate Gakpo Diaz Nunez Jota Szoboszlai Mac Allister Endo Trent Varane Maguire Shaw Dalot Bruno Mount Hojlund Mainoo Amad Zirkzee Mazraoui Yoro Ugarte Cunha Mbeumo Sesko Delap Estevao Palmer Fernandez Caicedo Enzo James Colwill Gusto Nkunku Jackson Madueke Neto Sancho Sterling Havertz Trossard Martinelli Gabriel Saliba Timber White Zubimendi Merino Gyokeres Eze Gordon Isak Guimaraes Trippier Bruno Joelinton Wood Burn Pope Watkins Martinez Rogers Tielemans McGinn Bailey Konsa Cash Mings Haller Dembele Hakimi Marquinhos Vitinha Neves Ruiz Barcola Doue Kvaratskhelia Lee Donnarumma Zaire Emery Asensio Ramos Lucas Hernandez Kolo Muani Lacazette Fofana Cherki Tolisso Gomes Giroud Maignan Theo Leao Pulisic Reijnders Tomori Calabria Jovic Abraham Fofana Loftus Cheek Rabiot Thuram Lautaro Barella Calhanoglu Bastoni Acerbi Darmian Dimarco Frattesi Mkhitaryan Dumfries Bisseck Sommer Zielinski Taremi Vlahovic Yildiz Koopmeiners Locatelli Cambiaso Gatti Bremer Kalulu Danilo Perin Di Gregorio Conceicao Kolo Mandzukic Chiesa Kean Lukaku Politano Raspadori Lobotka Anguissa Kvaratskhelia Buongiorno McTominay Hojlund Neres Di Lorenzo Meret Rrahmani Olivera Osimhen Dybala Pellegrini Soule Paredes Hummels Mats Soyuncu Cengiz Under Arda Guler Altay Bayindir Okan Kocuk Muslera Torreira Icardi Zaha Osimhen Sane Ziyech Mertens Gundogan Kimmich Musiala Wirtz Gnabry Coman Olise Davies Upamecano Kim Min Jae Neuer Ulreich Goretzka Kroos Muller Lewandowski Raphinha Yamal Pedri Gavi Araujo Kounde Cubarsi Balde Casado Olmo Ferran Torres Fermin Szczesny Ter Stegen Garcia Rashford Vinicius Rodrygo Bellingham Tchouameni Camavinga Valverde Courtois Mendy Carvajal Militao Rudiger Alaba Nacho Modric Kroos Brahim Endrick Guler Mbappe Griezmann Morata Oblak Koke Llorente Simeone Julian Alvarez Gimenez Witsel Hermoso Lenglet Barrios Lino Sorloth Oyarzabal Kubo Zubeldia Remiro Iñaki Williams Sancet Berenguer Muniain Raul Guruzeta Isco Fekir Bellerin Lo Celso Pezzella Ruibal Aspas Bryan Gil Bamba Sevilla Rakitic Ocampos Navas En Nesyri Lukebakio Gudelj Badé Salas Dmitrovic Tadic Szymanski Osman Kokcu Orkun Aktürkoglu Ismail Yuksek Fred Edson Alvarez Amrabat Dzeko Livakovic Skriniar Kahveci Muldur Oosterwolde Cenk Tosun Mauro Icardi Morata Mertens Barış Alper Kerem Demirbay Torreira Sara Davinson Sanchez Nelsson Ndombele Lemina Abdulkerim Yunus Akgun Hakim Gabriel Sara Zaha Mario Lemina Osimhen Singo Sallai Bardakci Kaan Ayhan Elmali Kazimcan Eyup Aydin Yilmaz Mourinho Bruma Wesley Sneijder Cicinho Cuadrado Rodallega Dorukhan Trabzon Bakasetas Visca Pepe Uduokhai Onuachu Bardhi Cornelius Mendes Denswil Larsen Sorloth Hugo Rodallega Muslera Gokdeniz Torque Vagner Love Alex Teixeira Cenk Gonul Quaresma Aboubakar Hyka Ghezzal Larin Rashica Gedson Fernandes Rafa Silva Salih Ucan Vida Gokhan Tore Beck Necip Uysal Atiba Hutchinson Ljajic Sosa Talisca Oguzhan Ozyakup Burak Yilmaz Yalçın Diagne Belhanda Feghouli Younes Falcao Babel Nagatomo Podolski Sofiane Nzonzi Ndiaye Luyindama Bafetimbi Gomis Dries Selcuk Inan Sabri Sarioglu Elano Hagi Popescu Ilie Mondragon Capone Arif Ergun Penbe Bulent Korkmaz Hakan Sukur Rustu Recber Emre Belozoglu Alex De Souza Aurelio Deivid Semih Senturk Kezman Kuyt Lugano Roberto Carlos Anelka Appiah Sow Moussa Fernandao Kadlec Raul Meireles Josef Souza Baroni Caner Erkin Mehmet Topal Volkan Demirel Gokhan Gonul Bekir Irtegun Sener Ozbayrakli Ozan Tufan Kabak Sinan Gumus Tolga Zengin Hamit Altintop Tuncay Sanli Nihat Kahveci Yildiray Basturk Okan Buruk Tugay Kerimoglu Ergun Hasan Sas Arda Turan Nuri Sahin Cenk Sahin".split(/\s+/);
+  const valid = new Set();
+  all.forEach(p => {
+    valid.add(norm(p.name)); valid.add(p.word);
+    p.name.split(' ').forEach(t => { if(norm(t).length >= 3) valid.add(norm(t)); });
+  });
+  MORE.forEach(w => { const n = norm(w); if(n.length >= 3) valid.add(n); });
+  return { all, norm, OVR, esc, EXTRA, valid };
 })();
 
 const Game3 = {
   mount(root){
     const KEY = 'zil.g3', MAXR = 6, MAXH = 3;
     const LV = { kolay:['kolay', 1], orta:['orta', 2], zor:['zor', 3] };
-    const { all, norm, OVR, esc } = FB;
+    const { all, norm, OVR, esc, valid } = FB;
     const pools = { kolay: all.filter(f=>f.tier===1), orta: all.filter(f=>f.tier===2), zor: all.filter(f=>f.tier===3) };
     const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
     const hash = s => { let h = 2166136261; for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -1526,7 +1533,32 @@ const Game3 = {
     };
     const secs = () => { const n = new Date(); const m = new Date(n.getFullYear(), n.getMonth(), n.getDate()+1); return Math.max(0, Math.floor((m - n)/1000)); };
     const fmt = s => [Math.floor(s/3600), Math.floor(s/60)%60, s%60].map(x=>String(x).padStart(2,'0')).join(':');
-    const toast = (m) => { const t = $$('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('on'), 1600); };
+    const toast = (m, ms) => { const t = $$('#toast'); t.textContent = m; t.classList.toggle('on', !!m); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('on'), ms || 1900); };
+    let busy = false;
+    const webOk = new Set();
+    try{ (JSON.parse(localStorage.getItem('zil.g3v')) || []).forEach(x => webOk.add(x)); }catch(e){}
+    const saveWeb = () => { try{ localStorage.setItem('zil.g3v', JSON.stringify([...webOk].slice(-400))); }catch(e){} };
+    const toks = t => String(t || '').split(/[\s\-.']+/).map(norm).filter(Boolean).concat([norm(t || '')]);
+    const isBall = d => /football|soccer/i.test(d || '') && !/american football|canadian football|australian rules|gaelic|rugby|flag football/i.test(d || '');
+    async function getJSON(url){
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 7000);
+      try{ const r = await fetch(url, { signal: ctl.signal }); if(!r.ok) throw 0; return await r.json(); }
+      finally{ clearTimeout(to); }
+    }
+    async function lookup(w){
+      let net = false;
+      try{
+        const j = await getJSON('https://www.wikidata.org/w/api.php?action=wbsearchentities&search=' + encodeURIComponent(w) + '&language=en&uselang=en&type=item&limit=40&format=json&origin=*');
+        if((j.search || []).some(x => isBall(x.description) && [x.label, x.match && x.match.text].some(t => toks(t).includes(w)))) return true;
+      }catch(e){ net = true; }
+      try{
+        const j = await getJSON('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(w + ' footballer') + '&srlimit=15&format=json&origin=*');
+        const hit = ((j.query || {}).search || []).some(x => toks(String(x.title).replace(/\(.*?\)/g, '')).includes(w) && /footballer|football player|soccer/i.test(String(x.snippet).replace(/<[^>]+>/g, '')));
+        if(hit) return true;
+        net = false;
+      }catch(e){}
+      return net ? 'net' : false;
+    }
 
     function hints(f, n){
       const out = [];
@@ -1588,10 +1620,11 @@ const Game3 = {
       hb.disabled = g.s !== 'play' || g.h >= MAXH;
       hb.onclick = () => { if(g.s==='play' && g.h < MAXH){ g.h++; save(); render(); } };
 
+      anim = -1;
       const info = $$('#info');
       let h = '';
       if(g.s === 'play'){
-        h += '<div class="w-hint">' + (g.h ? hints(f, g.h).map(x=>'<span>'+esc(x)+'</span>').join('') : '<em>' + n + ' harfli soyadı. türkçe harf yerine o, s, g, i, u, c yaz</em>') + '</div>';
+        h += '<div class="w-hint">' + (g.h ? hints(f, g.h).map(x=>'<span>'+esc(x)+'</span>').join('') : '<em>' + n + ' harfli soyadı. gerçek bir futbolcu adı ya da soyadı yaz. türkçe harf yerine o, s, g, i, u, c</em>') + '</div>';
       } else {
         h += '<div class="w-res ' + g.s + '"><b>' + (g.s==='won' ? 'bildin' : 'bilemedin') + '</b> · ' + esc(f.name) + '<small>' + esc(f.nat) + (g.s==='won' ? ' · ' + g.rows.length + '. denemede' : '') + '</small></div>';
         h += '<div class="w-next">bu seviyeyi yeniden oynamak için <b id="cd">' + fmt(secs()) + '</b> bekle</div>';
@@ -1602,20 +1635,42 @@ const Game3 = {
     function press(k){
       const f = todays(lv, st.day), g = st.g[lv];
       if(g.s !== 'play') return;
-      if(k === '⌫'){ cur = cur.slice(0,-1); render(); return; }
+      if(k === '⌫'){ if(cur && !busy){ cur = cur.slice(0,-1); paint(); } return; }
       if(k === 'ENTER'){
         if(cur.length < f.word.length){
           toast(f.word.length + ' harf gerekli');
           const row = $$('#grid').children[g.rows.length]; if(row){ row.classList.add('shake'); setTimeout(()=>row.classList.remove('shake'), 400); }
           return;
         }
-        g.rows.push(cur);
-        anim = g.rows.length - 1;
-        if(cur === f.word) g.s = 'won'; else if(g.rows.length >= MAXR) g.s = 'lost';
-        cur = ''; save(); render();
+        if(valid.has(cur) || webOk.has(cur)){ commit(); return; }
+        if(busy) return;
+        busy = true;
+        const w = cur, myLv = lv;
+        toast('futbolcu mu diye internetten bakılıyor…', 8000);
+        lookup(w).then(res => {
+          busy = false;
+          if(!alive || lv !== myLv || cur !== w) return;
+          if(res === true){ webOk.add(w); saveWeb(); toast('', 1); commit(); }
+          else {
+            toast(res === 'net' ? 'internete ulaşılamadı, listede de yok' : 'bu isimde bir futbolcu bulunamadı');
+            const row = $$('#grid').children[g.rows.length]; if(row){ row.classList.add('shake'); setTimeout(()=>row.classList.remove('shake'), 400); }
+          }
+        });
         return;
       }
-      if(cur.length < f.word.length){ cur += k; render(); }
+      if(cur.length < f.word.length && !busy){ cur += k; paint(); }
+    }
+    function commit(){
+      const f = todays(lv, st.day), g = st.g[lv];
+      g.rows.push(cur);
+      anim = g.rows.length - 1;
+      if(cur === f.word) g.s = 'won'; else if(g.rows.length >= MAXR) g.s = 'lost';
+      cur = ''; save(); render();
+    }
+    function paint(){
+      const g = st.g[lv], row = $$('#grid').children[g.rows.length];
+      if(!row) return;
+      [...row.children].forEach((c, i) => { c.textContent = cur[i] || ''; c.classList.toggle('f', !!cur[i]); });
     }
     const key = e => {
       if(e.ctrlKey || e.metaKey || e.altKey) return;
