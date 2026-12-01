@@ -137,6 +137,13 @@ input{font:inherit;color:inherit}
 .a-p .nm{font-family:var(--mono);color:var(--v2);font-size:max(17px,1.6vw);letter-spacing:.04em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .a-p .mo{font-size:max(76px,10vw);font-weight:700;line-height:.9;letter-spacing:-.05em}
 .a-p .mo small{font-size:.38em;color:var(--v);margin-left:.4vw;letter-spacing:0}
+.dlg{position:fixed;inset:0;background:rgba(6,3,12,.82);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlg-b{background:#120d1f;border:2px solid var(--v);padding:clamp(20px,3vw,44px);max-width:min(560px,100%);width:100%}
+.dlg-t{font-size:clamp(22px,2.6vw,38px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.dlg-b p{font-family:var(--mono);color:var(--mute);font-size:clamp(14px,1.2vw,18px);margin:12px 0 22px}
+.dlg-a{display:flex;gap:12px;flex-wrap:wrap}
+.dlg-a .big{flex:1;min-width:120px}
+.a-p .kc{font-family:var(--mono);font-size:max(13px,1.05vw);color:var(--v2);margin:.8vh 0 0}
 .a-p .cs{display:flex;flex-wrap:wrap;gap:.6vh .5vw;align-content:flex-start;margin-top:1vh;border-top:2px solid var(--line);padding-top:1.2vh;min-height:0;overflow:hidden}
 .a-p .cs span{font-family:var(--mono);font-size:max(12px,.95vw);padding:.3vh .6vw;background:#1c1530;color:var(--v2)}
 .a-p .cs em{font-family:var(--mono);font-size:max(13px,1vw);color:var(--mute);font-style:normal}
@@ -292,6 +299,105 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 @media (max-height:520px) and (min-aspect-ratio:1/1){
 .ansbox{font-size:12px;padding:8px 12px}
 }
+
+.w{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;overflow:hidden;padding:2vh 3vw 2vh;gap:1.4vh;position:relative}
+.w-lv{max-width:min(640px,100%);margin:0 auto;width:100%}
+.w-lv button{font-size:max(16px,1.5vw);padding:1vh 1vw;display:flex;justify-content:center;gap:.6em}
+.w-lv i{font-style:normal;color:var(--v2)}
+.w-lv .on i{color:#fff}
+.w-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;min-height:0}
+.w-grid{--c:min(6.4vh,calc((88vw - (var(--n) - 1)*.6vh)/var(--n)));display:flex;flex-direction:column;gap:.7vh}
+.w-row{display:flex;gap:.7vh;justify-content:center}
+.w-t{width:var(--c);height:var(--c);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:calc(var(--c)*.58);font-weight:700;text-transform:uppercase;background:transparent;--tc:#2b2640}
+.w-t.f{border-color:var(--v)}
+.w-t.ok{--tc:#2f9e55;background:#2f9e55;border-color:#2f9e55;color:#fff}
+.w-t.pos{--tc:#c79a1e;background:#c79a1e;border-color:#c79a1e;color:#fff}
+.w-t.no{--tc:#2b2640;background:#2b2640;border-color:#2b2640;color:#a79fba}
+.w-t.rev{animation:wflip .55s both}
+@keyframes wflip{0%{transform:rotateX(0);background:transparent;border-color:var(--v)}49%{transform:rotateX(90deg);background:transparent;border-color:var(--v)}50%{transform:rotateX(90deg);background:var(--tc);border-color:var(--tc)}100%{transform:rotateX(0);background:var(--tc);border-color:var(--tc)}}
+.w-row.shake{animation:wshake .4s}
+@keyframes wshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.w-info{min-height:7vh;text-align:center;font-family:var(--mono);max-width:min(900px,92vw)}
+.w-hint{display:flex;flex-wrap:wrap;gap:.6vh .8vw;justify-content:center}
+.w-hint span{background:#1c1530;color:var(--v2);padding:.5vh 1vw;font-size:max(14px,1.2vw)}
+.w-hint em{font-style:normal;color:var(--mute);font-size:max(13px,1.05vw)}
+.w-res{font-family:var(--disp);font-size:max(22px,2.4vw);font-weight:700;text-transform:uppercase;letter-spacing:-.01em}
+.w-res.won b{color:#4fd07a}.w-res.lost b{color:#ff6b7a}
+.w-res small{display:block;font-family:var(--mono);font-size:max(13px,1.1vw);color:var(--mute);text-transform:none;font-weight:400;margin-top:.4vh}
+.w-next{font-size:max(13px,1.1vw);color:var(--mute);margin-top:.8vh}
+.w-next b{color:var(--v2);font-weight:400}
+.w-kb{display:flex;flex-direction:column;gap:.8vh;align-items:center}
+.w-kr{display:flex;gap:.5vw;justify-content:center}
+.w-k{min-width:4.4vw;height:6.4vh;background:#1c1530;border:2px solid var(--line);font-size:max(16px,1.6vw);font-weight:700}
+.w-k.wide{min-width:7vw;font-size:max(13px,1.2vw)}
+.w-k:active:not(:disabled){background:var(--v)}
+.w-k:disabled{opacity:.5}
+.w-k.ok{background:#2f9e55;border-color:#2f9e55;color:#fff}
+.w-k.pos{background:#c79a1e;border-color:#c79a1e;color:#fff}
+.w-k.no{background:#0f0b18;border-color:#1a1428;color:#5b5370}
+.w-toast{position:absolute;left:50%;top:14vh;transform:translateX(-50%);background:var(--ink);color:#120d1f;padding:1vh 2vw;font-family:var(--mono);font-size:max(14px,1.2vw);opacity:0;pointer-events:none;transition:opacity .2s}
+.w-toast.on{opacity:1}
+.q{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:2.2vh 3vw 2.4vh;gap:1.4vh;overflow:hidden}
+.q-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr) minmax(0,1fr);gap:2vw;min-height:0}
+.q-pl{border:2px solid var(--line);padding:2vh 1.4vw;display:flex;flex-direction:column;gap:1.2vh;align-self:start;transition:border-color .2s,background .2s,box-shadow .2s}
+.q-pl.turn{border-color:var(--v);background:#150f26;box-shadow:.5vw .5vw 0 #3a1a6e}
+.q-pl .nm{font-size:max(18px,2vw);font-weight:700;text-transform:uppercase;overflow-wrap:anywhere;line-height:1}
+.q-pl .sc{font-size:max(70px,9vw);font-weight:700;line-height:.9;letter-spacing:-.05em}
+.q-pl .lv{display:flex;gap:.5vw}
+.q-pl .d{display:block;width:max(12px,1.1vw);height:max(12px,1.1vw);background:var(--v)}
+.q-pl .d.off{background:transparent;border:2px solid var(--line)}
+.q-pl .who{font-family:var(--mono);color:var(--v2);font-size:max(13px,1.05vw);min-height:1.4em}
+.q-doc{display:flex;flex-direction:column;gap:1.3vh;min-height:0;border:2px solid var(--line);padding:2vh 2vw;background:linear-gradient(180deg,#110d1c,#0b0813)}
+.q-tag{font-family:var(--mono);color:var(--mute);letter-spacing:.2em;font-size:max(12px,1vw);display:flex;justify-content:space-between;gap:12px}
+.q-lines{display:flex;flex-direction:column;gap:.9vh;flex:1;min-height:0;justify-content:center}
+.q-l{display:grid;grid-template-columns:3.2vw minmax(0,1fr);align-items:center;gap:1vw;padding:.9vh 1vw;border-left:6px solid var(--v);background:#1a1330;font-size:max(17px,2vw);font-weight:700;min-height:5.6vh;overflow-wrap:anywhere}
+.q-l b{font-family:var(--mono);color:var(--v2);font-size:.6em}
+.q-l.off{border-left-color:var(--line);background:repeating-linear-gradient(135deg,#120d1f 0 10px,#0c0914 10px 20px);color:#3a3150;font-weight:400;font-family:var(--mono);font-size:max(13px,1.1vw);text-transform:uppercase;letter-spacing:.2em}
+.q-l.off b{color:#3a3150}
+.q-l.new{animation:qin .35s}
+@keyframes qin{from{transform:translateX(-3vw);opacity:0}}
+.q-worth{font-family:var(--mono);color:var(--v2);font-size:max(14px,1.2vw);min-height:1.4em}
+.q-form{display:flex;gap:1vw}
+.q-form input{flex:1;min-width:0;border:2px solid var(--line);background:#0f0b18;padding:1.2vh 1.2vw;font-size:max(20px,2.2vw);outline:none;-webkit-user-select:text;user-select:text}
+.q-form input:focus{border-color:var(--v)}
+.q-form input:disabled{opacity:1}
+.q-form input.bad{animation:qshake .45s;border-color:#ff4d5e;background:#2a0f16;color:#ffb3bb}
+.q-form input.good{animation:qshake .45s;border-color:#3fd16f;background:#0f2a1a;color:#b8f5cc}
+@keyframes qshake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+.q-acts{display:flex;gap:1vw}
+.q-acts .big{flex:1}
+.q-msg{font-family:var(--mono);font-size:max(14px,1.2vw);min-height:1.4em}
+.q-msg.ok{color:#4fd07a}.q-msg.no{color:#ff6b7a}
+.q-msg b{font-family:var(--disp);text-transform:uppercase}
+@media (max-aspect-ratio:1/1){
+  .q{padding:10px 12px 12px;gap:8px}
+  .q-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;overflow-y:auto}
+  .q-pl:first-child{grid-column:1;grid-row:1}
+  .q-pl:last-child{grid-column:2;grid-row:1}
+  .q-doc{grid-column:1 / -1;grid-row:2;padding:12px}
+  .q-pl{padding:10px;gap:6px}
+  .q-pl .nm{font-size:16px}
+  .q-pl .sc{font-size:44px}
+  .q-pl .d{width:12px;height:12px}
+  .q-l{grid-template-columns:28px minmax(0,1fr);font-size:16px;padding:8px 10px;min-height:40px;gap:8px}
+  .q-l.off{font-size:11px}
+  .q-form input{font-size:18px;padding:10px 12px}
+  .q-worth,.q-msg{font-size:13px}
+  .w{padding:10px 12px 14px;gap:10px}
+  .w-lv button{font-size:15px;padding:9px 4px}
+  .w-grid{--c:min(calc((100vw - 28px - (var(--n) - 1)*5px)/var(--n)),54px);gap:5px}
+  .w-row{gap:5px}
+  .w-info{min-height:60px}
+  .w-hint span{font-size:13px;padding:5px 9px}
+  .w-hint em{font-size:12px}
+  .w-res{font-size:22px}
+  .w-next{font-size:12px}
+  .w-kb{gap:6px}
+  .w-kr{gap:5px;width:100%}
+  .w-k{min-width:0;flex:1;height:50px;font-size:17px;max-width:44px;padding:0}
+  .w-k.wide{flex:1.6;max-width:62px;font-size:12px}
+  .w-toast{top:90px;font-size:14px;padding:8px 14px}
+}
 </style>
 </head>
 <body>
@@ -304,12 +410,11 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
 
 function Board(key){
-  let players = null;
-  try{ players = JSON.parse(localStorage.getItem(key)); }catch(e){}
-  if(!Array.isArray(players) || players.length<2) players = [{n:'Oyuncu 1',s:0},{n:'Oyuncu 2',s:0}];
+  const mem = Board.mem || (Board.mem = {});
+  let players = mem[key] || (mem[key] = [{n:'Oyuncu 1',s:0},{n:'Oyuncu 2',s:0}]);
   const el = document.createElement('div');
   el.className = 'board';
-  const save = () => { try{ localStorage.setItem(key, JSON.stringify(players)); }catch(e){} };
+  const save = () => { mem[key] = players; };
 
   function render(bump=-1){
     const max = Math.max(...players.map(p=>p.s));
@@ -317,7 +422,7 @@ function Board(key){
     players.forEach((p,i)=>{
       const c = document.createElement('div');
       c.className = 'p' + (p.s>0 && p.s===max ? ' lead' : '');
-      c.innerHTML = (players.length>2 ? '<button class="rm" title="Çıkar">×</button>' : '') +
+      c.innerHTML = (players.length>1 ? '<button class="rm" title="Çıkar">×</button>' : '') +
         '<input class="n" maxlength="14"><div class="sc"></div>' +
         '<div class="pm"><button class="m">−</button><button class="pl">+</button></div>';
       const inp = $('.n', c);
@@ -337,12 +442,23 @@ function Board(key){
     if(players.length<6){
       const a = document.createElement('button');
       a.textContent = '+ oyuncu';
-      a.onclick = () => { players.push({n:'Oyuncu '+(players.length+1),s:0}); save(); render(); };
+      a.onclick = () => { let k = 1; while(players.some(q=>q.n==='Oyuncu '+k)) k++; players.push({n:'Oyuncu '+k,s:0}); save(); render(); };
       t.appendChild(a);
     }
     const r = document.createElement('button');
     r.textContent = 'sıfırla';
-    r.onclick = () => { if(confirm('Tüm puanlar sıfırlansın mı?')){ players.forEach(p=>p.s=0); save(); render(); } };
+    r.onclick = () => {
+      const ov = document.createElement('div');
+      ov.className = 'dlg';
+      ov.innerHTML = '<div class="dlg-b"><div class="dlg-t">puanlar sıfırlansın mı?</div><p>tüm oyuncuların puanı 0 olacak.</p><div class="dlg-a"><button class="big ghost" data-x="0">vazgeç</button><button class="big" data-x="1">sıfırla</button></div></div>';
+      const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+      const esc = e => { if(e.key==='Escape') close(); };
+      document.addEventListener('keydown', esc);
+      ov.onclick = e => { if(e.target===ov) close(); };
+      ov.querySelector('[data-x="0"]').onclick = close;
+      ov.querySelector('[data-x="1"]').onclick = () => { players.forEach(p=>p.s=0); save(); close(); render(); };
+      document.body.appendChild(ov);
+    };
     t.appendChild(r);
     el.appendChild(t);
   }
@@ -351,10 +467,10 @@ function Board(key){
 }
 
 const PAIRS = [
-  ["Real Madrid","Manchester United",["Cristiano Ronaldo","David Beckham","Ángel Di María","Raphaël Varane","Casemiro"]],
+  ["Real Madrid","Manchester United",["Cristiano Ronaldo","David Beckham","Ángel Di María","Raphaël Varane","Casemiro","Ruud van Nistelrooy","Gabriel Heinze"]],
   ["Real Madrid","Al Nassr",["Cristiano Ronaldo"]],
-  ["Real Madrid","Juventus",["Cristiano Ronaldo","Zinedine Zidane","Álvaro Morata","Gonzalo Higuaín","Fabio Cannavaro"]],
-  ["Real Madrid","Chelsea",["Eden Hazard","Thibaut Courtois","Arjen Robben","Claude Makélélé","Álvaro Morata"]],
+  ["Real Madrid","Juventus",["Cristiano Ronaldo","Zinedine Zidane","Álvaro Morata","Gonzalo Higuaín","Fabio Cannavaro","Ángel Di María"]],
+  ["Real Madrid","Chelsea",["Eden Hazard","Thibaut Courtois","Arjen Robben","Claude Makélélé","Álvaro Morata","Ricardo Carvalho","Michael Essien"]],
   ["Real Madrid","Liverpool",["Michael Owen","Steve McManaman","Xabi Alonso","Álvaro Arbeloa"]],
   ["Real Madrid","Bayern Münih",["Toni Kroos","James Rodríguez","Arjen Robben","Xabi Alonso"]],
   ["Real Madrid","Tottenham",["Gareth Bale","Luka Modrić","Rafael van der Vaart"]],
@@ -363,19 +479,528 @@ const PAIRS = [
   ["Barcelona","Real Madrid",["Luís Figo","Michael Laudrup","Ronaldo Nazário","Luis Enrique"]],
   ["Barcelona","Paris Saint-Germain",["Neymar","Lionel Messi","Ronaldinho","Dani Alves","Ousmane Dembélé"]],
   ["Barcelona","Inter Miami",["Lionel Messi","Sergio Busquets","Jordi Alba","Luis Suárez"]],
-  ["Barcelona","Juventus",["Dani Alves","Arturo Vidal","Miralem Pjanić","Zlatan Ibrahimović"]],
+  ["Barcelona","Juventus",["Dani Alves","Arturo Vidal","Miralem Pjanić","Zlatan Ibrahimović","Thierry Henry"]],
   ["Barcelona","Bayern Münih",["Robert Lewandowski","Thiago Alcântara","Arturo Vidal","Philippe Coutinho"]],
   ["Barcelona","Al Hilal",["Neymar","Malcom"]],
-  ["Barcelona","Manchester United",["Gerard Piqué"]],
+  ["Barcelona","Manchester United",["Gerard Piqué","Memphis Depay"]],
   ["Chelsea","Paris Saint-Germain",["Thiago Silva","David Luiz","Nicolas Anelka"]],
   ["Atlético Madrid","Chelsea",["Diego Costa","Fernando Torres","Filipe Luís","Thibaut Courtois","Saúl Ñíguez"]],
   ["Milan","Inter",["Zlatan Ibrahimović","Ronaldo Nazário","Hakan Çalhanoğlu","Andrea Pirlo","Clarence Seedorf"]],
   ["Arsenal","Tottenham",["Sol Campbell","Emmanuel Adebayor","William Gallas"]],
-  ["Fenerbahçe","Manchester United",["Robin van Persie","Nani"]],
+  ["Fenerbahçe","Manchester United",["Robin van Persie","Nani","Fred","Nicolas Anelka"]],
   ["Fenerbahçe","Chelsea",["Nicolas Anelka","Raul Meireles"]],
   ["Fenerbahçe","Galatasaray",["Burak Yılmaz"]],
-  ["Beşiktaş","Porto",["Pepe","Ricardo Quaresma"]],
+  ["Beşiktaş","Porto",["Pepe","Ricardo Quaresma","Vincent Aboubakar"]],
   ["Trabzonspor","Galatasaray",["Burak Yılmaz"]],
+  ["Galatasaray","Chelsea",["Didier Drogba","Juan Mata"]],
+  ["Galatasaray","Arsenal",["Lukas Podolski","Emmanuel Eboué","Lucas Torreira"]],
+  ["Galatasaray","Liverpool",["Milan Baroš","Harry Kewell","Ozan Kabak"]],
+  ["Galatasaray","Manchester City",["Nigel de Jong","Leroy Sané"]],
+  ["Galatasaray","Inter",["Wesley Sneijder","Mauro Icardi","Goran Pandev","Hakan Şükür"]],
+  ["Galatasaray","Napoli",["Dries Mertens","Victor Osimhen","Goran Pandev"]],
+  ["Galatasaray","Bayern Münih",["Lukas Podolski","Leroy Sané","Franck Ribéry","Hamit Altıntop"]],
+  ["Galatasaray","Tottenham",["Tanguy Ndombele"]],
+  ["Galatasaray","Atlético Madrid",["Radamel Falcao","Arda Turan","Lucas Torreira"]],
+  ["Galatasaray","Barcelona",["Arda Turan"]],
+  ["Galatasaray","Manchester United",["Radamel Falcao","Wilfried Zaha","Juan Mata"]],
+  ["Galatasaray","Porto",["Radamel Falcao","Mário Jardel"]],
+  ["Galatasaray","Ajax",["Wesley Sneijder","Hakim Ziyech"]],
+  ["Galatasaray","Juventus",["Felipe Melo"]],
+  ["Galatasaray","Lille",["Burak Yılmaz","Victor Osimhen"]],
+  ["Galatasaray","Marsilya",["Didier Drogba","Franck Ribéry","Bafétimbi Gomis"]],
+  ["Galatasaray","Crystal Palace",["Wilfried Zaha"]],
+  ["Galatasaray","Blackburn",["Hakan Şükür"]],
+  ["Fenerbahçe","Real Madrid",["Mesut Özil","Roberto Carlos","Arda Güler"]],
+  ["Fenerbahçe","Arsenal",["Mesut Özil","Robin van Persie","Nicolas Anelka"]],
+  ["Fenerbahçe","Liverpool",["Dirk Kuyt"]],
+  ["Fenerbahçe","Inter",["Roberto Carlos","Emre Belözoğlu","Edin Džeko","Milan Škriniar"]],
+  ["Fenerbahçe","Manchester City",["Edin Džeko","Nicolas Anelka"]],
+  ["Fenerbahçe","Roma",["Edin Džeko","Cengiz Ünder"]],
+  ["Fenerbahçe","Shakhtar Donetsk",["Fred"]],
+  ["Fenerbahçe","Newcastle",["Emre Belözoğlu","Allan Saint-Maximin"]],
+  ["Fenerbahçe","Leicester",["N'Golo Kanté","Çağlar Söyüncü"]],
+  ["Fenerbahçe","Atlético Madrid",["Çağlar Söyüncü","Diego Ribas"]],
+  ["Fenerbahçe","Juventus",["Diego Ribas"]],
+  ["Fenerbahçe","Southampton",["Dušan Tadić"]],
+  ["Fenerbahçe","Ajax",["Dušan Tadić"]],
+  ["Fenerbahçe","Fiorentina",["Sofyan Amrabat","Edin Džeko"]],
+  ["Fenerbahçe","Aston Villa",["Jhon Durán"]],
+  ["Fenerbahçe","Everton",["Enner Valencia","Cenk Tosun"]],
+  ["Fenerbahçe","Middlesbrough",["Tuncay Şanlı"]],
+  ["Fenerbahçe","Beşiktaş",["Burak Yılmaz","Anderson Talisca","Cenk Tosun"]],
+  ["Fenerbahçe","Lille",["Burak Yılmaz","Moussa Sow"]],
+  ["Fenerbahçe","Marsilya",["Cengiz Ünder"]],
+  ["Fenerbahçe","Al Nassr",["Anderson Talisca"]],
+  ["Beşiktaş","Barcelona",["Ricardo Quaresma","Miralem Pjanić"]],
+  ["Beşiktaş","Chelsea",["Demba Ba","Michy Batshuayi"]],
+  ["Beşiktaş","Real Madrid",["Pepe"]],
+  ["Beşiktaş","Newcastle",["Demba Ba"]],
+  ["Beşiktaş","West Ham",["Demba Ba","Gökhan Töre"]],
+  ["Beşiktaş","Bayern Münih",["Mario Gómez"]],
+  ["Beşiktaş","Juventus",["Miralem Pjanić"]],
+  ["Beşiktaş","Roma",["Miralem Pjanić"]],
+  ["Beşiktaş","Lyon",["Miralem Pjanić","Bafétimbi Gomis"]],
+  ["Beşiktaş","Liverpool",["Alex Oxlade-Chamberlain"]],
+  ["Beşiktaş","Arsenal",["Alex Oxlade-Chamberlain"]],
+  ["Beşiktaş","Southampton",["Alex Oxlade-Chamberlain","Cyle Larin"]],
+  ["Beşiktaş","Inter",["Gary Medel"]],
+  ["Beşiktaş","Everton",["Cenk Tosun"]],
+  ["Beşiktaş","Leicester",["Rachid Ghezzal"]],
+  ["Beşiktaş","Crystal Palace",["Michy Batshuayi","Cenk Tosun"]],
+  ["Beşiktaş","Lille",["Burak Yılmaz"]],
+  ["Beşiktaş","Shakhtar Donetsk",["Alex Teixeira"]],
+  ["Trabzonspor","Fenerbahçe",["Burak Yılmaz"]],
+  ["Trabzonspor","Beşiktaş",["Burak Yılmaz"]],
+  ["Trabzonspor","Lille",["Burak Yılmaz"]],
+  ["Başakşehir","Barcelona",["Arda Turan"]],
+  ["Başakşehir","Atlético Madrid",["Arda Turan"]],
+  ["Başakşehir","Galatasaray",["Arda Turan","Emre Belözoğlu"]],
+  ["Başakşehir","Arsenal",["Emmanuel Adebayor","Gaël Clichy"]],
+  ["Başakşehir","Manchester City",["Gaël Clichy","Emmanuel Adebayor","Robinho"]],
+  ["Başakşehir","Real Madrid",["Emmanuel Adebayor","Robinho"]],
+  ["Başakşehir","Milan",["Robinho"]],
+  ["Başakşehir","Chelsea",["Demba Ba"]],
+  ["Başakşehir","Napoli",["Gökhan Inler"]],
+  ["Başakşehir","Leicester",["Gökhan Inler"]],
+  ["Antalyaspor","Real Madrid",["Nuri Şahin"]],
+  ["Antalyaspor","Barcelona",["Samuel Eto'o"]],
+  ["Antalyaspor","Inter",["Samuel Eto'o"]],
+  ["Antalyaspor","Chelsea",["Samuel Eto'o"]],
+  ["Antalyaspor","Manchester City",["Samir Nasri"]],
+  ["Antalyaspor","Arsenal",["Samir Nasri"]],
+  ["Antalyaspor","Borussia Dortmund",["Nuri Şahin"]],
+  ["Antalyaspor","Liverpool",["Nuri Şahin"]],
+  ["Konyaspor","Inter",["Samuel Eto'o"]],
+  ["Konyaspor","Barcelona",["Samuel Eto'o"]],
+  ["Sivasspor","Real Madrid",["Robinho"]],
+  ["Sivasspor","Manchester City",["Robinho"]],
+  ["Sivasspor","Milan",["Robinho"]],
+  ["Kasımpaşa","Liverpool",["Ryan Babel"]],
+  ["Kasımpaşa","Ajax",["Ryan Babel"]],
+  ["Adana Demirspor","Inter",["Mario Balotelli"]],
+  ["Adana Demirspor","Manchester City",["Mario Balotelli"]],
+  ["Adana Demirspor","Milan",["Mario Balotelli"]],
+  ["Adana Demirspor","Liverpool",["Mario Balotelli"]],
+  ["Hatayspor","Chelsea",["Christian Atsu"]],
+  ["Hatayspor","Newcastle",["Christian Atsu"]],
+  ["Hatayspor","Everton",["Christian Atsu"]],
+  ["Alanyaspor","Juventus",["Merih Demiral"]],
+  ["Alanyaspor","Atalanta",["Merih Demiral"]],
+  ["Gaziantep","Everton",["Cenk Tosun"]],
+  ["Gaziantep","Beşiktaş",["Cenk Tosun"]],
+  ["Manchester United","Tottenham",["Dimitar Berbatov","Michael Carrick","Teddy Sheringham"]],
+  ["Manchester United","Arsenal",["Alexis Sánchez","Robin van Persie","Danny Welbeck","Mikaël Silvestre"]],
+  ["Manchester United","Juventus",["Paul Pogba","Cristiano Ronaldo","Ángel Di María","Edwin van der Sar"]],
+  ["Manchester United","Inter",["Romelu Lukaku","Zlatan Ibrahimović","Juan Sebastián Verón"]],
+  ["Manchester United","Paris Saint-Germain",["Ángel Di María","Edinson Cavani","Zlatan Ibrahimović"]],
+  ["Manchester United","Atlético Madrid",["David de Gea","Radamel Falcao","Memphis Depay"]],
+  ["Manchester United","Bayern Münih",["Bastian Schweinsteiger","Owen Hargreaves"]],
+  ["Manchester United","Milan",["Zlatan Ibrahimović"]],
+  ["Manchester United","Chelsea",["Juan Mata","Nemanja Matić","Juan Sebastián Verón","Romelu Lukaku"]],
+  ["Manchester United","Manchester City",["Carlos Tevez","Owen Hargreaves","Peter Schmeichel","Gabriel Heinze"]],
+  ["Manchester United","Roma",["Chris Smalling","Henrikh Mkhitaryan"]],
+  ["Manchester United","Borussia Dortmund",["Henrikh Mkhitaryan","Shinji Kagawa","Jadon Sancho"]],
+  ["Manchester United","Everton",["Wayne Rooney","Louis Saha"]],
+  ["Manchester United","Newcastle",["Michael Owen","Andy Cole"]],
+  ["Manchester United","Ajax",["Edwin van der Sar","Matthijs de Ligt","Antony"]],
+  ["Manchester United","Lyon",["Anthony Martial","Memphis Depay"]],
+  ["Manchester United","Atalanta",["Rasmus Højlund"]],
+  ["Manchester United","Leicester",["Harry Maguire"]],
+  ["Manchester United","Benfica",["Nemanja Matić","Bruno Fernandes"]],
+  ["Manchester United","Sporting",["Cristiano Ronaldo","Nani","Bruno Fernandes"]],
+  ["Manchester United","PSV",["Ruud van Nistelrooy","Park Ji-sung","Memphis Depay"]],
+  ["Manchester United","Southampton",["Luke Shaw"]],
+  ["Manchester United","Celtic",["Henrik Larsson"]],
+  ["Manchester United","LA Galaxy",["Zlatan Ibrahimović"]],
+  ["Manchester United","West Ham",["Rio Ferdinand","Michael Carrick","Carlos Tevez"]],
+  ["Liverpool","Barcelona",["Luis Suárez","Philippe Coutinho","Javier Mascherano","Luis García"]],
+  ["Liverpool","Bayern Münih",["Sadio Mané","Xabi Alonso","Thiago Alcântara","Xherdan Shaqiri","Philippe Coutinho"]],
+  ["Liverpool","Juventus",["Emre Can"]],
+  ["Liverpool","Roma",["Mohamed Salah","Alisson Becker"]],
+  ["Liverpool","Chelsea",["Fernando Torres","Raheem Sterling","Mohamed Salah","Glen Johnson","Daniel Sturridge","Joe Cole"]],
+  ["Liverpool","Manchester City",["Raheem Sterling","Daniel Sturridge","Craig Bellamy"]],
+  ["Liverpool","Atlético Madrid",["Fernando Torres","Luis Suárez"]],
+  ["Liverpool","Milan",["Fernando Torres"]],
+  ["Liverpool","Inter",["Xherdan Shaqiri","Philippe Coutinho"]],
+  ["Liverpool","Southampton",["Sadio Mané","Virgil van Dijk","Adam Lallana","Rickie Lambert","Dejan Lovren"]],
+  ["Liverpool","Celtic",["Virgil van Dijk"]],
+  ["Liverpool","Ajax",["Luis Suárez","Ryan Babel"]],
+  ["Liverpool","PSV",["Mark Wijnaldum"]],
+  ["Liverpool","Paris Saint-Germain",["Mark Wijnaldum"]],
+  ["Liverpool","Leipzig",["Naby Keïta"]],
+  ["Liverpool","Salzburg",["Sadio Mané","Takumi Minamino","Naby Keïta"]],
+  ["Liverpool","Hoffenheim",["Roberto Firmino"]],
+  ["Liverpool","Porto",["Luis Díaz"]],
+  ["Liverpool","Newcastle",["Michael Owen"]],
+  ["Liverpool","Aston Villa",["Philippe Coutinho","Stan Collymore"]],
+  ["Liverpool","Monaco",["Fabinho","Takumi Minamino"]],
+  ["Liverpool","LA Galaxy",["Steven Gerrard"]],
+  ["Liverpool","Al Nassr",["Sadio Mané"]],
+  ["Liverpool","Al Ahli",["Roberto Firmino"]],
+  ["Liverpool","Al Ettifaq",["Jordan Henderson","Mark Wijnaldum"]],
+  ["Liverpool","Napoli",["Pepe Reina"]],
+  ["Liverpool","Tottenham",["Robbie Keane"]],
+  ["Chelsea","Juventus",["Gonzalo Higuaín","Juan Cuadrado","Adrian Mutu"]],
+  ["Chelsea","Barcelona",["Cesc Fàbregas","Willian","Pedro","Marcos Alonso","Emmanuel Petit","Deco"]],
+  ["Chelsea","Bayern Münih",["Arjen Robben","Michael Ballack"]],
+  ["Chelsea","Inter",["Romelu Lukaku","Samuel Eto'o","Hernán Crespo"]],
+  ["Chelsea","Roma",["Mohamed Salah"]],
+  ["Chelsea","Manchester City",["Kevin De Bruyne","Nicolas Anelka","Shaun Wright-Phillips","Wayne Bridge","Raheem Sterling","Frank Lampard"]],
+  ["Chelsea","Milan",["Andriy Shevchenko","Hernán Crespo","Alexandre Pato","Fikayo Tomori","Olivier Giroud","Christian Pulisic","Tiémoué Bakayoko"]],
+  ["Chelsea","Napoli",["Gonzalo Higuaín","Jorginho","Kalidou Koulibaly"]],
+  ["Chelsea","Arsenal",["Cesc Fàbregas","Ashley Cole","William Gallas","Olivier Giroud","Jorginho","Willian","David Luiz","Emmanuel Petit"]],
+  ["Chelsea","Tottenham",["William Gallas","Gus Poyet"]],
+  ["Chelsea","Borussia Dortmund",["Christian Pulisic","André Schürrle","Michy Batshuayi"]],
+  ["Chelsea","Benfica",["David Luiz","Ramires","Nemanja Matić"]],
+  ["Chelsea","Porto",["Ricardo Carvalho","Deco","Paulo Ferreira"]],
+  ["Chelsea","Shakhtar Donetsk",["Willian","Mykhailo Mudryk"]],
+  ["Chelsea","Leicester",["N'Golo Kanté","Danny Drinkwater"]],
+  ["Chelsea","Lille",["Eden Hazard","Joe Cole"]],
+  ["Chelsea","Leverkusen",["Kai Havertz","Michael Ballack","André Schürrle"]],
+  ["Chelsea","Leipzig",["Timo Werner","Christopher Nkunku"]],
+  ["Chelsea","Lyon",["Michael Essien"]],
+  ["Chelsea","West Ham",["Frank Lampard","Joe Cole"]],
+  ["Chelsea","Genk",["Kevin De Bruyne","Thibaut Courtois","Kalidou Koulibaly"]],
+  ["Chelsea","Basel",["Mohamed Salah"]],
+  ["Chelsea","Fiorentina",["Mohamed Salah","Juan Cuadrado","Adrian Mutu"]],
+  ["Chelsea","Southampton",["Ryan Bertrand"]],
+  ["Chelsea","Crystal Palace",["Michy Batshuayi"]],
+  ["Chelsea","Al Hilal",["Kalidou Koulibaly"]],
+  ["Chelsea","Al Ittihad",["N'Golo Kanté"]],
+  ["Chelsea","Dynamo Kiev",["Andriy Shevchenko"]],
+  ["Chelsea","Valencia",["Juan Mata"]],
+  ["Manchester City","Arsenal",["Gaël Clichy","Kolo Touré","Emmanuel Adebayor","Samir Nasri","Bacary Sagna","Oleksandr Zinchenko","Gabriel Jesus","Patrick Vieira"]],
+  ["Manchester City","Real Madrid",["Emmanuel Adebayor","Robinho","Brahim Díaz","Danilo"]],
+  ["Manchester City","Juventus",["Carlos Tevez","João Cancelo","Danilo","Patrick Vieira"]],
+  ["Manchester City","Bayern Münih",["Jérôme Boateng","Leroy Sané","João Cancelo"]],
+  ["Manchester City","Barcelona",["Ferran Torres","Eric García","İlkay Gündoğan","João Cancelo","Yaya Touré","Sergio Agüero"]],
+  ["Manchester City","Inter",["Mario Balotelli","Edin Džeko","João Cancelo"]],
+  ["Manchester City","Tottenham",["Kyle Walker","Emmanuel Adebayor"]],
+  ["Manchester City","Roma",["Edin Džeko"]],
+  ["Manchester City","Benfica",["Bernardo Silva","Ederson","João Cancelo","Rúben Dias","Nicolás Otamendi"]],
+  ["Manchester City","Monaco",["Bernardo Silva","Benjamin Mendy","Yaya Touré"]],
+  ["Manchester City","Valencia",["David Silva","Nicolás Otamendi"]],
+  ["Manchester City","Porto",["Eliaquim Mangala","Nicolás Otamendi"]],
+  ["Manchester City","Atlético Madrid",["Sergio Agüero","Aymeric Laporte"]],
+  ["Manchester City","Athletic Bilbao",["Aymeric Laporte"]],
+  ["Manchester City","Borussia Dortmund",["İlkay Gündoğan","Erling Haaland"]],
+  ["Manchester City","Salzburg",["Erling Haaland"]],
+  ["Manchester City","Leipzig",["Joško Gvardiol"]],
+  ["Manchester City","Marseille",["Samir Nasri","Joey Barton"]],
+  ["Manchester City","Leicester",["Riyad Mahrez"]],
+  ["Manchester City","Newcastle",["Joey Barton","Craig Bellamy"]],
+  ["Manchester City","Aston Villa",["Gareth Barry","Peter Schmeichel"]],
+  ["Manchester City","Everton",["Gareth Barry"]],
+  ["Manchester City","Fiorentina",["Stevan Jovetić"]],
+  ["Manchester City","Shakhtar Donetsk",["Fernandinho"]],
+  ["Manchester City","Wolfsburg",["Kevin De Bruyne","Edin Džeko"]],
+  ["Manchester City","Olympiacos",["Yaya Touré"]],
+  ["Manchester City","Al Ahli",["Riyad Mahrez"]],
+  ["Manchester City","Al Hilal",["João Cancelo"]],
+  ["Arsenal","Real Madrid",["Mesut Özil","Julio Baptista","José Antonio Reyes","Nicolas Anelka"]],
+  ["Arsenal","Barcelona",["Cesc Fàbregas","Thierry Henry","Alex Song","Marc Overmars","Emmanuel Petit","Alexander Hleb","Thomas Vermaelen"]],
+  ["Arsenal","Juventus",["Patrick Vieira","Thierry Henry"]],
+  ["Arsenal","Inter",["Patrick Vieira","Lukas Podolski"]],
+  ["Arsenal","Milan",["Olivier Giroud","Mathieu Flamini"]],
+  ["Arsenal","Bayern Münih",["Serge Gnabry","Lukas Podolski"]],
+  ["Arsenal","Paris Saint-Germain",["Nicolas Anelka"]],
+  ["Arsenal","Atlético Madrid",["Thomas Partey","Lucas Torreira"]],
+  ["Arsenal","Borussia Dortmund",["Pierre-Emerick Aubameyang","Henrikh Mkhitaryan"]],
+  ["Arsenal","Monaco",["Thierry Henry","Emmanuel Adebayor"]],
+  ["Arsenal","Lille",["Gabriel Magalhães","Gervinho"]],
+  ["Arsenal","Lyon",["Alexandre Lacazette"]],
+  ["Arsenal","Marseille",["Mathieu Flamini","Samir Nasri"]],
+  ["Arsenal","Basel",["Granit Xhaka"]],
+  ["Arsenal","Villarreal",["Santi Cazorla"]],
+  ["Arsenal","Málaga",["Santi Cazorla"]],
+  ["Arsenal","Southampton",["Theo Walcott","Alex Oxlade-Chamberlain"]],
+  ["Arsenal","Everton",["Mikel Arteta","Theo Walcott"]],
+  ["Arsenal","West Ham",["Declan Rice"]],
+  ["Arsenal","Aston Villa",["Emiliano Martínez"]],
+  ["Arsenal","Real Sociedad",["Martin Ødegaard","Mikel Merino"]],
+  ["Arsenal","Napoli",["Jorginho"]],
+  ["Arsenal","Palmeiras",["Gabriel Jesus"]],
+  ["Arsenal","Sporting",["Viktor Gyökeres"]],
+  ["Arsenal","Leverkusen",["Kai Havertz","Granit Xhaka"]],
+  ["Arsenal","Rangers",["Mikel Arteta"]],
+  ["Arsenal","Celtic",["Kieran Tierney"]],
+  ["Barcelona","Atlético Madrid",["David Villa","Luis Suárez","Antoine Griezmann","Arda Turan","Luis García","Thiago Motta"]],
+  ["Barcelona","Valencia",["David Villa","Andre Gomes","Paco Alcácer","Ferran Torres"]],
+  ["Barcelona","Sevilla",["Dani Alves","Ivan Rakitić"]],
+  ["Barcelona","Real Sociedad",["Antoine Griezmann"]],
+  ["Barcelona","Borussia Dortmund",["Pierre-Emerick Aubameyang","Ousmane Dembélé","İlkay Gündoğan","Marc Bartra"]],
+  ["Barcelona","Ajax",["Frank de Boer","Patrick Kluivert","Marc Overmars","Luis Suárez"]],
+  ["Barcelona","PSV",["Ronaldo Nazário","Philip Cocu","Ibrahim Afellay","Mark van Bommel"]],
+  ["Barcelona","Inter",["Samuel Eto'o","Zlatan Ibrahimović","Ronaldo Nazário","Thiago Motta","Maxwell","Arturo Vidal"]],
+  ["Barcelona","Milan",["Zlatan Ibrahimović","Ronaldinho","Patrick Kluivert","Kevin-Prince Boateng"]],
+  ["Barcelona","Tottenham",["Paulinho","Giovani dos Santos"]],
+  ["Barcelona","Everton",["Yerry Mina","Gerard Deulofeu","André Gomes"]],
+  ["Barcelona","Palmeiras",["Yerry Mina"]],
+  ["Barcelona","Villarreal",["Juan Román Riquelme"]],
+  ["Barcelona","Boca Juniors",["Juan Román Riquelme"]],
+  ["Barcelona","Borussia Mönchengladbach",["Marc-André ter Stegen"]],
+  ["Barcelona","Leipzig",["Dani Olmo"]],
+  ["Barcelona","Celtic",["Henrik Larsson"]],
+  ["Barcelona","Olympiacos",["Ibrahim Afellay","Yaya Touré"]],
+  ["Barcelona","Lyon",["Memphis Depay"]],
+  ["Barcelona","Monaco",["Bernardo Silva","Thierry Henry"]],
+  ["Barcelona","Atalanta",["Franck Kessié"]],
+  ["Barcelona","Al Ahli",["Franck Kessié"]],
+  ["Real Madrid","Borussia Dortmund",["Nuri Şahin"]],
+  ["Real Madrid","Paris Saint-Germain",["Ángel Di María","Sergio Ramos","Keylor Navas","Achraf Hakimi","Kylian Mbappé"]],
+  ["Real Madrid","Lyon",["Karim Benzema","Michael Essien"]],
+  ["Real Madrid","Sevilla",["Sergio Ramos","Isco","Jesús Navas"]],
+  ["Real Madrid","Real Sociedad",["Xabi Alonso","Martin Ødegaard","Asier Illarramendi"]],
+  ["Real Madrid","Milan",["Kaká","Ronaldo Nazário","Clarence Seedorf","Brahim Díaz","Antonio Cassano"]],
+  ["Real Madrid","Inter",["Roberto Carlos","Ronaldo Nazário","Clarence Seedorf","Wesley Sneijder","Luís Figo","Antonio Cassano"]],
+  ["Real Madrid","Ajax",["Wesley Sneijder","Rafael van der Vaart","Klaas-Jan Huntelaar"]],
+  ["Real Madrid","Monaco",["James Rodríguez","Fábio Coentrão"]],
+  ["Real Madrid","Benfica",["Ángel Di María","Fábio Coentrão"]],
+  ["Real Madrid","Porto",["Pepe","Ricardo Carvalho","James Rodríguez","Danilo"]],
+  ["Real Madrid","Sporting",["Cristiano Ronaldo","Luís Figo"]],
+  ["Real Madrid","Schalke",["Raúl","Mesut Özil","Klaas-Jan Huntelaar"]],
+  ["Real Madrid","Werder Bremen",["Mesut Özil"]],
+  ["Real Madrid","Santos",["Robinho"]],
+  ["Real Madrid","Flamengo",["Vinícius Júnior"]],
+  ["Real Madrid","Palmeiras",["Endrick"]],
+  ["Real Madrid","São Paulo",["Kaká","Casemiro"]],
+  ["Real Madrid","Al Ittihad",["Karim Benzema"]],
+  ["Real Madrid","Genk",["Thibaut Courtois"]],
+  ["Real Madrid","Málaga",["Isco"]],
+  ["Real Madrid","Inter Miami",["Gonzalo Higuaín"]],
+  ["Real Madrid","Betis",["Isco"]],
+  ["Bayern Münih","Borussia Dortmund",["Robert Lewandowski","Mario Götze","Mats Hummels"]],
+  ["Bayern Münih","Leipzig",["Dayot Upamecano","Konrad Laimer"]],
+  ["Bayern Münih","Hoffenheim",["Serge Gnabry","Sebastian Rudy"]],
+  ["Bayern Münih","Schalke",["Leroy Sané","Sebastian Rudy"]],
+  ["Bayern Münih","Leverkusen",["Michael Ballack","Arturo Vidal"]],
+  ["Bayern Münih","Basel",["Xherdan Shaqiri"]],
+  ["Bayern Münih","Porto",["James Rodríguez","Luis Díaz"]],
+  ["Bayern Münih","Deportivo",["Roy Makaay"]],
+  ["Bayern Münih","Borussia Mönchengladbach",["Dante"]],
+  ["Bayern Münih","Athletic Bilbao",["Javi Martínez"]],
+  ["Bayern Münih","Salzburg",["Sadio Mané","Dayot Upamecano","Konrad Laimer"]],
+  ["Bayern Münih","Sporting",["João Palhinha"]],
+  ["Bayern Münih","Wolfsburg",["Mario Gómez"]],
+  ["Bayern Münih","Fiorentina",["Mario Gómez","Franck Ribéry"]],
+  ["Bayern Münih","Lyon",["Corentin Tolisso"]],
+  ["Bayern Münih","Paris Saint-Germain",["Kingsley Coman"]],
+  ["Bayern Münih","Shakhtar Donetsk",["Douglas Costa"]],
+  ["Bayern Münih","Juventus",["Kingsley Coman","Arturo Vidal","Douglas Costa"]],
+  ["Bayern Münih","Werder Bremen",["Serge Gnabry"]],
+  ["Juventus","Milan",["Andrea Pirlo","Zlatan Ibrahimović","Leonardo Bonucci","Gonzalo Higuaín","Mario Mandžukić"]],
+  ["Juventus","Inter",["Zlatan Ibrahimović","Patrick Vieira","Christian Vieri","Fabio Cannavaro","Lilian Thuram","Arturo Vidal","Hernanes"]],
+  ["Juventus","Roma",["Miralem Pjanić"]],
+  ["Juventus","Napoli",["Gonzalo Higuaín","Fabio Quagliarella"]],
+  ["Juventus","Lazio",["Christian Vieri","Pavel Nedvěd","Hernanes"]],
+  ["Juventus","Parma",["Gianluigi Buffon","Lilian Thuram","Fabio Cannavaro"]],
+  ["Juventus","Paris Saint-Germain",["Gianluigi Buffon","Ángel Di María","Kingsley Coman","Blaise Matuidi"]],
+  ["Juventus","Atlético Madrid",["Álvaro Morata","Christian Vieri"]],
+  ["Juventus","Athletic Bilbao",["Fernando Llorente"]],
+  ["Juventus","Tottenham",["Fernando Llorente"]],
+  ["Juventus","Fiorentina",["Federico Bernardeschi","Federico Chiesa","Dušan Vlahović","Adrian Mutu"]],
+  ["Juventus","Porto",["Alex Sandro","Danilo"]],
+  ["Juventus","Monaco",["Thierry Henry","David Trezeguet"]],
+  ["Juventus","Toronto FC",["Sebastian Giovinco"]],
+  ["Milan","Napoli",["Gonzalo Higuaín","Pepe Reina"]],
+  ["Milan","Roma",["Stephan El Shaarawy","Antonio Cassano"]],
+  ["Milan","Sevilla",["Carlos Bacca"]],
+  ["Milan","Borussia Dortmund",["Pierre-Emerick Aubameyang"]],
+  ["Milan","Paris Saint-Germain",["Zlatan Ibrahimović","Thiago Silva","Gianluigi Donnarumma","Ronaldinho"]],
+  ["Milan","Atalanta",["Franck Kessié","Charles De Ketelaere"]],
+  ["Milan","Leipzig",["Christopher Nkunku"]],
+  ["Milan","Villarreal",["Pepe Reina"]],
+  ["Milan","Orlando City",["Kaká"]],
+  ["Inter","Roma",["Cristian Chivu","Radja Nainggolan","Antonio Cassano"]],
+  ["Inter","Lazio",["Hernanes","Christian Vieri","Diego Simeone","Juan Sebastián Verón","Goran Pandev"]],
+  ["Inter","Napoli",["Goran Pandev"]],
+  ["Inter","Bayern Münih",["Lothar Matthäus","Ivan Perišić"]],
+  ["Inter","Tottenham",["Christian Eriksen","Ivan Perišić"]],
+  ["Inter","Paris Saint-Germain",["Achraf Hakimi","Thiago Motta"]],
+  ["Inter","Borussia Dortmund",["Achraf Hakimi","Ivan Perišić"]],
+  ["Inter","Nice",["Mario Balotelli"]],
+  ["Inter","Al Nassr",["Marcelo Brozović"]],
+  ["Inter","Leverkusen",["Hakan Çalhanoğlu","Arturo Vidal"]],
+  ["Inter","Fiorentina",["Stevan Jovetić","Adrian Mutu"]],
+  ["Roma","Tottenham",["Erik Lamela"]],
+  ["Roma","Sevilla",["Erik Lamela"]],
+  ["Roma","Paris Saint-Germain",["Marquinhos"]],
+  ["Roma","Lille",["Zeki Çelik","Cengiz Ünder","Gervinho"]],
+  ["Roma","Leicester",["Cengiz Ünder"]],
+  ["Roma","Wolfsburg",["Edin Džeko"]],
+  ["Napoli","Villarreal",["Pepe Reina"]],
+  ["Napoli","Bayern Münih",["Pepe Reina"]],
+  ["Napoli","Lille",["Victor Osimhen"]],
+  ["Napoli","Atalanta",["Rasmus Højlund"]],
+  ["Napoli","Genk",["Kalidou Koulibaly"]],
+  ["Napoli","Al Hilal",["Kalidou Koulibaly"]],
+  ["Atalanta","Al Ahli",["Merih Demiral","Franck Kessié"]],
+  ["Atalanta","Juventus",["Merih Demiral"]],
+  ["Paris Saint-Germain","Leipzig",["Christopher Nkunku"]],
+  ["Paris Saint-Germain","Monaco",["Kylian Mbappé"]],
+  ["Paris Saint-Germain","Santos",["Neymar"]],
+  ["Paris Saint-Germain","Al Hilal",["Neymar"]],
+  ["Paris Saint-Germain","Newcastle",["Yohan Cabaye"]],
+  ["Lille","Real Madrid",["Eden Hazard"]],
+  ["Lille","Newcastle",["Yohan Cabaye"]],
+  ["Lyon","Juventus",["Miralem Pjanić"]],
+  ["Monaco","Manchester United",["Anthony Martial","Radamel Falcao"]],
+  ["Monaco","Chelsea",["Tiémoué Bakayoko","Radamel Falcao"]],
+  ["Monaco","Atlético Madrid",["Thomas Lemar","Radamel Falcao"]],
+  ["Marsilya","Manchester City",["Samir Nasri"]],
+  ["Marsilya","Chelsea",["Michy Batshuayi","Didier Drogba"]],
+  ["Marsilya","West Ham",["Dimitri Payet"]],
+  ["Sevilla","Manchester City",["Jesús Navas"]],
+  ["Valencia","Manchester United",["Nani","Juan Mata"]],
+  ["Valencia","Newcastle",["Patrick Kluivert"]],
+  ["Valencia","Fiorentina",["Joaquín"]],
+  ["Valencia","Málaga",["Joaquín"]],
+  ["Valencia","Borussia Dortmund",["Paco Alcácer"]],
+  ["Valencia","Everton",["André Gomes"]],
+  ["Real Sociedad","Manchester City",["David Silva"]],
+  ["Real Sociedad","Manchester United",["Adnan Januzaj"]],
+  ["Athletic Bilbao","Manchester United",["Ander Herrera"]],
+  ["Athletic Bilbao","Napoli",["Fernando Llorente"]],
+  ["Athletic Bilbao","Al Nassr",["Aymeric Laporte"]],
+  ["Betis","Manchester United",["Antony"]],
+  ["Betis","Fiorentina",["Joaquín"]],
+  ["Borussia Dortmund","Atlético Madrid",["Axel Witsel"]],
+  ["Borussia Dortmund","Zenit",["Axel Witsel"]],
+  ["Borussia Dortmund","Benfica",["Axel Witsel"]],
+  ["Borussia Dortmund","Salzburg",["Erling Haaland"]],
+  ["Borussia Dortmund","Shakhtar Donetsk",["Henrikh Mkhitaryan"]],
+  ["Borussia Dortmund","Liverpool",["Nuri Şahin"]],
+  ["Borussia Dortmund","LA Galaxy",["Marco Reus"]],
+  ["Borussia Dortmund","Borussia Mönchengladbach",["Marco Reus"]],
+  ["Leverkusen","Tottenham",["Heung-min Son"]],
+  ["Leverkusen","Milan",["Hakan Çalhanoğlu"]],
+  ["Leverkusen","Barcelona",["Arturo Vidal"]],
+  ["Schalke","Barcelona",["Ivan Rakitić"]],
+  ["Schalke","Liverpool",["Ozan Kabak"]],
+  ["Schalke","Galatasaray",["Ozan Kabak","Leroy Sané","Kaan Ayhan","Hamit Altıntop"]],
+  ["Schalke","Milan",["Klaas-Jan Huntelaar"]],
+  ["Schalke","Fenerbahçe",["Mesut Özil"]],
+  ["Hoffenheim","Galatasaray",["Ozan Kabak"]],
+  ["Wolfsburg","Chelsea",["Kevin De Bruyne","André Schürrle"]],
+  ["Leipzig","Manchester United",["Benjamin Šeško"]],
+  ["Leipzig","Salzburg",["Dayot Upamecano","Naby Keïta","Konrad Laimer","Benjamin Šeško"]],
+  ["Leipzig","Tottenham",["Timo Werner"]],
+  ["Ajax","Juventus",["Edgar Davids","Zlatan Ibrahimović","Matthijs de Ligt"]],
+  ["Ajax","Milan",["Clarence Seedorf","Patrick Kluivert","Zlatan Ibrahimović","Edgar Davids"]],
+  ["Ajax","Inter",["Zlatan Ibrahimović","Wesley Sneijder"]],
+  ["Ajax","Chelsea",["Hakim Ziyech"]],
+  ["Ajax","Tottenham",["Christian Eriksen","Jan Vertonghen","Toby Alderweireld"]],
+  ["Ajax","Atlético Madrid",["Toby Alderweireld"]],
+  ["Ajax","Newcastle",["Patrick Kluivert"]],
+  ["Ajax","Paris Saint-Germain",["Zlatan Ibrahimović"]],
+  ["Ajax","Borussia Dortmund",["Sébastien Haller"]],
+  ["PSV","Chelsea",["Arjen Robben","Jeffrey Bruma"]],
+  ["PSV","Bayern Münih",["Arjen Robben","Mark van Bommel"]],
+  ["PSV","Newcastle",["Mark Wijnaldum"]],
+  ["Porto","Atlético Madrid",["Radamel Falcao"]],
+  ["Porto","Monaco",["James Rodríguez","Radamel Falcao"]],
+  ["Porto","Zenit",["Hulk"]],
+  ["Porto","Fenerbahçe",["Bruno Alves"]],
+  ["Porto","Rangers",["Bruno Alves"]],
+  ["Porto","Wolverhampton",["Rúben Neves"]],
+  ["Benfica","Beşiktaş",["Orkun Kökçü","Anderson Talisca"]],
+  ["Benfica","Zenit",["Axel Witsel"]],
+  ["Benfica","Paris Saint-Germain",["David Luiz","Ángel Di María"]],
+  ["Benfica","Juventus",["Ángel Di María"]],
+  ["Sporting","Barcelona",["Luís Figo","Ricardo Quaresma"]],
+  ["Sporting","Tottenham",["João Palhinha"]],
+  ["Rangers","Fenerbahçe",["Bruno Alves"]],
+  ["Anderlecht","Manchester City",["Vincent Kompany"]],
+  ["Anderlecht","Chelsea",["Romelu Lukaku"]],
+  ["Anderlecht","Manchester United",["Romelu Lukaku"]],
+  ["Anderlecht","Inter",["Romelu Lukaku"]],
+  ["Anderlecht","Roma",["Romelu Lukaku"]],
+  ["Anderlecht","Napoli",["Romelu Lukaku","Dries Mertens"]],
+  ["Anderlecht","Leicester",["Youri Tielemans"]],
+  ["Club Brugge","Milan",["Charles De Ketelaere"]],
+  ["Standard Liège","Benfica",["Axel Witsel"]],
+  ["Zenit","Atlético Madrid",["Axel Witsel"]],
+  ["Boca Juniors","Manchester United",["Carlos Tevez"]],
+  ["Boca Juniors","Manchester City",["Carlos Tevez"]],
+  ["Boca Juniors","West Ham",["Carlos Tevez"]],
+  ["Boca Juniors","Juventus",["Carlos Tevez"]],
+  ["River Plate","Real Madrid",["Gonzalo Higuaín"]],
+  ["River Plate","Napoli",["Gonzalo Higuaín"]],
+  ["River Plate","Liverpool",["Javier Mascherano"]],
+  ["River Plate","Barcelona",["Javier Mascherano"]],
+  ["River Plate","Tottenham",["Erik Lamela"]],
+  ["Gremio","Paris Saint-Germain",["Ronaldinho"]],
+  ["Gremio","Barcelona",["Ronaldinho"]],
+  ["Gremio","Milan",["Ronaldinho"]],
+  ["Corinthians","Real Madrid",["Ronaldo Nazário"]],
+  ["Corinthians","Chelsea",["Willian"]],
+  ["Santos","Barcelona",["Neymar"]],
+  ["Santos","Manchester City",["Robinho"]],
+  ["Palmeiras","Manchester City",["Gabriel Jesus"]],
+  ["São Paulo","Manchester United",["Antony","Casemiro"]],
+  ["São Paulo","Ajax",["Antony"]],
+  ["Flamengo","Chelsea",["David Luiz"]],
+  ["Inter Miami","Paris Saint-Germain",["Lionel Messi"]],
+  ["LA Galaxy","Paris Saint-Germain",["Zlatan Ibrahimović"]],
+  ["LA Galaxy","Chelsea",["Ashley Cole"]],
+  ["LA Galaxy","Tottenham",["Giovani dos Santos"]],
+  ["LAFC","Tottenham",["Gareth Bale","Hugo Lloris"]],
+  ["LAFC","Real Madrid",["Gareth Bale"]],
+  ["LAFC","Southampton",["Gareth Bale"]],
+  ["LAFC","Arsenal",["Olivier Giroud"]],
+  ["LAFC","Milan",["Olivier Giroud"]],
+  ["LAFC","Chelsea",["Olivier Giroud"]],
+  ["New York Red Bulls","Arsenal",["Thierry Henry"]],
+  ["Chicago Fire","Manchester United",["Bastian Schweinsteiger"]],
+  ["Toronto FC","Tottenham",["Jermain Defoe"]],
+  ["Toronto FC","West Ham",["Jermain Defoe"]],
+  ["DC United","Manchester United",["Wayne Rooney"]],
+  ["DC United","Everton",["Wayne Rooney"]],
+  ["Al Nassr","Manchester United",["Cristiano Ronaldo","Alex Telles"]],
+  ["Al Nassr","Juventus",["Cristiano Ronaldo"]],
+  ["Al Nassr","Bayern Münih",["Sadio Mané"]],
+  ["Al Nassr","Porto",["Alex Telles","Vincent Aboubakar"]],
+  ["Al Nassr","Sevilla",["Alex Telles"]],
+  ["Al Hilal","Wolverhampton",["Rúben Neves"]],
+  ["Al Hilal","Lazio",["Sergej Milinković-Savić"]],
+  ["Al Hilal","Bayern Münih",["João Cancelo"]],
+  ["Al Ittihad","Liverpool",["Fabinho"]],
+  ["Al Ittihad","Lyon",["Karim Benzema"]],
+  ["Al Ahli","Chelsea",["Édouard Mendy"]],
+  ["Al Ettifaq","Ajax",["Jordan Henderson"]],
+  ["Al Ettifaq","Sunderland",["Jordan Henderson"]],
+  ["Newcastle","Real Madrid",["Michael Owen"]],
+  ["Newcastle","Chelsea",["Demba Ba"]],
+  ["Newcastle","Barcelona",["Patrick Kluivert"]],
+  ["West Ham","Tottenham",["Jermain Defoe","Michael Carrick"]],
+  ["West Ham","Liverpool",["Javier Mascherano"]],
+  ["West Ham","Barcelona",["Javier Mascherano"]],
+  ["West Ham","Manchester City",["Carlos Tevez","Frank Lampard"]],
+  ["Aston Villa","Barcelona",["Philippe Coutinho"]],
+  ["Aston Villa","Bayern Münih",["Philippe Coutinho"]],
+  ["Aston Villa","Inter",["Philippe Coutinho"]],
+  ["Everton","Chelsea",["Romelu Lukaku"]],
+  ["Everton","Real Madrid",["James Rodríguez"]],
+  ["Southampton","Tottenham",["Gareth Bale","Toby Alderweireld"]],
+  ["Southampton","Real Madrid",["Gareth Bale"]],
+  ["Crystal Palace","Manchester United",["Wilfried Zaha"]],
+  ["Crystal Palace","Newcastle",["Yohan Cabaye"]],
+  ["Tottenham","Atlético Madrid",["Toby Alderweireld"]],
+  ["Shakhtar Donetsk","Manchester United",["Henrikh Mkhitaryan","Fred"]],
+  ["Shakhtar Donetsk","Arsenal",["Henrikh Mkhitaryan"]],
+  ["Shakhtar Donetsk","Roma",["Henrikh Mkhitaryan"]],
+  ["Shakhtar Donetsk","Milan",["Luiz Adriano"]],
+  ["Shakhtar Donetsk","Juventus",["Douglas Costa"]],
+  ["Dynamo Kiev","Milan",["Andriy Shevchenko"]],
+  ["Genk","Atlético Madrid",["Thibaut Courtois"]],
+  ["Basel","Liverpool",["Xherdan Shaqiri"]],
+  ["Basel","Inter",["Xherdan Shaqiri"]],
+  ["Basel","Manchester City",["Manuel Akanji"]],
+  ["Basel","Borussia Dortmund",["Manuel Akanji"]],
+  ["Basel","Barcelona",["Ivan Rakitić"]],
+  ["Basel","Sevilla",["Ivan Rakitić"]],
+  ["Basel","Roma",["Mohamed Salah"]],
+  ["Basel","Fiorentina",["Mohamed Salah"]],
 ];
 const TEAMS = [...new Set(PAIRS.flatMap(p=>[p[0],p[1]]))];
 
@@ -407,7 +1032,20 @@ const Game1 = {
     const stage = $('#stage'), wl = $('#wl'), wr = $('#wr');
     const tl = $('.t', wl), tr = $('.t', wr);
     const go = $('#go'), hint = $('#hint'), ans = $('#ans'), box = $('#ansbox');
-    let deck = shuffle(PAIRS), idx = 0, cur = null, revealed = false;
+    let cur = null, revealed = false, recent = [];
+    let seen = new Set();
+    try{ seen = new Set(JSON.parse(localStorage.getItem('zil.g1seen')) || []); }catch(e){}
+    const pk = p => p[0] + '|' + p[1];
+    function draw(){
+      let pool = PAIRS.filter(p => !seen.has(pk(p)));
+      if(!pool.length){ seen = new Set(); pool = PAIRS.slice(); }
+      let fresh = pool.filter(p => !recent.includes(p[0]) && !recent.includes(p[1]));
+      const p = pick(fresh.length ? fresh : pool);
+      seen.add(pk(p));
+      recent.push(p[0], p[1]); recent = recent.slice(-12);
+      try{ localStorage.setItem('zil.g1seen', JSON.stringify([...seen])); }catch(e){}
+      return p;
+    }
     let timers = [];
 
     function spin(span, other){
@@ -430,8 +1068,7 @@ const Game1 = {
     function stopSpin(){ timers.forEach(f=>f()); timers = []; }
 
     function reveal(){
-      if(idx>=deck.length){ deck = shuffle(PAIRS); idx = 0; }
-      cur = deck[idx++];
+      cur = draw();
       const flip = Math.random()<.5;
       stopSpin();
       tl.textContent = flip ? cur[1] : cur[0];
@@ -554,8 +1191,8 @@ const Game2 = {
       zor:['zor','tüm futbolcular havuzda', 3],
     };
     let cfg = { names:['Oyuncu 1','Oyuncu 2'], diff:'kolay', rounds:10, bot:false };
-    try{ const s = JSON.parse(localStorage.getItem('zil.g2')); if(s && s.names) cfg = Object.assign(cfg, s); }catch(e){}
-    const save = () => { try{ localStorage.setItem('zil.g2', JSON.stringify(cfg)); }catch(e){} };
+    if(Game2.mem) cfg = Object.assign(cfg, Game2.mem);
+    const save = () => { Game2.mem = cfg; };
     const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     let timer = null, alive = true;
     let botT = null;
@@ -574,7 +1211,7 @@ const Game2 = {
                 herkes <b>${START} ₺</b> ile başlar.<br>
                 ortada blurlu bir futbolcu döner, durunca açık artırma başlar.<br>
                 sırası gelen <b>1 ₺'den açmak zorunda</b>, diğeri artırır ya da pas der.<br>
-                açan kişi her kartta değişir. parası biten oyuncu artık teklif veremez, kartlar kalan oyuncuya 1 ₺'ye gider.<br>
+                açan kişi her kartta değişir. herkes en fazla <b>kartların yarısı</b> kadar futbolcu alabilir: biri dolunca kalan kartlar diğerini tamamlayacak şekilde dağıtılır. parası biten oyuncuya da eksik kalan kartlar verilir.<br>
                 her futbolcunun <b>gizli bir güç puanı</b> var, oyun sonunda açıklanır.<br>en güçlü kadroyu kuran kazanır. efsaneler yüksek, az bilinenler düşük puanlıdır.
               </p>
             </div>
@@ -617,10 +1254,10 @@ const Game2 = {
       halt();
       const lvl = DIFFS[cfg.diff][2];
       const pool = FOOTBALLERS.filter(f => f[2] <= lvl);
-      const N = Math.min(cfg.rounds, pool.length);
+      const N = Math.min(cfg.rounds, pool.length), cap = Math.ceil(N/2);
       const S = {
         pl: [0,1].map(i => ({ n:nm(i), money:START, cards:[] })),
-        deck: shuffle(pool).slice(0, N), N, i:0, starter:0,
+        deck: shuffle(pool).slice(0, N), N, cap, i:0, starter:0,
         phase:'spin', cur:null, bid:0, leader:-1, turn:0, winner:-1,
       };
       root.innerHTML = `
@@ -670,24 +1307,31 @@ const Game2 = {
         setCard(S.cur);
         card.classList.remove('blur'); void card.offsetWidth; card.classList.add('pop');
         $('#cfoot', root).textContent = 'açık artırma';
-        const a = S.pl[0].money>=1, b = S.pl[1].money>=1;
-        const left = S.N - S.i, weight = Math.max(.3, (S.cur[3] - 65) / 20);
-        S.botMax = Math.max(1, Math.min(S.pl[1].money, Math.round(S.pl[1].money / Math.max(left,1) * weight * 1.4 + (Math.random()*2-1))));
-        if(a && b){ S.phase='bid'; S.bid=0; S.leader=-1; S.turn=S.starter; }
-        else { S.phase='solo'; S.winner = a ? 0 : 1; }
+        const need = S.pl.map(p => S.cap - p.cards.length);
+        const m0 = S.pl[0].money>=1, m1 = S.pl[1].money>=1;
+        const weight = Math.max(.3, (S.cur[3] - 65) / 20);
+        S.botMax = Math.max(1, Math.min(S.pl[1].money, Math.round(S.pl[1].money / Math.max(need[1],1) * weight * 1.4 + (Math.random()*2-1))));
+        S.solo = null;
+        if(need[0]>0 && need[1]>0){
+          if(m0 && m1){ S.phase='bid'; S.bid=0; S.leader=-1; S.turn=S.starter; }
+          else if(m0 || m1){ S.phase='solo'; S.winner = m0 ? 0 : 1; S.solo = { why:'broke', price:1 }; }
+          else { S.phase='solo'; S.winner = need[0]===need[1] ? S.starter : (need[0]>need[1] ? 0 : 1); S.solo = { why:'broke2', price:0 }; }
+        } else if(need[0]>0 || need[1]>0){
+          S.phase='solo'; S.winner = need[0]>0 ? 0 : 1; S.solo = { why:'full', price:0 };
+        } else return finish(S);
         render();
       }
       function sell(w){
         S.winner = w; S.phase = 'sold';
         S.pl[w].money -= S.bid;
-        S.pl[w].cards.push({ n:S.cur[0], nat:S.cur[1], pw:S.cur[3], price:S.bid });
+        S.pl[w].cards.push({ n:S.cur[0], nat:S.cur[1], pw:S.cur[3], price:S.bid, forced:!!S.solo });
         $('#cfoot', root).textContent = 'satıldı · ' + S.bid + ' ₺';
         render();
       }
       function nextRound(){
         S.i++; S.starter = 1 - S.starter;
-        S.bid = 0; S.leader = -1; S.winner = -1;
-        if(S.i >= S.N || (S.pl[0].money<1 && S.pl[1].money<1)) return finish(S);
+        S.bid = 0; S.leader = -1; S.winner = -1; S.solo = null;
+        if(S.i >= S.N || S.pl.every(p => p.cards.length >= S.cap)) return finish(S);
         S.phase = 'spin';
         spin(); render();
       }
@@ -701,6 +1345,7 @@ const Game2 = {
             '<div class="tags">' + (S.starter===k ? '<i>açar</i>' : '') + (S.phase==='bid' && S.leader===k ? '<i class="hi">önde</i>' : '') + '</div>' +
             '<div class="nm">' + esc(p.n) + '</div>' +
             '<div class="mo">' + p.money + '<small>₺</small></div>' +
+            '<div class="kc">' + p.cards.length + ' / ' + S.cap + ' kart</div>' +
             '<div class="cs">' + (p.cards.length ? p.cards.map(c=>'<span>'+esc(c.n)+'</span>').join('') : '<em>henüz kart yok</em>') + '</div>';
         });
         btns.innerHTML = '';
@@ -715,10 +1360,13 @@ const Game2 = {
           add('durdur', 'big', reveal);
         } else if(S.phase==='solo'){
           const w = S.pl[S.winner], l = S.pl[1-S.winner];
-          const take = () => { S.bid = 1; sell(S.winner); };
-          info.innerHTML = '<b>'+esc(l.n)+'</b> parasız kaldı.<br>kart <b>'+esc(w.n)+'</b>\'e 1 ₺\'ye gidiyor';
+          const pr = S.solo.price;
+          const take = () => { S.bid = pr; sell(S.winner); };
+          info.innerHTML = S.solo.why==='broke' ? '<b>'+esc(l.n)+'</b> parasız kaldı.<br>kart <b>'+esc(w.n)+'</b>\'e 1 ₺\'ye gidiyor'
+            : S.solo.why==='full' ? '<b>'+esc(l.n)+'</b> kadroyu doldurdu ('+S.cap+' kart).<br>kart <b>'+esc(w.n)+'</b>\'e bedava gidiyor'
+            : 'ikisinin de parası bitti.<br>kart <b>'+esc(w.n)+'</b>\'e bedava gidiyor';
           if(cfg.bot && S.winner===1) botDo(take);
-          else add('kartı al · 1 ₺', 'big', take);
+          else add(pr ? 'kartı al · 1 ₺' : 'kartı al', 'big', take);
         } else if(S.phase==='bid'){
           const t = S.pl[S.turn];
           const isBot = cfg.bot && S.turn===1;
@@ -748,7 +1396,7 @@ const Game2 = {
         } else if(S.phase==='sold'){
           const w = S.pl[S.winner];
           info.innerHTML = '<b>' + esc(w.n) + '</b> aldı · <b>' + S.bid + ' ₺</b>';
-          add(S.i+1 >= S.N ? 'sonuçlar' : 'sonraki kart', 'big', nextRound);
+          add(S.i+1 >= S.N || S.pl.every(p => p.cards.length >= S.cap) ? 'sonuçlar' : 'sonraki kart', 'big', nextRound);
         }
       }
       spin(); render();
@@ -776,9 +1424,9 @@ const Game2 = {
         lines.push('<b>' + esc(S.pl[w].n) + '</b> farkı şöyle yarattı: ' + (parts.join(', ') || 'daha ucuza daha iyi kadro kurdu') + '.');
       }
       if(all.length){
-        const deal = all.slice().sort((x,y)=>(y.pw/y.price)-(x.pw/x.price) || y.pw-x.pw)[0];
+        const paid = all.filter(c=>c.price>0), deal = (paid.length ? paid : all).slice().sort((x,y)=>(y.pw/y.price)-(x.pw/x.price) || y.pw-x.pw)[0];
         lines.push('en iyi alım: <b>' + esc(deal.n) + '</b>, ' + deal.pw + ' güç, sadece ' + deal.price + ' ₺ (' + esc(S.pl[deal.k].n) + ')');
-        const exp = all.slice().sort((x,y)=>y.price-x.price || x.pw-y.pw)[0];
+        const exp = (paid.length ? paid : all).slice().sort((x,y)=>y.price-x.price || x.pw-y.pw)[0];
         lines.push('en pahalı kart: <b>' + esc(exp.n) + '</b>, ' + exp.price + ' ₺ (' + esc(S.pl[exp.k].n) + ')' + (exp.pw <= 82 ? ', biraz pahalıya patladı' : ''));
       }
       if(left > 0) lines.push(left + ' kart satılmadan kaldı');
@@ -815,10 +1463,426 @@ const Game2 = {
   }
 };
 
+const FB = (() => {
+    const EXTRA = [
+      ["Fernando Torres","İspanya",2],["David Villa","İspanya",2],["Xabi Alonso","İspanya",2],["Carles Puyol","İspanya",2],["Iker Casillas","İspanya",2],["Philipp Lahm","Almanya",2],["Marco Verratti","İtalya",2],["Thiago Silva","Brezilya",2],["Giorgio Chiellini","İtalya",2],["Andrea Pirlo","İtalya",2],["Frenkie de Jong","Hollanda",2],["Memphis Depay","Hollanda",2],["Yaya Touré","Fildişi Sahili",2],["Kaká","Brezilya",2],["Raúl","İspanya",2],["Frank Lampard","İngiltere",2],["Steven Gerrard","İngiltere",2],
+      ["Mehmet Topal","Türkiye",3],["Selçuk İnan","Türkiye",3],["Tuncay Şanlı","Türkiye",3],["Hamit Altıntop","Türkiye",3],["Gökdeniz Karadeniz","Türkiye",3],["Gökhan Inler","İsviçre",3],["Ryan Babel","Hollanda",3],["Mário Jardel","Brezilya",3],["Harry Kewell","Avustralya",3],["Joe Cole","İngiltere",3],["Michael Owen","İngiltere",3],["Peter Crouch","İngiltere",3],["Jermain Defoe","İngiltere",3],["Dimitri Payet","Fransa",3],["Gervinho","Fildişi Sahili",3],["Yohan Cabaye","Fransa",3],["Santi Cazorla","İspanya",3],["Juan Mata","İspanya",3],["David Silva","İspanya",3],["Fernando Llorente","İspanya",3],["Joaquín","İspanya",3],["Pepe Reina","İspanya",3],["Henrik Larsson","İsveç",3],["Edwin van der Sar","Hollanda",3],["Gaizka Mendieta","İspanya",3],["Ruud van Nistelrooy","Hollanda",3],["Clarence Seedorf","Hollanda",3],["Edgar Davids","Hollanda",3],["Patrick Kluivert","Hollanda",3],["Emmanuel Adebayor","Togo",3],["Samir Nasri","Fransa",3],["Gaël Clichy","Fransa",3],["Michael Essien","Gana",3],["Nuri Şahin","Türkiye",3],["Arda Turan","Türkiye",3]
+    ];
+    const OVR = { "Kevin De Bruyne":"DEBRUYNE","Virgil van Dijk":"VANDIJK","Ángel Di María":"DIMARIA","Robin van Persie":"VANPERSIE","Demba Ba":"DEMBA","Alex de Souza":"ALEX","Alessandro Del Piero":"DELPIERO","Son Heung-min":"SON","Vinícius Júnior":"VINICIUS","Frenkie de Jong":"DEJONG","Edwin van der Sar":"VANDERSAR","Ruud van Nistelrooy":"NISTELROOY" };
+    const norm = x => x.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/İ/g,'I').replace(/ß/g,'ss').replace(/[øØ]/g,'o').replace(/ł/g,'l').replace(/đ/g,'d').replace(/[^A-Za-z]/g,'').toUpperCase();
+    const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const all = [], seenN = new Set();
+    FOOTBALLERS.concat(EXTRA).forEach(f => {
+      if(seenN.has(f[0])) return; seenN.add(f[0]);
+      const word = OVR[f[0]] || norm(f[0].split(' ').slice(-1)[0]);
+      if(word.length < 3 || word.length > 11) return;
+      const clubs = [];
+      PAIRS.forEach(p => { if(p[2].includes(f[0])){ [p[0],p[1]].forEach(t => { if(!clubs.includes(t)) clubs.push(t); }); } });
+      all.push({ name:f[0], nat:f[1], tier:f[2], word, clubs });
+    });
+  return { all, norm, OVR, esc, EXTRA };
+})();
+
+const Game3 = {
+  mount(root){
+    const KEY = 'zil.g3', MAXR = 6, MAXH = 3;
+    const LV = { kolay:['kolay', 1], orta:['orta', 2], zor:['zor', 3] };
+    const { all, norm, OVR, esc } = FB;
+    const pools = { kolay: all.filter(f=>f.tier===1), orta: all.filter(f=>f.tier===2), zor: all.filter(f=>f.tier===3) };
+    const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+    const hash = s => { let h = 2166136261; for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+    const todays = (lv, day) => { const p = pools[lv]; return p[hash(day + '|' + lv + '|futbolesiri') % p.length]; };
+
+    let st;
+    const load = () => {
+      const day = dayKey();
+      try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.day === day) return s; }catch(e){}
+      return { day, g:{ kolay:{rows:[],h:0,s:'play'}, orta:{rows:[],h:0,s:'play'}, zor:{rows:[],h:0,s:'play'} } };
+    };
+    const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
+    st = load();
+    let lv = 'kolay', cur = '', anim = -1, tick = null, alive = true;
+    for(const k of ['kolay','orta','zor']){ if(st.g[k].s === 'play'){ lv = k; break; } }
+
+    root.innerHTML = `
+      <section class="w">
+        <div class="top"><button class="back">← bölümler</button><span class="crumb">03 / günün oyuncusu</span><button class="sbtn" id="hb">ipucu</button></div>
+        <div class="w-lv seg" id="lv"></div>
+        <div class="w-mid">
+          <div class="w-grid" id="grid"></div>
+          <div class="w-info" id="info"></div>
+        </div>
+        <div class="w-kb" id="kb"></div>
+        <div class="w-toast" id="toast"></div>
+      </section>`;
+    const $$ = s => $(s, root);
+    $$('.back').onclick = () => Home.show();
+
+    const score = (guess, word) => {
+      const r = Array(word.length).fill('no'), left = {};
+      for(let i=0;i<word.length;i++){ if(guess[i] === word[i]) r[i] = 'ok'; else left[word[i]] = (left[word[i]]||0) + 1; }
+      for(let i=0;i<word.length;i++){ if(r[i] === 'ok') continue; if(left[guess[i]] > 0){ r[i] = 'pos'; left[guess[i]]--; } }
+      return r;
+    };
+    const secs = () => { const n = new Date(); const m = new Date(n.getFullYear(), n.getMonth(), n.getDate()+1); return Math.max(0, Math.floor((m - n)/1000)); };
+    const fmt = s => [Math.floor(s/3600), Math.floor(s/60)%60, s%60].map(x=>String(x).padStart(2,'0')).join(':');
+    const toast = (m) => { const t = $$('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('on'), 1600); };
+
+    function hints(f, n){
+      const out = [];
+      out.push('uyruk: ' + f.nat);
+      if(f.clubs.length) out.push('oynadığı takımlar: ' + f.clubs.slice(0,3).join(', '));
+      else out.push('ilk harf: ' + f.word[0]);
+      const parts = f.name.split(' ');
+      if(parts.length > 1 && !OVR[f.name]) out.push('ilk adı: ' + parts.slice(0,-1).join(' '));
+      else out.push('son harf: ' + f.word[f.word.length-1]);
+      return out.slice(0, n);
+    }
+
+    function render(){
+      const f = todays(lv, st.day), g = st.g[lv], n = f.word.length;
+      $$('#lv').innerHTML = Object.keys(LV).map(k => {
+        const s = st.g[k].s;
+        return '<button data-k="'+k+'" class="'+(k===lv?'on':'')+'">'+LV[k][0]+'<i>'+(s==='won'?'✓':s==='lost'?'✗':'')+'</i></button>';
+      }).join('');
+      $$('#lv').querySelectorAll('button').forEach(b => b.onclick = () => { lv = b.dataset.k; cur = ''; anim = -1; render(); });
+
+      const grid = $$('#grid');
+      grid.style.setProperty('--n', n);
+      grid.innerHTML = '';
+      for(let r=0;r<MAXR;r++){
+        const row = document.createElement('div');
+        row.className = 'w-row';
+        const done = r < g.rows.length;
+        const word = done ? g.rows[r] : (r === g.rows.length && g.s==='play' ? cur : '');
+        const sc = done ? score(word, f.word) : null;
+        for(let i=0;i<n;i++){
+          const c = document.createElement('div');
+          c.className = 'w-t' + (word[i] ? ' f' : '');
+          c.textContent = word[i] || '';
+          if(sc){ c.classList.add(sc[i]); if(r === anim){ c.classList.add('rev'); c.style.animationDelay = (i*0.16)+'s'; } }
+          row.appendChild(c);
+        }
+        grid.appendChild(row);
+      }
+
+      const kc = {};
+      g.rows.forEach(w => { const sc = score(w, f.word); for(let i=0;i<w.length;i++){ const o = kc[w[i]], v = sc[i]; if(o === 'ok' || (o === 'pos' && v !== 'ok')) continue; kc[w[i]] = v; } });
+      const kb = $$('#kb');
+      kb.innerHTML = '';
+      [['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['ENTER','Z','X','C','V','B','N','M','⌫']].forEach(rw => {
+        const d = document.createElement('div'); d.className = 'w-kr';
+        rw.forEach(k => {
+          const b = document.createElement('button');
+          b.className = 'w-k' + (k.length>1 || k==='⌫' ? ' wide' : '') + (kc[k] ? ' ' + kc[k] : '');
+          b.textContent = k === 'ENTER' ? 'gir' : k;
+          b.disabled = g.s !== 'play';
+          b.onclick = () => press(k);
+          d.appendChild(b);
+        });
+        kb.appendChild(d);
+      });
+
+      const hb = $$('#hb');
+      hb.textContent = 'ipucu ' + g.h + '/' + MAXH;
+      hb.disabled = g.s !== 'play' || g.h >= MAXH;
+      hb.onclick = () => { if(g.s==='play' && g.h < MAXH){ g.h++; save(); render(); } };
+
+      const info = $$('#info');
+      let h = '';
+      if(g.s === 'play'){
+        h += '<div class="w-hint">' + (g.h ? hints(f, g.h).map(x=>'<span>'+esc(x)+'</span>').join('') : '<em>' + n + ' harfli soyadı. türkçe harf yerine o, s, g, i, u, c yaz</em>') + '</div>';
+      } else {
+        h += '<div class="w-res ' + g.s + '"><b>' + (g.s==='won' ? 'bildin' : 'bilemedin') + '</b> · ' + esc(f.name) + '<small>' + esc(f.nat) + (g.s==='won' ? ' · ' + g.rows.length + '. denemede' : '') + '</small></div>';
+        h += '<div class="w-next">bu seviyeyi yeniden oynamak için <b id="cd">' + fmt(secs()) + '</b> bekle</div>';
+      }
+      info.innerHTML = h;
+    }
+
+    function press(k){
+      const f = todays(lv, st.day), g = st.g[lv];
+      if(g.s !== 'play') return;
+      if(k === '⌫'){ cur = cur.slice(0,-1); render(); return; }
+      if(k === 'ENTER'){
+        if(cur.length < f.word.length){
+          toast(f.word.length + ' harf gerekli');
+          const row = $$('#grid').children[g.rows.length]; if(row){ row.classList.add('shake'); setTimeout(()=>row.classList.remove('shake'), 400); }
+          return;
+        }
+        g.rows.push(cur);
+        anim = g.rows.length - 1;
+        if(cur === f.word) g.s = 'won'; else if(g.rows.length >= MAXR) g.s = 'lost';
+        cur = ''; save(); render();
+        return;
+      }
+      if(cur.length < f.word.length){ cur += k; render(); }
+    }
+    const key = e => {
+      if(e.ctrlKey || e.metaKey || e.altKey) return;
+      if(e.key === 'Enter'){ e.preventDefault(); press('ENTER'); }
+      else if(e.key === 'Backspace'){ e.preventDefault(); press('⌫'); }
+      else if(/^[a-zA-Z]$/.test(e.key)) press(e.key.toUpperCase());
+    };
+    document.addEventListener('keydown', key);
+    render();
+    tick = setInterval(() => {
+      if(!alive) return;
+      if(dayKey() !== st.day){ st = load(); cur = ''; anim = -1; lv = 'kolay'; render(); return; }
+      const cd = $$('#cd'); if(cd) cd.textContent = fmt(secs());
+    }, 1000);
+    return () => { alive = false; clearInterval(tick); document.removeEventListener('keydown', key); };
+  }
+};
+
+const Game4 = {
+  mount(root){
+    const DIFFS = {
+      kolay:['kolay','bilindik yıldızlar', 1],
+      orta:['orta','yıldızlar + orta düzey isimler', 2],
+      zor:['zor','tüm futbolcular havuzda', 3],
+    };
+    const MAXC = 5, LIVES = 2;
+    let cfg = Object.assign({ names:['Oyuncu 1','Oyuncu 2'], diff:'orta', rounds:8 }, Game4.mem || {});
+    const save = () => { Game4.mem = cfg; };
+    const { all, norm, esc } = FB;
+    let alive = true, tmo = null;
+    const nm = i => (cfg.names[i] || '').trim() || 'Oyuncu ' + (i+1);
+
+    const keysOf = f => {
+      const parts = f.name.split(' ');
+      const ks = new Set([norm(f.name)]);
+      if(parts.length === 1) ks.add(norm(parts[0]));
+      else {
+        parts.slice(1).forEach(p => { if(norm(p).length >= 3) ks.add(norm(p)); });
+        ks.add(norm(parts.slice(1).join(' ')));
+      }
+      if(FB.OVR[f.name]) ks.add(FB.OVR[f.name]);
+      return [...ks].filter(Boolean);
+    };
+    const lev = (a, b) => {
+      const m = a.length, n = b.length, d = Array.from({length:m+1}, (_,i)=>[i]);
+      for(let j=1;j<=n;j++) d[0][j] = j;
+      for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1]?0:1));
+      return d[m][n];
+    };
+    const accepts = (f, txt) => {
+      const t = norm(txt);
+      if(t.length < 2) return false;
+      return keysOf(f).some(k => k === t || (k.length >= 7 && t.length >= 6 && lev(k, t) <= 1));
+    };
+    const ladder = f => {
+      const parts = f.name.split(' '), letters = norm(f.name).length;
+      const L = ['uyruk: ' + f.nat, (parts.length > 1 ? parts.length + ' kelime, ' : 'tek isim, ') + letters + ' harf'];
+      shuffle(f.clubs).slice(0,2).forEach(c => L.push('oynadığı takımlardan biri: ' + c));
+      const first = norm(f.name)[0];
+      L.push('ilk harf: ' + first);
+      if(parts.length > 1) L.push('ilk adı: ' + parts.slice(0,-1).join(' '));
+      L.push('son harf: ' + norm(f.name).slice(-1));
+      return L.slice(0, MAXC);
+    };
+
+    function setup(){
+      clearTimeout(tmo);
+      root.innerHTML = `
+        <section class="a">
+          <div class="top"><button class="back">← bölümler</button><span class="crumb">04 / gizli futbolcu</span><span></span></div>
+          <div class="a-setup">
+            <div>
+              <div class="a-big">GİZLİ<br>FUTBOLCU</div>
+              <p class="a-rules">
+                ekranda bir futbolcunun tek bir ipucu var.<br>
+                sıran gelince <b>ipucu aç</b> ya da <b>tahmin et</b>. ipucu açınca sıra rakibe geçer.<br>
+                yanlış tahmin hakkını yakar (turda ${LIVES} hak), sıra rakibe geçer.<br>
+                ne kadar az ipucuyla bilirsen o kadar çok puan: <b>5, 4, 3, 2, 1</b>.<br>
+                sadece soyadı yazmak yeter: <b>mbappe</b>.
+              </p>
+            </div>
+            <div class="a-form">
+              <label>oyuncular</label>
+              <input id="n0" maxlength="14" placeholder="Oyuncu 1">
+              <input id="n1" maxlength="14" placeholder="Oyuncu 2">
+              <label>zorluk</label>
+              <div class="seg" id="sd"></div>
+              <div class="a-dsc" id="dd"></div>
+              <label>tur sayısı</label>
+              <div class="seg" id="sr"></div>
+              <button class="big" id="start">başlat</button>
+            </div>
+          </div>
+        </section>`;
+      $('.back', root).onclick = () => Home.show();
+      const n0 = $('#n0', root), n1 = $('#n1', root);
+      n0.value = cfg.names[0]; n1.value = cfg.names[1];
+      n0.oninput = () => { cfg.names[0] = n0.value; save(); };
+      n1.oninput = () => { cfg.names[1] = n1.value; save(); };
+      const segs = () => {
+        const sd = $('#sd', root), sr = $('#sr', root);
+        sd.innerHTML = Object.keys(DIFFS).map(k=>`<button data-k="${k}" class="${cfg.diff===k?'on':''}">${DIFFS[k][0]}</button>`).join('');
+        sr.innerHTML = [5,8,10,15].map(n=>`<button data-n="${n}" class="${cfg.rounds===n?'on':''}">${n}</button>`).join('');
+        $('#dd', root).textContent = DIFFS[cfg.diff][1];
+        sd.querySelectorAll('button').forEach(b => b.onclick = () => { cfg.diff = b.dataset.k; save(); segs(); });
+        sr.querySelectorAll('button').forEach(b => b.onclick = () => { cfg.rounds = +b.dataset.n; save(); segs(); });
+      };
+      segs();
+      $('#start', root).onclick = play;
+    }
+
+    function play(){
+      const pool = all.filter(f => f.tier <= DIFFS[cfg.diff][2]);
+      const N = Math.min(cfg.rounds, pool.length);
+      const S = {
+        pl: [0,1].map(i => ({ n:nm(i), score:0, lives:LIVES })),
+        deck: shuffle(pool).slice(0, N), N, i:0, starter:0, turn:0, shown:1,
+        phase:'play', lad:null, log:[],
+      };
+      S.lad = ladder(S.deck[0]);
+      root.innerHTML = `
+        <section class="q">
+          <div class="top"><button class="back">← bölümler</button><span class="crumb">04 / gizli futbolcu · ${DIFFS[cfg.diff][0]}</span><span class="crumb" id="cnt"></span></div>
+          <div class="q-main">
+            <div class="q-pl" id="p0"></div>
+            <div class="q-doc">
+              <div class="q-tag"><span id="tag"></span><span id="turnl"></span></div>
+              <div class="q-lines" id="lines"></div>
+              <div class="q-worth" id="worth"></div>
+              <form class="q-form" id="frm" autocomplete="off"><input id="gi" placeholder="futbolcunun adı…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40"><button type="submit" class="big" id="gb">tahmin</button></form>
+              <div class="q-acts"><button class="big ghost" id="hint" type="button">ipucu aç</button></div>
+              <div class="q-msg" id="msg"></div>
+            </div>
+            <div class="q-pl" id="p1"></div>
+          </div>
+        </section>`;
+      $('.back', root).onclick = () => { clearTimeout(tmo); Home.show(); };
+      const gi = $('#gi', root), msg = $('#msg', root);
+      let fresh = -1;
+
+      function render(){
+        const f = S.deck[S.i], over = S.phase !== 'play';
+        $('#cnt', root).textContent = 'tur ' + Math.min(S.i+1, S.N) + ' / ' + S.N;
+        $('#tag', root).textContent = 'DOSYA Nº ' + String(S.i+1).padStart(2,'0');
+        $('#turnl', root).textContent = over ? '' : 'sıra: ' + S.pl[S.turn].n;
+        [0,1].forEach(k => {
+          const p = S.pl[k], el = $('#p'+k, root);
+          el.className = 'q-pl' + (!over && S.turn===k ? ' turn' : '');
+          el.innerHTML = '<div class="nm">' + esc(p.n) + '</div><div class="sc">' + p.score + '</div>' +
+            '<div class="lv">' + Array.from({length:LIVES}, (_,j)=>'<i class="d' + (j < p.lives ? '' : ' off') + '"></i>').join('') + '</div>' +
+            '<div class="who">' + (!over && S.turn===k ? 'sıra sende' : '') + '</div>';
+        });
+        const L = $('#lines', root); L.innerHTML = '';
+        for(let j=0;j<MAXC;j++){
+          const d = document.createElement('div');
+          const on = j < S.shown || (over && S.log.length && S.log[S.log.length-1].who < 0);
+          d.className = 'q-l' + (on ? '' : ' off') + (j === fresh ? ' new' : '');
+          d.innerHTML = '<b>' + String(j+1).padStart(2,'0') + '</b><span>' + (on ? esc(S.lad[j] || '—') : 'kapalı') + '</span>';
+          L.appendChild(d);
+        }
+        const pts = Math.max(1, MAXC + 1 - S.shown);
+        $('#worth', root).textContent = over ? '' : 'şimdi bilirsen +' + pts + ' puan';
+        gi.disabled = over; $('#gb', root).disabled = over;
+        $('#hint', root).disabled = over || S.shown >= MAXC;
+        $('#hint', root).textContent = S.shown >= MAXC ? 'ipucu kalmadı' : 'ipucu aç';
+        if(over){
+          const last = S.log[S.log.length-1];
+          msg.className = 'q-msg ' + (last.who >= 0 ? 'ok' : 'no');
+          msg.innerHTML = last.who >= 0 ? '<b>' + esc(f.name) + '</b> · ' + esc(S.pl[last.who].n) + ' +' + last.pts : 'kimse bilemedi: <b>' + esc(f.name) + '</b>';
+        }
+      }
+      const other = () => 1 - S.turn;
+      const pass = () => { if(S.pl[other()].lives > 0) S.turn = other(); };
+      function endRound(who, pts){
+        S.phase = 'done';
+        if(who >= 0) S.pl[who].score += pts;
+        S.log.push({ name:S.deck[S.i].name, who, pts });
+        render();
+        clearTimeout(tmo);
+        const nextBtn = () => {
+          const b = document.createElement('button');
+          b.className = 'big'; b.textContent = S.i+1 >= S.N ? 'sonuçlar' : 'sonraki tur';
+          b.onclick = next; $('.q-acts', root).innerHTML = ''; $('.q-acts', root).appendChild(b);
+        };
+        nextBtn();
+        if(who >= 0) tmo = setTimeout(() => { if(alive) next(); }, 1900);
+      }
+      function next(){
+        clearTimeout(tmo);
+        S.i++;
+        if(S.i >= S.N) return finish(S);
+        S.starter = 1 - S.starter; S.turn = S.starter; S.shown = 1; S.phase = 'play';
+        S.pl.forEach(p => p.lives = LIVES);
+        S.lad = ladder(S.deck[S.i]);
+        fresh = -1; gi.value = ''; gi.className = '';
+        $('.q-acts', root).innerHTML = '<button class="big ghost" id="hint" type="button">ipucu aç</button>';
+        bindHint(); render(); focus();
+      }
+      const focus = () => { try{ if(window.innerWidth > 700 || true) gi.focus({preventScroll:true}); }catch(e){} };
+      const flash = cls => { gi.classList.remove('bad','good'); void gi.offsetWidth; gi.classList.add(cls); };
+      function bindHint(){
+        $('#hint', root).onclick = () => {
+          if(S.phase !== 'play' || S.shown >= MAXC) return;
+          fresh = S.shown; S.shown++;
+          pass(); render(); focus();
+        };
+      }
+      $('#frm', root).onsubmit = e => {
+        e.preventDefault();
+        if(S.phase !== 'play') return;
+        const t = gi.value.trim();
+        if(!t) return;
+        const f = S.deck[S.i];
+        if(accepts(f, t)){
+          flash('good');
+          const pts = Math.max(1, MAXC + 1 - S.shown);
+          gi.value = f.name;
+          endRound(S.turn, pts);
+        } else {
+          flash('bad');
+          S.pl[S.turn].lives--;
+          gi.value = '';
+          if(S.pl[0].lives <= 0 && S.pl[1].lives <= 0) { setTimeout(() => { if(alive && S.phase==='play') endRound(-1, 0); }, 650); }
+          else { pass(); render(); }
+          focus();
+        }
+      };
+      bindHint(); render(); focus();
+    }
+
+    function finish(S){
+      clearTimeout(tmo);
+      const [a, b] = S.pl;
+      const w = a.score === b.score ? -1 : (a.score > b.score ? 0 : 1);
+      const who = k => S.log.filter(x => x.who === k).length;
+      root.innerHTML = `
+        <section class="a">
+          <div class="top"><button class="back">← bölümler</button><span class="crumb">04 / gizli futbolcu · bitti</span><span></span></div>
+          <div class="a-end">
+            <div class="a-win">${w<0 ? 'berabere' : esc(S.pl[w].n)+' <br>kazandı'}<small>${a.score} – ${b.score} puan</small></div>
+            <div class="a-ana">${S.log.map((x,i) => '<div>' + (i+1) + '. <b>' + esc(x.name) + '</b> · ' + (x.who>=0 ? esc(S.pl[x.who].n) + ' +' + x.pts : 'bilinemedi') + '</div>').join('')}</div>
+            <div class="a-res" id="res"></div>
+            <div class="a-btns"><button class="big" id="again">tekrar oyna</button><button class="big ghost" id="home">bölümler</button></div>
+          </div>
+        </section>`;
+      S.pl.forEach((p,k) => {
+        const d = document.createElement('div');
+        d.className = 'a-p' + (w===k ? ' win' : '');
+        d.innerHTML = '<div class="nm">' + esc(p.n) + '</div><div class="mo">' + p.score + '<small>puan</small></div><div class="sub">' + who(k) + ' futbolcu bildi</div>';
+        $('#res', root).appendChild(d);
+      });
+      $('.back', root).onclick = () => Home.show();
+      $('#again', root).onclick = setup;
+      $('#home', root).onclick = () => Home.show();
+    }
+
+    setup();
+    return () => { alive = false; clearTimeout(tmo); };
+  }
+};
+
 const GAMES = [
   { no:'01', title:'Ortak Oyuncu', desc:'iki takım çıkar, ikisinde de oynamış futbolcuyu bul', game:Game1 },
   { no:'02', title:'Açık Artırma', desc:'20 ₺, blurlu futbolcu kartları, en güçlü kadroyu kuran kazanır', game:Game2 },
-  { no:'03', title:'yakında' },
+  { no:'03', title:'Günün Oyuncusu', desc:'her gün 3 gizli futbolcu, 6 hakta soyadını bul', game:Game3 },
+  { no:'04', title:'Gizli Futbolcu', desc:'ipucu aç, tahmin et, ne kadar az ipucu o kadar çok puan', game:Game4 },
+  { no:'05', title:'yakında' },
 ];
 
 const app = $('#app');
