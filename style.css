@@ -72,9 +72,9 @@ button:focus-visible{outline:2px solid var(--v2);outline-offset:3px}
    İki sabit katman içeriğin arkasında durur: ızgara (::before) ve onu kenarlarda karanlığa gömen vinyet (::after).
    Böylece kareler sadece ortada hafifçe hissedilir; kartlar ve yazılar vinyetten etkilenmez. */
 :root{
-  --grid-line:rgba(255,255,255,.028);
+  --grid-line:rgba(255,255,255,.055);
   --grid-size:72px;
-  --vignette:radial-gradient(circle at 50% 30%,transparent 15%,rgba(6,9,19,.88) 85%,#05070f 100%);
+  --vignette:radial-gradient(circle at 50% 30%,transparent 22%,rgba(6,9,19,.86) 88%,#05070f 100%);
 }
 body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
 body::before{
@@ -828,11 +828,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
     radial-gradient(30% 30% at 95% 60%,rgba(196,181,253,.22),transparent 70%),
     var(--bg);
 }
-/* açık temada ızgara koyu çizgili, vinyet kenarlara doğru açık griye gömülür */
-:root[data-theme="light"]{
-  --grid-line:rgba(15,23,42,.045);
-  --vignette:radial-gradient(circle at 50% 30%,transparent 15%,rgba(226,232,240,.8) 85%,#e2e8f0 100%);
-}
 [data-theme="light"] input::placeholder{color:rgba(15,23,42,.35)}
 [data-theme="light"] input:focus::placeholder{color:rgba(15,23,42,.22)}
 [data-theme="light"] .p .n::placeholder{color:rgba(37,99,235,.45)}
@@ -900,8 +895,8 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ========================================================= */
 :root[data-theme="light"]{
   /* mavi tonlu ızgara ve kenarlarda buz mavisine dönen vinyet */
-  --grid-line:rgba(37,99,235,.07);
-  --vignette:radial-gradient(circle at 50% 30%,transparent 18%,rgba(219,228,246,.72) 82%,#d6e1f4 100%);
+  --grid-line:rgba(37,99,235,.11);
+  --vignette:radial-gradient(circle at 50% 30%,transparent 24%,rgba(219,228,246,.7) 86%,#d6e1f4 100%);
   /* cam kenarı: üstten beyaz parlama, köşelerde mavi-lila yansıma */
   --rim:linear-gradient(140deg,rgba(147,197,253,.85),rgba(255,255,255,.55) 38%,rgba(255,255,255,.35) 62%,rgba(196,181,253,.75));
   --lift:0 1px 0 rgba(255,255,255,.95) inset,0 18px 44px -24px rgba(37,99,235,.42),0 2px 6px -2px rgba(15,23,42,.08);
