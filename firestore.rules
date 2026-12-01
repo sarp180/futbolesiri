@@ -1,0 +1,102 @@
+rules_version = '2';
+// futbolesiri — Firestore güvenlik kuralları
+// Firebase Console > Firestore Database > Rules sekmesine yapıştırıp "Publish" de.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+
+    // Kullanıcı adı -> uid eşlemesi. Belge kimliği = kullanıcı adı, bu yüzden benzersizdir.
+    match /usernames/{name} {
+      allow read: if true; // kayıt öncesi "alınmış mı?" kontrolü için
+      allow create: if signedIn()
+        && name.matches('^[a-z0-9_.]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == uid()
+        && !exists(/databases/$(database)/documents/users/$(uid()))
+        && getAfter(/databases/$(database)/documents/users/$(uid())).data.username == name;
+      allow update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && userId == uid()
+        && request.resource.data.keys().hasOnly(['username', 'createdAt'])
+        && request.resource.data.username is string
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid();
+      allow update, delete: if false;
+
+      // users/{uid}/progress/{anahtar}: oyun verileri (skorlar, ilerleme, ayarlar) — sadece sahibi
+      match /progress/{key} {
+        allow read: if signedIn() && userId == uid();
+        allow create, update: if signedIn() && userId == uid()
+          && key in ['board', 'g1seen', 'g2cfg', 'g3', 'g4cfg', 'geoSeen', 'crest', 'bomb', 'bombcfg']
+          && request.resource.data.keys().hasOnly(['v', 'at'])
+          && request.resource.data.v is string
+          && request.resource.data.v.size() <= 200000
+          && request.resource.data.at is int;
+        allow delete: if signedIn() && userId == uid();
+      }
+
+      // users/{a}/friends/{b}: a'nın arkadaş listesindeki b
+      match /friends/{friendId} {
+        allow read: if signedIn() && userId == uid();
+        // İstek kabul edilirken iki taraf birden yazılır; ikisi de bekleyen isteğe dayanır.
+        allow create: if signedIn() && (
+             (userId == uid() && exists(/databases/$(database)/documents/friendRequests/$(friendId + '_' + userId)))
+          || (friendId == uid() && exists(/databases/$(database)/documents/friendRequests/$(userId + '_' + friendId))));
+        // Sahibi her şeyi güncelleyebilir; karşı taraf sadece son mesaj / okunmamış sayısını.
+        allow update: if signedIn() && (userId == uid()
+          || (friendId == uid()
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last', 'lastAt', 'unread'])));
+        allow delete: if signedIn() && (userId == uid() || friendId == uid());
+      }
+    }
+
+    // friendRequests/{from}_{to}
+    match /friendRequests/{reqId} {
+      allow read: if signedIn() && (resource.data.from == uid() || resource.data.to == uid());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'toName', 'at'])
+        && request.resource.data.from == uid()
+        && request.resource.data.to != uid()
+        && reqId == uid() + '_' + request.resource.data.to
+        && get(/databases/$(database)/documents/users/$(uid())).data.username == request.resource.data.fromName
+        && get(/databases/$(database)/documents/users/$(request.resource.data.to)).data.username == request.resource.data.toName
+        && !exists(/databases/$(database)/documents/users/$(uid())/friends/$(request.resource.data.to));
+      allow delete: if signedIn() && (resource.data.from == uid() || resource.data.to == uid());
+      allow update: if false;
+    }
+
+    // leaderboards/{oyun}/scores/{uid}: herkes görür; sadece sahibi, kendi kullanıcı adıyla ve yalnızca rekoru yükseltirken yazar
+    match /leaderboards/{game}/scores/{userId} {
+      allow read: if true;
+      allow create, update: if signedIn() && userId == uid()
+        && game in ['bomba']
+        && request.resource.data.keys().hasOnly(['username', 'score', 'at'])
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0 && request.resource.data.score <= 2000
+        && request.resource.data.at == request.time
+        && request.resource.data.username == get(/databases/$(database)/documents/users/$(uid())).data.username
+        && (resource == null || request.resource.data.score > resource.data.score);
+      allow delete: if false;
+    }
+
+    // chats/{uidA}_{uidB}/messages/{id} — sadece iki taraf okur, sadece arkadaşlar yazar.
+    match /chats/{cid}/messages/{msgId} {
+      function members() { return cid.split('_'); }
+      function other() { return members()[0] == uid() ? members()[1] : members()[0]; }
+      allow read: if signedIn() && uid() in members();
+      allow create: if signedIn() && uid() in members()
+        && request.resource.data.keys().hasOnly(['from', 'text', 'at'])
+        && request.resource.data.from == uid()
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.at == request.time
+        && exists(/databases/$(database)/documents/users/$(uid())/friends/$(other()));
+      allow update, delete: if false;
+    }
+  }
+}
