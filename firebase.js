@@ -7,7 +7,7 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, setDoc, deleteDoc, updateDoc, collection, query, where, orderBy, limit,
-  onSnapshot, writeBatch, runTransaction, serverTimestamp, increment, getDocs
+  onSnapshot, writeBatch, runTransaction, serverTimestamp, increment, getDocs, addDoc, arrayUnion
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -87,7 +87,27 @@ let friends = new Map();  // uid -> { username, last, lastAt, unread }
 let inReqs = [], outReqs = [];
 let openChat = null, msgUnsub = null;
 let subs = [];
-const stopAll = () => { subs.forEach(u => u()); subs = []; closeChat(); };
+const presence = new Map();   // arkadaş uid -> { lastSeen (ms), state }
+const presSubs = new Map();   // arkadaş uid -> unsubscribe
+const friendWatchers = new Set();
+let beatTimer = null;
+const stopAll = () => {
+  subs.forEach(u => u()); subs = []; closeChat();
+  presSubs.forEach(u => u()); presSubs.clear(); presence.clear();
+  clearInterval(beatTimer); beatTimer = null;
+  document.querySelectorAll('.inv-toast').forEach(t => t.remove());
+};
+// Çevrimiçi: son 90 sn içinde "online" sinyali gelmiş
+const ONLINE_MS = 90000;
+const isOnline = uid => { const p = presence.get(uid); return !!p && p.state === 'online' && Date.now() - p.lastSeen < ONLINE_MS; };
+const seenText = uid => {
+  const p = presence.get(uid);
+  if (isOnline(uid)) return 'çevrimiçi';
+  if (!p || !p.lastSeen) return 'çevrimdışı';
+  const m = Math.round((Date.now() - p.lastSeen) / 60000);
+  return m < 1 ? 'az önce görüldü' : m < 60 ? m + ' dk önce görüldü' : m < 1440 ? Math.round(m / 60) + ' sa önce görüldü' : Math.round(m / 1440) + ' gün önce görüldü';
+};
+const clean = t => (window.Clean ? window.Clean.text(t) : t);
 
 /* ---------------- ana sayfa menüsü ---------------- */
 function renderAcct() {
@@ -267,12 +287,18 @@ function renderLists() {
     h('div', { class: 'fx-row' }, h('span', { class: 'av dim' }, r.toName[0].toUpperCase()), h('span', { class: 'fx-n' }, '@' + r.toName, h('small', {}, 'yanıt bekleniyor')),
       h('button', { class: 'big ghost sm', onclick: () => deleteDoc(doc(db, 'friendRequests', r.id)).catch(showAddErr) }, 'Geri al')))] : []));
   const arr = [...friends.entries()].sort(([, a], [, b]) => (b.lastAt?.toMillis?.() || 0) - (a.lastAt?.toMillis?.() || 0) || a.username.localeCompare(b.username));
+  // çevrimiçi olanlar üstte
+  arr.sort(([a], [b]) => isOnline(b) - isOnline(a));
   $p.list.replaceChildren(...(arr.length ? arr.map(([uid, f]) =>
-    h('button', { class: 'fx-row fx-friend' + (f.unread ? ' new' : ''), onclick: () => showChat(uid) },
-      h('span', { class: 'av' }, f.username[0].toUpperCase()),
-      h('span', { class: 'fx-n' }, '@' + f.username, h('small', {}, f.last || 'Sohbeti başlat')),
-      h('span', { class: 'fx-meta' }, h('small', {}, hhmm(f.lastAt)), f.unread ? h('i', {}, String(f.unread)) : null)))
+    h('div', { class: 'fx-row fx-friend' + (f.unread ? ' new' : '') + (isOnline(uid) ? ' on' : '') },
+      h('button', { class: 'fx-open', onclick: () => showChat(uid), 'aria-label': '@' + f.username + ' ile sohbet' },
+        h('span', { class: 'av' }, f.username[0].toUpperCase(), h('em', { class: 'pres' + (isOnline(uid) ? ' on' : ''), title: seenText(uid) })),
+        h('span', { class: 'fx-n' }, '@' + f.username, h('small', {}, isOnline(uid) ? 'çevrimiçi' : (f.last || seenText(uid)))),
+        h('span', { class: 'fx-meta' }, h('small', {}, hhmm(f.lastAt)), f.unread ? h('i', {}, String(f.unread)) : null)),
+      h('button', { class: 'fx-inv', title: 'Oyuna davet et', onclick: e => { e.stopPropagation(); inviteMenu(e.currentTarget, uid, f.username); } }, 'Davet')))
     : [h('p', { class: 'fx-empty' }, 'Henüz arkadaşın yok. Yukarıdan kullanıcı adıyla ekleyebilirsin.')]));
+  watchPresence();
+  friendWatchers.forEach(cb => { try { cb(); } catch (e) {} });
   if (openChat) {
     const f = friends.get(openChat);
     if (!f) closeChat();
@@ -335,7 +361,7 @@ function showChat(uid) {
     const list = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }), pending: d.metadata.hasPendingWrites })).reverse();
     $p.msgs.replaceChildren(...(list.length ? list.map(m =>
       h('div', { class: 'fx-m' + (m.from === me.uid ? ' mine' : '') + (m.pending ? ' pending' : '') },
-        h('p', {}, m.text), h('small', {}, m.pending ? 'gönderiliyor…' : hhmm(m.at))))
+        h('p', {}, clean(m.text)), h('small', {}, m.pending ? 'gönderiliyor…' : hhmm(m.at))))
       : [h('p', { class: 'fx-empty' }, 'İlk mesajı sen gönder.')]));
     if (nearBottom || !armedScroll) { $p.msgs.scrollTop = $p.msgs.scrollHeight; armedScroll = true; }
   }, e => { logErr('Mesajları dinleme', e, { sohbet: chatId(me.uid, uid) }); $p.msgs.replaceChildren(h('p', { class: 'fx-empty' }, errText(e))); });
@@ -348,7 +374,7 @@ function closeChat() {
 }
 
 async function sendMsg() {
-  const text = $p.sendIn.value.trim();
+  const text = clean($p.sendIn.value.trim());
   if (!text || !openChat) return;
   const other = openChat;
   $p.sendIn.value = ''; $p.sendErr.textContent = '';
@@ -418,7 +444,7 @@ onAuthStateChanged(auth, async user => {
   stopAll();
   me = null; friends = new Map(); inReqs = []; outReqs = [];
   if (syncUid && (!user || user.uid !== syncUid)) await stopSync(true);
-  if (!user) { togglePanel(false); renderTab(); if (feReady) feReady(); return; }
+  if (!user) { togglePanel(false); renderTab(); if (feReady) feReady(); window.dispatchEvent(new Event('fe-auth')); return; }
   if (syncUid !== user.uid) startSync(user.uid);
   renderAcct();
   subs.push(onSnapshot(doc(db, 'users', user.uid), s => {
@@ -430,7 +456,7 @@ onAuthStateChanged(auth, async user => {
     const first = !me;
     me = { uid: user.uid, username: s.data().username };
     document.querySelector('.auth')?.remove();
-    if (first) startLive(user.uid);
+    if (first) { startLive(user.uid); startPresence(user.uid); listenInvites(user.uid); window.dispatchEvent(new Event('fe-auth')); }
     renderLists();
     if (feReady) feReady();
   }, e => logErr('Profil dinleme (users/' + user.uid + ')', e)));
@@ -449,29 +475,193 @@ function startLive(uid) {
   }, e => logErr('Gönderilen istekleri dinleme', e)));
 }
 
-/* ---------- liderlik tablosu (oyunların kullandığı küçük arayüz) ----------
-   leaderboards/{oyun}/scores/{uid} = { username, score, at } — herkes okur, sadece sahibi ve sadece rekor kırınca yazar. */
+/* ---------------- çevrimiçi durumu ----------------
+   Firebase Presence (Realtime Database) yerine Firestore ile "son görülme": sayfa açık ve görünürken
+   45 sn'de bir users/{uid}.lastSeen güncellenir. 90 sn'den yeni sinyal = çevrimiçi. */
+function startPresence(uid) {
+  const ref = doc(db, 'users', uid);
+  const beat = state => updateDoc(ref, { lastSeen: serverTimestamp(), state }).catch(e => logErr('Çevrimiçi sinyali', e));
+  beat(document.hidden ? 'away' : 'online');
+  clearInterval(beatTimer);
+  beatTimer = setInterval(() => { if (!document.hidden) beat('online'); }, 45000);
+  const onVis = () => beat(document.hidden ? 'away' : 'online');
+  const onHide = () => beat('offline');
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('pagehide', onHide);
+  subs.push(() => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pagehide', onHide); });
+  // "x dk önce" yazıları ve çevrimiçi noktaları dakikada bir tazelensin
+  const t = setInterval(() => renderLists(), 60000);
+  subs.push(() => clearInterval(t));
+}
+// Arkadaş listesi değiştikçe her arkadaşın users belgesini dinle (son görülme)
+function watchPresence() {
+  for (const [uid, un] of presSubs) if (!friends.has(uid)) { un(); presSubs.delete(uid); presence.delete(uid); }
+  for (const uid of friends.keys()) {
+    if (presSubs.has(uid)) continue;
+    presSubs.set(uid, onSnapshot(doc(db, 'users', uid), s => {
+      const d = s.data() || {};
+      const prev = presence.get(uid);
+      const next = { lastSeen: d.lastSeen?.toMillis?.() || 0, state: d.state || 'offline' };
+      presence.set(uid, next);
+      if (!prev || prev.state !== next.state || isOnline(uid) !== (prev && prev.state === 'online' && Date.now() - prev.lastSeen < ONLINE_MS)) renderLists();
+    }, e => logErr('Arkadaş durumu dinleme', e, { arkadaş: uid })));
+  }
+}
+
+/* ---------------- oyun davetleri ----------------
+   invites/{id} = { from, fromName, to, toName, game, status: pending|accepted|declined|cancelled, room, at }
+   Davet edilen kabul edince odayı kendisi kurar, daveti "accepted + room" yapar; iki taraf da odaya geçer. */
+const GAMES = { bomba: 'Futbolcu Bombası 1v1', arma: 'Arma Bulmaca düellosu' };
+const INVITE_TTL = 2 * 60 * 1000;
+function inviteMenu(anchor, uid, username) {
+  document.querySelector('.inv-menu')?.remove();
+  const m = h('div', { class: 'inv-menu', role: 'menu' },
+    h('p', {}, '@' + username + ' kullanıcısını davet et'),
+    ...Object.entries(GAMES).map(([g, t]) => h('button', { role: 'menuitem', onclick: async () => {
+      m.remove();
+      try { await FE.invite(uid, g); toast('Davet gönderildi: @' + username + ' · ' + t, 'info', 4000); }
+      catch (e) { toast('Davet gönderilemedi: ' + errText(e), 'bad', 5000); }
+    } }, t)),
+    h('button', { class: 'inv-x', onclick: () => m.remove() }, 'Vazgeç'));
+  isolateKeys(m);
+  panel.append(m);
+  const r = anchor.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+  m.style.top = Math.min(r.bottom - pr.top + 6, pr.height - 200) + 'px';
+}
+function toast(text, kind, ms) {
+  const t = h('div', { class: 'inv-toast ' + (kind || ''), role: 'status' }, h('p', {}, text));
+  toastHost().append(t);
+  if (ms) setTimeout(() => t.remove(), ms);
+  return t;
+}
+const toastHost = () => document.querySelector('.inv-host') || document.body.appendChild(h('div', { class: 'inv-host', 'aria-live': 'polite' }));
+const shown = new Set();
+function listenInvites(uid) {
+  // bana gelen bekleyen davetler → kabul / red bildirimi
+  subs.push(onSnapshot(query(collection(db, 'invites'), where('to', '==', uid), where('status', '==', 'pending')), s => {
+    const live = new Set();
+    s.docs.forEach(d => {
+      const v = d.data({ serverTimestamps: 'estimate' });
+      if (Date.now() - (v.at?.toMillis?.() || Date.now()) > INVITE_TTL) return; // eski davet
+      live.add(d.id);
+      if (shown.has(d.id)) return;
+      shown.add(d.id);
+      const t = toast('', 'invite');
+      t.dataset.id = d.id;
+      t.replaceChildren(
+        h('p', {}, h('b', {}, '@' + v.fromName), ' seni ', h('b', {}, GAMES[v.game] || v.game), ' için davet ediyor.'),
+        h('div', { class: 'inv-acts' },
+          h('button', { class: 'big sm', onclick: async () => { t.remove(); await acceptInvite(d.id, v); } }, 'Kabul et'),
+          h('button', { class: 'big ghost sm', onclick: () => { t.remove(); updateDoc(doc(db, 'invites', d.id), { status: 'declined' }).catch(e => logErr('Daveti reddetme', e)); } }, 'Reddet')));
+      setTimeout(() => t.remove(), INVITE_TTL);
+    });
+    document.querySelectorAll('.inv-toast.invite').forEach(t => { if (!live.has(t.dataset.id)) t.remove(); }); // geri alındıysa kapat
+  }, e => logErr('Davetleri dinleme', e)));
+  // gönderdiğim davetler → kabul edilince odaya geç, reddedilince haber ver
+  subs.push(onSnapshot(query(collection(db, 'invites'), where('from', '==', uid)), s => {
+    s.docChanges().forEach(ch => {
+      if (ch.type === 'removed') return;
+      const v = ch.doc.data();
+      if (v.status === 'accepted' && v.room) {
+        deleteDoc(ch.doc.ref).catch(() => {});
+        if (window.Online) window.Online.open(v.room);
+      } else if (v.status === 'declined') {
+        toast('@' + v.toName + ' davetini reddetti.', 'bad', 4000);
+        deleteDoc(ch.doc.ref).catch(() => {});
+      }
+    });
+  }, e => logErr('Gönderilen davetleri dinleme', e)));
+}
+async function acceptInvite(id, v) {
+  try {
+    if (!window.Online) throw new Error('Oyun modülü yüklenemedi');
+    const t = toast('Oda hazırlanıyor…', 'info');
+    const state = await window.Online.initState(v.game, [v.from, me.uid]);
+    const ref = await addDoc(collection(db, 'rooms'), {
+      game: v.game, players: [v.from, me.uid], names: { [v.from]: v.fromName, [me.uid]: me.username },
+      state, status: 'live', createdAt: serverTimestamp(),
+    });
+    await updateDoc(doc(db, 'invites', id), { status: 'accepted', room: ref.id });
+    t.remove();
+    window.Online.open(ref.id);
+  } catch (e) { logErr('Daveti kabul etme', e, { davet: id }); toast('Oda kurulamadı: ' + errText(e), 'bad', 6000); }
+}
+
+/* ---------------- skorlar ----------------
+   scores/{otomatik} = { uid, username, game, score, pts, mode: solo|duel, win, pb, day: YYYY-MM-DD, week: YYYY-Www, at }
+   Gün/hafta alanları sayesinde "bugün / bu hafta" filtreleri tek eşitlik sorgusuyla çalışır (ek dizin gerekmez). */
+const pad = n => String(n).padStart(2, '0');
+const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const weekKey = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); const y = t.getUTCFullYear(); return y + '-W' + pad(Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
+// Oyunlar arası "puan": bombada zincir kısa olduğundan ×100; düello galibiyeti +500
+const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s };
+
+/* ---------------- oyunların ve ekranların kullandığı arayüz ---------------- */
 window.FE = {
   ready: () => feReadyP,
   user: () => (me ? { uid: me.uid, username: me.username } : null),
-  // Yeni skor rekorsa yazar ve 'new' döner; değilse tablodaki mevcut rekoru döner.
-  async submitScore(game, score) {
-    if (!me) return null;
-    const ref = doc(db, 'leaderboards', game, 'scores', me.uid);
-    try {
-      return await runTransaction(db, async tx => {
-        const cur = await tx.get(ref);
-        if (cur.exists() && cur.data().score >= score) return cur.data().score;
-        tx.set(ref, { username: me.username, score, at: serverTimestamp() });
-        return 'new';
-      });
-    } catch (e) { logErr('Liderlik tablosuna yazma (' + game + ')', e, { skor: score }); throw e; }
+  online: uid => isOnline(uid),
+  seen: uid => seenText(uid),
+  friends: () => [...friends.entries()].map(([uid, f]) => ({ uid, username: f.username, online: isOnline(uid), seen: seenText(uid) })),
+  onFriends(cb) { friendWatchers.add(cb); return () => friendWatchers.delete(cb); },
+  openPanel: () => togglePanel(true),
+  openAuth: () => openAuth('in'),
+  toast,
+
+  async invite(to, game) {
+    if (!me) throw new Error('Giriş yapmalısın');
+    const f = friends.get(to);
+    return addDoc(collection(db, 'invites'), { from: me.uid, fromName: me.username, to, toName: f ? f.username : '', game, status: 'pending', room: null, at: serverTimestamp() });
   },
-  async top(game, n = 10) {
+
+  // Oyun odası: { sub(cb), update(patch), send(text), onMsgs(cb) }
+  room(rid) {
+    const ref = doc(db, 'rooms', rid);
+    return {
+      id: rid,
+      sub: cb => onSnapshot(ref, s => cb(s.exists() ? s.data({ serverTimestamps: 'estimate' }) : null), e => { logErr('Oda dinleme', e, { oda: rid }); cb(null, e); }),
+      update: patch => updateDoc(ref, patch).catch(e => { logErr('Oda güncelleme', e, { oda: rid }); throw e; }),
+      union: (field, ...vals) => updateDoc(ref, { [field]: arrayUnion(...vals) }).catch(e => logErr('Oda güncelleme', e)),
+      send: text => { const t = clean(String(text).trim()).slice(0, 300); if (!t || !me) return; return addDoc(collection(db, 'rooms', rid, 'messages'), { from: me.uid, name: me.username, text: t, at: serverTimestamp() }).catch(e => logErr('Oda mesajı', e)); },
+      onMsgs: cb => onSnapshot(query(collection(db, 'rooms', rid, 'messages'), orderBy('at', 'desc'), limit(60)),
+        s => cb(s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })).reverse()), e => logErr('Oda sohbeti', e)),
+    };
+  },
+
+  // Genel (ana sayfa) sohbet: lobby/{otomatik} = { from, name, text, at }
+  lobby: {
+    on: cb => onSnapshot(query(collection(db, 'lobby'), orderBy('at', 'desc'), limit(60)),
+      s => cb(s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }), pending: d.metadata.hasPendingWrites })).reverse()),
+      e => { logErr('Genel sohbet dinleme', e); cb(null, e); }),
+    send: text => {
+      const t = clean(String(text).trim()).slice(0, 300);
+      if (!t || !me) return Promise.resolve();
+      return addDoc(collection(db, 'lobby'), { from: me.uid, name: me.username, text: t, at: serverTimestamp() }).catch(e => { logErr('Genel sohbete yazma', e); throw e; });
+    },
+  },
+
+  // Skor kaydı (giriş yapılmışsa). opts: { mode: 'solo'|'duel', win, pb }
+  async logScore(game, score, opts = {}) {
+    if (!me || !PTS[game]) return false;
+    const d = new Date();
+    const mode = opts.mode === 'duel' ? 'duel' : 'solo';
+    const win = !!opts.win;
+    const pts = Math.min(60000, Math.round(PTS[game](score)) + (win ? 500 : 0));
     try {
-      const snap = await getDocs(query(collection(db, 'leaderboards', game, 'scores'), orderBy('score', 'desc'), limit(n)));
-      return snap.docs.map(d => ({ uid: d.id, ...d.data() }));
-    } catch (e) { logErr('Liderlik tablosu okuma (' + game + ')', e); throw e; }
+      await addDoc(collection(db, 'scores'), { uid: me.uid, username: me.username, game, score: Math.round(score), pts, mode, win, pb: !!opts.pb, day: dayKey(d), week: weekKey(d), at: serverTimestamp() });
+      return true;
+    } catch (e) { logErr('Skor kaydı (' + game + ')', e, { skor: score }); return false; }
+  },
+  // Skor kayıtlarını getirir. game: 'all' ya da oyun; period: 'day'|'week'|'all'
+  async scores({ game = 'all', period = 'all', max = 2000 } = {}) {
+    const d = new Date(), c = [];
+    if (game !== 'all') c.push(where('game', '==', game));
+    if (period === 'day') c.push(where('day', '==', dayKey(d)));
+    if (period === 'week') c.push(where('week', '==', weekKey(d)));
+    try {
+      const snap = await getDocs(query(collection(db, 'scores'), ...c, limit(max)));
+      return snap.docs.map(x => x.data());
+    } catch (e) { logErr('Skorları okuma', e, { game, period }); throw e; }
   },
 };
 

@@ -247,8 +247,10 @@ const Geo = (() => {
             <span class="crumb">diğer oyunlar / gaziemir 360°</span>
             <div class="geo-hud"><span>Tur <b id="rd">1/${ROUNDS}</b></span><span><b id="tot">0</b> puan</span><button class="sbtn" id="skip" title="Görüntü açılmadıysa başka bir sokağa geç">başka sokak</button></div>
           </div>
+          <button class="geo-fab" id="fab" type="button" aria-label="Haritayı aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 2.2 6 2v11.6l-6-2V6.2z"/></svg><span>Harita</span></button>
           <div class="geo-map" id="gm">
             <button class="geo-size" id="size" aria-label="Haritayı büyüt">⤢</button>
+            <button class="geo-close" id="mclose" type="button" aria-label="Haritayı kapat">×</button>
             <div class="geo-mapbox" id="map"></div>
             <div class="geo-acts">
               <p class="geo-tip" id="tip">Haritada tahmin ettiğin yere dokun</p>
@@ -260,6 +262,9 @@ const Geo = (() => {
       const q = s => $(s, root);
       const sv = q('#sv'), load = q('#load'), gm = q('#gm'), res = q('#res'), guessB = q('#guess'), tip = q('#tip');
       const touch = matchMedia('(hover: none)').matches;
+      // Telefonda harita gizli durur; sağ alttaki "Harita" butonu alttan açılan panel olarak getirir
+      const mobile = matchMedia('(max-aspect-ratio: 1/1)');
+      const sheet = on => root.querySelector('.geo').classList.toggle('map-open', on);
       let alive = true, map = null, L = null, layer = null, pick = null, pool = null, src = '';
       let round = 0, total = 0, cur = null, log = [], used = [], busy = false, watchdog = null;
 
@@ -271,6 +276,8 @@ const Geo = (() => {
         q('#size').textContent = on ? '⤡' : '⤢';
         q('#size').setAttribute('aria-label', on ? 'Haritayı küçült' : 'Haritayı büyüt');
       };
+      q('#fab').onclick = () => sheet(true);
+      q('#mclose').onclick = e => { e.stopPropagation(); sheet(false); };
       q('#size').onclick = e => { e.stopPropagation(); setBig(!gm.classList.contains('big')); };
       // Fareyle üzerine gelince büyür; dokunmatik tahtada ilk dokunuş büyütür.
       if (!touch) {
@@ -333,7 +340,7 @@ const Geo = (() => {
         if (busy) return;
         if (round >= ROUNDS) return finish();
         busy = true;
-        res.hidden = true; setBig(false); gm.hidden = false; gm.classList.remove('done');
+        res.hidden = true; setBig(false); gm.hidden = false; gm.classList.remove('done'); sheet(false);
         load.hidden = false; load.querySelector('p').textContent = 'Sokağa ışınlanılıyor…';
         const p = await findPoint();
         busy = false;
@@ -349,7 +356,7 @@ const Geo = (() => {
         const m = dist(pick, cur), pts = score(m);
         total += pts; log.push({ m, pts, place: nearestPlace(cur) });
         q('#tot').textContent = total.toLocaleString('tr-TR');
-        guessB.disabled = true; gm.classList.add('done');
+        guessB.disabled = true; gm.classList.add('done'); sheet(true);
         const real = L.circleMarker(cur, { radius: 9, color: '#fff', weight: 3, fillColor: '#22c55e', fillOpacity: 1 }).addTo(layer);
         real.bindTooltip('Gerçek konum', { direction: 'top', offset: [0, -8] });
         L.polyline([pick, cur], { color: '#93c5fd', weight: 3, dashArray: '8 8' }).addTo(layer);
@@ -371,6 +378,10 @@ const Geo = (() => {
 
       function finish() {
         gm.hidden = true;
+        // liderlik tablosu: rekor mu? (cihazdaki en iyiye göre)
+        const bestBefore = Store.get('geoBest', 0);
+        if (total > bestBefore) Store.set('geoBest', total);
+        if (window.FE) FE.logScore('geo', total, { mode: 'solo', pb: total > bestBefore });
         const best = log.reduce((b, x) => x.m < b.m ? x : b, log[0]);
         res.innerHTML = `
           <div class="geo-card wide">
@@ -421,7 +432,7 @@ const Geo = (() => {
           const pin = L.divIcon({ className: 'geo-pin', iconSize: [22, 22], iconAnchor: [11, 11] });
           map.on('click', e => {
             if (!res.hidden || !cur) return;
-            if (touch && !gm.classList.contains('big')) { setBig(true); return; }
+            if (touch && !mobile.matches && !gm.classList.contains('big')) { setBig(true); return; }
             pick = [e.latlng.lat, e.latlng.lng];
             layer.clearLayers();
             L.marker(pick, { icon: pin, keyboard: false }).addTo(layer);

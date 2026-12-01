@@ -20,6 +20,7 @@ try{ if(localStorage.getItem('fe.theme')==='light'){ document.documentElement.da
 <script src="gaziemir.js"></script>
 <script src="arma.js"></script>
 <script src="bomba.js"></script>
+<script src="social.js"></script>
 <script>
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -28,7 +29,7 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 // Her kayıt { v: değer, at: zaman } olarak saklanır, çakışmada en yeni kazanır.
 const Store = {
   P: 'fe.',
-  KEYS: ['board', 'g1seen', 'g2cfg', 'g3', 'g4cfg', 'geoSeen', 'crest', 'bomb', 'bombcfg'],
+  KEYS: ['board', 'g1seen', 'g2cfg', 'g3', 'g4cfg', 'geoSeen', 'crest', 'bomb', 'bombcfg', 'geoBest'],
   raw(k){ try{ return JSON.parse(localStorage.getItem(this.P + k)); }catch(e){ return null; } },
   get(k, def){ const r = this.raw(k); return r && 'v' in r ? r.v : def; },
   set(k, v){
@@ -1629,6 +1630,8 @@ const EXPLORE = [
 
 const app = $('#app');
 let unmount = null;
+// Başka dosyalardaki ekranlar (liderlik, düello odası) da aynı yolla açılır: önceki ekran temizlenir
+window.mountScreen = fn => { if(unmount){ unmount(); unmount = null; } unmount = fn(app) || null; };
 const Home = {
   // bolum verilirse (ör. 'diger') ana sayfa o bölümün oyun listesinden açılır
   show(bolum){
@@ -1640,8 +1643,8 @@ const Home = {
           <nav class="links">
             <button data-go="bolumler">Bölümler</button>
             <button data-go="diger">Diğer Oyunlar</button>
-            <button data-go="nasil">Nasıl oynanır</button>
-            <button data-play="2">Günün oyuncusu</button>
+            <button data-go="sohbet">Sohbet</button>
+            <button data-lb>Liderlik</button>
           </nav>
           <div class="nav-r"><button class="theme-btn" id="theme" type="button"></button><div class="acct" id="acct"></div><button class="big sm nav-cta" data-go="bolumler">Oyna</button></div>
         </header>
@@ -1677,6 +1680,30 @@ const Home = {
           <div class="grid" id="explore"></div>
         </section>
 
+        <section class="games" id="sohbet">
+          <div class="sec-h">
+            <h2>Canlı Sohbet</h2>
+            <p>Okuldaki herkesle konuş. Küfür ve argo otomatik gizlenir.</p>
+          </div>
+          <div class="soc-grid">
+            <div id="lobby" class="lobby"></div>
+            <aside class="soc-side">
+              <div class="soc-card">
+                <p class="soc-k">Liderlik</p>
+                <p class="soc-t">Kim zirvede?</p>
+                <p class="soc-d">Oyun oyun ya da genel toplamda; bugün, bu hafta, tüm zamanlar. Arkadaşlar arası sıralama da var.</p>
+                <button class="big" data-lb>Liderlik tablosu</button>
+              </div>
+              <div class="soc-card">
+                <p class="soc-k">Düello</p>
+                <p class="soc-t">Arkadaşını çağır</p>
+                <p class="soc-d">Arkadaş panelinden "Davet"e bas: Futbolcu Bombası 1v1 ya da Arma Bulmaca düellosu. Kabul edilince ikiniz aynı odaya geçersiniz.</p>
+                <button class="big ghost" data-friends>Arkadaşlar</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
         <section class="how" id="nasil">
           <div class="sec-h"><h2>Nasıl oynanır</h2></div>
           <ol>
@@ -1703,6 +1730,9 @@ const Home = {
     app.querySelectorAll('[data-play]').forEach(b => b.onclick = () => open(GAMES[+b.dataset.play]));
     if(window.renderAcct) window.renderAcct();
     Theme.mount($('#theme'));
+    app.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => Social.leaderboard());
+    app.querySelectorAll('[data-friends]').forEach(b => b.onclick = () => { if(window.FE && FE.user()) FE.openPanel(); else if(window.FE) FE.openAuth(); });
+    if(window.Social) Social.home();
     if(bolum){ const s = document.getElementById(bolum); if(s) s.scrollIntoView({block:'start'}); }
   }
 };
