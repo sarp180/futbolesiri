@@ -2237,3 +2237,28 @@ p{line-height:1.55}
   /* bildirimler ve davetler üstte: alttaki yazı kutusu/tuşların üstüne binmesin */
   .inv-host{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;left:8px;right:8px;width:auto}
 }
+
+/* =========================================================
+   Üst çubuk: ekran ORANINA değil GENİŞLİĞİNE göre sığdırılır.
+   Önceki kural sadece dikey ekranda çalışıyordu; dar ama yatık ekranda (yatay telefon, küçük tablet,
+   "masaüstü sitesi" modu) tuşlar sağdan taşıyordu. Sohbet + arkadaş ikonları her zaman sağda yan yana.
+   ========================================================= */
+@media (max-aspect-ratio:1/1),(max-width:760px){
+  .top{flex-wrap:wrap;row-gap:6px;column-gap:6px}
+  .top>span:empty{display:none}
+  .top .crumb{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .top .back,.top .chat-btn,.top .rm-ct{flex:none}
+  .top .chat-btn{width:36px;height:36px}
+  .top .chat-btn:not(.fr-btn){margin-left:auto}           /* iki ikon sağda, birlikte */
+  .cr-hud,.bm-hud,.geo-hud,.g-tr{order:10;flex:1 1 100%;justify-content:center;flex-wrap:wrap;white-space:normal;row-gap:4px}
+  .geo-top .crumb,.cr .top .crumb,.bm .top .crumb,.g .top .crumb{display:none}
+  .geo-top{left:8px;right:8px}
+}
+/* Geniş ekranda da: [geri][başlık] … [oyun bilgileri] … [sohbet][arkadaşlar] — ikonlar sağda bir arada */
+.top .chat-btn:not(.fr-btn){margin-left:auto}
+.top .chat-btn + .chat-btn{margin-left:0}
+@media (min-width:761px) and (min-aspect-ratio:1/1){
+  .top .crumb:first-of-type{margin-right:auto}
+  .top .chat-btn:not(.fr-btn){margin-left:auto}
+  .top .chat-btn + .chat-btn{margin-left:calc(8px - 2vw)} /* çubuğun 2vw aralığını 8px'e indir */
+}
