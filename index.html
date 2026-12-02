@@ -11,12 +11,13 @@ try{ if(localStorage.getItem('fe.theme')==='light'){ document.documentElement.da
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@500..800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app"></div>
 
+<script src="semt-data.js"></script>
 <script src="gaziemir.js"></script>
 <script src="arma.js"></script>
 <script src="bomba.js"></script>
@@ -72,6 +73,33 @@ const Theme = {
   },
   mount(b){ if(!b) return; Theme.btn = b; b.onclick = () => Theme.set(Theme.get() === 'light' ? 'dark' : 'light'); Theme.paint(); },
 };
+// Liquid glass: cam yüzeydeki ışık tam imlecin ucunda durur (style.css ::after: radial-gradient(circle at var(--mx) var(--my))).
+// Konum viewport bazlı: x = clientX - rect.left, y = clientY - rect.top (px). Sayfa ya da bir kutu kaydırılınca
+// fare kıpırdamasa da son imleç noktasından yeniden hesaplanır (yoksa kart kayar, ışık eski yerinde kalırdı).
+// Sadece gerçek farede çalışır; dokunmatikte ve tahtada hiçbir şey yapmaz. Kare başına en fazla bir güncelleme.
+(() => {
+  const SEL = '.big,.back,.sbtn,.seg button,.tools button,.rb,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct,.w-k,.gcard,.how li,.soc-card,.gp-r,.pf-f,.a-p,.p,.q-pl,.rm-pl,.cr-opt,.pf-card,.lb-card';
+  let el = null, x = -1, y = -1, raf = 0;
+  const clear = () => { if(el){ el.style.removeProperty('--mx'); el.style.removeProperty('--my'); el = null; } };
+  const update = () => {
+    raf = 0;
+    if(x < 0) return clear();
+    const hit = document.elementFromPoint(x, y), t = hit && hit.closest(SEL);
+    if(t !== el) clear();
+    if(!t) return;
+    el = t;
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--mx', (x - r.left).toFixed(1) + 'px');
+    t.style.setProperty('--my', (y - r.top).toFixed(1) + 'px');
+  };
+  const later = () => { if(!raf) raf = requestAnimationFrame(update); };
+  document.addEventListener('pointermove', e => { if(e.pointerType !== 'mouse') return; x = e.clientX; y = e.clientY; later(); }, { passive:true });
+  // capture: ana sayfa .home içinde, listeler kendi kutularında kayar; scroll olayı kabarmaz
+  document.addEventListener('scroll', () => { if(x >= 0) later(); }, { passive:true, capture:true });
+  window.addEventListener('resize', later, { passive:true });
+  document.addEventListener('pointerout', e => { if(!e.relatedTarget){ x = y = -1; later(); } });
+})();
+
 // eski anahtarlardan bir kereliğine taşı
 try{
   if(!Store.raw('g1seen') && localStorage.getItem('zil.g1seen')) Store.set('g1seen', JSON.parse(localStorage.getItem('zil.g1seen')));
@@ -912,6 +940,9 @@ const Game2 = {
         </section>`;
       $('.back', root).onclick = () => Home.show('bolumler');
       const n0 = $('#n0', root), n1 = $('#n1', root);
+      const u = window.FE && FE.user();
+      if(u && !cfg.names[0]) cfg.names[0] = u.username;
+      if(u) n0.title = '1. oyuncunun sonucu @' + u.username + ' hesabına yazılır';
       n0.value = cfg.names[0]; n1.value = cfg.names[1];
       n0.oninput = () => { cfg.names[0] = n0.value; save(); };
       n1.oninput = () => { cfg.names[1] = n1.value; save(); };
@@ -1015,26 +1046,35 @@ const Game2 = {
         S.phase = 'spin';
         spin(); render();
       }
+      // Para verme ve pas her oyuncunun kendi bölmesinde; sırası gelenin bölmesi mavi yanar, diğeri gri bekler.
+      // Ortada sadece kart, durum yazısı ve "durdur / sonraki kart" kalır (tahtada yanlış kişinin yerine basılmasın).
+      const active = () => S.phase==='bid' ? S.turn : S.phase==='solo' ? S.winner : -1;
+      let lastActive = -2;
       function render(){
         $('#cnt', root).textContent = 'kart ' + Math.min(S.i+1, S.N) + ' / ' + S.N;
+        const act = active();
         [0,1].forEach(k=>{
           const p = S.pl[k], el = $('#p'+k, root);
-          const hot = (S.phase==='bid' && S.turn===k) || (S.phase==='sold' && S.winner===k);
-          el.className = 'a-p' + (hot ? ' turn' : '');
+          el.className = 'a-p' + (act===k ? ' turn' : act>=0 ? ' wait' : '') + (S.phase==='sold' && S.winner===k ? ' won' : '') + (act===k && lastActive!==k ? ' lit' : '');
           el.innerHTML =
-            '<div class="tags">' + (S.starter===k ? '<i>açar</i>' : '') + (S.phase==='bid' && S.leader===k ? '<i class="hi">önde</i>' : '') + '</div>' +
+            '<div class="tags">' + (S.starter===k ? '<i>açar</i>' : '') + (S.phase==='bid' && S.leader===k ? '<i class="hi">önde</i>' : '') + (act===k ? '<i class="go">sıra sende</i>' : '') + '</div>' +
             '<div class="nm">' + esc(p.n) + '</div>' +
             '<div class="mo">' + p.money + '<small>₺</small></div>' +
             '<div class="kc">' + p.cards.length + ' / ' + S.cap + ' kart</div>' +
-            '<div class="cs">' + (p.cards.length ? p.cards.map(c=>'<span>'+esc(c.n)+'</span>').join('') : '<em>henüz kart yok</em>') + '</div>';
+            '<div class="cs">' + (p.cards.length ? p.cards.map(c=>'<span>'+esc(c.n)+'</span>').join('') : '<em>henüz kart yok</em>') + '</div>' +
+            '<div class="pb"></div>';
         });
+        lastActive = act;
         btns.innerHTML = '';
         if(botT){ clearTimeout(botT); botT = null; }
         const botDo = (fn, ms) => { botT = setTimeout(() => { botT = null; if(alive) fn(); }, ms || 900); };
-        const add =(txt, cls, fn, dis) => {
+        // k verilirse buton o oyuncunun bölmesine, verilmezse ortaya gider. Sırası olmayanın tuşu kapalı durur.
+        const add =(txt, cls, fn, dis, k) => {
           const b = document.createElement('button');
-          b.className = cls; b.textContent = txt; b.disabled = !!dis; b.onclick = fn; btns.appendChild(b); return b;
+          b.className = cls; b.textContent = txt; b.disabled = !!dis || (k!=null && k!==active()); b.onclick = fn;
+          (k==null ? btns : $('#p'+k+' .pb', root)).appendChild(b); return b;
         };
+        const idle = (k, txt) => { const e = document.createElement('p'); e.className = 'pb-wait'; e.textContent = txt; $('#p'+k+' .pb', root).appendChild(e); };
         if(S.phase==='spin'){
           info.innerHTML = 'futbolcular dönüyor.<br>durdurunca açık artırma başlar';
           add('durdur', 'big', reveal);
@@ -1045,17 +1085,25 @@ const Game2 = {
           info.innerHTML = S.solo.why==='broke' ? '<b>'+esc(l.n)+'</b> parasız kaldı.<br>kart <b>'+esc(w.n)+'</b>\'e 1 ₺\'ye gidiyor'
             : S.solo.why==='full' ? '<b>'+esc(l.n)+'</b> kadroyu doldurdu ('+S.cap+' kart).<br>kart <b>'+esc(w.n)+'</b>\'e bedava gidiyor'
             : 'ikisinin de parası bitti.<br>kart <b>'+esc(w.n)+'</b>\'e bedava gidiyor';
-          if(cfg.bot && S.winner===1) botDo(take);
-          else add(pr ? 'kartı al · 1 ₺' : 'kartı al', 'big', take);
+          if(cfg.bot && S.winner===1){ botDo(take); idle(1, 'kartı alıyor…'); }
+          else add(pr ? 'kartı al · 1 ₺' : 'kartı al', 'big', take, false, S.winner);
+          idle(1 - S.winner, 'bu kart sana gelmiyor');
         } else if(S.phase==='bid'){
           const t = S.pl[S.turn];
           const isBot = cfg.bot && S.turn===1;
           const open = () => { S.bid = 1; S.leader = S.turn; S.turn = 1 - S.turn; render(); };
           const raise = inc => { S.bid += inc; S.leader = S.turn; S.turn = 1 - S.turn; render(); };
           const pass = () => sell(S.leader);
+          // iki bölmede de aynı tuşlar durur; sadece sırası gelenin tuşları açık
+          const pad = (k, opening) => {
+            if(cfg.bot && k===1) return idle(1, S.turn===1 ? 'bot düşünüyor…' : 'bot bekliyor');
+            if(opening) add('1 ₺\'den aç', 'big', open, false, k);
+            else { [1,2,5].forEach(inc => add('+'+inc, 'rb', () => raise(inc), S.pl[k].money < S.bid + inc, k)); add('pas', 'rb pas', pass, false, k); }
+          };
           if(S.bid===0){
             info.innerHTML = '<b>'+esc(t.n)+'</b> açıyor.<br>1 ₺\'den başlamak zorunda';
-            if(isBot) botDo(open); else add('1 ₺\'den aç', 'big', open);
+            if(isBot) botDo(open);
+            pad(S.turn, true); pad(1 - S.turn, true);
           } else {
             const lead = S.pl[S.leader];
             info.innerHTML = 'teklif <b>' + S.bid + ' ₺</b> · <b>' + esc(lead.n) + '</b> önde<br>sıra <b>' + esc(t.n) + '</b>\'de' +
@@ -1068,10 +1116,8 @@ const Game2 = {
                   raise(inc);
                 } else pass();
               }, 700 + Math.random()*900);
-            } else {
-              [1,2,5].forEach(inc => add('+'+inc, 'rb', () => raise(inc), t.money < S.bid + inc));
-              add('pas', 'rb pas', pass);
             }
+            pad(0, false); pad(1, false);
           }
         } else if(S.phase==='sold'){
           const w = S.pl[S.winner];
@@ -1110,6 +1156,8 @@ const Game2 = {
         lines.push('en pahalı kart: <b>' + esc(exp.n) + '</b>, ' + exp.price + ' ₺ (' + esc(S.pl[exp.k].n) + ')' + (exp.pw <= 82 ? ', biraz pahalıya patladı' : ''));
       }
       if(left > 0) lines.push(left + ' kart satılmadan kaldı');
+      // Giriş yapılmışsa 1. oyuncu hesabın sahibidir: sonuç liderlik tablosuna (Açık Artırma düelloları) yazılır.
+      if(window.FE && FE.user()) FE.logScore('auction', T[0], { mode:'duel', win: w===0 });
       root.innerHTML = `
         <section class="a">
           <div class="top"><button class="back">← bölümler</button><span class="crumb">02 / açık artırma · bitti</span><span></span></div>
@@ -1625,7 +1673,7 @@ const GAMES = [
   { no:'07', title:'Yakında' },
 ];
 const EXPLORE = [
-  { no:'01', title:'Gaziemir 360°', tag:'GeoGuessr tarzı', desc:'gerçek bir Gaziemir sokağına ışınlan, etrafına bak, haritada yerini bul', game:Geo },
+  { no:'01', title:'Semt 360°', tag:'GeoGuessr tarzı', desc:'semtini seç (Gaziemir, Sarnıç, Buca, Eşrefpaşa, Üçyol, Balçova…), gerçek bir sokağa ışınlan, haritada yerini bul. Arkadaşınla çevrimiçi kapış.', game:Geo },
 ];
 
 const app = $('#app');
@@ -1643,7 +1691,7 @@ const Home = {
           <nav class="links">
             <button data-go="bolumler">Bölümler</button>
             <button data-go="diger">Diğer Oyunlar</button>
-            <button data-go="sohbet">Sohbet</button>
+            <button data-chat>Sohbet</button>
             <button data-lb>Liderlik</button>
           </nav>
           <div class="nav-r"><button class="theme-btn" id="theme" type="button"></button><div class="acct" id="acct"></div><button class="big sm nav-cta" data-go="bolumler">Oyna</button></div>
@@ -1680,29 +1728,6 @@ const Home = {
           <div class="grid" id="explore"></div>
         </section>
 
-        <section class="games" id="sohbet">
-          <div class="sec-h">
-            <h2>Canlı Sohbet</h2>
-            <p>Okuldaki herkesle konuş. Küfür ve argo otomatik gizlenir.</p>
-          </div>
-          <div class="soc-grid">
-            <div id="lobby" class="lobby"></div>
-            <aside class="soc-side">
-              <div class="soc-card">
-                <p class="soc-k">Liderlik</p>
-                <p class="soc-t">Kim zirvede?</p>
-                <p class="soc-d">Oyun oyun ya da genel toplamda; bugün, bu hafta, tüm zamanlar. Arkadaşlar arası sıralama da var.</p>
-                <button class="big" data-lb>Liderlik tablosu</button>
-              </div>
-              <div class="soc-card">
-                <p class="soc-k">Düello</p>
-                <p class="soc-t">Arkadaşını çağır</p>
-                <p class="soc-d">Arkadaş panelinden "Davet"e bas: Futbolcu Bombası 1v1 ya da Arma Bulmaca düellosu. Kabul edilince ikiniz aynı odaya geçersiniz.</p>
-                <button class="big ghost" data-friends>Arkadaşlar</button>
-              </div>
-            </aside>
-          </div>
-        </section>
 
         <section class="how" id="nasil">
           <div class="sec-h"><h2>Nasıl oynanır</h2></div>
@@ -1731,8 +1756,8 @@ const Home = {
     if(window.renderAcct) window.renderAcct();
     Theme.mount($('#theme'));
     app.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => Social.leaderboard());
-    app.querySelectorAll('[data-friends]').forEach(b => b.onclick = () => { if(window.FE && FE.user()) FE.openPanel(); else if(window.FE) FE.openAuth(); });
-    if(window.Social) Social.home();
+    // Sohbet ve arkadaşlar ana sayfada değil, sağdan açılan çekmecede (firebase.js)
+    app.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => { if(window.FE && FE.user()) FE.openPanel('chat'); else if(window.FE) FE.openAuth(); });
     if(bolum){ const s = document.getElementById(bolum); if(s) s.scrollIntoView({block:'start'}); }
   }
 };

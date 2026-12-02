@@ -109,6 +109,60 @@ const seenText = uid => {
 };
 const clean = t => (window.Clean ? window.Clean.text(t) : t);
 
+/* ---------------- profil: fotoğraf ve çerçeve ----------------
+   users/{uid}: photo (küçültülmüş JPEG data URL), frame (çerçeve kimliği), unlocked (açılmış çerçeveler).
+   Fotoğraf Storage yerine belgenin içinde: 160 px JPEG ~10–20 KB, ek servis gerekmiyor. */
+const REGIONS = typeof Geo !== 'undefined' ? Geo.REGIONS : [{ id: 'gaziemir', name: 'Gaziemir' }];
+const CHAMP = c => `conic-gradient(from var(--fa,0deg),${c})`;
+const GOD = 'semt-allahi';
+const FRAMES = [
+  { id: '', name: 'Çerçevesiz' },
+  { id: 'cam', name: 'Cam', ring: 'linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.18) 48%,rgba(255,255,255,.75))' },
+  { id: 'mavi', name: 'Gece mavisi', ring: 'linear-gradient(140deg,#bfdbfe,#3b82f6 50%,#1e3a8a)' },
+  { id: 'gumus', name: 'Gümüş', ring: 'linear-gradient(140deg,#f8fafc,#94a3b8 50%,#e2e8f0)' },
+  { id: 'mezat', name: 'Mezat Kralı', need: 'Açık Artırma düellolarında haftanın 1.si ol', anim: true, ring: CHAMP('#fde68a,#f59e0b,#16a34a,#fde68a') },
+  { id: 'fitil', name: 'Fitil', need: 'Futbolcu Bombası düellolarında haftanın 1.si ol', anim: true, ring: CHAMP('#fecaca,#f97316,#dc2626,#fecaca') },
+  { id: 'arma', name: 'Arma Ustası', need: 'Arma Bulmaca düellolarında haftanın 1.si ol', anim: true, ring: CHAMP('#a7f3d0,#14b8a6,#3b82f6,#a7f3d0') },
+  ...REGIONS.map(r => ({ id: 'semt-' + r.id, name: r.name + ' Şampiyonu', need: 'Semt 360°: ' + r.name + ' haftalık 1.si ol', anim: true,
+    ring: CHAMP('#fff7cc,#fbbf24,#b45309,#fde68a,#fff7cc'), region: r.id })),
+  // Ünvanlı çerçeve: aynı haftada TÜM semtlerde 1. olana. Sahibinin adı her yerde parlayarak yazılır.
+  { id: GOD, name: 'Semt Allahı', title: 'Semt Allahı', need: 'Semt 360°: aynı hafta tüm semtlerde 1. ol', anim: true,
+    ring: CHAMP('#ffffff,#fde68a,#f59e0b,#93c5fd,#ffffff,#fbbf24,#ffffff') },
+];
+const FRAME = Object.fromEntries(FRAMES.map(f => [f.id, f]));
+// Başkasının belgesinden gelen değer CSS'e girdiği için sıkı kontrol (url("...") dışına taşamasın)
+const okPhoto = s => typeof s === 'string' && s.length < 90000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+const profs = new Map(); // uid -> { p: Promise<profil>, at }
+function profile(uid) {
+  if (me && uid === me.uid) return Promise.resolve(me);
+  const c = profs.get(uid);
+  if (c && Date.now() - c.at < 5 * 60e3) return c.p;
+  if (!auth.currentUser) return Promise.resolve(null); // users okuması giriş ister
+  const p = getDoc(doc(db, 'users', uid)).then(s => (s.exists() ? s.data() : null)).catch(() => null);
+  profs.set(uid, { p, at: Date.now() });
+  return p;
+}
+function applyAv(node, p) {
+  const ph = p && okPhoto(p.photo) ? p.photo : '', f = p && FRAME[p.frame];
+  node.classList.toggle('ph', !!ph);
+  if (ph) node.style.setProperty('--ph', `url("${ph}")`); else node.style.removeProperty('--ph');
+  node.classList.toggle('fr', !!f?.ring);
+  node.classList.toggle('anim', !!f?.anim);
+  if (f?.ring) node.style.setProperty('--ring', f.ring); else node.style.removeProperty('--ring');
+}
+// "Semt Allahı" ünvanı olanın adı parlar (.un.god, style.css)
+const isGod = p => !!p && Array.isArray(p.unlocked) && p.unlocked.includes(GOD);
+const applyName = (node, p) => node.classList.toggle('god', isGod(p));
+// .av[data-uid] avatarları fotoğraf/çerçeveyle, [data-nuid] isimleri ünvanla doldurur
+const paint = (root = document) => {
+  root.querySelectorAll('.av[data-uid]').forEach(n => profile(n.dataset.uid).then(p => n.isConnected && applyAv(n, p)));
+  root.querySelectorAll('[data-nuid]').forEach(n => profile(n.dataset.nuid).then(p => n.isConnected && applyName(n, p)));
+};
+const nameHTML = (uid, name) => `<span class="un" data-nuid="${String(uid).replace(/[^A-Za-z0-9]/g, '')}">@${String(name || '?').replace(/[&<>"']/g, '')}</span>`;
+const nameEl = (uid, name) => { const e = h('span', { class: 'un', 'data-nuid': uid }, '@' + name); profile(uid).then(p => applyName(e, p)); return e; };
+const avHTML = (uid, name, cls = '') => `<i class="av ${cls}" data-uid="${String(uid).replace(/[^A-Za-z0-9]/g, '')}">${String(name || '?')[0].toUpperCase().replace(/[<>&"']/g, '')}</i>`;
+const avEl = (uid, name, cls = '') => { const e = h('span', { class: 'av ' + cls, 'data-uid': uid }, String(name || '?')[0].toUpperCase()); profile(uid).then(p => applyAv(e, p)); return e; };
+
 /* ---------------- ana sayfa menüsü ---------------- */
 function renderAcct() {
   const slot = document.getElementById('acct');
@@ -118,10 +172,10 @@ function renderAcct() {
     slot.append(h('button', { class: 'big ghost sm', onclick: () => openAuth('in') }, 'Giriş yap'));
   } else {
     const name = me?.username || '…';
-    slot.append(h('button', { class: 'acct-pill', onclick: () => togglePanel(true), title: 'Arkadaşlar ve sohbet' },
-      h('span', { class: 'av' }, name[0]?.toUpperCase() || '?'), h('span', { class: 'acct-n' }, name),
-      badgeCount() ? h('i', { class: 'dotc' }, String(badgeCount())) : null));
+    slot.append(h('button', { class: 'acct-pill', onclick: () => window.Social && Social.profile(), title: 'Profilin' },
+      me ? avEl(me.uid, name) : h('span', { class: 'av' }, '…'), h('span', { class: 'acct-n' + (isGod(me) ? ' un god notitle' : '') }, name)));
   }
+  dock();
 }
 window.renderAcct = renderAcct;
 
@@ -224,63 +278,132 @@ async function claimUsername(user, u) {
   await updateProfile(user, { displayName: u }).catch(e => logErr('Profil adı güncelleme', e));
 }
 
-/* ---------------- arkadaşlar ve sohbet paneli ---------------- */
+/* ---------------- sohbet ve arkadaşlar paneli (ekranın sağı) ----------------
+   İki sekme: "Sohbet" = okulun genel sohbeti, "Arkadaşlar" = arkadaş listesi ve özel mesajlar.
+   Paneli açan küçük tuş her ekranın kendi üst çubuğuna yerleşir (oyun tuşlarının üstüne binmesin). */
 const $p = {};
-const panel = h('aside', { class: 'fx', 'aria-label': 'Arkadaşlar ve sohbet', hidden: true });
-const tab = h('button', { class: 'fx-tab', hidden: true, onclick: () => togglePanel(true), 'aria-label': 'Arkadaşlar ve sohbet' },
-  h('span', {}, 'Sohbet'), $p.tabBadge = h('i', { hidden: true }));
+const panel = h('aside', { class: 'fx', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Sohbet ve arkadaşlar', inert: true });
+// Arka planı karartan katman: tıklayınca çekmece kapanır
+const scrim = h('div', { class: 'fx-scrim', 'aria-hidden': 'true', onclick: () => togglePanel(false) });
+const isOpen = () => panel.classList.contains('open');
 isolateKeys(panel);
 panel.addEventListener('keydown', e => { if (e.key === 'Escape') openChat ? closeChat() : togglePanel(false); });
+const CHAT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.6.5-1.5.1-1.5-.7V16A2.5 2.5 0 0 1 4 13.5v-8z"/></svg>';
+const FR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.6 0-6.5 1.9-6.5 4.3V19c0 .8.7 1.5 1.5 1.5h10c.8 0 1.5-.7 1.5-1.5v-1.2c0-2.4-2.9-4.3-6.5-4.3zm7.2-2.3a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6zm.6 2.1c-.6 0-1.2.1-1.7.2 1.2.9 1.9 2.1 1.9 3.5V19c0 .5-.1 1-.3 1.5H20c.8 0 1.5-.7 1.5-1.5v-1c0-2.1-2.1-3.7-4.7-3.7z"/></svg>';
+// İki tuş, tek çekmece: balon "Sohbet" sekmesini, kişiler "Arkadaşlar" sekmesini açar; içeride sekmeler arası geçiş aynen sürer.
+// Açık olan sekmenin tuşuna tekrar basmak çekmeceyi kapatır.
+function tabBtn(t) {
+  if (!me) return openAuth('in');
+  if (isOpen() && curTab === t) togglePanel(false); else togglePanel(true, t);
+}
+const dockBtn = h('button', { class: 'chat-btn', type: 'button', onclick: () => tabBtn('chat'), 'aria-label': 'Sohbet', title: 'Sohbet' });
+dockBtn.innerHTML = CHAT_SVG;
+const frBtn = h('button', { class: 'chat-btn fr-btn', type: 'button', onclick: () => tabBtn('friends'), 'aria-label': 'Arkadaşlar', title: 'Arkadaşlar' });
+frBtn.innerHTML = FR_SVG;
+frBtn.append($p.tabBadge = h('i', { hidden: true })); // okunmamış özel mesaj + gelen istek sayısı arkadaş tuşunda
+let curTab = (() => { try { return localStorage.getItem('fe.fxTab') || 'chat'; } catch (e) { return 'chat'; } })();
+let lobbyOff = null;
 
 {
   $p.me = h('small');
+  $p.tabs = h('div', { class: 'fx-tabs', role: 'tablist' },
+    $p.tChat = h('button', { type: 'button', role: 'tab', onclick: () => showTab('chat') }, 'Sohbet'),
+    $p.tFr = h('button', { type: 'button', role: 'tab', onclick: () => showTab('friends') }, 'Arkadaşlar', $p.frBadge = h('i', { hidden: true })));
+  $p.head = h('header', { class: 'fx-h' }, $p.tabs, h('button', { class: 'fx-x', 'aria-label': 'Paneli kapat', onclick: () => togglePanel(false) }, '×'));
+
+  $p.lobby = h('div', { class: 'fx-v fx-lobby' });
+
   $p.addIn = h('input', { placeholder: 'Kullanıcı adıyla arkadaş ekle', maxlength: 21, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   $p.addMsg = h('p', { class: 'fx-note', role: 'status' });
   $p.inReq = h('section', { class: 'fx-sec' });
   $p.outReq = h('section', { class: 'fx-sec' });
   $p.list = h('div', { class: 'fx-list' });
-  $p.home = h('div', { class: 'fx-v' },
-    h('header', { class: 'fx-h' },
-      h('div', { class: 'fx-ht' }, h('b', {}, 'Arkadaşlar'), $p.me),
-      h('button', { class: 'fx-x', 'aria-label': 'Paneli kapat', onclick: () => togglePanel(false) }, '×')),
+  $p.home = h('div', { class: 'fx-v', hidden: true },
     h('form', { class: 'fx-add', onsubmit: e => { e.preventDefault(); addFriend(); } }, $p.addIn, h('button', { class: 'big sm', type: 'submit' }, 'Ekle')),
     $p.addMsg,
-    h('div', { class: 'fx-body' }, $p.inReq, $p.outReq, h('section', { class: 'fx-sec' }, h('h4', {}, 'Arkadaşların'), $p.list)),
-    h('footer', { class: 'fx-f' }, h('button', { class: 'fx-lo', onclick: () => doSignOut() }, 'Çıkış yap')));
+    h('div', { class: 'fx-body' }, $p.inReq, $p.outReq, h('section', { class: 'fx-sec' }, h('h4', {}, 'Arkadaşların · özel mesaj için dokun'), $p.list)));
 
   $p.cName = h('b');
+  $p.cAv = h('span');
   $p.rm = h('button', { class: 'fx-rm' }, 'Arkadaşlıktan çıkar');
   $p.msgs = h('div', { class: 'fx-msgs', 'aria-live': 'polite' });
-  $p.sendIn = h('input', { placeholder: 'Mesaj yaz…', maxlength: 1000, autocomplete: 'off' });
+  $p.sendIn = h('input', { placeholder: 'Özel mesaj yaz…', maxlength: 1000, autocomplete: 'off', enterkeyhint: 'send' });
   $p.sendErr = h('p', { class: 'fx-note bad' });
   $p.chat = h('div', { class: 'fx-v', hidden: true },
-    h('header', { class: 'fx-h' },
-      h('button', { class: 'fx-back', 'aria-label': 'Geri', onclick: () => closeChat() }, '←'),
-      h('div', { class: 'fx-ht' }, $p.cName, h('small', {}, 'Canlı sohbet')), $p.rm),
+    h('div', { class: 'fx-dm' },
+      h('button', { class: 'fx-back', 'aria-label': 'Arkadaşlara dön', onclick: () => closeChat() }, '←'),
+      $p.cAv, h('div', { class: 'fx-ht' }, $p.cName, h('small', {}, 'Özel mesaj')), $p.rm),
     $p.msgs, $p.sendErr,
     h('form', { class: 'fx-send', onsubmit: e => { e.preventDefault(); sendMsg(); } }, $p.sendIn, h('button', { class: 'big sm', type: 'submit' }, 'Gönder')));
-  panel.append($p.home, $p.chat);
-  document.body.append(panel, tab);
+  $p.foot = h('footer', { class: 'fx-f' },
+    h('button', { class: 'fx-lo', onclick: () => { togglePanel(false); window.Social && Social.profile(); } }, 'Profilim'),
+    $p.me,
+    h('button', { class: 'fx-lo', onclick: () => doSignOut() }, 'Çıkış yap'));
+  panel.append($p.head, $p.lobby, $p.home, $p.chat, $p.foot);
+  document.body.append(scrim, panel);
 }
 
-function togglePanel(open) {
-  panel.hidden = !open;
+function showTab(t) {
+  curTab = t;
+  syncBtns();
+  try { localStorage.setItem('fe.fxTab', t); } catch (e) {}
+  $p.tChat.className = t === 'chat' ? 'on' : ''; $p.tFr.className = t === 'friends' ? 'on' : '';
+  $p.tChat.setAttribute('aria-selected', t === 'chat'); $p.tFr.setAttribute('aria-selected', t === 'friends');
+  $p.lobby.hidden = t !== 'chat';
+  $p.home.hidden = t !== 'friends' || !!openChat;
+  $p.chat.hidden = t !== 'friends' || !openChat;
+  // Genel sohbet sadece sekme açıkken dinlenir (gereksiz okuma olmasın)
+  if (t === 'chat' && isOpen() && !lobbyOff && me && window.chatBox) {
+    lobbyOff = window.chatBox($p.lobby, { subscribe: cb => window.FE.lobby.on(cb), send: x => window.FE.lobby.send(x), empty: 'Henüz mesaj yok. İlk merhabayı sen de.', me: me.uid });
+  }
+  if (t !== 'chat' && lobbyOff) { lobbyOff(); lobbyOff = null; $p.lobby.replaceChildren(); }
+  if (isOpen()) setTimeout(() => (t === 'chat' ? $p.lobby.querySelector('input') : openChat ? $p.sendIn : null)?.focus({ preventScroll: true }), 60);
+}
+function togglePanel(open, t) {
+  const was = isOpen();
+  panel.classList.toggle('open', open); scrim.classList.toggle('on', open);
+  panel.inert = !open; // kapalıyken klavye/ekran okuyucu içine girmesin
   document.body.classList.toggle('fx-open', open);
+  // Genel sohbet dinlemesi kapanış animasyonu bitince bırakılır (mesajlar kayarken kaybolmasın)
+  if (!open && lobbyOff) setTimeout(() => { if (!isOpen() && lobbyOff) { lobbyOff(); lobbyOff = null; $p.lobby.replaceChildren(); } }, 450);
+  if (open) showTab(t || curTab);
+  else if (was && panel.contains(document.activeElement)) (curTab === 'friends' ? frBtn : dockBtn).focus({ preventScroll: true });
   renderTab();
-  if (open && !openChat) setTimeout(() => $p.addIn.focus({ preventScroll: true }), 50);
 }
 const badgeCount = () => inReqs.length + [...friends.values()].reduce((n, f) => n + (f.unread || 0), 0);
 function renderTab() {
-  tab.hidden = !me || !panel.hidden;
-  const n = badgeCount();
-  $p.tabBadge.hidden = !n; $p.tabBadge.textContent = n > 99 ? '99+' : n;
+  const n = badgeCount(), txt = n > 99 ? '99+' : String(n);
+  $p.tabBadge.hidden = !n; $p.tabBadge.textContent = txt;
+  $p.frBadge.hidden = !n; $p.frBadge.textContent = txt;
+  syncBtns();
   renderAcct();
+}
+// Tuşu o anki ekranın üst çubuğuna koy: ana sayfada menünün sağı, oyunlarda üst çubuğun sonu.
+function syncBtns() {
+  dockBtn.classList.toggle('on', isOpen() && curTab === 'chat');
+  frBtn.classList.toggle('on', isOpen() && curTab === 'friends');
+}
+function dock() {
+  const nav = document.querySelector('#app .nav-r'), top = document.querySelector('#app .top');
+  if (!me && !(nav && auth.currentUser === null)) { dockBtn.remove(); frBtn.remove(); return; }
+  const theme = nav && nav.querySelector('.theme-btn');
+  if (nav) { if (dockBtn.previousElementSibling !== theme || dockBtn.parentNode !== nav || frBtn.previousElementSibling !== dockBtn) (theme ? theme.after(dockBtn, frBtn) : nav.prepend(dockBtn, frBtn)); }
+  else if (top) { if (dockBtn.parentNode !== top || frBtn.previousElementSibling !== dockBtn) top.append(dockBtn, frBtn); }
+  else if (dockBtn.parentNode !== document.body) document.body.append(dockBtn, frBtn);
+  const float = !nav && !top;
+  dockBtn.classList.toggle('float', float); frBtn.classList.toggle('float', float);
+}
+new MutationObserver(dock).observe(document.getElementById('app'), { childList: true });
+// Telefonda klavye açılınca panel görünen alana sığsın (iOS düzen alanını küçültmüyor)
+if (window.visualViewport) {
+  const vv = () => { const r = document.documentElement.style; r.setProperty('--vvh', visualViewport.height + 'px'); r.setProperty('--vvt', visualViewport.offsetTop + 'px'); };
+  visualViewport.addEventListener('resize', vv); visualViewport.addEventListener('scroll', vv); vv();
 }
 
 function renderLists() {
   $p.me.textContent = me ? '@' + me.username : '';
   $p.inReq.replaceChildren(...(inReqs.length ? [h('h4', {}, 'Gelen istekler'), ...inReqs.map(r =>
-    h('div', { class: 'fx-row' }, h('span', { class: 'av' }, r.fromName[0].toUpperCase()), h('span', { class: 'fx-n' }, '@' + r.fromName),
+    h('div', { class: 'fx-row' }, avEl(r.from, r.fromName), h('span', { class: 'fx-n' }, '@' + r.fromName),
       h('button', { class: 'big sm', onclick: () => accept(r) }, 'Kabul et'),
       h('button', { class: 'big ghost sm', onclick: () => deleteDoc(doc(db, 'friendRequests', r.id)).catch(showAddErr) }, 'Reddet')))] : []));
   $p.outReq.replaceChildren(...(outReqs.length ? [h('h4', {}, 'Gönderilen istekler'), ...outReqs.map(r =>
@@ -292,8 +415,8 @@ function renderLists() {
   $p.list.replaceChildren(...(arr.length ? arr.map(([uid, f]) =>
     h('div', { class: 'fx-row fx-friend' + (f.unread ? ' new' : '') + (isOnline(uid) ? ' on' : '') },
       h('button', { class: 'fx-open', onclick: () => showChat(uid), 'aria-label': '@' + f.username + ' ile sohbet' },
-        h('span', { class: 'av' }, f.username[0].toUpperCase(), h('em', { class: 'pres' + (isOnline(uid) ? ' on' : ''), title: seenText(uid) })),
-        h('span', { class: 'fx-n' }, '@' + f.username, h('small', {}, isOnline(uid) ? 'çevrimiçi' : (f.last || seenText(uid)))),
+        (a => (a.append(h('em', { class: 'pres' + (isOnline(uid) ? ' on' : ''), title: seenText(uid) })), a))(avEl(uid, f.username)),
+        h('span', { class: 'fx-n' }, nameEl(uid, f.username), h('small', {}, isOnline(uid) ? 'çevrimiçi' : (f.last || seenText(uid)))),
         h('span', { class: 'fx-meta' }, h('small', {}, hhmm(f.lastAt)), f.unread ? h('i', {}, String(f.unread)) : null)),
       h('button', { class: 'fx-inv', title: 'Oyuna davet et', onclick: e => { e.stopPropagation(); inviteMenu(e.currentTarget, uid, f.username); } }, 'Davet')))
     : [h('p', { class: 'fx-empty' }, 'Henüz arkadaşın yok. Yukarıdan kullanıcı adıyla ekleyebilirsin.')]));
@@ -340,8 +463,9 @@ function showChat(uid) {
   if (!f) return;
   closeChat();
   openChat = uid;
-  $p.cName.textContent = '@' + f.username;
-  $p.home.hidden = true; $p.chat.hidden = false;
+  $p.cName.replaceChildren(nameEl(uid, f.username));
+  $p.cAv.replaceChildren(avEl(uid, f.username));
+  if (!isOpen()) togglePanel(true, 'friends'); else showTab('friends');
   $p.msgs.replaceChildren(h('p', { class: 'fx-empty' }, 'Yükleniyor…'));
   $p.sendErr.textContent = '';
   let armed = false;
@@ -369,8 +493,9 @@ function showChat(uid) {
 }
 function closeChat() {
   if (msgUnsub) { msgUnsub(); msgUnsub = null; }
+  const was = openChat;
   openChat = null;
-  $p.chat.hidden = true; $p.home.hidden = false;
+  if (was) showTab(curTab);
 }
 
 async function sendMsg() {
@@ -444,6 +569,7 @@ onAuthStateChanged(auth, async user => {
   stopAll();
   me = null; friends = new Map(); inReqs = []; outReqs = [];
   if (syncUid && (!user || user.uid !== syncUid)) await stopSync(true);
+  profs.clear();
   if (!user) { togglePanel(false); renderTab(); if (feReady) feReady(); window.dispatchEvent(new Event('fe-auth')); return; }
   if (syncUid !== user.uid) startSync(user.uid);
   renderAcct();
@@ -453,8 +579,9 @@ onAuthStateChanged(auth, async user => {
       if (!s.metadata.fromCache && !document.querySelector('.auth')) openAuth('name');
       return;
     }
-    const first = !me;
-    me = { uid: user.uid, username: s.data().username };
+    const first = !me, d = s.data();
+    me = { uid: user.uid, username: d.username, photo: d.photo || '', frame: d.frame || '', unlocked: d.unlocked || [] };
+    paint(); // kendi avatarların (ana sayfa, sohbet, liderlik) yeni fotoğraf/çerçeveyle
     document.querySelector('.auth')?.remove();
     if (first) { startLive(user.uid); startPresence(user.uid); listenInvites(user.uid); window.dispatchEvent(new Event('fe-auth')); }
     renderLists();
@@ -503,6 +630,10 @@ function watchPresence() {
       const prev = presence.get(uid);
       const next = { lastSeen: d.lastSeen?.toMillis?.() || 0, state: d.state || 'offline' };
       presence.set(uid, next);
+      // arkadaşın profili zaten dinleniyor: fotoğraf/çerçeve önbelleği de buradan tazelenir
+      const old = profs.get(uid);
+      profs.set(uid, { p: Promise.resolve(d), at: Date.now() + 864e5 });
+      old?.p.then(o => { if (o && (o.photo !== d.photo || o.frame !== d.frame)) paint(); });
       if (!prev || prev.state !== next.state || isOnline(uid) !== (prev && prev.state === 'online' && Date.now() - prev.lastSeen < ONLINE_MS)) renderLists();
     }, e => logErr('Arkadaş durumu dinleme', e, { arkadaş: uid })));
   }
@@ -511,7 +642,7 @@ function watchPresence() {
 /* ---------------- oyun davetleri ----------------
    invites/{id} = { from, fromName, to, toName, game, status: pending|accepted|declined|cancelled, room, at }
    Davet edilen kabul edince odayı kendisi kurar, daveti "accepted + room" yapar; iki taraf da odaya geçer. */
-const GAMES = { bomba: 'Futbolcu Bombası 1v1', arma: 'Arma Bulmaca düellosu' };
+const GAMES = { bomba: 'Futbolcu Bombası 1v1', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° düellosu' };
 const INVITE_TTL = 2 * 60 * 1000;
 function inviteMenu(anchor, uid, username) {
   document.querySelector('.inv-menu')?.remove();
@@ -594,7 +725,19 @@ const pad = n => String(n).padStart(2, '0');
 const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const weekKey = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); const y = t.getUTCFullYear(); return y + '-W' + pad(Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
 // Oyunlar arası "puan": bombada zincir kısa olduğundan ×100; düello galibiyeti +500
-const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s };
+const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s, auction: s => s };
+
+// Bir tablonun 1.si (liderlik ekranıyla aynı sıralama): düelloda galibiyet, tek kişilikte en iyi skor; eşitlikte toplam puan.
+function leader(rows, by) {
+  const m = new Map();
+  for (const r of rows) {
+    const a = m.get(r.uid) || { uid: r.uid, wins: 0, best: 0, pts: 0 };
+    a.wins += r.win ? 1 : 0; a.best = Math.max(a.best, r.score || 0); a.pts += r.pts || 0;
+    m.set(r.uid, a);
+  }
+  const top = [...m.values()].sort((a, b) => b[by] - a[by] || b.pts - a.pts)[0];
+  return top && top[by] > 0 ? top.uid : null;
+}
 
 /* ---------------- oyunların ve ekranların kullandığı arayüz ---------------- */
 window.FE = {
@@ -604,7 +747,36 @@ window.FE = {
   seen: uid => seenText(uid),
   friends: () => [...friends.entries()].map(([uid, f]) => ({ uid, username: f.username, online: isOnline(uid), seen: seenText(uid) })),
   onFriends(cb) { friendWatchers.add(cb); return () => friendWatchers.delete(cb); },
-  openPanel: () => togglePanel(true),
+  openPanel: t => togglePanel(true, t),
+  dm: uid => showChat(uid),
+  weekKey,
+  // profil: fotoğraf + çerçeve
+  FRAMES, GOD, profile, paint, avHTML, avEl, okPhoto, nameHTML, isGod,
+  me: () => me,
+  async saveProfile(patch) {
+    if (!me) throw new Error('Giriş yapmalısın');
+    await updateDoc(doc(db, 'users', me.uid), patch).catch(e => { logErr('Profil kaydetme', e, { alanlar: Object.keys(patch) }); throw e; });
+  },
+  // Çerçeve kilitleri: bu hafta ya da geçen hafta ilgili tabloda 1. olan açar. Açılan çerçeve kalıcıdır.
+  async checkUnlocks() {
+    if (!me) return [];
+    const got = new Set(me.unlocked || []), now = Date.now();
+    // shortcut: kilit açma kontrolü istemcide yapılır, kurallar bunu doğrulayamaz; okul ölçeğinde yeterli, hile çıkarsa Cloud Function'a taşı.
+    for (const wk of [weekKey(new Date(now)), weekKey(new Date(now - 7 * 864e5))]) {
+      const rows = await this.scores({ period: 'week', week: wk, max: 3000 }).catch(() => []);
+      for (const [game, fid] of [['auction', 'mezat'], ['bomba', 'fitil'], ['arma', 'arma']])
+        if (leader(rows.filter(r => r.game === game && r.mode === 'duel'), 'wins') === me.uid) got.add(fid);
+      let all = true;
+      for (const r of REGIONS) {
+        const top = leader(rows.filter(x => x.game === 'geo' && x.mode === 'solo' && (x.region || 'gaziemir') === r.id), 'best') === me.uid;
+        if (top) got.add('semt-' + r.id); else all = false;
+      }
+      if (all) got.add(GOD); // o hafta bütün semtlerin 1.si
+    }
+    const list = [...got];
+    if (list.length !== (me.unlocked || []).length) await this.saveProfile({ unlocked: list }).catch(() => {});
+    return list;
+  },
   openAuth: () => openAuth('in'),
   toast,
 
@@ -647,17 +819,20 @@ window.FE = {
     const mode = opts.mode === 'duel' ? 'duel' : 'solo';
     const win = !!opts.win;
     const pts = Math.min(60000, Math.round(PTS[game](score)) + (win ? 500 : 0));
+    const rec = { uid: me.uid, username: me.username, game, score: Math.round(score), pts, mode, win, pb: !!opts.pb, day: dayKey(d), week: weekKey(d), at: serverTimestamp() };
+    if (opts.region) rec.region = String(opts.region).slice(0, 20);
     try {
-      await addDoc(collection(db, 'scores'), { uid: me.uid, username: me.username, game, score: Math.round(score), pts, mode, win, pb: !!opts.pb, day: dayKey(d), week: weekKey(d), at: serverTimestamp() });
+      await addDoc(collection(db, 'scores'), rec);
       return true;
     } catch (e) { logErr('Skor kaydı (' + game + ')', e, { skor: score }); return false; }
   },
   // Skor kayıtlarını getirir. game: 'all' ya da oyun; period: 'day'|'week'|'all'
-  async scores({ game = 'all', period = 'all', max = 2000 } = {}) {
+  // week: belirli bir hafta anahtarı (ör. geçen hafta için FE.weekKey(...))
+  async scores({ game = 'all', period = 'all', week = null, max = 2000 } = {}) {
     const d = new Date(), c = [];
     if (game !== 'all') c.push(where('game', '==', game));
     if (period === 'day') c.push(where('day', '==', dayKey(d)));
-    if (period === 'week') c.push(where('week', '==', weekKey(d)));
+    if (period === 'week') c.push(where('week', '==', week || weekKey(d)));
     try {
       const snap = await getDocs(query(collection(db, 'scores'), ...c, limit(max)));
       return snap.docs.map(x => x.data());
