@@ -237,7 +237,8 @@ const Crest = (() => {
         if (!c) { wait.textContent = 'Armalar yüklenemedi. İnternet bağlantını kontrol et.'; return; }
         S.cur = c;
         const same = shuffle(S.all.filter(x => x !== c && x[1] === c[1])).slice(0, 2);
-        const rest = shuffle(CLUBS.filter(x => x !== c && !same.includes(x))).slice(0, 3 - same.length);
+        // kalan yanlış şıklar da SEÇİLEN kategoriden (Türkiye modunda yabancı takım karışmasın)
+        const rest = shuffle(S.all.filter(x => x !== c && !same.includes(x))).slice(0, 3 - same.length);
         S.opts = shuffle([c, ...same, ...rest]);
         img.src = url(c);
         img.onerror = () => { broken.add(c[0]); next(); }; // görsel son anda bozulursa soruyu değiştir

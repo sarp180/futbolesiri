@@ -86,8 +86,8 @@ const Social = {
     mountScreen(root => {
       let alive = true;
       const st = Object.assign({ game: 'all', mode: 'solo', scope: 'all', period: 'all', region: 'all' }, (() => { try { return JSON.parse(localStorage.getItem('fe.lbf')) || {}; } catch (e) { return {}; } })());
-      const GAMES = [['all', 'Genel toplam'], ['bomba', 'Futbolcu Bombası'], ['arma', 'Arma Bulmaca'], ['geo', 'Semt 360°'], ['auction', 'Açık Artırma'], ['ortak', 'Ortak Oyuncu'], ['gizli', 'Gizli Futbolcu']];
-      const UNIT = { bomba: 'isim', arma: 'puan', geo: 'puan', auction: 'güç', ortak: 'doğru', gizli: 'puan' };
+      const GAMES = [['all', 'Genel toplam'], ['bomba', 'Futbolcu Bombası'], ['arma', 'Arma Bulmaca'], ['geo', 'Semt 360°'], ['auction', 'Açık Artırma'], ['ortak', 'Ortak Oyuncu'], ['gizli', 'Gizli Futbolcu'], ['kariyer', 'Transfer Geçmişi'], ['sozluk', 'Sahte Sözlük']];
+      const UNIT = { bomba: 'isim', arma: 'puan', geo: 'puan', auction: 'güç', ortak: 'doğru', gizli: 'puan', kariyer: 'puan', sozluk: 'puan' };
       const REGIONS = Geo.REGIONS;
       const regOf = r => r.region || 'gaziemir'; // bölge alanı gelmeden önceki kayıtlar Gaziemir'di
       root.innerHTML = `
@@ -120,7 +120,7 @@ const Social = {
         $('#tr', root).hidden = !geo;
         if (geo) seg('tr', [['all', 'Tüm semtler']].concat(REGIONS.map(r => [r.id, r.name])), 'region');
         // Bu oyunlar sadece düello olarak kaydedilir
-        if (['auction', 'ortak', 'gizli'].includes(st.game) && st.mode !== 'duel') { st.mode = 'duel'; seg('tm', [['solo', 'Tek kişilik rekorlar'], ['duel', 'Düellolar']], 'mode'); }
+        if (['auction', 'ortak', 'gizli', 'sozluk'].includes(st.game) && st.mode !== 'duel') { st.mode = 'duel'; seg('tm', [['solo', 'Tek kişilik rekorlar'], ['duel', 'Düellolar']], 'mode'); }
       };
       // Semt 360°: her semtin bu haftaki 1.si (tek kişilik en iyi skor) — "kim kendi semtini daha iyi biliyor"
       async function champs(fe, my) {
@@ -258,9 +258,10 @@ function mountRoom(root, rid) {
     if (!me) { $('#rg', root).innerHTML = '<p class="lb-empty">Düello için giriş yapmalısın.</p>'; return; }
     const room = fe.room(rid);
     // ---- bekleme alanı (grup oyunu, oda sahibi başlatana kadar) ----
-    const GN = { bomba: 'Futbolcu Bombası', geo: 'Semt 360°' };
+    const GN = { bomba: 'Futbolcu Bombası', geo: 'Semt 360°', sozluk: 'Sahte Sözlük' };
     function waitRoom(d) {
       const host = d.host === me.uid, n = d.players.length, pending = (d.invited || []).filter(u => !d.players.includes(u));
+      const minP = d.game === 'sozluk' ? 3 : 2; // Sahte Sözlük 2 kişiyle anlamsız: en az 3
       $('.crumb', root).textContent = 'bekleme alanı · ' + (GN[d.game] || d.game);
       $('#rg', root).innerHTML = `
         <div class="lw">
@@ -271,9 +272,9 @@ function mountRoom(root, rid) {
             ${pending.map(() => '<div class="lw-p dim"><i class="av dim">?</i><span>davet edildi</span><em>bekleniyor…</em></div>').join('')}
           </div>
           ${host ? `
-            <div class="a-btns lw-acts"><button class="big" id="lwGo" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'En az 2 oyuncu gerekli' : 'Oyunu başlat · ' + n + ' kişi'}</button>
+            <div class="a-btns lw-acts"><button class="big" id="lwGo" ${n < minP ? 'disabled' : ''}>${n < minP ? 'En az ' + minP + ' oyuncu gerekli (' + n + '/' + minP + ')' : 'Oyunu başlat · ' + n + ' kişi'}</button>
               <button class="big ghost" id="lwMore">Daha fazla oyuncu davet et</button></div>
-            <p class="geo-sub">Arkadaşlar kabul ettikçe burada görünür. İstersen 2 kişiyle hemen başlat.</p>` : `
+            <p class="geo-sub">Arkadaşlar kabul ettikçe burada görünür. ${minP === 2 ? 'İstersen 2 kişiyle hemen başlat.' : 'Sahte Sözlük en az 3 kişiyle oynanır.'}</p>` : `
             <p class="geo-sub lw-wait">Oda sahibi başlatınca oyun başlar.</p>
             <div class="a-btns lw-acts"><button class="big ghost" id="lwOut">Bekleme alanından çık</button></div>`}
         </div>`;
@@ -284,7 +285,7 @@ function mountRoom(root, rid) {
           const b = e.currentTarget; b.disabled = true; b.textContent = 'Başlatılıyor…';
           try {
             const players = d.players.slice(), state = await Online.initState(d.game, players);
-            const ok = await room.tx(r => (r.status === 'wait' && r.players.length === players.length && r.players.every((u, i) => u === players[i]) ? { state, status: 'live' } : null));
+            const ok = await room.tx(r => (r.status === 'wait' && r.players.length >= minP && r.players.length === players.length && r.players.every((u, i) => u === players[i]) ? { state, status: 'live' } : null));
             if (!ok) { b.disabled = false; b.textContent = 'Oyuncular değişti, tekrar bas'; }
           } catch (x) { b.disabled = false; b.textContent = 'Başlatılamadı, tekrar dene'; }
         };
@@ -319,7 +320,7 @@ function mountRoom(root, rid) {
         started = true;
         const opp = d.players.find(p => p !== me.uid);
         const many = d.players.length > 2;
-        $('.crumb', root).textContent = (many ? 'grup · ' : 'düello · ') + ({ bomba: 'futbolcu bombası', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'açık artırma', gizli: 'gizli futbolcu' }[d.game] || d.game) + (many ? ' · ' + d.players.length + ' oyuncu' : ' · @' + (d.names[opp] || 'rakip'));
+        $('.crumb', root).textContent = (many ? 'grup · ' : 'düello · ') + ({ bomba: 'futbolcu bombası', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'açık artırma', gizli: 'gizli futbolcu', sozluk: 'sahte sözlük' }[d.game] || d.game) + (many ? ' · ' + d.players.length + ' oyuncu' : ' · @' + (d.names[opp] || 'rakip'));
         const ctx = { root: $('#rg', root), room, me: me.uid, opp, players: d.players.slice(), names: d.names, fe };
         gameOff = Duel[d.game] ? Duel[d.game].mount(ctx) : d.game === 'bomba' ? bombDuel(ctx) : d.game === 'geo' ? geoDuel(ctx) : crestDuel(ctx);
         $('.back', root).onclick = () => { leaveGame(); Home.show('bolumler'); };
@@ -976,7 +977,7 @@ Social.profile = function () {
    Başkasının profili (açılır pencere — düello ekranını kapatmaz) ve fotoğraf büyütme.
    Sohbette, liderlikte, arkadaş listesinde, semt birincilerinde bir avatara ya da ada dokununca açılır.
    ========================================================= */
-const GAME_NAMES = { bomba: 'Futbolcu Bombası', arma: 'Arma Bulmaca', geo: 'Semt 360°', auction: 'Açık Artırma', ortak: 'Ortak Oyuncu', gizli: 'Gizli Futbolcu' };
+const GAME_NAMES = { sozluk: 'Sahte Sözlük', kariyer: 'Transfer Geçmişi', bomba: 'Futbolcu Bombası', arma: 'Arma Bulmaca', geo: 'Semt 360°', auction: 'Açık Artırma', ortak: 'Ortak Oyuncu', gizli: 'Gizli Futbolcu' };
 function zoomPhoto(src, name) {
   if (!window.FE || !FE.okPhoto(src)) return;
   document.querySelector('.zoom')?.remove();

@@ -40,6 +40,8 @@ try{ if(localStorage.getItem('fe.theme')==='light'){ document.documentElement.da
 <script src="bomba.js"></script>
 <script src="social.js"></script>
 <script src="duello.js"></script>
+<script src="kariyer.js"></script>
+<script src="sozluk.js"></script>
 <script>
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -1720,10 +1722,11 @@ const GAMES = [
   { no:'04', title:'Gizli Futbolcu', desc:'ipucu aç, tahmin et, ne kadar az ipucu o kadar çok puan · arkadaşınla çevrimiçi de oynanır', game:Game4 },
   { no:'05', title:'Arma Bulmaca', tag:'Logo Quiz', desc:'silüetten kulübü tanı, 4 şıktan birini seç, seri yaptıkça puanı katla', game:Crest },
   { no:'06', title:'Futbolcu Bombası', tag:'İsim Türetme', desc:'son harften yeni bir futbolcu bul, bomba elinde patlamasın', game:Bomb },
-  { no:'07', title:'Yakında' },
+  { no:'07', title:'Transfer Geçmişi', tag:'Kariyer Bulmaca', desc:'kulüpleri eskiden yeniye sırayla gör: Ajax → Juventus → Inter… bu kariyer kimin?', game:Career },
 ];
 const EXPLORE = [
   { no:'01', title:'Semt 360°', tag:'GeoGuessr tarzı', desc:'semtini seç (Gaziemir, Sarnıç, Buca, Eşrefpaşa, Üçyol, Balçova…), gerçek bir sokağa ışınlan, haritada yerini bul. Arkadaşınla çevrimiçi kapış.', game:Geo },
+  { no:'02', title:'Sahte Sözlük', tag:'Yalan Makinesi', desc:'az bilinen gerçek bir kelimeye herkes gizlice sahte tanım yazar; gerçeğini bulan da yalanına kandıran da puan alır. 3–6 kişi, çevrimiçi.', game:Sozluk },
 ];
 
 const app = $('#app');
@@ -1744,11 +1747,11 @@ const Home = {
             <button data-chat>Sohbet</button>
             <button data-lb>Liderlik</button>
           </nav>
-          <div class="nav-r"><button class="theme-btn" id="theme" type="button"></button><div class="acct" id="acct"></div><button class="big sm nav-cta" data-go="bolumler">Oyna</button></div>
+          <div class="nav-r"><button class="theme-btn lb-ico" data-lb type="button" aria-label="Liderlik tablosu" title="Liderlik tablosu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a5 5 0 0 1-4.2 4.9A5 5 0 0 1 13 15.9V18h3a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h3v-2.1a5 5 0 0 1-3.8-3A5 5 0 0 1 3 8V6a1 1 0 0 1 1-1h3V3zm0 4H5v1a3 3 0 0 0 2 2.8V7zm10 0v3.8A3 3 0 0 0 19 8V7h-2z"/></svg></button><button class="theme-btn" id="theme" type="button"></button><div class="acct" id="acct"></div><button class="big sm nav-cta" data-go="bolumler">Oyna</button></div>
         </header>
 
         <section class="hero" id="top">
-          <p class="pill"><i></i>7 oyun · okul tahtasında oyna</p>
+          <p class="pill"><i></i>9 oyun · okul tahtasında oyna</p>
           <h1 class="hero-t">Futbol <em>Esiri</em></h1>
           <p class="hero-s">Arkadaşlarınla tahtada oynanan futbol bilgi oyunları. Ortak oyuncuyu bul, kadronu kur, günün oyuncusunu tahmin et.</p>
           <div class="hero-a">
@@ -1756,8 +1759,8 @@ const Home = {
             <button class="big ghost" data-play="2">Günün oyuncusu</button>
           </div>
           <ul class="stats">
-            <li><b>7</b>oyun</li>
-            <li><b>2–6</b>oyuncu</li>
+            <li><b>9</b>oyun</li>
+            <li><b>1–6</b>oyuncu</li>
             <li><b>Her gün</b>yeni gizli futbolcu</li>
           </ul>
         </section>
