@@ -791,6 +791,7 @@ window.FE = {
   openPanel: t => togglePanel(true, t),
   dm: uid => showChat(uid),
   rename: renameUser, renameEvery: RENAME_MS, errText,
+  signOut: () => doSignOut(),
   weekKey,
   // profil: fotoğraf + çerçeve
   FRAMES, GOD, profile, paint, avHTML, avEl, okPhoto, nameHTML, isGod,

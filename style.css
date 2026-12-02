@@ -2278,3 +2278,7 @@ p{line-height:1.55}
 .pf-msg b{color:var(--ink)}
 [data-theme="light"] .pf-nf{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.65))}
 .pf-msg.warn{color:#fbbf24}
+/* Profil: çıkış tuşu kırmızımsı cam */
+.pf-out{color:#fca5a5}
+.pf-out:hover:not(:disabled){color:#fecaca;box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 12px 26px -14px rgba(248,113,113,.6)}
+[data-theme="light"] .pf-out{color:#dc2626}
