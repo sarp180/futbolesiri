@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Futbol Esiri — koyu cam zemin üzerinde mavi parlayan top -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#13224a"/>
+      <stop offset="1" stop-color="#060a16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="32" cy="34" r="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3b82f6" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ball" cx="26" cy="24" r="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".45" stop-color="#dbeafe"/>
+      <stop offset=".8" stop-color="#7cb4ff"/>
+      <stop offset="1" stop-color="#3b82f6"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#93c5fd" stop-opacity=".35"/>
+    </linearGradient>
+    <clipPath id="c"><circle cx="32" cy="32" r="19"/></clipPath>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#bg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#glow)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="url(#rim)"/>
+  <circle cx="32" cy="32" r="19" fill="url(#ball)"/>
+  <g clip-path="url(#c)" fill="#0b1a3d">
+    <!-- orta beşgen ve dikişler -->
+    <polygon points="32,24.5 39.1,29.7 36.4,38.1 27.6,38.1 24.9,29.7"/>
+    <g stroke="#0b1a3d" stroke-width="1.8" stroke-linecap="round">
+      <line x1="32" y1="24.5" x2="32" y2="15"/>
+      <line x1="39.1" y1="29.7" x2="48.2" y2="26.8"/>
+      <line x1="36.4" y1="38.1" x2="42" y2="45.8"/>
+      <line x1="27.6" y1="38.1" x2="22" y2="45.8"/>
+      <line x1="24.9" y1="29.7" x2="15.8" y2="26.8"/>
+    </g>
+    <!-- kenardaki beşgenler (topun kavisinde yarım görünür) -->
+    <polygon points="32,8.5 37.5,12.5 35.4,17 28.6,17 26.5,12.5"/>
+    <polygon points="54.4,24.8 52.3,31.3 47.4,30.2 45.4,24 49.3,20.3"/>
+    <polygon points="45.8,51.4 39.2,51.3 38.6,46.3 44,42.3 48.4,44.8"/>
+    <polygon points="18.2,51.4 15.6,44.8 20,42.3 25.4,46.3 24.8,51.3"/>
+    <polygon points="9.6,24.8 14.7,20.3 18.6,24 16.6,30.2 11.7,31.3"/>
+  </g>
+  <!-- topun üstünde parlama -->
+  <ellipse cx="25.5" cy="21" rx="7" ry="4" fill="#fff" opacity=".55" transform="rotate(-28 25.5 21)"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#fff" stroke-opacity=".35"/>
+</svg>

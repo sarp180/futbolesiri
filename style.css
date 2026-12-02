@@ -2575,3 +2575,22 @@ p{line-height:1.55}
   .lw-acts .big{width:100%}
   .rm-rank li{padding:7px 10px}
 }
+
+/* Profil fotoğrafı yerleştirme penceresi */
+.crop{z-index:58}
+.crop-b{max-width:min(420px,100%);display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:center}
+.crop-b p{margin:0}
+.crop-b h2{font-family:var(--serif);font-weight:750;font-size:28px;letter-spacing:-.03em}
+.crop-tip{font-size:13px;color:var(--mute);line-height:1.45}
+.crop-st{position:relative;width:min(320px,72vw,46vh);aspect-ratio:1;margin:4px auto;border-radius:22px;overflow:hidden;background:#05080f;
+  cursor:grab;touch-action:none;outline:none;-webkit-user-select:none;user-select:none}
+.crop-st.drag{cursor:grabbing}
+.crop-st:focus-visible{box-shadow:0 0 0 3px rgba(147,197,253,.6)}
+.crop-st canvas{display:block}
+/* yuvarlak önizleme: dairenin dışı kararır, kenarda ince ışık */
+.crop-ring{position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 999px rgba(3,6,14,.62),inset 0 0 0 2px rgba(255,255,255,.75)}
+.crop-z{display:flex;align-items:center;gap:10px}
+.crop-z input{flex:1;accent-color:var(--v);height:28px}
+.crop-z button{width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.crop-z button:hover{background:rgba(255,255,255,.14)}
+.crop-b .a-btns .big{flex:1}
