@@ -746,16 +746,97 @@ function geoDuel(ctx) {
 /* =========================================================
    Profil: fotoğraf, çerçeve. Kilitli çerçeveler haftalık 1.liklerle açılır.
    ========================================================= */
-// Seçilen resmi ortadan kare kesip 160 px JPEG'e küçültür (belgeye sığsın: ~10–20 KB)
-async function toPhoto(file) {
-  if (!/^image\//.test(file.type)) throw new Error('Bir resim dosyası seç.');
-  const img = await createImageBitmap(file);
-  // 320 px: büyütülünce de net görünsün. Belge sınırı (80 bin karakter) aşılırsa kalite kademeli düşer.
-  const N = 320, c = document.createElement('canvas'), s = Math.min(img.width, img.height);
-  c.width = c.height = N;
-  c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, N, N);
-  for (const q of [0.82, 0.72, 0.6, 0.5]) { const url = c.toDataURL('image/jpeg', q); if (url.length <= 78000) return url; }
-  throw new Error('Resim çok büyük.');
+// Profil fotoğrafı yerleştirme: resmi sürükleyerek kaydır, kaydırıcı / iki parmak / fare tekeriyle yakınlaştır.
+// Resim çerçeveyi her zaman doldurur (boşluk kalmaz). Kaydet → 320 px JPEG (belge sınırına sığana kadar kalite düşer).
+// Vazgeçilirse null döner.
+function cropPhoto(src) {
+  return new Promise(async (resolve, reject) => {
+    if (src instanceof Blob && !/^image\//.test(src.type)) return reject(new Error('Bir resim dosyası seç.'));
+    let img;
+    try { img = await createImageBitmap(src instanceof Blob ? src : await (await fetch(src)).blob()); }
+    catch (e) { return reject(new Error('Resim açılamadı.')); }
+    const ov = document.createElement('div');
+    ov.className = 'dlg crop';
+    ov.innerHTML = `<div class="dlg-b crop-b" role="dialog" aria-label="Profil fotoğrafını yerleştir">
+        <p class="geo-k">Profil fotoğrafı</p><h2>Yerleştir</h2>
+        <p class="crop-tip">Sürükleyerek kaydır; yakınlaştırmak için kaydırıcıyı, iki parmağını ya da fare tekerini kullan.</p>
+        <div class="crop-st" tabindex="0" aria-label="Fotoğrafı kaydır (ok tuşları), yakınlaştır (+ / −)"><canvas></canvas><div class="crop-ring"></div></div>
+        <div class="crop-z"><button type="button" data-z="-1" aria-label="Uzaklaştır">−</button><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Yakınlaştır"><button type="button" data-z="1" aria-label="Yakınlaştır">+</button></div>
+        <div class="a-btns"><button class="big ghost" type="button" data-x>Vazgeç</button><button class="big" type="button" data-ok>Kaydet</button></div>
+      </div>`;
+    document.body.append(ov);
+    const cv = ov.querySelector('canvas'), st = ov.querySelector('.crop-st'), rng = ov.querySelector('input[type=range]');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    let S = 300, z = 1, ox = 0, oy = 0;                          // ox/oy: resmin merkezinin çerçeve merkezine uzaklığı (css px)
+    const cover = () => Math.max(S / img.width, S / img.height);  // z=1: resim çerçeveyi tam doldurur
+    const clamp = () => {
+      const sc = cover() * z, mx = (img.width * sc - S) / 2, my = (img.height * sc - S) / 2;
+      ox = Math.max(-mx, Math.min(mx, ox)); oy = Math.max(-my, Math.min(my, oy));
+    };
+    const draw = () => {
+      const g = cv.getContext('2d'), sc = cover() * z, w = img.width * sc, h = img.height * sc;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, S, S);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, S / 2 + ox - w / 2, S / 2 + oy - h / 2, w, h);
+    };
+    const size = () => {
+      const k = S; S = st.clientWidth || 300;
+      ox *= S / k; oy *= S / k;
+      cv.width = cv.height = Math.round(S * dpr); cv.style.width = cv.style.height = S + 'px';
+      clamp(); draw();
+    };
+    // (cx, cy) noktası sabit kalacak şekilde yakınlaştır: parmakların / imlecin altındaki yer kaymaz
+    const setZ = (nz, cx = S / 2, cy = S / 2) => {
+      nz = Math.max(1, Math.min(4, nz));
+      const k = nz / z;
+      ox = (ox - (cx - S / 2)) * k + (cx - S / 2); oy = (oy - (cy - S / 2)) * k + (cy - S / 2);
+      z = nz; rng.value = z; clamp(); draw();
+    };
+    const pts = new Map(); let pinch = null;
+    st.addEventListener('pointerdown', e => {
+      try { st.setPointerCapture(e.pointerId); } catch (_) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z }; }
+      st.classList.add('drag');
+    });
+    st.addEventListener('pointermove', e => {
+      const p = pts.get(e.pointerId); if (!p) return;
+      if (pts.size === 1) { ox += e.clientX - p.x; oy += e.clientY - p.y; clamp(); draw(); }
+      p.x = e.clientX; p.y = e.clientY;
+      if (pts.size === 2 && pinch) {
+        const [a, b] = [...pts.values()], r = st.getBoundingClientRect();
+        setZ(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+      }
+    });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) st.classList.remove('drag'); };
+    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    st.addEventListener('wheel', e => { e.preventDefault(); const r = st.getBoundingClientRect(); setZ(z * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    rng.oninput = () => setZ(+rng.value);
+    ov.querySelectorAll('[data-z]').forEach(b => b.onclick = () => setZ(z + 0.25 * b.dataset.z));
+    // klavye: ok tuşları kaydırır, + / − yakınlaştırır, Esc vazgeçer, Enter kaydeder
+    const key = e => {
+      e.stopPropagation();
+      const k = { ArrowLeft: [10, 0], ArrowRight: [-10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }[e.key];
+      if (k && document.activeElement === st) { e.preventDefault(); ox += k[0]; oy += k[1]; clamp(); draw(); }
+      else if ((e.key === '+' || e.key === '=') && document.activeElement !== rng) setZ(z + 0.1);
+      else if (e.key === '-' && document.activeElement !== rng) setZ(z - 0.1);
+      else if (e.key === 'Escape') finish(null);
+      else if (e.key === 'Enter' && document.activeElement !== ov.querySelector('[data-x]')) save();
+    };
+    ov.addEventListener('keydown', key);
+    const finish = v => { ov.remove(); window.removeEventListener('resize', size); img.close && img.close(); resolve(v); };
+    const save = () => {
+      const N = 320, out = document.createElement('canvas'), k = N / S, sc = cover() * z * k, w = img.width * sc, h = img.height * sc;
+      out.width = out.height = N;
+      const g = out.getContext('2d'); g.imageSmoothingQuality = 'high';
+      g.drawImage(img, N / 2 + ox * k - w / 2, N / 2 + oy * k - h / 2, w, h);
+      for (const q of [0.82, 0.72, 0.6, 0.5]) { const url = out.toDataURL('image/jpeg', q); if (url.length <= 78000) return finish(url); }
+      ov.remove(); reject(new Error('Resim çok büyük.'));
+    };
+    ov.querySelector('[data-x]').onclick = () => finish(null);
+    ov.querySelector('[data-ok]').onclick = save;
+    window.addEventListener('resize', size);
+    requestAnimationFrame(() => { size(); st.focus({ preventScroll: true }); });
+  });
 }
 Social.profile = function () {
   mountScreen(root => {
@@ -781,7 +862,7 @@ Social.profile = function () {
             <p>Fotoğrafın ve çerçeven sohbette, arkadaş listesinde ve liderlik tablosunda görünür.</p>
             <div class="pf-acts">
               <label class="big sm pf-up">Fotoğraf yükle<input type="file" accept="image/*" hidden></label>
-              ${ph ? '<button class="big ghost sm" id="rmph" type="button">Fotoğrafı kaldır</button>' : ''}
+              ${ph ? '<button class="big ghost sm" id="repos" type="button">Konumu ayarla</button><button class="big ghost sm" id="rmph" type="button">Fotoğrafı kaldır</button>' : ''}
               <button class="big ghost sm" id="fr" type="button">Arkadaşlar ve mesajlar</button>
             </div>
             <button class="big sm pf-logout" id="out" type="button">Çıkış yap</button>
@@ -816,12 +897,18 @@ Social.profile = function () {
           </button>`).join('')}
         </div>`;
       fe.paint(pw);
-      $('.pf-up input', root).onchange = async e => {
-        const file = e.target.files[0]; if (!file) return;
-        msg('Yükleniyor…');
-        try { await fe.saveProfile({ photo: await toPhoto(file) }); draw(); msg('Fotoğraf güncellendi.'); }
-        catch (x) { msg(x.message && !x.code ? x.message : 'Fotoğraf kaydedilemedi.', true); }
+      // Fotoğraf seç → yerleştir (kaydır/yakınlaştır) → kaydet. Mevcut fotoğraf da yeniden yerleştirilebilir.
+      const place = async src => {
+        try {
+          const url = await cropPhoto(src);
+          if (!url) return msg('');
+          msg('Yükleniyor…');
+          await fe.saveProfile({ photo: url }); draw(); msg('Fotoğraf güncellendi.');
+        } catch (x) { msg(x.message && !x.code ? x.message : 'Fotoğraf kaydedilemedi.', true); }
       };
+      $('.pf-up input', root).onchange = e => { const file = e.target.files[0]; e.target.value = ''; if (file) place(file); };
+      const rp = $('#repos', root);
+      if (rp) rp.onclick = () => place(ph);
       const rm = $('#rmph', root);
       if (rm) rm.onclick = async () => { try { await fe.saveProfile({ photo: '' }); draw(); } catch (x) { msg('Kaldırılamadı.', true); } };
       $('#fr', root).onclick = () => fe.openPanel('friends');
