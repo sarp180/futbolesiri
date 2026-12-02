@@ -42,6 +42,9 @@ try{ if(localStorage.getItem('fe.theme')==='light'){ document.documentElement.da
 <script src="duello.js"></script>
 <script src="kariyer.js"></script>
 <script src="sozluk.js"></script>
+<script src="futboldb.js"></script>
+<script src="takim5.js"></script>
+<script src="vk.js"></script>
 <script>
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -749,13 +752,14 @@ const Game1 = {
           <div class="g-tr"><button class="sbtn" id="online" type="button" title="Arkadaşınla çevrimiçi kapış">çevrimiçi</button><button class="sbtn" id="ans" disabled>cevaplar</button></div>
         </div>
         <div class="stage" id="stage">
-          <div class="w l blur" id="wl"><span class="t"></span></div>
+          <div class="w l blur" id="wl"><span class="ic" hidden></span><span class="t"></span></div>
           <div class="x">×</div>
-          <div class="w r blur" id="wr"><span class="t"></span></div>
+          <div class="w r blur" id="wr"><span class="ic" hidden></span><span class="t"></span></div>
           <div class="bar"></div>
           <div class="ansbox" id="ansbox" hidden></div>
         </div>
         <div>
+          <div class="seg g1-mode" id="md" role="radiogroup" aria-label="Mod"></div>
           <p class="hint" id="hint">ikisinde de oynamış bir futbolcu bul</p>
           <div class="ctrl" style="margin-top:1.2vh"><button class="big" id="go">göster</button></div>
         </div>
@@ -772,7 +776,37 @@ const Game1 = {
     let seen = new Set();
     seen = new Set(Store.get('g1seen', []));
     const pk = p => p[0] + '|' + p[1];
+    // Mod: sadece kulüpler (klasik) · milli takım & kulüp · karışık. Seçim cihazda saklanır.
+    const MODES = [['kulup', 'Sadece Kulüpler'], ['milli', 'Milli Takım & Kulüp'], ['karisik', 'Karışık']];
+    let mode = (() => { try { return localStorage.getItem('fe.g1mode') || 'kulup'; } catch(e){ return 'kulup'; } })();
+    const drawModes = () => {
+      $('#md', root).innerHTML = MODES.map(([k, t]) => `<button type="button" data-m="${k}" class="${mode===k?'on':''}" role="radio" aria-checked="${mode===k}">${t}</button>`).join('');
+      $('#md', root).querySelectorAll('button').forEach(b => b.onclick = () => { mode = b.dataset.m; try{ localStorage.setItem('fe.g1mode', mode); }catch(e){} drawModes(); if(revealed) next(); });
+    };
+    drawModes();
+    // Milli takım + kulüp ikilileri: veritabanında en az 2 geçerli cevabı olanlar (çözümsüz soru gelmesin)
+    let NP = null;
+    const natPairs = () => {
+      if(NP) return NP;
+      const m = new Map();
+      for(const pl of FDB.build().players.values()){
+        if(!pl.nat || !FDB.hasFlag(pl.nat)) continue;
+        for(const c of pl.clubs){ const k = pl.nat + '|' + c; if(!m.has(k)) m.set(k, [pl.nat, c, [], 'milli']); m.get(k)[2].push(pl.name); }
+      }
+      NP = [...m.values()].filter(x => x[2].length >= 2);
+      return NP;
+    };
     function draw(){
+      if(mode === 'milli' || (mode === 'karisik' && Math.random() < .5)){
+        const all = natPairs();
+        let pool = all.filter(p => !seen.has('N|' + pk(p)));
+        if(!pool.length){ all.forEach(p => seen.delete('N|' + pk(p))); pool = all.slice(); }
+        let fresh = pool.filter(p => !recent.includes(p[0]) && !recent.includes(p[1]));
+        const p = pick(fresh.length ? fresh : pool);
+        seen.add('N|' + pk(p)); recent.push(p[0], p[1]); recent = recent.slice(-12);
+        Store.set('g1seen', [...seen]);
+        return p;
+      }
       let pool = PAIRS.filter(p => !seen.has(pk(p)));
       if(!pool.length){ seen = new Set(); pool = PAIRS.slice(); }
       let fresh = pool.filter(p => !recent.includes(p[0]) && !recent.includes(p[1]));
@@ -798,24 +832,32 @@ const Game1 = {
       stopSpin();
       wl.classList.add('blur'); wr.classList.add('blur');
       wl.classList.remove('pop'); wr.classList.remove('pop');
+      $('.ic', wl).hidden = true; $('.ic', wr).hidden = true;
       stage.classList.remove('revealed');
       timers = [ spin(tl, tr), spin(tr, tl) ];
     }
     function stopSpin(){ timers.forEach(f=>f()); timers = []; }
 
+    // Kutunun simgesi: milli takımsa bayrak, kulüpse arma (varsa)
+    const icon = (w, name, nat) => {
+      const ic = $('.ic', w), src = nat ? FDB.flag(name) : FDB.crest(FDB.canon(name));
+      ic.innerHTML = src ? `<img src="${src}" alt="" class="${nat ? 'flag' : 'crest'}" draggable="false">` : '';
+      ic.hidden = !src;
+    };
     function reveal(){
       cur = draw();
-      const flip = Math.random()<.5;
+      const flip = Math.random()<.5, isNat = cur[3] === 'milli';
       stopSpin();
       tl.textContent = flip ? cur[1] : cur[0];
       tr.textContent = flip ? cur[0] : cur[1];
+      icon(wl, tl.textContent, isNat && !flip); icon(wr, tr.textContent, isNat && flip);
       wl.classList.remove('blur'); wr.classList.remove('blur');
       void wl.offsetWidth;
       wl.classList.add('pop'); wr.classList.add('pop');
       stage.classList.add('revealed');
       revealed = true;
       go.textContent = 'yeni tur'; go.classList.add('ghost');
-      hint.textContent = 'hangi futbolcu ikisinde de oynadı?';
+      hint.textContent = isNat ? 'hem bu milli takımda hem bu kulüpte oynamış kim?' : 'hangi futbolcu ikisinde de oynadı?';
       ans.disabled = false;
     }
     function next(){
@@ -1723,6 +1765,7 @@ const GAMES = [
   { no:'05', title:'Arma Bulmaca', tag:'Logo Quiz', desc:'silüetten kulübü tanı, 4 şıktan birini seç, seri yaptıkça puanı katla', game:Crest },
   { no:'06', title:'Futbolcu Bombası', tag:'İsim Türetme', desc:'son harften yeni bir futbolcu bul, bomba elinde patlamasın', game:Bomb },
   { no:'07', title:'Transfer Geçmişi', tag:'Kariyer Bulmaca', desc:'kulüpleri eskiden yeniye sırayla gör: Ajax → Juventus → Inter… bu kariyer kimin?', game:Career },
+  { no:'08', title:'5 Takım Avı', tag:'Çoklu Kulüp', desc:'5 kulüp çıkar, en çoğunda oynamış futbolcuyu yaz: kaç kulüp tutarsa o kadar puan · tahtada 1–6 kişi ya da çevrimiçi', game:Takim5 },
 ];
 const EXPLORE = [
   { no:'01', title:'Semt 360°', tag:'GeoGuessr tarzı', desc:'semtini seç (Gaziemir, Sarnıç, Buca, Eşrefpaşa, Üçyol, Balçova…), gerçek bir sokağa ışınlan, haritada yerini bul. Arkadaşınla çevrimiçi kapış.', game:Geo },
@@ -1751,7 +1794,7 @@ const Home = {
         </header>
 
         <section class="hero" id="top">
-          <p class="pill"><i></i>9 oyun · okul tahtasında oyna</p>
+          <p class="pill"><i></i>10 oyun · okul tahtasında oyna</p>
           <h1 class="hero-t">Futbol <em>Esiri</em></h1>
           <p class="hero-s">Arkadaşlarınla tahtada oynanan futbol bilgi oyunları. Ortak oyuncuyu bul, kadronu kur, günün oyuncusunu tahmin et.</p>
           <div class="hero-a">
@@ -1759,7 +1802,7 @@ const Home = {
             <button class="big ghost" data-play="2">Günün oyuncusu</button>
           </div>
           <ul class="stats">
-            <li><b>9</b>oyun</li>
+            <li><b>10</b>oyun</li>
             <li><b>1–6</b>oyuncu</li>
             <li><b>Her gün</b>yeni gizli futbolcu</li>
           </ul>

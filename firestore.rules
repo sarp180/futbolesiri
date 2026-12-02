@@ -4,7 +4,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() { return request.auth != null; }
+    // Yönetici: sadece bu hesap (@sarp). Kimlik kişisel bilgi değildir; e-posta kurallara yazılmaz.
+    function isAdmin() { return request.auth != null && request.auth.uid == 'WQCej7MSsTMCkTY5eE8V1lqtlfk1'; }
+    // Giriş yapmış VE engellenmemiş. Engellenen hesap hiçbir şey okuyamaz/yazamaz (sadece kendi engel kaydını görür).
+    function signedIn() { return request.auth != null && (isAdmin() || !exists(/databases/$(database)/documents/bans/$(request.auth.uid))); }
     function uid() { return request.auth.uid; }
     function myName() { return get(/databases/$(database)/documents/users/$(uid())).data.username; }
     function isFriend(other) { return exists(/databases/$(database)/documents/users/$(uid())/friends/$(other)); }
@@ -12,6 +15,21 @@ service cloud.firestore {
 
     // Kullanıcı adı -> uid eşlemesi. Belge kimliği = kullanıcı adı, bu yüzden benzersizdir.
     // Her ad bir kez kullanılır: ad değiştirilince eski belge silinmez, o ad kimseye (sahibine de) bir daha verilmez.
+    // bans/{uid}: yönetici engeli. Sahibi kendi kaydını görür (ekranda uyarı için); sadece yönetici yazar.
+    match /bans/{b} {
+      allow read: if (request.auth != null && b == request.auth.uid) || isAdmin();
+      allow create, update: if isAdmin() && d().keys().hasOnly(['at', 'reason', 'username'])
+        && d().at == request.time && d().reason is string && d().reason.size() <= 200;
+      allow delete: if isAdmin();
+    }
+    // config/announce: herkese gösterilen sistem duyurusu (banner). Herkes okur, sadece yönetici yazar.
+    match /config/{c} {
+      allow read: if true;
+      allow write: if isAdmin() && c == 'announce'
+        && d().keys().hasOnly(['text', 'on', 'at']) && d().text is string && d().text.size() <= 280
+        && d().on is bool && d().at == request.time;
+    }
+
     match /usernames/{name} {
       allow read: if true; // kayıt öncesi "alınmış mı?" kontrolü için
       allow create: if signedIn()
@@ -21,7 +39,8 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/users/$(uid())).data.username == name
         && (!exists(/databases/$(database)/documents/users/$(uid()))                                  // kayıt
             || get(/databases/$(database)/documents/users/$(uid())).data.username != name);         // ad değiştirme
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin(); // yönetici kullanıcıyı silerken
     }
 
     match /users/{userId} {
@@ -31,42 +50,53 @@ service cloud.firestore {
         && request.resource.data.username is string
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid();
       // Ya çevrimiçi sinyali ya da profil (fotoğraf, çerçeve, açılan çerçeveler) güncellenir.
-      allow update: if signedIn() && userId == uid() && (
+      // Yönetici kullanıcıya çerçeve açabilir / çerçevesini çıkarabilir
+      allow update: if (isAdmin() && d().diff(resource.data).affectedKeys().hasOnly(['unlocked', 'frame'])
+          && d().unlocked is list && d().unlocked.size() <= 60)
+        || (signedIn() && userId == uid() && (
         (d().diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'state'])
           && d().lastSeen == request.time
           && d().state in ['online', 'away', 'offline'])
-        || (d().diff(resource.data).affectedKeys().hasOnly(['photo', 'frame', 'unlocked', 'bio', 'noZoom'])
+        // Giriş sayacı: günde bir kez +1 (UTC günü), seri sadece dünden devam ediyorsa artar
+        || (d().diff(resource.data).affectedKeys().hasOnly(['logins', 'streak', 'loginAt'])
+          && d().loginAt == request.time
+          && (!('loginAt' in resource.data) || request.time.date() > resource.data.loginAt.date())
+          && d().logins == resource.data.get('logins', 0) + 1
+          && (d().streak == 1 || ('loginAt' in resource.data && d().streak == resource.data.get('streak', 0) + 1
+              && request.time.date() == resource.data.loginAt.date() + duration.value(1, 'd'))))
+        || (d().diff(resource.data).affectedKeys().hasOnly(['photo', 'frame', 'unlocked', 'bio', 'noZoom', 'weeks'])
+          && (!('weeks' in d()) || (d().weeks is list && d().weeks.size() <= 60))
           && (!('bio' in d()) || (d().bio is string && d().bio.size() <= 160))
           && (!('noZoom' in d()) || d().noZoom is bool)
-          && (!('photo' in d()) || (d().photo is string && d().photo.size() <= 80000
+          && (!('photo' in d()) || (d().photo is string && d().photo.size() <= 240000
               && (d().photo == '' || d().photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))))
-          && (!('unlocked' in d()) || (d().unlocked is list && d().unlocked.size() <= 40))
-          && (!('frame' in d()) || d().frame in ['', 'cam', 'mavi', 'gumus']
-              || ('unlocked' in d() && d().frame in d().unlocked)))
+          && (!('unlocked' in d()) || (d().unlocked is list && d().unlocked.size() <= 60))
+          // sadece "Çerçevesiz" herkese açık; diğerleri açılmış olmalı
+          && (!('frame' in d()) || d().frame == '' || ('unlocked' in d() && d().frame in d().unlocked)))
         // Ad değiştirme: yeni ad bu işlemde ilk kez ayrılıyor olmalı (eski/kilitli bir ada dönülemez), 7 günde bir.
         || (d().diff(resource.data).affectedKeys().hasOnly(['username', 'nameAt'])
           && d().username is string
           && !exists(/databases/$(database)/documents/usernames/$(d().username))
           && getAfter(/databases/$(database)/documents/usernames/$(d().username)).data.uid == uid()
           && d().nameAt == request.time
-          && (!('nameAt' in resource.data) || request.time > resource.data.nameAt + duration.value(7, 'd'))));
-      allow delete: if false;
+          && (!('nameAt' in resource.data) || request.time > resource.data.nameAt + duration.value(7, 'd')))));
+      allow delete: if isAdmin();
 
       // users/{uid}/progress/{anahtar}: oyun verileri (skorlar, ilerleme, ayarlar) — sadece sahibi
       match /progress/{key} {
-        allow read: if signedIn() && userId == uid();
+        allow read: if (signedIn() && userId == uid()) || isAdmin();
         allow create, update: if signedIn() && userId == uid()
           && key in ['board', 'g1seen', 'g2cfg', 'g3', 'g4cfg', 'geoSeen', 'crest', 'bomb', 'bombcfg', 'geoBest']
           && request.resource.data.keys().hasOnly(['v', 'at'])
           && request.resource.data.v is string
           && request.resource.data.v.size() <= 200000
           && request.resource.data.at is int;
-        allow delete: if signedIn() && userId == uid();
+        allow delete: if (signedIn() && userId == uid()) || isAdmin();
       }
 
       // users/{a}/friends/{b}: a'nın arkadaş listesindeki b
       match /friends/{friendId} {
-        allow read: if signedIn() && userId == uid();
+        allow read: if (signedIn() && userId == uid()) || isAdmin();
         // İstek kabul edilirken iki taraf birden yazılır; ikisi de bekleyen isteğe dayanır.
         allow create: if signedIn() && (
              (userId == uid() && exists(/databases/$(database)/documents/friendRequests/$(friendId + '_' + userId)))
@@ -78,7 +108,7 @@ service cloud.firestore {
               // ad değişince arkadaşların listesindeki adın da güncellenir; sadece kendi GÜNCEL adına
               && (!('username' in request.resource.data.diff(resource.data).affectedKeys())
                   || request.resource.data.username == get(/databases/$(database)/documents/users/$(uid())).data.username)));
-        allow delete: if signedIn() && (userId == uid() || friendId == uid());
+        allow delete: if (signedIn() && (userId == uid() || friendId == uid())) || isAdmin();
       }
     }
 
@@ -105,7 +135,7 @@ service cloud.firestore {
         && (!('region' in d()) || (d().region is string && d().region.size() <= 20))
         && d().uid == uid()
         && d().username == myName()
-        && d().game in ['bomba', 'arma', 'geo', 'auction', 'ortak', 'gizli', 'kariyer', 'sozluk']
+        && d().game in ['bomba', 'arma', 'geo', 'auction', 'ortak', 'gizli', 'kariyer', 'sozluk', 'takim5']
         && d().score is int && d().score >= 0 && d().score <= 60000
         && d().pts is int && d().pts >= 0 && d().pts <= 60500
         && d().mode in ['solo', 'duel']
@@ -113,7 +143,8 @@ service cloud.firestore {
         && d().day is string && d().day.size() == 10
         && d().week is string && d().week.size() <= 8
         && d().at == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin(); // yönetici kullanıcıyı silerken skorları da kalkar
     }
 
     // invites/{otomatik}: oyun davetleri. Sadece iki taraf görür; sadece arkadaşa gönderilir.
@@ -123,11 +154,11 @@ service cloud.firestore {
         && d().keys().hasOnly(['from', 'fromName', 'to', 'toName', 'game', 'status', 'room', 'at'])
         && d().from == uid() && d().fromName == myName()
         && isFriend(d().to)
-        && d().game in ['bomba', 'arma', 'geo', 'ortak', 'auction', 'gizli', 'sozluk']
+        && d().game in ['bomba', 'arma', 'geo', 'ortak', 'auction', 'gizli', 'sozluk', 'takim5']
         && d().status == 'pending'
         // 2 kişilik davette oda kabul edilince kurulur; grup davetinde (Semt 360, Bomba) oda sahibinin bekleme alanı
         && (d().room == null
-            || (d().game in ['bomba', 'geo', 'sozluk']
+            || (d().game in ['bomba', 'geo', 'sozluk', 'takim5']
                 && getAfter(/databases/$(database)/documents/rooms/$(d().room)).data.host == uid()
                 && d().to in getAfter(/databases/$(database)/documents/rooms/$(d().room)).data.invited))
         && d().at == request.time;
@@ -156,7 +187,7 @@ service cloud.firestore {
           && d().status == 'live')
         // grup oyunu (Semt 360, Bomba): oda sahibi bekleme alanını açar, davet ettikçe katılımcılar gelir
         || (d().keys().hasOnly(['game', 'players', 'names', 'state', 'status', 'createdAt', 'host', 'invited'])
-          && d().game in ['bomba', 'geo', 'sozluk'] && d().status == 'wait'
+          && d().game in ['bomba', 'geo', 'sozluk', 'takim5'] && d().status == 'wait'
           && d().host == uid() && d().players == [uid()]
           && d().names.keys().hasOnly([uid()]) && d().names[uid()] == myName()
           && d().invited is list && d().invited.size() <= 12));
