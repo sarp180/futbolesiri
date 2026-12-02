@@ -278,7 +278,7 @@ const Geo = (() => {
         ${opts.duel ? '' : '<div class="top"><button class="back">← diğer oyunlar</button><span class="crumb">diğer oyunlar / semt 360°</span><span></span></div>'}
         <div class="gp-wrap">
           <div class="gp-head">
-            <p class="geo-k">${opts.duel ? 'Düello · herkes kendi semtinde oynar' : 'Semt 360°'}</p>
+            <p class="geo-k">${opts.duel ? 'Çevrimiçi · herkes kendi semtinde oynar' : 'Semt 360°'}</p>
             <h1>Semtini seç</h1>
             <p>Gerçek bir sokağa ışınlan, haritada yerini bul. ${ROUNDS} tur, tur başına en fazla 5.000 puan. Liderlik tablosunda her semtin haftalık birincisi çıkar: kim kendi semtini daha iyi biliyor?</p>
           </div>

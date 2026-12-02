@@ -219,13 +219,19 @@ const Online = {
       const L = Bomb.lib;
       await L.loadData();
       const seed = L.seedName(new Set()), key = L.norm(seed);
-      return { T: 15000, lives: { [players[0]]: 3, [players[1]]: 3 }, turn: players[Math.floor(Math.random() * 2)],
+      // 2–6 oyuncu: sıra karıştırılmış oyuncu listesinde döner, canı biten atlanır, son kalan kazanır
+      const order = Soc.shuffle(players);
+      return { T: 15000, order, lives: Object.fromEntries(players.map(u => [u, 3])), turn: order[0],
         chain: [{ n: seed, who: '' }], used: [key], letter: L.nextLetter(key), left: 15000, frozen: false, seq: 1, ev: null, over: null, why: null };
     }
     throw new Error('Bilinmeyen oyun: ' + game);
   },
   open(rid) { mountScreen(root => mountRoom(root, rid)); },
-  active: null, // açık oda: { leave() }
+  active: null, // açık oda: { leave(), rid, info: { game, status, host } }
+  lobbyFor(game) {
+    const a = Online.active, me = window.FE && FE.user();
+    return a && a.info && me && a.info.status === 'wait' && a.info.game === game && a.info.host === me.uid ? a.rid : null;
+  },
   // Çıkış yapılırken: açık maç varsa rakibe hükmen bırakılır (en fazla 2,5 sn beklenir, sonra yine de çıkılır)
   leaveActive() {
     const a = Online.active;
@@ -241,7 +247,7 @@ function mountRoom(root, rid) {
   root.innerHTML = `<section class="rm"><div class="top"><button class="back">← bölümler</button><span class="crumb">düello</span><button class="sbtn rm-ct" type="button">Oda sohbeti <i hidden></i></button></div>
     <div class="rm-body"><div class="rm-game" id="rg"><p class="lb-empty">oda açılıyor…</p></div><aside class="rm-chat"><p class="rm-chat-h">Oda sohbeti <button class="rm-cx" type="button" aria-label="Sohbeti kapat">×</button></p><div id="rc"></div></aside></div></section>`;
   const sec = $('.rm', root), badge = $('.rm-ct i', root);
-  let seenN = -1;
+  let seenN = -1, lastSeenMsg = null;
   const setOpen = on => { if (on) window.FE?.closePanel?.(); sec.classList.toggle('chat-open', on); if (on) { badge.hidden = true; if (matchMedia('(hover:hover)').matches) setTimeout(() => $('#rc input', root)?.focus({ preventScroll: true }), 60); } };
   $('.rm-ct', root).onclick = () => setOpen(!sec.classList.contains('chat-open'));
   $('.rm-cx', root).onclick = () => setOpen(false);
@@ -251,6 +257,39 @@ function mountRoom(root, rid) {
     const me = fe && fe.user();
     if (!me) { $('#rg', root).innerHTML = '<p class="lb-empty">Düello için giriş yapmalısın.</p>'; return; }
     const room = fe.room(rid);
+    // ---- bekleme alanı (grup oyunu, oda sahibi başlatana kadar) ----
+    const GN = { bomba: 'Futbolcu Bombası', geo: 'Semt 360°' };
+    function waitRoom(d) {
+      const host = d.host === me.uid, n = d.players.length, pending = (d.invited || []).filter(u => !d.players.includes(u));
+      $('.crumb', root).textContent = 'bekleme alanı · ' + (GN[d.game] || d.game);
+      $('#rg', root).innerHTML = `
+        <div class="lw">
+          <p class="geo-k">Bekleme alanı · ${Soc.esc(GN[d.game] || d.game)}</p>
+          <h2>Oyuncular <small>${n} / 6</small></h2>
+          <div class="lw-list">
+            ${d.players.map(u => `<div class="lw-p">${fe.avHTML(u, d.names[u])}<span>${u === me.uid ? 'Sen' : fe.nameHTML(u, d.names[u] || '?')}</span>${u === d.host ? '<em>oda sahibi</em>' : '<em class="ok">hazır</em>'}</div>`).join('')}
+            ${pending.map(() => '<div class="lw-p dim"><i class="av dim">?</i><span>davet edildi</span><em>bekleniyor…</em></div>').join('')}
+          </div>
+          ${host ? `
+            <div class="a-btns lw-acts"><button class="big" id="lwGo" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'En az 2 oyuncu gerekli' : 'Oyunu başlat · ' + n + ' kişi'}</button>
+              <button class="big ghost" id="lwMore">Daha fazla oyuncu davet et</button></div>
+            <p class="geo-sub">Arkadaşlar kabul ettikçe burada görünür. İstersen 2 kişiyle hemen başlat.</p>` : `
+            <p class="geo-sub lw-wait">Oda sahibi başlatınca oyun başlar.</p>
+            <div class="a-btns lw-acts"><button class="big ghost" id="lwOut">Bekleme alanından çık</button></div>`}
+        </div>`;
+      fe.paint($('#rg', root));
+      if (host) {
+        $('#lwMore', root).onclick = () => { fe.openPanel('friends'); fe.toast('Arkadaşının yanındaki "Davet"e bas, ' + (GN[d.game] || '') + ' seç: aynı bekleme alanına gelir.', 'info', 6000); };
+        $('#lwGo', root).onclick = async e => {
+          const b = e.currentTarget; b.disabled = true; b.textContent = 'Başlatılıyor…';
+          try {
+            const players = d.players.slice(), state = await Online.initState(d.game, players);
+            const ok = await room.tx(r => (r.status === 'wait' && r.players.length === players.length && r.players.every((u, i) => u === players[i]) ? { state, status: 'live' } : null));
+            if (!ok) { b.disabled = false; b.textContent = 'Oyuncular değişti, tekrar bas'; }
+          } catch (x) { b.disabled = false; b.textContent = 'Başlatılamadı, tekrar dene'; }
+        };
+      } else $('#lwOut', root).onclick = () => { leaveGame(); Home.show('bolumler'); };
+    }
     off.push(chatBox($('#rc', root), {
       subscribe: cb => room.onMsgs(msgs => {
         cb(msgs);
@@ -258,17 +297,30 @@ function mountRoom(root, rid) {
         if (seenN < 0 || sec.classList.contains('chat-open')) seenN = msgs.length;
         const n = msgs.slice(seenN).filter(m => m.from !== me.uid).length;
         badge.hidden = !n; badge.textContent = n;
+        // oyun oynarken oda sohbetine yazılınca kısa bildirim (sohbet görünmüyorsa: telefonda kapalı sheet)
+        const lastM = msgs[msgs.length - 1];
+        if (lastM && lastM.id !== lastSeenMsg) {
+          if (lastSeenMsg !== null && lastM.from !== me.uid && getComputedStyle($('.rm-chat', root)).display === 'none' && fe.notifyChat)
+            fe.notifyChat('@' + (lastM.name || '?') + ' oda sohbetinde', lastM.text, () => setOpen(true));
+          else if (lastSeenMsg !== null && lastM.from !== me.uid) { const c = $('.rm-chat', root); c.classList.remove('ping'); void c.offsetWidth; c.classList.add('ping'); }
+          lastSeenMsg = lastM.id;
+        }
       }),
       send: t => room.send(t), empty: 'Rakibine iyi şanslar dile.', me: me.uid }));
     let started = false;
     off.push(room.sub((d, e) => {
       if (!alive) return;
       if (!d) { $('#rg', root).innerHTML = '<p class="lb-empty">Oda açılamadı' + (e && e.code === 'permission-denied' ? ' (izin yok)' : '') + '.</p>'; return; }
+      Online.active && (Online.active.info = { game: d.game, status: d.status, host: d.host || '' });
+      if (!started && d.status === 'wait') return waitRoom(d);
+      if (!started && d.status === 'over') { $('#rg', root).innerHTML = '<div class="geo-card rm-res"><p class="geo-k">Bekleme alanı</p><p class="geo-big" style="font-size:34px">Oyun iptal edildi</p><div class="a-btns"><button class="big ghost" id="rmHome">← bölümler</button></div></div>'; $('#rmHome', root).onclick = () => Home.show('bolumler'); return; }
+      if (!started && d.status === 'live' && !d.players.includes(me.uid)) { $('#rg', root).innerHTML = '<p class="lb-empty">Oyun sen katılmadan başladı.</p>'; return; }
       if (!started) {
         started = true;
         const opp = d.players.find(p => p !== me.uid);
-        $('.crumb', root).textContent = 'düello · ' + ({ bomba: 'futbolcu bombası 1v1', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'açık artırma', gizli: 'gizli futbolcu' }[d.game] || d.game) + ' · @' + (d.names[opp] || 'rakip');
-        const ctx = { root: $('#rg', root), room, me: me.uid, opp, names: d.names, fe };
+        const many = d.players.length > 2;
+        $('.crumb', root).textContent = (many ? 'grup · ' : 'düello · ') + ({ bomba: 'futbolcu bombası', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'açık artırma', gizli: 'gizli futbolcu' }[d.game] || d.game) + (many ? ' · ' + d.players.length + ' oyuncu' : ' · @' + (d.names[opp] || 'rakip'));
+        const ctx = { root: $('#rg', root), room, me: me.uid, opp, players: d.players.slice(), names: d.names, fe };
         gameOff = Duel[d.game] ? Duel[d.game].mount(ctx) : d.game === 'bomba' ? bombDuel(ctx) : d.game === 'geo' ? geoDuel(ctx) : crestDuel(ctx);
         $('.back', root).onclick = () => { leaveGame(); Home.show('bolumler'); };
       }
@@ -278,8 +330,17 @@ function mountRoom(root, rid) {
   $('.back', root).onclick = () => Home.show('bolumler');
   // Odadan ayrıl (maçı rakibe bırak). Birden çok kez çağrılabilir; ilk çağrı yazar.
   let leaving = null;
-  const leaveGame = () => leaving || (leaving = Promise.resolve(gameOff && gameOff.leave ? gameOff.leave() : null).catch(() => {}));
-  Online.active = { leave: leaveGame };
+  const leaveGame = () => leaving || (leaving = Promise.resolve(
+    gameOff && gameOff.leave ? gameOff.leave()
+      : window.FE && FE.user() ? FE.room(rid).tx(r => {
+          if (r.status !== 'wait') return null;
+          const me = FE.user().uid;
+          if (r.host === me) return { status: 'over' };                     // sahip çıkarsa bekleme alanı kapanır
+          if (!r.players.includes(me)) return null;
+          const names = Object.assign({}, r.names); delete names[me];
+          return { players: r.players.filter(u => u !== me), names };
+        }) : null).catch(() => {}));
+  Online.active = { leave: leaveGame, rid, info: null };
   return () => {
     alive = false; off.forEach(f => f && f());
     leaveGame(); // ekran hangi yolla kapanırsa kapansın (profil, başka oda, çıkış) bitmemiş maç rakibe bırakılır: hayalet maç kalmaz
@@ -395,6 +456,13 @@ function crestDuel(ctx) {
    ========================================================= */
 function bombDuel(ctx) {
   const { root, room, me, opp, names } = ctx, B = Bomb.lib;
+  // Oyuncu sırası (eski 2 kişilik odalarda 'order' yok: oyuncu listesi kullanılır)
+  const orderOf = st => st.order || ctx.players || [me, opp];
+  const aliveOf = st => orderOf(st).filter(u => st.lives[u] > 0);
+  // from'dan sonra sırası gelen, canı olan oyuncu (from hariç); kimse yoksa from
+  const nextAlive = (st, from) => { const o = orderOf(st), i = o.indexOf(from); for (let k = 1; k <= o.length; k++) { const u = o[(i + k) % o.length]; if (u !== from && st.lives[u] > 0) return u; } return from; };
+  const nm = u => u === me ? 'sen' : '@' + (names[u] || '?');
+  const many = () => S && orderOf(S.state).length > 2;
   const TYPE_MAX = 4000;
   let S = null, ended = false, seq = 0, loop = 0, left = 0, last = 0, frozen = false, typeUsed = 0, lastKey = 0, nextBeat = 0, lastPush = 0, busy = false;
   let seenAt = Date.now(), stallShown = false;
@@ -407,7 +475,7 @@ function bombDuel(ctx) {
       <div class="bm-turn" id="tn"></div>
       <form class="bm-form" id="bf" autocomplete="off"><input id="bi" placeholder="futbolcu adı…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send"><button type="submit" class="big" id="bs">Gönder</button></form>
       <p class="bm-msg" id="bmm" aria-live="polite"></p>
-      <div class="bm-stall" id="stall" hidden><span>Rakip yanıt vermiyor.</span><button class="big ghost sm" id="claim">Hükmen kazan</button></div>
+      <div class="bm-stall" id="stall" hidden><span id="stallT">Rakip yanıt vermiyor.</span><button class="big ghost sm" id="claim">Hükmen kazan</button></div>
       <div class="bm-chain" id="bc"></div>
     </div>`;
   const q = s => $(s, root);
@@ -423,7 +491,15 @@ function bombDuel(ctx) {
     if (was !== frozen) pushTick(true);
   });
   q('#bf').onsubmit = e => { e.preventDefault(); submit(); };
-  q('#claim').onclick = () => room.update({ 'state.over': me, 'state.why': 'rakip yanıt vermedi' });
+  // Sırası gelen yanıt vermiyorsa (bağlantısı koptu) diğerleri onu eler; tek kişi kalırsa oyun biter
+  q('#claim').onclick = () => room.tx(d => {
+    const st = d.state, t = st.turn;
+    if (st.over || t === me || st.lives[t] <= 0) return null;
+    const lives = Object.assign({}, st.lives, { [t]: 0 }), rest = orderOf(st).filter(u => lives[u] > 0);
+    const p = { 'state.lives': lives, 'state.seq': st.seq + 1, 'state.ev': { t: 'boom', by: t }, 'state.left': st.T, 'state.frozen': false, 'state.turn': nextAlive({ ...st, lives }, t) };
+    if (rest.length <= 1) { p['state.over'] = rest[0] || me; p['state.why'] = 'yanıt vermeyen elendi'; }
+    return p;
+  }).catch(() => {});
 
   function paintBomb(lf) {
     const T = S.state.T, f = Math.max(0, Math.min(1, lf / T)), heat = 1 - f;
@@ -475,7 +551,7 @@ function bombDuel(ctx) {
   }
   function render() {
     const st = S.state;
-    q('#pl').innerHTML = [me, opp].map(u => `<div class="bm-p ${st.turn === u ? 'on' : ''} ${st.lives[u] <= 0 ? 'out' : ''}"><span>${u === me ? 'Sen' : '@' + Soc.esc(names[u] || 'rakip')}</span><em>${'♥'.repeat(Math.max(0, st.lives[u]))}<s>${'♥'.repeat(Math.max(0, 3 - st.lives[u]))}</s></em></div>`).join('');
+    q('#pl').innerHTML = orderOf(st).map(u => `<div class="bm-p ${st.turn === u ? 'on' : ''} ${st.lives[u] <= 0 ? 'out' : ''}"><span>${u === me ? 'Sen' : '@' + Soc.esc(names[u] || 'rakip')}</span><em>${'♥'.repeat(Math.max(0, st.lives[u]))}<s>${'♥'.repeat(Math.max(0, 3 - st.lives[u]))}</s></em></div>`).join('');
     const lastN = st.chain[st.chain.length - 1];
     const L = st.letter, d = lastN.n; let pos = -1;
     for (let k = d.length - 1; k >= 0; k--) if (B.norm(d[k]) === L) { pos = k; break; }
@@ -486,8 +562,11 @@ function bombDuel(ctx) {
     q('#bc').innerHTML = st.chain.slice(-9).map(c => `<span class="${c.who ? '' : 'seed'}">${Soc.esc(c.n)}</span>`).join('');
     const mine = myTurn();
     inp.disabled = !mine; q('#bs').disabled = !mine;
-    inp.placeholder = mine ? L + ' ile başlayan bir futbolcu…' : 'rakibin sırası';
-    q('#tn').innerHTML = mine ? 'bomba <b>sende</b>' : 'bomba <b>@' + Soc.esc(names[opp] || 'rakip') + '</b> elinde';
+    const out = st.lives[me] <= 0;
+    inp.placeholder = mine ? L + ' ile başlayan bir futbolcu…' : out ? 'elendin · izliyorsun' : '@' + (names[st.turn] || 'rakip') + ' yazıyor';
+    q('#tn').innerHTML = mine ? 'bomba <b>sende</b>' : 'bomba <b>@' + Soc.esc(names[st.turn] || 'rakip') + '</b> elinde' + (many() ? ' · ' + aliveOf(st).length + ' kişi kaldı' : '');
+    q('#stallT').textContent = '@' + (names[st.turn] || 'rakip') + ' yanıt vermiyor.';
+    q('#claim').textContent = many() ? 'Onu ele' : 'Hükmen kazan';
   }
   function startTurnLocal() {
     left = S.state.left || S.state.T; frozen = false; typeUsed = 0; busy = false;
@@ -506,40 +585,46 @@ function bombDuel(ctx) {
     const key = B.norm(raw), IDX = B.idx(), st = S.state;
     if (key.length < 2) return reject('Biraz daha yaz.');
     if (key[0] !== st.letter) return reject(st.letter + ' ile başlamalı!');
-    if (!IDX.map.has(key)) return reject('Listede yok!');
+    if (!IDX.map.has(key)) return reject(IDX.givenName(key) ? 'Sadece ön isim olmaz, soyadını da yaz!' : 'Listede yok!');
     if (st.used.includes(key)) return reject('Bu isim zaten söylendi!');
     const i = IDX.map.get(key);
     const display = i >= 0 && B.norm(IDX.all[i]) === key ? IDX.all[i] : raw.replace(/\s+/g, ' ').replace(/(^|[\s-])(\S)/g, (m, s, c) => s + c.toLocaleUpperCase('tr'));
-    busy = true; B.sound.chime(); msg('Doğru! Bomba rakibe geçti.', 'ok');
+    const to = nextAlive(st, me);
+    busy = true; B.sound.chime(); msg('Doğru! Bomba ' + nm(to) + (to === me ? '' : '\'e') + ' geçti.', 'ok');
     const used = st.used.concat([key]); if (i >= 0) used.push(B.norm(IDX.all[i]));
     room.update({ 'state.chain': st.chain.concat([{ n: display, who: me }]), 'state.used': [...new Set(used)], 'state.letter': B.nextLetter(key),
-      'state.turn': opp, 'state.left': st.T, 'state.frozen': false, 'state.seq': st.seq + 1, 'state.ev': { t: 'ok', by: me } });
+      'state.turn': to, 'state.left': st.T, 'state.frozen': false, 'state.seq': st.seq + 1, 'state.ev': { t: 'ok', by: me } });
   }
   function explode() {
     busy = true;
-    const st = S.state, lives = st.lives[me] - 1;
-    const patch = { ['state.lives.' + me]: lives, 'state.seq': st.seq + 1, 'state.ev': { t: 'boom', by: me }, 'state.left': st.T, 'state.frozen': false, 'state.turn': opp };
-    if (lives <= 0) { patch['state.over'] = opp; patch['state.why'] = ''; }
+    const st = S.state, lives = st.lives[me] - 1, after = Object.assign({}, st.lives, { [me]: lives });
+    const rest = orderOf(st).filter(u => after[u] > 0);
+    const patch = { ['state.lives.' + me]: lives, 'state.seq': st.seq + 1, 'state.ev': { t: 'boom', by: me }, 'state.left': st.T, 'state.frozen': false, 'state.turn': nextAlive({ ...st, lives: after }, me) };
+    if (rest.length <= 1) { patch['state.over'] = rest[0] || opp; patch['state.why'] = ''; }   // son kalan kazanır
     else {
       const seed = B.seedName(new Set(st.used)), k = B.norm(seed);
       patch['state.chain'] = st.chain.concat([{ n: seed, who: '' }]); patch['state.used'] = st.used.concat([k]); patch['state.letter'] = B.nextLetter(k);
     }
     room.update(patch);
   }
-  function boomFx(byMe) {
+  function boomFx(byMe, by) {
     B.sound.boom();
     const bw = q('#bw'), b = q('#boom');
     bw.className = 'bm-bombwrap gone'; b.hidden = false;
     b.innerHTML = '<span class="bm-flash"></span><strong>BOOM!</strong>' + Array.from({ length: 14 }, (_, k) => `<i style="--a:${k * 360 / 14 + Math.random() * 18}deg;--d:${110 + Math.random() * 120}px"></i>`).join('');
     q('#stage').classList.add('shake');
-    msg(byMe ? 'Bomba sende patladı! Bir can gitti.' : 'Bomba rakibinde patladı!', byMe ? 'no' : 'ok');
+    msg(byMe ? 'Bomba sende patladı! Bir can gitti.' : 'Bomba @' + (names[by] || 'rakip') + ' elinde patladı!', byMe ? 'no' : 'ok');
     setTimeout(() => { if (!q('#boom')) return; b.hidden = true; q('#stage').classList.remove('shake'); bw.className = 'bm-bombwrap'; }, 1600);
   }
   function finish() {
     if (ended) return; ended = true; clearInterval(loop);
-    const st = S.state, mine = st.chain.filter(c => c.who === me).length, theirs = st.chain.filter(c => c.who === opp).length;
+    const st = S.state, said = u => st.chain.filter(c => c.who === u).length;
     if (S.status !== 'over') room.update({ status: 'over' }).catch(() => {});
-    duelResult(ctx, { myScore: mine, oppScore: theirs, win: st.over === me, tie: false, why: st.why || '', unit: 'Söylenen isim sayısı', game: 'bomba' });
+    if (orderOf(st).length <= 2) return duelResult(ctx, { myScore: said(me), oppScore: said(opp), win: st.over === me, tie: false, why: st.why || '', unit: 'Söylenen isim sayısı', game: 'bomba' });
+    // grup: son kalan 1., diğerleri söylediği isim sayısına göre
+    const rank = orderOf(st).map(u => ({ uid: u, score: said(u), label: u === st.over ? 'son kalan' : st.lives[u] > 0 ? '' : 'elendi' }))
+      .sort((a, b) => (b.uid === st.over) - (a.uid === st.over) || b.score - a.score);
+    groupResult(ctx, { rank, winner: st.over, why: st.why || '', unit: 'Sayılar: söylenen isim', game: 'bomba' });
   }
   B.loadData().then(() => { if (!ended) { last = performance.now(); loop = setInterval(tick, 50); } });
   return {
@@ -551,13 +636,25 @@ function bombDuel(ctx) {
       const st = d.state;
       if (st.seq !== seq) {
         const first = seq === 0; seq = st.seq;
-        if (!first && st.ev && st.ev.t === 'boom') boomFx(st.ev.by === me);
+        if (!first && st.ev && st.ev.t === 'boom') boomFx(st.ev.by === me, st.ev.by);
         startTurnLocal();
       } else if (!myTurn()) left = st.left; // rakibin bildirdiği güncel süre
       if (st.over) { render(); return setTimeout(finish, st.ev && st.ev.t === 'boom' ? 1700 : 0); }
       render();
     },
-    leave() { const p = !ended && S && !S.state.over ? room.update({ 'state.over': opp, 'state.why': 'rakip oyundan ayrıldı' }) : null; ended = true; clearInterval(loop); return p; },
+    // Ayrılan elenir; sıra ondaysa sıradakine geçer; tek kişi kalırsa o kazanır
+    leave() {
+      const p = !ended && S && !S.state.over ? room.tx(d => {
+        const st = d.state;
+        if (st.over || st.lives[me] <= 0) return null;
+        const lives = Object.assign({}, st.lives, { [me]: 0 }), rest = orderOf(st).filter(u => lives[u] > 0);
+        const patch = { 'state.lives': lives };
+        if (rest.length <= 1) { patch['state.over'] = rest[0] || opp; patch['state.why'] = 'rakip oyundan ayrıldı'; }
+        else if (st.turn === me) Object.assign(patch, { 'state.turn': nextAlive({ ...st, lives }, me), 'state.seq': st.seq + 1, 'state.left': st.T, 'state.frozen': false, 'state.ev': null });
+        return patch;
+      }) : null;
+      ended = true; clearInterval(loop); return p;
+    },
     stop() { ended = true; clearInterval(loop); },
   };
 }
@@ -566,42 +663,70 @@ function bombDuel(ctx) {
    Semt 360° düellosu: iki oyuncu da kendi cihazında kendi semtini seçer, 5 tur oynar.
    Skorlar canlı görünür; ikisi de bitirince toplam puanı yüksek olan kazanır.
    ========================================================= */
+// Çok oyunculu sonuç: sıralama listesi. rank: [{ uid, score, label }] (en iyi önce)
+function groupResult(ctx, { rank, why, unit, game, region, winner }) {
+  const { root, names, me } = ctx;
+  root.classList.remove('geo-duel');
+  const pos = rank.findIndex(r => r.uid === me) + 1, top = rank[0], tieTop = rank.length > 1 && rank[1].score === top.score;
+  const win = winner !== undefined ? winner === me : pos === 1 && !tieTop;
+  root.innerHTML = `<div class="geo-card wide rm-res">
+      <p class="geo-k">Oyun bitti${why ? ' · ' + why : ''} · ${rank.length} oyuncu</p>
+      <p class="geo-big">${win ? 'Kazandın!' : pos === 1 ? 'Berabere 1.' : pos + '. oldun'}</p>
+      <ol class="rm-rank">${rank.map((r, i) => `<li class="${r.uid === me ? 'me' : ''} ${i === 0 ? 'p1' : ''}"><i>${i + 1}</i><span>${r.uid === me ? 'Sen' : '@' + Soc.esc(names[r.uid] || '?')}</span><em>${Soc.esc(r.label || '')}</em><b>${r.score.toLocaleString('tr-TR')}</b></li>`).join('')}</ol>
+      <p class="geo-sub">${unit}. Sonuç liderlik tablosundaki "Düellolar" sekmesine yazıldı.</p>
+      <div class="a-btns"><button class="big" id="rmLb">Liderlik tablosu</button><button class="big ghost" id="rmHome">← bölümler</button></div>
+    </div>`;
+  $('#rmLb', root).onclick = () => Social.leaderboard();
+  $('#rmHome', root).onclick = () => Home.show('bolumler');
+  const mine = rank.find(r => r.uid === me);
+  ctx.fe.logScore(game, mine ? mine.score : 0, { mode: 'duel', win, region });
+}
+
 function geoDuel(ctx) {
   const { root, room, me, opp, names } = ctx;
+  const others = (ctx.players || [me, opp]).filter(u => u !== me);
   let S = null, stop = null, ended = false;
   const mine = { region: '', i: 0, score: 0, done: false, left: false };
   root.classList.add('geo-duel');
   root.innerHTML = '<div class="rm-bar" id="dbar"></div><div class="geo-host" id="gh"></div>';
   const q = s => $(s, root);
   const push = () => room.update({ ['state.p.' + me]: mine }).catch(() => {});
+  const P = u => (S && S.state.p || {})[u] || { i: 0, score: 0 };
   const bar = () => {
     if (!q('#dbar')) return;
-    const o = (S && S.state.p || {})[opp] || { i: 0, score: 0 };
-    const row = (p, isMe) => `<div class="rm-pl ${isMe ? 'me' : ''}"><span>${isMe ? 'Sen' : '@' + Soc.esc(names[opp] || 'rakip')}${p.region ? ' · ' + Soc.esc(Geo.name(p.region)) : ' · semt seçiyor'}</span>
-      <i><b style="width:${(p.i / 5) * 100}%"></b></i><em>${p.i}/5</em><strong>${(p.score || 0).toLocaleString('tr-TR')}</strong></div>`;
-    q('#dbar').innerHTML = row(mine, true) + row(o, false);
+    const row = (u, p, isMe) => `<div class="rm-pl ${isMe ? 'me' : ''} ${p.left ? 'out' : ''}"><span>${isMe ? 'Sen' : '@' + Soc.esc(names[u] || 'rakip')}${p.left ? ' · ayrıldı' : p.region ? ' · ' + Soc.esc(Geo.name(p.region)) : ' · semt seçiyor'}</span>
+      <i><b style="width:${((p.i || 0) / 5) * 100}%"></b></i><em>${p.i || 0}/5</em><strong>${(p.score || 0).toLocaleString('tr-TR')}</strong></div>`;
+    q('#dbar').classList.toggle('many', others.length > 1);
+    q('#dbar').innerHTML = row(me, mine, true) + others.map(u => row(u, P(u), false)).join('');
   };
   const halt = () => { if (stop) { stop(); stop = null; } };
   function finishMaybe() {
     if (!S || ended) return;
-    const o = (S.state.p || {})[opp] || {};
-    if (o.left && !o.done) return end('rakip ayrıldı', true);
+    const active = others.filter(u => !P(u).left);
+    if (!active.length && !mine.done) return end(others.length > 1 ? 'rakipler ayrıldı' : 'rakip ayrıldı', true);
     if (!mine.done) return;
-    if (!o.done) {
-      const gh = q('#gh');
-      if (gh && !gh.querySelector('.rm-wait')) gh.innerHTML = '<p class="lb-empty rm-wait">Bitirdin! @' + Soc.esc(names[opp] || 'rakip') + ' hâlâ sokaklarda…</p>';
+    const waiting = active.filter(u => !P(u).done);
+    if (waiting.length) {
+      const gh = q('#gh'), t = 'Bitirdin! ' + (waiting.length === 1 ? '@' + Soc.esc(names[waiting[0]] || 'rakip') : waiting.length + ' oyuncu') + ' hâlâ sokaklarda…';
+      if (gh) { const w = gh.querySelector('.rm-wait'); if (w) w.textContent = t; else gh.innerHTML = '<p class="lb-empty rm-wait">' + t + '</p>'; }
       return;
     }
-    end('', mine.score > (o.score || 0));
+    end('', true);
   }
-  function end(why, win) {
+  function end(why, soloWin) {
     if (ended) return; ended = true; halt();
-    const o = (S.state.p || {})[opp] || { score: 0 };
     if (S.status !== 'over') room.update({ status: 'over' }).catch(() => {});
-    const tie = !why && mine.score === (o.score || 0);
-    duelResult(ctx, { myScore: mine.score, oppScore: o.score || 0, win: !tie && win, tie, why,
-      unit: 'Sen ' + Geo.name(mine.region || 'gaziemir') + ', @' + (names[opp] || 'rakip') + ' ' + (o.region ? Geo.name(o.region) : '—') + ' oynadı',
-      game: 'geo', region: mine.region });
+    if (others.length === 1) {
+      const o = P(opp), tie = !why && mine.score === (o.score || 0);
+      return duelResult(ctx, { myScore: mine.score, oppScore: o.score || 0, win: !tie && (why ? soloWin : mine.score > (o.score || 0)), tie, why,
+        unit: 'Sen ' + Geo.name(mine.region || 'gaziemir') + ', @' + (names[opp] || 'rakip') + ' ' + (o.region ? Geo.name(o.region) : '—') + ' oynadı',
+        game: 'geo', region: mine.region });
+    }
+    // grup: herkes kendi semtinde; puana göre sıralama (ayrılanlar sonda)
+    const rank = [{ uid: me, score: mine.score, label: Geo.name(mine.region || 'gaziemir') }]
+      .concat(others.map(u => { const p = P(u); return { uid: u, score: p.score || 0, label: p.left && !p.done ? 'ayrıldı' : p.region ? Geo.name(p.region) : '' }; }))
+      .sort((x, y) => (x.label === 'ayrıldı') - (y.label === 'ayrıldı') || y.score - x.score);
+    groupResult(ctx, { rank, why, unit: 'Herkes kendi semtinde 5 tur oynadı', game: 'geo', region: mine.region });
   }
   stop = Geo.mount(q('#gh'), {
     onPick: id => { mine.region = id; push(); bar(); },
@@ -625,12 +750,12 @@ function geoDuel(ctx) {
 async function toPhoto(file) {
   if (!/^image\//.test(file.type)) throw new Error('Bir resim dosyası seç.');
   const img = await createImageBitmap(file);
-  const N = 160, c = document.createElement('canvas'), s = Math.min(img.width, img.height);
+  // 320 px: büyütülünce de net görünsün. Belge sınırı (80 bin karakter) aşılırsa kalite kademeli düşer.
+  const N = 320, c = document.createElement('canvas'), s = Math.min(img.width, img.height);
   c.width = c.height = N;
   c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, N, N);
-  const url = c.toDataURL('image/jpeg', 0.82);
-  if (url.length > 80000) throw new Error('Resim çok büyük.');
-  return url;
+  for (const q of [0.82, 0.72, 0.6, 0.5]) { const url = c.toDataURL('image/jpeg', q); if (url.length <= 78000) return url; }
+  throw new Error('Resim çok büyük.');
 }
 Social.profile = function () {
   mountScreen(root => {
@@ -663,6 +788,13 @@ Social.profile = function () {
             <p class="pf-msg" id="pm" role="status"></p>
           </div>
         </div>
+        <div class="pf-card pf-about">
+          <div class="pf-nh"><b>Hakkımda</b><small>Profiline girenler görür. En fazla 160 karakter.</small></div>
+          <textarea id="bio" maxlength="160" rows="3" placeholder="Hangi takımı tutuyorsun, en sevdiğin futbolcu kim?">${Soc.esc(me.bio || '')}</textarea>
+          <label class="pf-tog"><input type="checkbox" id="zoom" ${me.noZoom ? '' : 'checked'}><span>Başkaları profil fotoğrafımı büyütebilsin</span></label>
+          <div class="pf-acts"><button class="big sm" id="bios" type="button">Kaydet</button><button class="big ghost sm" id="mine" type="button">Profilimi başkası gibi gör</button></div>
+          <p class="pf-msg" id="bm" role="status"></p>
+        </div>
         <div class="pf-card pf-name">
           <div class="pf-nh"><b>Kullanıcı adı</b><small>Her kullanıcı adı bir kez kullanılır: değiştirince eski adın kilitlenir, kimseye (sana da) bir daha verilmez. 7 günde bir değiştirebilirsin.</small></div>
           <form class="pf-nf" id="nf" autocomplete="off">
@@ -693,6 +825,18 @@ Social.profile = function () {
       const rm = $('#rmph', root);
       if (rm) rm.onclick = async () => { try { await fe.saveProfile({ photo: '' }); draw(); } catch (x) { msg('Kaldırılamadı.', true); } };
       $('#fr', root).onclick = () => fe.openPanel('friends');
+      const bm = (t, k) => { const m = $('#bm', root); m.textContent = t; m.className = 'pf-msg' + (k ? ' bad' : ''); };
+      $('#bio', root).addEventListener('keydown', e => e.stopPropagation());
+      $('#bios', root).onclick = async () => {
+        const bio = $('#bio', root).value.replace(/\s+/g, ' ').trim().slice(0, 160);
+        try { await fe.saveProfile({ bio, noZoom: !$('#zoom', root).checked }); bm('Kaydedildi.'); }
+        catch (x) { bm('Kaydedilemedi.', true); }
+      };
+      $('#zoom', root).onchange = () => fe.saveProfile({ noZoom: !$('#zoom', root).checked }).then(() => bm('Kaydedildi.')).catch(() => bm('Kaydedilemedi.', true));
+      $('#mine', root).onclick = () => Social.user(me.uid);
+      // kendi fotoğrafına dokununca büyür
+      const myAv = pw.querySelector('.pf-me .av');
+      if (myAv) myAv.onclick = e => { e.stopPropagation(); if (ph) zoomPhoto(ph, me.username); };
       // Çıkış: oyun verisi önce hesaba yazılır (doSignOut), sonra ana sayfaya dönülür
       // Çıkış / hesap değiştir: oyun verisi önce hesaba yazılır, sonra çıkılır
       const leave = (id, label, fn) => $(id, root).onclick = async e => {
@@ -740,3 +884,97 @@ Social.profile = function () {
     return () => { alive = false; };
   });
 };
+
+/* =========================================================
+   Başkasının profili (açılır pencere — düello ekranını kapatmaz) ve fotoğraf büyütme.
+   Sohbette, liderlikte, arkadaş listesinde, semt birincilerinde bir avatara ya da ada dokununca açılır.
+   ========================================================= */
+const GAME_NAMES = { bomba: 'Futbolcu Bombası', arma: 'Arma Bulmaca', geo: 'Semt 360°', auction: 'Açık Artırma', ortak: 'Ortak Oyuncu', gizli: 'Gizli Futbolcu' };
+function zoomPhoto(src, name) {
+  if (!window.FE || !FE.okPhoto(src)) return;
+  document.querySelector('.zoom')?.remove();
+  const ov = document.createElement('div');
+  ov.className = 'zoom'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '@' + name + ' profil fotoğrafı');
+  ov.innerHTML = `<img alt="@${Soc.esc(name)} profil fotoğrafı" src="${src}"><button class="fx-x zoom-x" type="button" aria-label="Kapat">×</button>`;
+  const close = () => { ov.remove(); document.removeEventListener('keydown', esc, true); };
+  const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  ov.onclick = close;
+  document.addEventListener('keydown', esc, true);
+  document.body.append(ov);
+}
+Social.user = async function (uid) {
+  const fe = await Soc.fe();
+  if (!fe) return;
+  if (!fe.user()) return fe.openAuth(); // profiller giriş yapanlara açık
+  document.querySelector('.uvd')?.remove();
+  const ov = document.createElement('div');
+  ov.className = 'dlg uvd';
+  ov.innerHTML = '<div class="dlg-b uv"><p class="lb-empty">yükleniyor…</p></div>';
+  const close = () => { ov.remove(); document.removeEventListener('keydown', esc, true); };
+  const esc = e => { if (e.key === 'Escape' && !document.querySelector('.zoom')) { e.stopPropagation(); close(); } };
+  ov.addEventListener('keydown', e => e.stopPropagation());
+  ov.onclick = e => { if (e.target === ov) close(); };
+  document.addEventListener('keydown', esc, true);
+  document.body.append(ov);
+  const box = ov.querySelector('.uv');
+  let u, rows = [];
+  try { [u, rows] = await Promise.all([fe.loadUser(uid), fe.userScores(uid).catch(() => [])]); }
+  catch (e) { box.innerHTML = '<p class="lb-empty">Profil açılamadı.</p>'; return; }
+  if (!ov.isConnected) return;
+  if (!u) { box.innerHTML = '<p class="lb-empty">Kullanıcı bulunamadı.</p>'; return; }
+  const state = fe.friendState(uid), self = state === 'self', ph = fe.okPhoto(u.photo) ? u.photo : '';
+  const canZoom = !!ph && (self || !u.noZoom);
+  // ünvanlar: kazanılmış (kilitli) çerçeveler; en üstte Semt Allahı
+  const won = fe.FRAMES.filter(f => f.need && (u.unlocked || []).includes(f.id)).sort((a, b) => (b.title ? 1 : 0) - (a.title ? 1 : 0));
+  // istatistik
+  const by = {};
+  let wins = 0, duels = 0;
+  for (const r of rows) {
+    const g = by[r.game] = by[r.game] || { best: 0, n: 0 };
+    g.best = Math.max(g.best, r.score || 0); g.n++;
+    if (r.mode === 'duel') { duels++; if (r.win) wins++; }
+  }
+  const stat = Object.entries(by).sort((a, b) => b[1].n - a[1].n).slice(0, 6)
+    .map(([g, v]) => `<div><span>${Soc.esc(GAME_NAMES[g] || g)}</span><b>${v.best.toLocaleString('tr-TR')}</b><small>${v.n} oyun</small></div>`).join('');
+  const online = !self && state === 'friend' && fe.online(uid);
+  box.innerHTML = `
+    <button class="auth-x uv-x" type="button" aria-label="Kapat">×</button>
+    <div class="uv-head">
+      <button class="uv-av ${canZoom ? 'can' : ''}" type="button" aria-label="${canZoom ? 'Fotoğrafı büyüt' : 'Profil fotoğrafı'}" ${canZoom ? '' : 'tabindex="-1"'}>${fe.avHTML(uid, u.username, 'xl')}</button>
+      <div class="uv-id">
+        <h2>${fe.nameHTML(uid, u.username)}</h2>
+        <p class="uv-st">${online ? '<em class="pres on"></em> çevrimiçi' : state === 'friend' ? 'arkadaşın' : self ? 'bu sensin' : ''}${ph && !canZoom ? ' · fotoğraf büyütmesi kapalı' : ''}</p>
+      </div>
+    </div>
+    <p class="uv-bio">${u.bio ? Soc.esc(Clean.text(u.bio)) : '<span>Henüz kendini anlatmamış.</span>'}</p>
+    ${won.length ? `<div class="uv-sec"><p class="geo-k">Ünvanlar</p><div class="uv-chips">${won.map(f => `<span class="${f.title ? 'god' : ''}">${Soc.esc(f.name)}</span>`).join('')}</div></div>` : ''}
+    <div class="uv-sec"><p class="geo-k">Oyunlar · ${rows.length} kayıt${duels ? ' · ' + wins + '/' + duels + ' düello galibiyeti' : ''}</p>
+      ${stat ? `<div class="uv-stats">${stat}</div>` : '<p class="uv-none">Henüz skor kaydı yok.</p>'}</div>
+    <div class="a-btns uv-acts" id="uva"></div>
+    <p class="pf-msg" id="uvm" role="status"></p>`;
+  fe.paint(box);
+  box.querySelector('.uv-x').onclick = close;
+  box.querySelector('.uv-av').onclick = e => { e.stopPropagation(); if (canZoom) zoomPhoto(ph, u.username); };
+  const acts = box.querySelector('#uva'), msg = t => { box.querySelector('#uvm').textContent = t; };
+  const btn = (txt, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.onclick = fn; acts.append(b); return b; };
+  if (self) btn('Profilini düzenle', 'big sm', () => { close(); Social.profile(); });
+  else if (state === 'friend') btn('Özel mesaj gönder', 'big sm', () => { close(); fe.dm(uid); });
+  else if (state === 'out') btn('Arkadaşlık isteği gönderildi', 'big ghost sm', () => {}).disabled = true;
+  else {
+    const b = btn(state === 'in' ? 'İsteği kabul et' : 'Arkadaş ekle', 'big sm', async () => {
+      b.disabled = true;
+      try { await fe.requestFriend(uid); b.textContent = state === 'in' ? 'Artık arkadaşsınız' : 'İstek gönderildi'; msg(state === 'in' ? 'Artık özel mesaj gönderebilirsin.' : 'Kabul edince özel mesaj gönderebilirsin.'); }
+      catch (x) { b.disabled = false; msg('Gönderilemedi.'); }
+    });
+    msg('Özel mesaj sadece arkadaşlar arasında: önce arkadaş ekle.');
+  }
+};
+// Bir avatara ya da ada dokununca o kişinin profili açılır (arkadaş satırında ada dokunmak sohbeti açar, avatara dokunmak profili)
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('.av[data-uid], .un[data-nuid]');
+  if (!t || t.closest('.uv, .pf, .pf-f, .acct-pill, .zoom') || (t.matches('.un') && t.closest('.fx-open'))) return;
+  const uid = t.dataset.uid || t.dataset.nuid;
+  if (!uid) return;
+  e.preventDefault(); e.stopPropagation();
+  Social.user(uid);
+}, true);
