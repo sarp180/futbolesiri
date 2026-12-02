@@ -792,6 +792,9 @@ window.FE = {
   dm: uid => showChat(uid),
   rename: renameUser, renameEvery: RENAME_MS, errText,
   signOut: () => doSignOut(),
+  email: () => auth.currentUser?.email || '',
+  // Hesap değiştir: çık (oyun verisi önce hesaba yazılır), ardından giriş penceresini aç
+  async switchAccount() { await doSignOut(); openAuth('in'); },
   weekKey,
   // profil: fotoğraf + çerçeve
   FRAMES, GOD, profile, paint, avHTML, avEl, okPhoto, nameHTML, isGod,

@@ -642,7 +642,6 @@ Social.profile = function () {
               <label class="big sm pf-up">Fotoğraf yükle<input type="file" accept="image/*" hidden></label>
               ${ph ? '<button class="big ghost sm" id="rmph" type="button">Fotoğrafı kaldır</button>' : ''}
               <button class="big ghost sm" id="fr" type="button">Arkadaşlar ve mesajlar</button>
-              <button class="big ghost sm pf-out" id="out" type="button">Çıkış yap</button>
             </div>
             <p class="pf-msg" id="pm" role="status"></p>
           </div>
@@ -654,6 +653,13 @@ Social.profile = function () {
             <button class="big sm" type="submit" id="nb" ${wait ? 'disabled' : ''}>Değiştir</button>
           </form>
           <p class="pf-msg" id="nm" role="status">${wait ? 'Bir sonraki değişiklik: <b>' + new Date(me.nameAt + fe.renameEvery).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + '</b>' : ''}</p>
+        </div>
+        <div class="pf-card pf-acc">
+          <div class="pf-nh"><b>Hesap</b><small>Giriş yapılan hesap: <span class="pf-mail">${Soc.esc(fe.email() || '@' + me.username)}</span><br>Ortak tahtada işin bitince çıkış yap; başka biri kendi hesabıyla girebilsin.</small></div>
+          <div class="pf-acts">
+            <button class="big sm" id="sw" type="button">Başka hesaba geç</button>
+            <button class="big ghost sm pf-out" id="out" type="button">Çıkış yap</button>
+          </div>
         </div>
         <div class="pf-h"><h2>Çerçeveler</h2><p>${unlocked ? frames.filter(has).length + ' / ' + frames.length + ' açık' : 'kilitler kontrol ediliyor…'} · Şampiyon çerçeveleri haftalık liderlik tablosunda 1. olunca açılır ve sende kalır.</p></div>
         <div class="pf-frames">${frames.map(f => `
@@ -672,11 +678,14 @@ Social.profile = function () {
       if (rm) rm.onclick = async () => { try { await fe.saveProfile({ photo: '' }); draw(); } catch (x) { msg('Kaldırılamadı.', true); } };
       $('#fr', root).onclick = () => fe.openPanel('friends');
       // Çıkış: oyun verisi önce hesaba yazılır (doSignOut), sonra ana sayfaya dönülür
-      $('#out', root).onclick = async e => {
+      // Çıkış / hesap değiştir: oyun verisi önce hesaba yazılır, sonra çıkılır
+      const leave = (id, label, fn) => $(id, root).onclick = async e => {
         const b = e.currentTarget; // await sonrası currentTarget boşalır
         b.disabled = true; b.textContent = 'Çıkılıyor…';
-        try { await fe.signOut(); Home.show(); } catch (x) { msg('Çıkış yapılamadı.', true); b.disabled = false; b.textContent = 'Çıkış yap'; }
+        try { await fn(); Home.show(); } catch (x) { b.disabled = false; b.textContent = label; }
       };
+      leave('#out', 'Çıkış yap', () => fe.signOut());
+      leave('#sw', 'Başka hesaba geç', () => fe.switchAccount());
       // Ad değiştirme: geri alınamaz, bu yüzden ikinci basışta onay
       let armed = '';
       const nm = (t, k) => { const m = $('#nm', root); m.innerHTML = t; m.className = 'pf-msg' + (k === true ? ' bad' : k ? ' ' + k : ''); };
