@@ -15,7 +15,7 @@ const titleCase = t => t.trim().replace(/\s+/g, ' ').replace(/(^|[\s-])(\S)/g, (
 // Skor şeridi: iki oyuncu yan yana; sırası gelen mavi yanar
 function scoreStrip(me, opp, names, S, { score, extra, turn, goal }) {
   const pill = (u, isMe) => `<div class="dz-pl ${isMe ? 'me' : ''} ${turn === u ? 'turn' : ''}">
-      <span>${isMe ? 'Sen' : '@' + Soc.esc(names[u] || 'rakip')}</span><b>${score(u)}</b>${extra ? `<em>${extra(u)}</em>` : ''}</div>`;
+      ${avx(u, names[u])}<span>${isMe ? 'Sen' : '@' + Soc.esc(names[u] || 'rakip')}</span><b>${score(u)}</b>${extra ? `<em>${extra(u)}</em>` : ''}</div>`;
   return pill(me, true) + (goal ? `<i class="dz-goal">${goal}</i>` : '<i class="dz-goal">vs</i>') + pill(opp, false);
 }
 
@@ -136,7 +136,7 @@ Duel.ortak = {
 
     function render() {
       const st = S.state, [A, B] = pairOf(st), f = st.flip[st.r];
-      q('#sc').innerHTML = scoreStrip(me, opp, names, S, { score: u => st.sc[u] || 0, goal: OO_TARGET + '\'e ulaşan kazanır' });
+      setHTML(q('#sc'), scoreStrip(me, opp, names, S, { score: u => st.sc[u] || 0, goal: OO_TARGET + '\'e ulaşan kazanır' }));
       q('#t1').textContent = f ? B : A; q('#t2').textContent = f ? A : B;
       // Uzun takım adı harf ortasından bölünmesin: kutuya sığana kadar yazıyı küçült
       if (fitFor !== st.r) { fitFor = st.r; [q('#t1'), q('#t2')].forEach(fitText); }
@@ -295,7 +295,7 @@ Duel.auction = {
       const st = S.state, mine = st.turn === me && !spinning && !st.over, theirs = st.turn === opp && !st.over;
       const panel = (u, isMe) => `
         <div class="tags">${st.lead === u && st.bid ? '<i class="hi">önde</i>' : ''}${st.turn === u && !st.over ? `<i class="go">${isMe ? 'sıra sende' : 'sırası'}</i>` : ''}</div>
-        <div class="nm">${isMe ? 'Sen' : Soc.esc(on())}</div>
+        <div class="nm">${avx(u, names[u])}${isMe ? 'Sen' : Soc.esc(on())}</div>
         <div class="au-row"><div class="mo">${st.pl[u].m}<small>₺</small></div><div class="kc">${st.pl[u].c.length} / ${st.cap} kart</div></div>
         <div class="cs">${chips(st.pl[u].c)}</div>`;
       const op = q('#op'), mp = q('#mp');
@@ -303,6 +303,7 @@ Duel.auction = {
       op.innerHTML = panel(opp, false);
       mp.className = 'a-p au-me' + (st.turn === me && !st.over ? ' turn' : st.over ? '' : ' wait');
       mp.innerHTML = panel(me, true) + '<div class="pb" id="pb"></div>';
+      if (window.FE) { FE.paint(op); FE.paint(mp); }
       const pb = q('#pb');
       // basınca tüm tuşlar hemen kilitlenir (sunucu yanıtı gelene kadar çift basış olmasın)
       const add = (txt, cls, fn, dis) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.disabled = !!dis; b.onclick = () => { pb.querySelectorAll('button').forEach(x => x.disabled = true); fn(); }; pb.append(b); };
@@ -414,7 +415,7 @@ Duel.gizli = {
     function render() {
       const st = S.state, f = FB.all[st.deck[st.i]], lad = st.lads[st.i].split('\n'), res = st.res, mine = !res && !st.over && st.turn === me;
       const dots = u => Array.from({ length: G4.LIVES }, (_, j) => `<i class="d${j < st.lives[u] ? '' : ' off'}"></i>`).join('');
-      q('#sc').innerHTML = scoreStrip(me, opp, names, S, { score: u => st.sc[u] || 0, extra: dots, turn: res || st.over ? null : st.turn, goal: 'tur ' + (st.i + 1) + ' / ' + st.N });
+      setHTML(q('#sc'), scoreStrip(me, opp, names, S, { score: u => st.sc[u] || 0, extra: dots, turn: res || st.over ? null : st.turn, goal: 'tur ' + (st.i + 1) + ' / ' + st.N }));
       q('#tag').textContent = 'DOSYA Nº ' + String(st.i + 1).padStart(2, '0');
       q('#turnl').textContent = res ? '' : mine ? 'sıra sende' : 'sıra ' + on() + '\'de';
       const all = res && res.who === null;

@@ -119,23 +119,53 @@ const clean = t => (window.Clean ? window.Clean.text(t) : t);
 const REGIONS = typeof Geo !== 'undefined' ? Geo.REGIONS : [{ id: 'gaziemir', name: 'Gaziemir' }];
 const CHAMP = c => `conic-gradient(from var(--fa,0deg),${c})`;
 const GOD = 'semt-allahi';
+// Kilit kuralı (req): logins = farklı gün giriş, streak = üst üste gün, games = toplam oyun, wins = düello galibiyeti,
+// top10/top3 = haftayı genel sıralamada ilk 10/3'te bitirme sayısı, first = haftayı 1. bitirme sayısı. Sadece "Çerçevesiz" herkese açık.
+const NEED = {
+  logins: n => 'Siteye ' + n + ' farklı gün giriş yap', streak: n => n + ' gün üst üste giriş yap',
+  games: n => 'Toplam ' + n + ' oyun oyna', wins: n => 'Düellolarda ' + n + ' galibiyet al',
+  top10: () => "Bir haftayı genel sıralamada ilk 10'da bitir", top3: () => "Bir haftayı genel sıralamada ilk 3'te bitir",
+  first: n => (n > 1 ? n + ' farklı haftayı' : 'Bir haftayı') + ' genel sıralamada 1. bitir',
+};
+const R = (k, n) => ({ req: { k, n }, need: NEED[k](n) });
 const FRAMES = [
   { id: '', name: 'Çerçevesiz' },
-  { id: 'cam', name: 'Cam', ring: 'linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.18) 48%,rgba(255,255,255,.75))' },
-  { id: 'mavi', name: 'Gece mavisi', ring: 'linear-gradient(140deg,#bfdbfe,#3b82f6 50%,#1e3a8a)' },
-  { id: 'gumus', name: 'Gümüş', ring: 'linear-gradient(140deg,#f8fafc,#94a3b8 50%,#e2e8f0)' },
-  { id: 'mezat', name: 'Mezat Kralı', need: 'Açık Artırma düellolarında haftanın 1.si ol', anim: true, ring: CHAMP('#fde68a,#f59e0b,#16a34a,#fde68a') },
-  { id: 'fitil', name: 'Fitil', need: 'Futbolcu Bombası düellolarında haftanın 1.si ol', anim: true, ring: CHAMP('#fecaca,#f97316,#dc2626,#fecaca') },
-  { id: 'arma', name: 'Arma Ustası', need: 'Arma Bulmaca düellolarında haftanın 1.si ol', anim: true, ring: CHAMP('#a7f3d0,#14b8a6,#3b82f6,#a7f3d0') },
-  ...REGIONS.map(r => ({ id: 'semt-' + r.id, name: r.name + ' Şampiyonu', need: 'Semt 360°: ' + r.name + ' haftalık 1.si ol', anim: true,
+  // Giriş ödülleri
+  { id: 'cam', cat: 'giris', name: 'Cam', ...R('logins', 2), ring: 'linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.18) 48%,rgba(255,255,255,.75))' },
+  { id: 'kurbaga', cat: 'giris', name: 'Kurbağa Gölü', fx: 'kurbaga', ...R('logins', 3), ring: 'linear-gradient(140deg,#bbf7d0,#22c55e 45%,#15803d 70%,#86efac)' },
+  { id: 'cicek', cat: 'giris', name: 'Bahar Çiçeği', fx: 'cicek', ...R('logins', 7), ring: 'conic-gradient(#fbcfe8,#f472b6,#c084fc,#a78bfa,#f9a8d4,#fbcfe8)' },
+  { id: 'hayalet', cat: 'giris', name: 'Hayalet', fx: 'hayalet', ...R('streak', 7), ring: 'linear-gradient(140deg,#f8fafc,#cbd5e1 40%,rgba(148,163,184,.5) 60%,#f1f5f9)' },
+  { id: 'gumus', cat: 'giris', name: 'Gümüş', ...R('logins', 10), ring: 'linear-gradient(140deg,#f8fafc,#94a3b8 50%,#e2e8f0)' },
+  { id: 'ninja', cat: 'giris', name: 'Gölge Ninja', fx: 'ninja', ...R('logins', 15), ring: 'linear-gradient(140deg,#0f172a,#64748b 30%,#e2e8f0 45%,#334155 60%,#0b1120)' },
+  { id: 'ejderha', cat: 'giris', name: 'Ejderha', fx: 'ejderha', ...R('logins', 30), ring: 'conic-gradient(#7f1d1d,#ef4444,#f97316,#fbbf24,#f97316,#ef4444,#7f1d1d)' },
+  { id: 'kurt', cat: 'giris', name: 'Buzul Kurdu', fx: 'kurt', ...R('logins', 50), ring: 'conic-gradient(#e0f2fe,#7dd3fc,#1e3a8a,#0f172a,#38bdf8,#e0f2fe)' },
+  // Oyun ödülleri
+  { id: 'mavi', cat: 'oyun', name: 'Gece mavisi', ...R('games', 5), ring: 'linear-gradient(140deg,#bfdbfe,#3b82f6 50%,#1e3a8a)' },
+  { id: 'ates', cat: 'oyun', name: 'Ateş Topu', fx: 'ates', ...R('games', 25), ring: 'conic-gradient(#fef08a,#f97316,#b91c1c,#f97316,#fef08a)' },
+  { id: 'buz', cat: 'oyun', name: 'Buz Kristali', fx: 'buz', ...R('games', 50), ring: 'linear-gradient(140deg,#f0f9ff,#7dd3fc 40%,#0ea5e9 60%,#e0f2fe)' },
+  { id: 'yildirim', cat: 'oyun', name: 'Yıldırım', fx: 'yildirim', ...R('games', 100), ring: 'conic-gradient(#fefce8,#facc15,#1e293b,#38bdf8,#facc15,#fefce8)' },
+  { id: 'siber', cat: 'oyun', name: 'Siberpunk', fx: 'siber', ...R('games', 200), ring: 'conic-gradient(#f0abfc,#22d3ee,#a3e635,#f472b6,#f0abfc)' },
+  { id: 'sovalye', cat: 'oyun', name: 'Çelik Şövalye', fx: 'sovalye', ...R('wins', 5), ring: 'linear-gradient(140deg,#f8fafc,#64748b 35%,#e2e8f0 50%,#334155 70%,#cbd5e1)' },
+  { id: 'kartal', cat: 'oyun', name: 'Altın Kartal', fx: 'kartal', ...R('wins', 15), ring: 'conic-gradient(#fef3c7,#f59e0b,#92400e,#fbbf24,#fef3c7)' },
+  { id: 'kopekbaligi', cat: 'oyun', name: 'Köpekbalığı', fx: 'kopekbaligi', ...R('wins', 30), ring: 'linear-gradient(160deg,#bae6fd,#0ea5e9 40%,#075985 70%,#38bdf8)' },
+  { id: 'buyucu', cat: 'oyun', name: 'Büyücü', fx: 'buyucu', ...R('wins', 60), ring: 'conic-gradient(#ede9fe,#a78bfa,#5b21b6,#c084fc,#ede9fe)' },
+  // Haftalık liderlik ödülleri (efsanevi)
+  { id: 'galaksi', cat: 'hafta', name: 'Galaksi', fx: 'galaksi', anim: true, ...R('top10', 1), ring: CHAMP('#1e1b4b,#c084fc,#38bdf8,#f472b6,#1e1b4b') },
+  { id: 'ucl', cat: 'hafta', name: 'Şampiyonlar Ligi Yıldızı', fx: 'ucl', anim: true, ...R('top3', 1), ring: CHAMP('#f8fafc,#1e40af,#93c5fd,#0b1a4a,#f8fafc') },
+  { id: 'altintop', cat: 'hafta', name: 'Altın Top', fx: 'altintop', anim: true, ...R('first', 1), ring: CHAMP('#fffbeb,#fbbf24,#92400e,#fde68a,#fffbeb') },
+  { id: 'tac', cat: 'hafta', name: 'Kral Tacı', fx: 'tac', anim: true, ...R('first', 2), ring: CHAMP('#fef9c3,#facc15,#ef4444,#facc15,#3b82f6,#fef9c3') },
+  { id: 'mezat', cat: 'sampiyon', name: 'Mezat Kralı', need: 'Açık Artırma düellolarında haftanın 1.si ol', anim: true, ring: CHAMP('#fde68a,#f59e0b,#16a34a,#fde68a') },
+  { id: 'fitil', cat: 'sampiyon', name: 'Fitil', need: 'Futbolcu Bombası düellolarında haftanın 1.si ol', anim: true, ring: CHAMP('#fecaca,#f97316,#dc2626,#fecaca') },
+  { id: 'arma', cat: 'sampiyon', name: 'Arma Ustası', need: 'Arma Bulmaca düellolarında haftanın 1.si ol', anim: true, ring: CHAMP('#a7f3d0,#14b8a6,#3b82f6,#a7f3d0') },
+  ...REGIONS.map(r => ({ id: 'semt-' + r.id, cat: 'sampiyon', name: r.name + ' Şampiyonu', need: 'Semt 360°: ' + r.name + ' haftalık 1.si ol', anim: true,
     ring: CHAMP('#fff7cc,#fbbf24,#b45309,#fde68a,#fff7cc'), region: r.id })),
   // Ünvanlı çerçeve: aynı haftada TÜM semtlerde 1. olana. Sahibinin adı her yerde parlayarak yazılır.
-  { id: GOD, name: 'Semt Allahı', title: 'Semt Allahı', need: 'Semt 360°: aynı hafta tüm semtlerde 1. ol', anim: true,
+  { id: GOD, cat: 'sampiyon', name: 'Semt Allahı', title: 'Semt Allahı', need: 'Semt 360°: aynı hafta tüm semtlerde 1. ol', anim: true,
     ring: CHAMP('#ffffff,#fde68a,#f59e0b,#93c5fd,#ffffff,#fbbf24,#ffffff') },
 ];
 const FRAME = Object.fromEntries(FRAMES.map(f => [f.id, f]));
 // Başkasının belgesinden gelen değer CSS'e girdiği için sıkı kontrol (url("...") dışına taşamasın)
-const okPhoto = s => typeof s === 'string' && s.length < 90000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+const okPhoto = s => typeof s === 'string' && s.length < 250000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
 const profs = new Map(); // uid -> { p: Promise<profil>, at }
 function profile(uid) {
   if (me && uid === me.uid) return Promise.resolve(me);
@@ -152,6 +182,7 @@ function applyAv(node, p) {
   if (ph) node.style.setProperty('--ph', `url("${ph}")`); else node.style.removeProperty('--ph');
   node.classList.toggle('fr', !!f?.ring);
   node.classList.toggle('anim', !!f?.anim);
+  if (f?.fx) node.dataset.fx = f.fx; else delete node.dataset.fx;
   if (f?.ring) node.style.setProperty('--ring', f.ring); else node.style.removeProperty('--ring');
 }
 // "Semt Allahı" ünvanı olanın adı parlar (.un.god, style.css)
@@ -170,6 +201,72 @@ const nameEl = (uid, name) => { const e = h('span', { class: 'un', 'data-nuid': 
 const avHTML = (uid, name, cls = '') => `<i class="av ${cls}" data-uid="${String(uid).replace(/[^A-Za-z0-9]/g, '')}">${String(name || '?')[0].toUpperCase().replace(/[<>&"']/g, '')}</i>`;
 const avEl = (uid, name, cls = '') => { const e = h('span', { class: 'av ' + cls, 'data-uid': uid }, String(name || '?')[0].toUpperCase()); profile(uid).then(p => applyAv(e, p)); return e; };
 
+/* ---------------- giriş serisi ve çerçeve kilitleri ----------------
+   users/{uid}.logins (farklı gün giriş), streak (üst üste gün), loginAt. Gün UTC'ye göre sayılır; kurallar da aynı
+   hesapla doğrular (günde bir kez +1, seri ancak dünden devam ediyorsa artar), yani sayaç elle şişirilemez. */
+let myStats = null;
+async function countLogin(uid, d) {
+  const day = t => t.toISOString().slice(0, 10), last = d.loginAt?.toDate?.();
+  if (last && day(last) === day(new Date())) return;
+  const streak = last && day(last) === day(new Date(Date.now() - 864e5)) ? (d.streak || 0) + 1 : 1;
+  await updateDoc(doc(db, 'users', uid), { logins: (d.logins || 0) + 1, streak, loginAt: serverTimestamp() })
+    .then(() => { if (me) { me.logins = (d.logins || 0) + 1; me.streak = streak; } })
+    .catch(e => logErr('Giriş sayacı', e));
+}
+// Kilitler günde bir kez (cihaz başına) otomatik kontrol edilir; açılan çerçeve için bildirim çıkar.
+// Takılı çerçeve artık açık değilse (eskiden herkese açıktı) çıkarılır.
+async function autoUnlock() {
+  await new Promise(r => setTimeout(r, 2500)); // giriş sayacı yazılsın, sayfa yüklensin
+  if (!me) return;
+  const before = new Set(me.unlocked || []);
+  if (me.frame && !before.has(me.frame)) await updateDoc(doc(db, 'users', me.uid), { frame: '' }).catch(() => {});
+  const key = 'fe.unl.' + me.uid, today = new Date().toISOString().slice(0, 10);
+  try { if (localStorage.getItem(key) === today) return; localStorage.setItem(key, today); } catch (e) {}
+  const list = await window.FE.checkUnlocks().catch(() => null);
+  const fresh = (list || []).filter(id => !before.has(id) && FRAME[id]);
+  if (fresh.length) toast('Yeni çerçeve açıldı: ' + fresh.map(id => FRAME[id].name).join(', ') + '. Profilinden takabilirsin.', 'info', 7000);
+}
+
+/* ---------------- yönetim ----------------
+   Yönetici: sadece bu hesap (@sarp). Kurallar (firestore.rules isAdmin) aynı kimliği sunucuda da denetler;
+   bu liste sadece tuşları göstermek için. */
+const ADMIN_UIDS = ['WQCej7MSsTMCkTY5eE8V1lqtlfk1'];
+const isAdminMe = () => !!auth.currentUser && ADMIN_UIDS.includes(auth.currentUser.uid);
+
+// Engellenen hesap: ekranı kapatan uyarı (kurallar zaten her okuma/yazmayı reddeder)
+function showBanned(reason) {
+  document.querySelector('.banned')?.remove();
+  const ov = h('div', { class: 'dlg banned', role: 'alertdialog', 'aria-modal': 'true' },
+    h('div', { class: 'dlg-b' },
+      h('p', { class: 'geo-k' }, 'Hesap askıya alındı'),
+      h('div', { class: 'dlg-t' }, 'Bu hesap yönetici tarafından engellendi'),
+      h('p', {}, reason ? 'Sebep: ' + reason : 'Bir yanlışlık olduğunu düşünüyorsan site yöneticisiyle konuş.'),
+      h('div', { class: 'dlg-a' }, h('button', { class: 'big', onclick: () => { ov.remove(); doSignOut(); } }, 'Çıkış yap'))));
+  document.body.append(ov);
+}
+function watchBan(uid) {
+  if (ADMIN_UIDS.includes(uid)) return;
+  subs.push(onSnapshot(doc(db, 'bans', uid), s => {
+    if (s.exists()) showBanned(s.data().reason || ''); else document.querySelector('.banned')?.remove();
+  }, () => {}));
+}
+
+// Sistem duyurusu: yönetici yazar, herkese (giriş yapmayanlara da) sayfanın üstünde gösterilir; kapatılan duyuru bir daha çıkmaz
+let annNow = null;
+function renderAnnounce() {
+  document.querySelector('.ann')?.remove();
+  const a = annNow;
+  if (!a || !a.on || !a.text) return;
+  const key = String(a.at?.toMillis?.() || a.text);
+  try { if (localStorage.getItem('fe.annSeen') === key) return; } catch (e) {}
+  const bar = h('div', { class: 'ann', role: 'status' },
+    h('span', { class: 'ann-i', 'aria-hidden': 'true' }, '!'),
+    h('p', {}, clean(a.text)),
+    h('button', { class: 'ann-x', 'aria-label': 'Duyuruyu kapat', onclick: () => { try { localStorage.setItem('fe.annSeen', key); } catch (e) {} bar.remove(); } }, '×'));
+  document.body.append(bar);
+}
+onSnapshot(doc(db, 'config', 'announce'), s => { annNow = s.exists() ? s.data({ serverTimestamps: 'estimate' }) : null; renderAnnounce(); }, () => {});
+
 /* ---------------- ana sayfa menüsü ---------------- */
 function renderAcct() {
   const slot = document.getElementById('acct');
@@ -179,6 +276,8 @@ function renderAcct() {
     slot.append(h('button', { class: 'big ghost sm', onclick: () => openAuth('in') }, 'Giriş yap'));
   } else {
     const name = me?.username || '…';
+    if (isAdminMe()) slot.append(h('button', { class: 'theme-btn adm-btn', type: 'button', title: 'Yönetim paneli', 'aria-label': 'Yönetim paneli', onclick: () => window.Social && Social.admin() },
+      (() => { const i = h('span'); i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5l-8-3zm0 2.2 6 2.2V11c0 3.9-2.5 7.6-6 8.9-3.5-1.3-6-5-6-8.9V6.4l6-2.2zM11 7v6h2V7h-2zm0 8v2h2v-2h-2z"/></svg>'; return i; })()));
     slot.append(h('button', { class: 'acct-pill', onclick: () => window.Social && Social.profile(), title: 'Profilin' },
       me ? avEl(me.uid, name) : h('span', { class: 'av' }, '…'), h('span', { class: 'acct-n' + (isGod(me) ? ' un god notitle' : '') }, name)));
   }
@@ -646,6 +745,7 @@ onAuthStateChanged(auth, async user => {
   profs.clear();
   if (!user) { togglePanel(false); renderTab(); if (feReady) feReady(); window.dispatchEvent(new Event('fe-auth')); return; }
   if (syncUid !== user.uid) startSync(user.uid);
+  watchBan(user.uid);
   renderAcct();
   subs.push(onSnapshot(doc(db, 'users', user.uid), s => {
     if (!s.exists()) {
@@ -654,10 +754,11 @@ onAuthStateChanged(auth, async user => {
       return;
     }
     const first = !me, d = s.data();
-    me = { uid: user.uid, username: d.username, photo: d.photo || '', frame: d.frame || '', unlocked: d.unlocked || [], nameAt: d.nameAt?.toMillis?.() || 0,
+    me = { uid: user.uid, username: d.username, photo: d.photo || '', frame: d.frame || '', unlocked: d.unlocked || [], logins: d.logins || 0, streak: d.streak || 0, weeks: d.weeks || [], nameAt: d.nameAt?.toMillis?.() || 0,
       bio: d.bio || '', noZoom: !!d.noZoom };
     paint(); // kendi avatarların (ana sayfa, sohbet, liderlik) yeni fotoğraf/çerçeveyle
     document.querySelector('.auth')?.remove();
+    if (first) { countLogin(user.uid, d); autoUnlock(); }
     if (first) { startLive(user.uid); startPresence(user.uid); listenInvites(user.uid); startLobbyWatch(user.uid); window.dispatchEvent(new Event('fe-auth')); }
     renderLists();
     if (feReady) feReady();
@@ -747,9 +848,9 @@ function watchPresence() {
 /* ---------------- oyun davetleri ----------------
    invites/{id} = { from, fromName, to, toName, game, status: pending|accepted|declined|cancelled, room, at }
    Davet edilen kabul edince odayı kendisi kurar, daveti "accepted + room" yapar; iki taraf da odaya geçer. */
-const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düellosu', gizli: 'Gizli Futbolcu düellosu', bomba: 'Futbolcu Bombası (2–6 kişi)', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° (2–6 kişi)', sozluk: 'Sahte Sözlük (3–6 kişi)' };
+const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düellosu', gizli: 'Gizli Futbolcu düellosu', bomba: 'Futbolcu Bombası (2–6 kişi)', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° (2–6 kişi)', sozluk: 'Sahte Sözlük (3–6 kişi)', takim5: '5 Takım Avı (2–6 kişi)' };
 // Grup oyunları: davet edince oda sahibinin bekleme alanı açılır, katılanlar orada toplanır, sahip 2+ kişiyle başlatır
-const GROUP = new Set(['bomba', 'geo', 'sozluk']);
+const GROUP = new Set(['bomba', 'geo', 'sozluk', 'takim5']);
 const INVITE_TTL = 2 * 60 * 1000;
 function inviteMenu(anchor, uid, username) {
   document.querySelector('.inv-menu')?.remove();
@@ -859,7 +960,7 @@ const pad = n => String(n).padStart(2, '0');
 const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const weekKey = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); const y = t.getUTCFullYear(); return y + '-W' + pad(Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
 // Oyunlar arası "puan": bombada zincir kısa olduğundan ×100; düello galibiyeti +500
-const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s, auction: s => s, ortak: s => s * 300, gizli: s => s * 100, kariyer: s => s * 100, sozluk: s => s * 100 };
+const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s, auction: s => s, ortak: s => s * 300, gizli: s => s * 100, kariyer: s => s * 100, sozluk: s => s * 100, takim5: s => s * 100 };
 
 // Bir tablonun 1.si (liderlik ekranıyla aynı sıralama): düelloda galibiyet, tek kişilikte en iyi skor; eşitlikte toplam puan.
 function leader(rows, by) {
@@ -887,6 +988,39 @@ window.FE = {
   notifyChat,
   rename: renameUser, renameEvery: RENAME_MS, errText,
   signOut: () => doSignOut(),
+  isAdmin: isAdminMe,
+  stats: () => myStats,
+  // Yönetim (kurallar sadece yönetici hesabına izin verir)
+  admin: {
+    async users() { const s = await getDocs(collection(db, 'users')); return s.docs.map(d => ({ uid: d.id, ...d.data() })); },
+    async scores() { const s = await getDocs(query(collection(db, 'scores'), limit(20000))); return s.docs.map(d => d.data()); },
+    async bans() { const s = await getDocs(collection(db, 'bans')); return new Map(s.docs.map(d => [d.id, d.data()])); },
+    ban: (uid, username, reason) => setDoc(doc(db, 'bans', uid), { at: serverTimestamp(), reason: String(reason || '').slice(0, 200), username: username || '' }),
+    unban: uid => deleteDoc(doc(db, 'bans', uid)),
+    // Kullanıcıyı sil: profil, kullanıcı adı, arkadaşlıklar (iki taraf), oyun verisi, skorlar. Tekrar kayıt olamasın diye engellenir.
+    // Giriş (Authentication) hesabı tarayıcıdan silinemez: Firebase Console > Authentication'dan silinir.
+    async wipe(uid, username) {
+      await setDoc(doc(db, 'bans', uid), { at: serverTimestamp(), reason: 'Hesap silindi', username: username || '' });
+      const refs = [doc(db, 'users', uid)];
+      if (username) refs.push(doc(db, 'usernames', username));
+      const fr = await getDocs(collection(db, 'users', uid, 'friends')).catch(() => null);
+      (fr?.docs || []).forEach(d => { refs.push(d.ref); refs.push(doc(db, 'users', d.id, 'friends', uid)); });
+      const pr = await getDocs(collection(db, 'users', uid, 'progress')).catch(() => null);
+      (pr?.docs || []).forEach(d => refs.push(d.ref));
+      const sc = await getDocs(query(collection(db, 'scores'), where('uid', '==', uid), limit(5000))).catch(() => null);
+      (sc?.docs || []).forEach(d => refs.push(d.ref));
+      for (let i = 0; i < refs.length; i += 400) {
+        const b = writeBatch(db);
+        refs.slice(i, i + 400).forEach(r => b.delete(r));
+        await b.commit();
+      }
+      return refs.length;
+    },
+    announce: text => setDoc(doc(db, 'config', 'announce'), { text: String(text).slice(0, 280), on: !!String(text).trim(), at: serverTimestamp() }),
+    current: () => annNow,
+    // Kullanıcıya elle çerçeve aç (kurallar: sadece yönetici, sadece unlocked alanı)
+    grant: (uid, fid) => updateDoc(doc(db, 'users', uid), { unlocked: arrayUnion(fid) }),
+  },
   // Başkasının profili (açılır pencere): taze belge, skorlar, arkadaşlık durumu, istek gönderme
   async loadUser(uid) {
     if (me && uid === me.uid) return me;
@@ -930,7 +1064,8 @@ window.FE = {
   // Çerçeve kilitleri: bu hafta ya da geçen hafta ilgili tabloda 1. olan açar. Açılan çerçeve kalıcıdır.
   async checkUnlocks() {
     if (!me) return [];
-    const got = new Set(me.unlocked || []), now = Date.now();
+    const got = new Set(me.unlocked || []), now = Date.now(), lastWk = weekKey(new Date(now - 7 * 864e5));
+    const weeks = (me.weeks || []).slice();
     // shortcut: kilit açma kontrolü istemcide yapılır, kurallar bunu doğrulayamaz; okul ölçeğinde yeterli, hile çıkarsa Cloud Function'a taşı.
     for (const wk of [weekKey(new Date(now)), weekKey(new Date(now - 7 * 864e5))]) {
       const rows = await this.scores({ period: 'week', week: wk, max: 3000 }).catch(() => []);
@@ -942,9 +1077,24 @@ window.FE = {
         if (top) got.add('semt-' + r.id); else all = false;
       }
       if (all) got.add(GOD); // o hafta bütün semtlerin 1.si
+      // Biten hafta: genel sıralamadaki yerin bir kez hesaplanıp saklanır ("hafta:sıra", 0 = ilk 10 dışı/oynamadı)
+      if (wk === lastWk && rows.length && !weeks.some(w => w.startsWith(wk + ':'))) {
+        const tot = new Map();
+        rows.forEach(r => tot.set(r.uid, (tot.get(r.uid) || 0) + (r.pts || 0)));
+        const order = [...tot.entries()].filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).map(x => x[0]);
+        const rk = order.indexOf(me.uid) + 1;
+        weeks.push(wk + ':' + (rk > 0 && rk <= 10 ? rk : 0));
+      }
     }
-    const list = [...got];
-    if (list.length !== (me.unlocked || []).length) await this.saveProfile({ unlocked: list }).catch(() => {});
+    const mine = await this.userScores(me.uid).catch(() => []);
+    const rk = weeks.map(w => +w.split(':')[1]).filter(x => x > 0);
+    myStats = { logins: me.logins || 0, streak: me.streak || 0, games: mine.length, wins: mine.filter(r => r.mode === 'duel' && r.win).length,
+      top10: rk.length, top3: rk.filter(x => x <= 3).length, first: rk.filter(x => x === 1).length };
+    for (const f of FRAMES) if (f.req && myStats[f.req.k] >= f.req.n) got.add(f.id);
+    const list = [...got].slice(-60), patch = {};
+    if (list.length !== (me.unlocked || []).length) patch.unlocked = list;
+    if (weeks.length !== (me.weeks || []).length) patch.weeks = weeks.slice(-60);
+    if (Object.keys(patch).length) await this.saveProfile(patch).catch(() => {});
     return list;
   },
   openAuth: () => openAuth('in'),

@@ -30,6 +30,14 @@ const Clean = (() => {
 window.Clean = Clean;
 
 /* ---------------- ortak yardımcılar ---------------- */
+// Oyun içi skor kartlarında oyuncu avatarı (fotoğraf + seçtiği çerçeve, animasyonlu olanlar dahil)
+const avx = (u, name, cls = 'sm') => (window.FE && FE.avHTML ? FE.avHTML(u, name || '?', cls) : '');
+// İçerik gerçekten değiştiyse yeniden çiz (yoksa çerçeve animasyonları her güncellemede baştan başlardı)
+function setHTML(el, html) {
+  if (!el || el._h === html) return;
+  el.innerHTML = html; el._h = html;
+  if (window.FE && FE.paint) FE.paint(el);
+}
 const Soc = {
   esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   hhmm: d => (d && d.toDate ? d.toDate() : d instanceof Date ? d : null)?.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) || '',
@@ -86,8 +94,8 @@ const Social = {
     mountScreen(root => {
       let alive = true;
       const st = Object.assign({ game: 'all', mode: 'solo', scope: 'all', period: 'all', region: 'all' }, (() => { try { return JSON.parse(localStorage.getItem('fe.lbf')) || {}; } catch (e) { return {}; } })());
-      const GAMES = [['all', 'Genel toplam'], ['bomba', 'Futbolcu Bombası'], ['arma', 'Arma Bulmaca'], ['geo', 'Semt 360°'], ['auction', 'Açık Artırma'], ['ortak', 'Ortak Oyuncu'], ['gizli', 'Gizli Futbolcu'], ['kariyer', 'Transfer Geçmişi'], ['sozluk', 'Sahte Sözlük']];
-      const UNIT = { bomba: 'isim', arma: 'puan', geo: 'puan', auction: 'güç', ortak: 'doğru', gizli: 'puan', kariyer: 'puan', sozluk: 'puan' };
+      const GAMES = [['all', 'Genel toplam'], ['bomba', 'Futbolcu Bombası'], ['arma', 'Arma Bulmaca'], ['geo', 'Semt 360°'], ['auction', 'Açık Artırma'], ['ortak', 'Ortak Oyuncu'], ['gizli', 'Gizli Futbolcu'], ['kariyer', 'Transfer Geçmişi'], ['sozluk', 'Sahte Sözlük'], ['takim5', '5 Takım Avı']];
+      const UNIT = { bomba: 'isim', arma: 'puan', geo: 'puan', auction: 'güç', ortak: 'doğru', gizli: 'puan', kariyer: 'puan', sozluk: 'puan', takim5: 'puan' };
       const REGIONS = Geo.REGIONS;
       const regOf = r => r.region || 'gaziemir'; // bölge alanı gelmeden önceki kayıtlar Gaziemir'di
       root.innerHTML = `
@@ -258,7 +266,7 @@ function mountRoom(root, rid) {
     if (!me) { $('#rg', root).innerHTML = '<p class="lb-empty">Düello için giriş yapmalısın.</p>'; return; }
     const room = fe.room(rid);
     // ---- bekleme alanı (grup oyunu, oda sahibi başlatana kadar) ----
-    const GN = { bomba: 'Futbolcu Bombası', geo: 'Semt 360°', sozluk: 'Sahte Sözlük' };
+    const GN = { bomba: 'Futbolcu Bombası', geo: 'Semt 360°', sozluk: 'Sahte Sözlük', takim5: '5 Takım Avı' };
     function waitRoom(d) {
       const host = d.host === me.uid, n = d.players.length, pending = (d.invited || []).filter(u => !d.players.includes(u));
       const minP = d.game === 'sozluk' ? 3 : 2; // Sahte Sözlük 2 kişiyle anlamsız: en az 3
@@ -320,7 +328,7 @@ function mountRoom(root, rid) {
         started = true;
         const opp = d.players.find(p => p !== me.uid);
         const many = d.players.length > 2;
-        $('.crumb', root).textContent = (many ? 'grup · ' : 'düello · ') + ({ bomba: 'futbolcu bombası', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'açık artırma', gizli: 'gizli futbolcu', sozluk: 'sahte sözlük' }[d.game] || d.game) + (many ? ' · ' + d.players.length + ' oyuncu' : ' · @' + (d.names[opp] || 'rakip'));
+        $('.crumb', root).textContent = (many ? 'grup · ' : 'düello · ') + ({ bomba: 'futbolcu bombası', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'açık artırma', gizli: 'gizli futbolcu', sozluk: 'sahte sözlük', takim5: '5 takım avı' }[d.game] || d.game) + (many ? ' · ' + d.players.length + ' oyuncu' : ' · @' + (d.names[opp] || 'rakip'));
         const ctx = { root: $('#rg', root), room, me: me.uid, opp, players: d.players.slice(), names: d.names, fe };
         gameOff = Duel[d.game] ? Duel[d.game].mount(ctx) : d.game === 'bomba' ? bombDuel(ctx) : d.game === 'geo' ? geoDuel(ctx) : crestDuel(ctx);
         $('.back', root).onclick = () => { leaveGame(); Home.show('bolumler'); };
@@ -357,12 +365,13 @@ function duelResult(ctx, { myScore, oppScore, win, tie, why, unit, game, region 
   root.innerHTML = `<div class="geo-card wide rm-res">
       <p class="geo-k">Düello bitti${why ? ' · ' + why : ''}</p>
       <p class="geo-big">${tie ? 'Berabere' : win ? 'Kazandın!' : 'Kaybettin'}</p>
-      <div class="rm-vs"><div class="${win ? 'w' : ''}"><span>Sen</span><b>${myScore}</b></div><i>vs</i><div class="${!win && !tie ? 'w' : ''}"><span>@${Soc.esc(names[opp] || 'rakip')}</span><b>${oppScore}</b></div></div>
+      <div class="rm-vs"><div class="${win ? 'w' : ''}">${avx(ctx.me, names[ctx.me], 'lg')}<span>Sen</span><b>${myScore}</b></div><i>vs</i><div class="${!win && !tie ? 'w' : ''}">${avx(opp, names[opp], 'lg')}<span>@${Soc.esc(names[opp] || 'rakip')}</span><b>${oppScore}</b></div></div>
       <p class="geo-sub">${unit}. Sonuç liderlik tablosundaki "Düellolar" sekmesine yazıldı.</p>
       <div class="a-btns"><button class="big" id="rmLb">Liderlik tablosu</button><button class="big ghost" id="rmHome">← bölümler</button></div>
     </div>`;
   $('#rmLb', root).onclick = () => Social.leaderboard();
   $('#rmHome', root).onclick = () => Home.show('bolumler');
+  if (window.FE) FE.paint(root);
   ctx.fe.logScore(game, myScore, { mode: 'duel', win, region });
 }
 
@@ -385,9 +394,9 @@ function crestDuel(ctx) {
   const bar = () => {
     if (!S || !q('#dbar')) return; // sonuç ekranına geçildiyse çizme
     const o = (S.state.p || {})[opp] || { i: 0, score: 0 };
-    const row = (who, p, isMe) => `<div class="rm-pl ${isMe ? 'me' : ''}"><span>${isMe ? 'Sen' : '@' + Soc.esc(names[opp] || 'rakip')}</span>
+    const row = (who, p, isMe) => `<div class="rm-pl ${isMe ? 'me' : ''}"><span>${avx(isMe ? me : opp, names[isMe ? me : opp])}${isMe ? 'Sen' : '@' + Soc.esc(names[opp] || 'rakip')}</span>
       <i><b style="width:${(p.i / L.Q) * 100}%"></b></i><em>${p.i}/${L.Q}</em><strong>${p.score.toLocaleString('tr-TR')}</strong></div>`;
-    q('#dbar').innerHTML = row('me', { i, score }, true) + row('opp', o, false);
+    setHTML(q('#dbar'), row('me', { i, score }, true) + row('opp', o, false));
   };
   async function next() {
     if (i >= L.Q) { done = true; push(); finishMaybe(); return; }
@@ -552,7 +561,7 @@ function bombDuel(ctx) {
   }
   function render() {
     const st = S.state;
-    q('#pl').innerHTML = orderOf(st).map(u => `<div class="bm-p ${st.turn === u ? 'on' : ''} ${st.lives[u] <= 0 ? 'out' : ''}"><span>${u === me ? 'Sen' : '@' + Soc.esc(names[u] || 'rakip')}</span><em>${'♥'.repeat(Math.max(0, st.lives[u]))}<s>${'♥'.repeat(Math.max(0, 3 - st.lives[u]))}</s></em></div>`).join('');
+    setHTML(q('#pl'), orderOf(st).map(u => `<div class="bm-p ${st.turn === u ? 'on' : ''} ${st.lives[u] <= 0 ? 'out' : ''}">${avx(u, names[u])}<span>${u === me ? 'Sen' : '@' + Soc.esc(names[u] || 'rakip')}</span><em>${'♥'.repeat(Math.max(0, st.lives[u]))}<s>${'♥'.repeat(Math.max(0, 3 - st.lives[u]))}</s></em></div>`).join(''));
     const lastN = st.chain[st.chain.length - 1];
     const L = st.letter, d = lastN.n; let pos = -1;
     for (let k = d.length - 1; k >= 0; k--) if (B.norm(d[k]) === L) { pos = k; break; }
@@ -673,12 +682,13 @@ function groupResult(ctx, { rank, why, unit, game, region, winner }) {
   root.innerHTML = `<div class="geo-card wide rm-res">
       <p class="geo-k">Oyun bitti${why ? ' · ' + why : ''} · ${rank.length} oyuncu</p>
       <p class="geo-big">${win ? 'Kazandın!' : pos === 1 ? 'Berabere 1.' : pos + '. oldun'}</p>
-      <ol class="rm-rank">${rank.map((r, i) => `<li class="${r.uid === me ? 'me' : ''} ${i === 0 ? 'p1' : ''}"><i>${i + 1}</i><span>${r.uid === me ? 'Sen' : '@' + Soc.esc(names[r.uid] || '?')}</span><em>${Soc.esc(r.label || '')}</em><b>${r.score.toLocaleString('tr-TR')}</b></li>`).join('')}</ol>
+      <ol class="rm-rank">${rank.map((r, i) => `<li class="${r.uid === me ? 'me' : ''} ${i === 0 ? 'p1' : ''}"><i>${i + 1}</i><span>${avx(r.uid, names[r.uid])}${r.uid === me ? 'Sen' : '@' + Soc.esc(names[r.uid] || '?')}</span><em>${Soc.esc(r.label || '')}</em><b>${r.score.toLocaleString('tr-TR')}</b></li>`).join('')}</ol>
       <p class="geo-sub">${unit}. Sonuç liderlik tablosundaki "Düellolar" sekmesine yazıldı.</p>
       <div class="a-btns"><button class="big" id="rmLb">Liderlik tablosu</button><button class="big ghost" id="rmHome">← bölümler</button></div>
     </div>`;
   $('#rmLb', root).onclick = () => Social.leaderboard();
   $('#rmHome', root).onclick = () => Home.show('bolumler');
+  if (window.FE) FE.paint(root);
   const mine = rank.find(r => r.uid === me);
   ctx.fe.logScore(game, mine ? mine.score : 0, { mode: 'duel', win, region });
 }
@@ -695,10 +705,10 @@ function geoDuel(ctx) {
   const P = u => (S && S.state.p || {})[u] || { i: 0, score: 0 };
   const bar = () => {
     if (!q('#dbar')) return;
-    const row = (u, p, isMe) => `<div class="rm-pl ${isMe ? 'me' : ''} ${p.left ? 'out' : ''}"><span>${isMe ? 'Sen' : '@' + Soc.esc(names[u] || 'rakip')}${p.left ? ' · ayrıldı' : p.region ? ' · ' + Soc.esc(Geo.name(p.region)) : ' · semt seçiyor'}</span>
+    const row = (u, p, isMe) => `<div class="rm-pl ${isMe ? 'me' : ''} ${p.left ? 'out' : ''}"><span>${avx(u, names[u])}${isMe ? 'Sen' : '@' + Soc.esc(names[u] || 'rakip')}${p.left ? ' · ayrıldı' : p.region ? ' · ' + Soc.esc(Geo.name(p.region)) : ' · semt seçiyor'}</span>
       <i><b style="width:${((p.i || 0) / 5) * 100}%"></b></i><em>${p.i || 0}/5</em><strong>${(p.score || 0).toLocaleString('tr-TR')}</strong></div>`;
     q('#dbar').classList.toggle('many', others.length > 1);
-    q('#dbar').innerHTML = row(me, mine, true) + others.map(u => row(u, P(u), false)).join('');
+    setHTML(q('#dbar'), row(me, mine, true) + others.map(u => row(u, P(u), false)).join(''));
   };
   const halt = () => { if (stop) { stop(); stop = null; } };
   function finishMaybe() {
@@ -826,11 +836,12 @@ function cropPhoto(src) {
     ov.addEventListener('keydown', key);
     const finish = v => { ov.remove(); window.removeEventListener('resize', size); img.close && img.close(); resolve(v); };
     const save = () => {
-      const N = 320, out = document.createElement('canvas'), k = N / S, sc = cover() * z * k, w = img.width * sc, h = img.height * sc;
+      const N = 640, out = document.createElement('canvas'), k = N / S, sc = cover() * z * k, w = img.width * sc, h = img.height * sc;
       out.width = out.height = N;
       const g = out.getContext('2d'); g.imageSmoothingQuality = 'high';
       g.drawImage(img, N / 2 + ox * k - w / 2, N / 2 + oy * k - h / 2, w, h);
-      for (const q of [0.82, 0.72, 0.6, 0.5]) { const url = out.toDataURL('image/jpeg', q); if (url.length <= 78000) return finish(url); }
+      // 640 px: büyütme penceresinde (560 px, retina dahil) bile keskin kalır; belge sınırı için kalite gerekirse kademeli düşer
+      for (const q of [0.9, 0.85, 0.78, 0.7, 0.6, 0.5]) { const url = out.toDataURL('image/jpeg', q); if (url.length <= 240000) return finish(url); }
       ov.remove(); reject(new Error('Resim çok büyük.'));
     };
     ov.querySelector('[data-x]').onclick = () => finish(null);
@@ -850,10 +861,19 @@ Social.profile = function () {
     function draw() {
       const me = fe.me(); if (!me || !alive) return;
       const own = new Set(unlocked || me.unlocked || []), ph = fe.okPhoto(me.photo) ? me.photo : '';
-      const has = f => !f.need || own.has(f.id);
+      const has = f => !f.id || own.has(f.id);
+      const st = fe.stats && fe.stats();
+      const LOCK = '<span class="lk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3z"/></svg></span>';
+      const prog = f => (st && f.req && st[f.req.k] !== undefined ? `<span class="pg" title="${Math.min(st[f.req.k], f.req.n)} / ${f.req.n}"><i style="width:${Math.min(100, st[f.req.k] / f.req.n * 100)}%"></i></span><small>${Math.min(st[f.req.k], f.req.n)} / ${f.req.n}</small>` : '');
+      const CATS = [['', 'Varsayılan'], ['giris', 'Giriş ödülleri'], ['oyun', 'Oyun ve galibiyet ödülleri'], ['hafta', 'Haftalık liderlik · efsanevi'], ['sampiyon', 'Oyun şampiyonları']];
+      const card = f => `
+          <button class="pf-f ${worn === f.id ? 'on' : ''} ${has(f) ? '' : 'locked'}" data-f="${f.id}" type="button" ${has(f) ? '' : 'disabled'} title="${f.need ? 'Nasıl açılır? ' + Soc.esc(f.need) : ''}">
+            ${has(f) ? '' : LOCK}${prev(f)}<b>${Soc.esc(f.name)}</b>
+            ${has(f) ? `<small>${worn === f.id ? 'Takılı' : 'Tak'}</small>` : `<span class="how"><b>Nasıl açılır?</b> ${Soc.esc(f.need)}</span>${prog(f)}`}
+          </button>`;
       const frames = fe.FRAMES, worn = me.frame || '';
       const wait = me.nameAt && Date.now() - me.nameAt < fe.renameEvery;
-      const prev = f => `<i class="av lg ${ph ? 'ph' : ''} ${f.ring ? 'fr' : ''} ${f.anim ? 'anim' : ''}" style="${ph ? `--ph:url('${ph}');` : ''}${f.ring ? '--ring:' + f.ring : ''}">${ph ? '' : Soc.esc(me.username[0].toUpperCase())}</i>`;
+      const prev = f => `<i class="av lg ${ph ? 'ph' : ''} ${f.ring ? 'fr' : ''} ${f.anim ? 'anim' : ''}" ${f.fx ? `data-fx="${f.fx}"` : ''} style="${ph ? `--ph:url('${ph}');` : ''}${f.ring ? '--ring:' + f.ring : ''}">${ph ? '' : Soc.esc(me.username[0].toUpperCase())}</i>`;
       pw.innerHTML = `
         <div class="pf-card pf-me">
           ${fe.avHTML(me.uid, me.username, 'xl')}
@@ -865,6 +885,7 @@ Social.profile = function () {
               <label class="big sm pf-up">Fotoğraf yükle<input type="file" accept="image/*" hidden></label>
               ${ph ? '<button class="big ghost sm" id="repos" type="button">Konumu ayarla</button><button class="big ghost sm" id="rmph" type="button">Fotoğrafı kaldır</button>' : ''}
               <button class="big ghost sm" id="fr" type="button">Arkadaşlar ve mesajlar</button>
+              ${fe.isAdmin && fe.isAdmin() ? '<button class="big ghost sm adm-open" id="admo" type="button">Yönetim paneli</button>' : ''}
             </div>
             <button class="big sm pf-logout" id="out" type="button">Çıkış yap</button>
             <p class="pf-msg" id="pm" role="status"></p>
@@ -891,11 +912,8 @@ Social.profile = function () {
             <button class="big sm" id="sw" type="button">Başka hesaba geç</button>
           </div>
         </div>
-        <div class="pf-h"><h2>Çerçeveler</h2><p>${unlocked ? frames.filter(has).length + ' / ' + frames.length + ' açık' : 'kilitler kontrol ediliyor…'} · Şampiyon çerçeveleri haftalık liderlik tablosunda 1. olunca açılır ve sende kalır.</p></div>
-        <div class="pf-frames">${frames.map(f => `
-          <button class="pf-f ${worn === f.id ? 'on' : ''} ${has(f) ? '' : 'locked'}" data-f="${f.id}" type="button" ${has(f) ? '' : 'disabled'}>
-            ${prev(f)}<b>${Soc.esc(f.name)}</b><small>${!has(f) ? 'Kilitli · ' + Soc.esc(f.need) : worn === f.id ? 'Takılı' : f.need ? 'Kazandın · tak' : 'Tak'}</small>
-          </button>`).join('')}
+        <div class="pf-h"><h2>Çerçeveler</h2><p>${unlocked ? frames.filter(has).length + ' / ' + frames.length + ' açık' : 'kilitler kontrol ediliyor…'}${st ? ' · ' + st.logins + ' gün giriş, ' + st.streak + ' gün seri, ' + st.games + ' oyun, ' + st.wins + ' galibiyet' : ''} · Açılan çerçeve sende kalır.</p></div>
+        <div class="pf-frames">${CATS.map(([c, t]) => `<p class="pf-cat">${t}</p>` + frames.filter(f => (f.cat || '') === c).map(card).join('')).join('')}
         </div>`;
       fe.paint(pw);
       // Fotoğraf seç → yerleştir (kaydır/yakınlaştır) → kaydet. Mevcut fotoğraf da yeniden yerleştirilebilir.
@@ -913,6 +931,7 @@ Social.profile = function () {
       const rm = $('#rmph', root);
       if (rm) rm.onclick = async () => { try { await fe.saveProfile({ photo: '' }); draw(); } catch (x) { msg('Kaldırılamadı.', true); } };
       $('#fr', root).onclick = () => fe.openPanel('friends');
+      const admo = $('#admo', root); if (admo) admo.onclick = () => Social.admin();
       const bm = (t, k) => { const m = $('#bm', root); m.textContent = t; m.className = 'pf-msg' + (k ? ' bad' : ''); };
       $('#bio', root).addEventListener('keydown', e => e.stopPropagation());
       $('#bios', root).onclick = async () => {
@@ -977,7 +996,7 @@ Social.profile = function () {
    Başkasının profili (açılır pencere — düello ekranını kapatmaz) ve fotoğraf büyütme.
    Sohbette, liderlikte, arkadaş listesinde, semt birincilerinde bir avatara ya da ada dokununca açılır.
    ========================================================= */
-const GAME_NAMES = { sozluk: 'Sahte Sözlük', kariyer: 'Transfer Geçmişi', bomba: 'Futbolcu Bombası', arma: 'Arma Bulmaca', geo: 'Semt 360°', auction: 'Açık Artırma', ortak: 'Ortak Oyuncu', gizli: 'Gizli Futbolcu' };
+const GAME_NAMES = { takim5: '5 Takım Avı', sozluk: 'Sahte Sözlük', kariyer: 'Transfer Geçmişi', bomba: 'Futbolcu Bombası', arma: 'Arma Bulmaca', geo: 'Semt 360°', auction: 'Açık Artırma', ortak: 'Ortak Oyuncu', gizli: 'Gizli Futbolcu' };
 function zoomPhoto(src, name) {
   if (!window.FE || !FE.okPhoto(src)) return;
   document.querySelector('.zoom')?.remove();
@@ -1066,3 +1085,159 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation();
   Social.user(uid);
 }, true);
+
+/* =========================================================
+   Yönetim paneli (sadece yönetici hesabında görünür; yetkiyi Firestore kuralları sunucuda denetler)
+   Kullanıcılar, son görülme, oyun istatistikleri, engelleme / silme, sistem duyurusu.
+   ========================================================= */
+Social.admin = function () {
+  mountScreen(root => {
+    let alive = true, fe = null, users = [], stats = new Map(), bans = new Map(), filter = '';
+    root.innerHTML = `<section class="pf adm"><div class="top"><button class="back">← ana sayfa</button><span class="crumb">yönetim paneli</span><span></span></div>
+      <div class="pf-wrap" id="aw"><p class="lb-empty">yükleniyor…</p></div></section>`;
+    $('.back', root).onclick = () => Home.show();
+    const aw = $('#aw', root);
+    const ms = t => t?.toMillis?.() || 0;
+    const ago = t => {
+      if (!t) return '—';
+      const m = Math.round((Date.now() - t) / 60000);
+      return m < 1 ? 'az önce' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce';
+    };
+    const date = t => (t ? new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+    const online = u => u.state === 'online' && Date.now() - ms(u.lastSeen) < 90000;
+
+    async function load() {
+      fe = await Soc.fe();
+      if (!alive) return;
+      if (!fe || !fe.isAdmin || !fe.isAdmin()) { aw.innerHTML = '<p class="lb-empty">Bu sayfa sadece yöneticiye açık.</p>'; return; }
+      // Üç kaynak ayrı yüklenir: biri hata verirse panel yine açılır, hangisinin neden olmadığı yazılır
+      const part = (name, p) => p.catch(e => { console.error('Yönetim: ' + name, e); fails.push(name + ': ' + (e.code || e.message)); return null; });
+      const fails = [];
+      try {
+        const [u, sc0, b] = await Promise.all([part('kullanıcılar', fe.admin.users()), part('skorlar', fe.admin.scores()), part('engeller', fe.admin.bans())]);
+        if (!alive) return;
+        const sc = sc0 || [];
+        users = u || []; bans = b || new Map(); stats = new Map();
+        const today = new Date().toISOString().slice(0, 10);
+        let duels = 0, todayN = 0;
+        for (const r of sc) {
+          const a = stats.get(r.uid) || { n: 0, d: 0, w: 0, last: 0 };
+          a.n++; if (r.mode === 'duel') { a.d++; if (r.win) a.w++; }
+          a.last = Math.max(a.last, ms(r.at));
+          stats.set(r.uid, a);
+          if (r.mode === 'duel') duels++;
+          if (r.day === today) todayN++;
+        }
+        draw({ total: sc.length, duels, todayN });
+        if (fails.length) aw.insertAdjacentHTML('afterbegin', '<p class="pf-msg bad adm-err">Bir kısmı yüklenemedi · ' + Soc.esc(fails.join(' · ')) + '</p>');
+      } catch (e) {
+        console.error('Yönetim', e);
+        aw.innerHTML = '<p class="lb-empty">Yüklenemedi: ' + Soc.esc(e.code || e.message || String(e)) + '</p>';
+      }
+    }
+    function draw(t) {
+      const day = Date.now() - 864e5;
+      const cur = fe.admin.current();
+      aw.innerHTML = `
+        <div class="lb-head"><h1>Yönetim</h1><p>Bu sayfa ve tuşu sadece senin hesabında görünür.</p></div>
+        <div class="adm-stats">
+          <div><span>Kullanıcı</span><b>${users.length}</b></div>
+          <div><span>Şu an çevrimiçi</span><b>${users.filter(online).length}</b></div>
+          <div><span>Son 24 saat aktif</span><b>${users.filter(u => ms(u.lastSeen) > day).length}</b></div>
+          <div><span>Toplam oyun kaydı</span><b>${t.total.toLocaleString('tr-TR')}</b></div>
+          <div><span>Bugün oynanan</span><b>${t.todayN.toLocaleString('tr-TR')}</b></div>
+          <div><span>Düello</span><b>${t.duels.toLocaleString('tr-TR')}</b></div>
+        </div>
+        <div class="pf-card adm-ann">
+          <div class="pf-nh"><b>Sistem duyurusu</b><small>Yayınlayınca herkesin ekranının üstünde görünür (giriş yapmayanlar dahil). Kişi kapatırsa o duyuru ona bir daha çıkmaz.</small></div>
+          <textarea id="annT" maxlength="280" rows="2" placeholder="Örn. Bu akşam 20.00'de Semt 360 turnuvası var!">${Soc.esc(cur && cur.on ? cur.text : '')}</textarea>
+          <div class="pf-acts"><button class="big sm" id="annGo" type="button">Yayınla</button><button class="big ghost sm" id="annOff" type="button" ${cur && cur.on ? '' : 'disabled'}>Duyuruyu kaldır</button></div>
+          <p class="pf-msg" id="annM">${cur && cur.on ? 'Şu an yayında.' : 'Yayında duyuru yok.'}</p>
+        </div>
+        <div class="pf-card adm-users">
+          <div class="adm-uh"><div class="pf-nh"><b>Kullanıcılar</b><small>Son görülmeye göre sıralı. Engellenen hesap hiçbir şey okuyamaz ve yazamaz. "Sil" verileri siler ve hesabı engeller; giriş hesabı Firebase Console › Authentication'dan silinir.</small></div>
+            <input id="q" placeholder="kullanıcı ara…" autocomplete="off" autocapitalize="off" spellcheck="false" value="${Soc.esc(filter)}"></div>
+          <div class="adm-list" id="ul"></div>
+        </div>`;
+      const annM = (x, bad) => { const m = $('#annM', root); m.textContent = x; m.className = 'pf-msg' + (bad ? ' bad' : ''); };
+      $('#annT', root).addEventListener('keydown', e => e.stopPropagation());
+      $('#annGo', root).onclick = async () => {
+        const v = $('#annT', root).value.trim();
+        if (!v) return annM('Önce duyuru metnini yaz.', true);
+        try { await fe.admin.announce(v); annM('Yayınlandı: herkesin ekranında.'); $('#annOff', root).disabled = false; } catch (e) { annM('Yayınlanamadı.', true); }
+      };
+      $('#annOff', root).onclick = async () => { try { await fe.admin.announce(''); annM('Duyuru kaldırıldı.'); $('#annOff', root).disabled = true; $('#annT', root).value = ''; } catch (e) { annM('Kaldırılamadı.', true); } };
+      const q = $('#q', root);
+      q.addEventListener('keydown', e => e.stopPropagation());
+      q.oninput = () => { filter = q.value.trim().toLowerCase(); list(); };
+      list();
+    }
+    function list() {
+      const ul = $('#ul', root);
+      const me = fe.user();
+      const rows = users.filter(u => !filter || String(u.username || '').includes(filter))
+        .sort((a, b) => ms(b.lastSeen) - ms(a.lastSeen));
+      ul.innerHTML = rows.length ? '<div class="adm-row adm-head" aria-hidden="true"><span></span><span>Kullanıcı · son görülme · kayıt</span><span>Oyun</span><span>Düello G/O</span><span>İşlemler</span></div>' + rows.map(u => {
+        const st = stats.get(u.uid) || { n: 0, d: 0, w: 0 }, ban = bans.get(u.uid), self = me && u.uid === me.uid;
+        return `<div class="adm-row ${ban ? 'banned' : ''}" data-u="${Soc.esc(u.uid)}">
+          ${fe.avHTML(u.uid, u.username)}
+          <div class="adm-who"><b>@${Soc.esc(u.username || '?')}${self ? ' <em>sen</em>' : ''}${ban ? ' <em class="bad">engelli</em>' : ''}</b>
+            <small>${online(u) ? '<i class="pres on"></i>çevrimiçi' : 'son görülme ' + ago(ms(u.lastSeen))} · kayıt ${date(ms(u.createdAt))}</small></div>
+          <div class="adm-num"><b>${st.n}</b><small>oyun</small></div>
+          <div class="adm-num"><b>${st.w}/${st.d}</b><small>düello</small></div>
+          <div class="adm-acts">
+            <button class="big ghost sm" data-a="p" type="button">Profil</button>
+            <button class="big ghost sm" data-a="g" type="button">Çerçeve ver</button>
+            ${self ? '' : `<button class="big ghost sm" data-a="b" type="button">${ban ? 'Engeli kaldır' : 'Engelle'}</button><button class="big ghost sm adm-del" data-a="d" type="button">Sil</button>`}
+          </div></div>`;
+      }).join('') : '<p class="lb-empty">Eşleşen kullanıcı yok.</p>';
+      fe.paint(ul);
+      ul.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b));
+    }
+    async function act(b) {
+      const row = b.closest('.adm-row'), uid = row.dataset.u, u = users.find(x => x.uid === uid), a = b.dataset.a;
+      if (a === 'p') return Social.user(uid);
+      if (a === 'g') {
+        // satırın altında: henüz açık olmayan çerçevelerden seç, ver
+        row.querySelector('.adm-grant')?.remove();
+        const own = new Set(u.unlocked || []), opts = fe.FRAMES.filter(f => f.id && !own.has(f.id));
+        if (!opts.length) return fe.toast('@' + u.username + ' bütün çerçevelere sahip.', 'info', 3000);
+        row.insertAdjacentHTML('beforeend', `<div class="adm-grant"><select>${opts.map(f => `<option value="${f.id}">${Soc.esc(f.name)}</option>`).join('')}</select><button class="big sm" type="button">Ver</button><button class="big ghost sm" type="button">Vazgeç</button></div>`);
+        const g = row.querySelector('.adm-grant'), [ok, no] = g.querySelectorAll('button');
+        no.onclick = () => g.remove();
+        ok.onclick = async () => {
+          const fid = g.querySelector('select').value; ok.disabled = true;
+          try { await fe.admin.grant(uid, fid); u.unlocked = [...own, fid]; g.remove(); fe.toast('@' + u.username + ' için açıldı: ' + fe.FRAMES.find(f => f.id === fid).name, 'info', 3500); }
+          catch (e) { ok.disabled = false; console.error('Çerçeve verme', e); alert('Verilemedi: ' + (e.code || e.message)); }
+        };
+        return;
+      }
+      if (a === 'b') {
+        b.disabled = true;
+        try {
+          if (bans.has(uid)) { await fe.admin.unban(uid); bans.delete(uid); }
+          else {
+            const reason = prompt('@' + u.username + ' neden engelleniyor? (isteğe bağlı, kullanıcıya gösterilir)', '') ;
+            if (reason === null) { b.disabled = false; return; }
+            await fe.admin.ban(uid, u.username, reason); bans.set(uid, { reason });
+          }
+          list();
+        } catch (e) { b.disabled = false; alert('İşlem yapılamadı: ' + (e.code || e.message)); }
+        return;
+      }
+      if (a === 'd') {
+        // geri alınamaz: iki aşamalı onay
+        if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Emin misin? Tekrar bas'; b.classList.add('warn'); return; }
+        b.disabled = true; b.textContent = 'Siliniyor…';
+        try {
+          const n = await fe.admin.wipe(uid, u.username);
+          users = users.filter(x => x.uid !== uid); bans.set(uid, { reason: 'Hesap silindi' }); stats.delete(uid);
+          list();
+          fe.toast('@' + u.username + ' silindi (' + n + ' kayıt) ve engellendi. Giriş hesabını Firebase Console › Authentication\'dan silebilirsin.', 'info', 7000);
+        } catch (e) { b.disabled = false; b.textContent = 'Sil'; alert('Silinemedi: ' + (e.code || e.message)); }
+      }
+    }
+    load();
+    return () => { alive = false; };
+  });
+};

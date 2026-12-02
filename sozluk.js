@@ -148,7 +148,7 @@ Duel.sozluk = {
       const st = S.state, act = active(st);
       q('#cat').textContent = 'Sahte Sözlük · ' + st.cat;
       q('#word').textContent = st.word;
-      q('#sc').innerHTML = st.order.map(u => `<span class="${u === me ? 'me' : ''} ${(st.left || {})[u] ? 'out' : ''}">${nm(u)} <b>${st.sc[u] || 0}</b>${st.gain && st.gain[u] && st.phase === 'reveal' ? `<i>+${st.gain[u]}</i>` : ''}</span>`).join('');
+      setHTML(q('#sc'), st.order.map(u => `<span class="${u === me ? 'me' : ''} ${(st.left || {})[u] ? 'out' : ''}">${avx(u, names[u])}${nm(u)} <b>${st.sc[u] || 0}</b>${st.gain && st.gain[u] && st.phase === 'reveal' ? `<i>+${st.gain[u]}</i>` : ''}</span>`).join(''));
       // Gövde sadece aşama değişince yeniden çizilir (yazarken kutu silinmesin); sayaçlar her seferinde güncellenir
       const key = st.r + ':' + st.phase + ':' + (st.fakes[me] !== undefined) + ':' + (st.votes[me] !== undefined);
       const body = q('#body');
