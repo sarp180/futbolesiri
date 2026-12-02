@@ -176,12 +176,14 @@ const Bomb = (() => {
             <div class="top"><button class="back">← bölümler</button><span class="crumb">06 / futbolcu bombası</span><span></span></div>
             <div class="a-setup">
               <div>
-                <div class="a-big">FUTBOLCU<br>BOMBASI</div>
+                <div class="a-big">FUTBOLCU <br>BOMBASI</div>
+                <details class="a-how"><summary>Nasıl oynanır?</summary>
                 <p class="a-rules">
                   ekranda bir futbolcu adı çıkar. sıradaki oyuncu, bu ismin <b>son harfiyle başlayan</b> başka bir gerçek futbolcu yazar: Ronaldo → Osimhen → Neymar.<br>
                   bomba sende patlarsa <b>can</b> kaybedersin. <b>yazmaya başlayınca süre durur</b>, ama en fazla <b>4 saniye</b>; sonra yeniden akar.<br>
                   türkçe harfler sorun değil (ş=s, ı=i, ö=o…). ad soyad ya da sadece soyad yeter; aynı isim iki kez söylenemez.
                 </p>
+                </details>
               </div>
               <div class="a-form" id="frm"></div>
             </div>

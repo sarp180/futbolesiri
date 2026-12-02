@@ -160,13 +160,15 @@ const Crest = (() => {
             <div class="top"><button class="back">← bölümler</button><span class="crumb">05 / arma bulmaca</span><span></span></div>
             <div class="a-setup">
               <div>
-                <div class="a-big">ARMA<br>BULMACA</div>
+                <div class="a-big">ARMA <br>BULMACA</div>
+                <details class="a-how"><summary>Nasıl oynanır?</summary>
                 <p class="a-rules">
                   ekranda bir kulübün arması önce <b>çok bulanık ve renksiz</b> çıkar. tanıdıysan 4 şıktan birini seç.<br>
                   emin değilsen <b>ipucu al</b>: arma önce renklenip netleşir, sonra tamamen açılır, ama puan düşer (<b>1000 → 600 → 300</b>).<br>
                   üst üste bildikçe <b>seri çarpanı</b> büyür: 2 doğru ×1,5 · 3 doğru ×2 · 4 doğru ×2,5 · 6 doğru ×3.<br>
                   her tur ${Q} soru. ${CLUBS.length} kulüp, ${new Set(CLUBS.map(c => c[1])).size} lig.
                 </p>
+                </details>
               </div>
               <div class="a-form">
                 <label>ligler</label>

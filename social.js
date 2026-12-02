@@ -225,6 +225,13 @@ const Online = {
     throw new Error('Bilinmeyen oyun: ' + game);
   },
   open(rid) { mountScreen(root => mountRoom(root, rid)); },
+  active: null, // açık oda: { leave() }
+  // Çıkış yapılırken: açık maç varsa rakibe hükmen bırakılır (en fazla 2,5 sn beklenir, sonra yine de çıkılır)
+  leaveActive() {
+    const a = Online.active;
+    if (!a) return Promise.resolve();
+    return Promise.race([a.leave(), new Promise(r => setTimeout(r, 2500))]);
+  },
 };
 window.Online = Online;
 
@@ -235,7 +242,7 @@ function mountRoom(root, rid) {
     <div class="rm-body"><div class="rm-game" id="rg"><p class="lb-empty">oda açılıyor…</p></div><aside class="rm-chat"><p class="rm-chat-h">Oda sohbeti <button class="rm-cx" type="button" aria-label="Sohbeti kapat">×</button></p><div id="rc"></div></aside></div></section>`;
   const sec = $('.rm', root), badge = $('.rm-ct i', root);
   let seenN = -1;
-  const setOpen = on => { sec.classList.toggle('chat-open', on); if (on) { badge.hidden = true; if (matchMedia('(hover:hover)').matches) setTimeout(() => $('#rc input', root)?.focus({ preventScroll: true }), 60); } };
+  const setOpen = on => { if (on) window.FE?.closePanel?.(); sec.classList.toggle('chat-open', on); if (on) { badge.hidden = true; if (matchMedia('(hover:hover)').matches) setTimeout(() => $('#rc input', root)?.focus({ preventScroll: true }), 60); } };
   $('.rm-ct', root).onclick = () => setOpen(!sec.classList.contains('chat-open'));
   $('.rm-cx', root).onclick = () => setOpen(false);
   (async () => {
@@ -263,13 +270,22 @@ function mountRoom(root, rid) {
         $('.crumb', root).textContent = 'düello · ' + ({ bomba: 'futbolcu bombası 1v1', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'açık artırma', gizli: 'gizli futbolcu' }[d.game] || d.game) + ' · @' + (d.names[opp] || 'rakip');
         const ctx = { root: $('#rg', root), room, me: me.uid, opp, names: d.names, fe };
         gameOff = Duel[d.game] ? Duel[d.game].mount(ctx) : d.game === 'bomba' ? bombDuel(ctx) : d.game === 'geo' ? geoDuel(ctx) : crestDuel(ctx);
-        $('.back', root).onclick = () => { if (gameOff && gameOff.leave) gameOff.leave(); Home.show('bolumler'); };
+        $('.back', root).onclick = () => { leaveGame(); Home.show('bolumler'); };
       }
       if (gameOff) gameOff.onState(d);
     }));
   })();
   $('.back', root).onclick = () => Home.show('bolumler');
-  return () => { alive = false; off.forEach(f => f && f()); if (gameOff && gameOff.stop) gameOff.stop(); };
+  // Odadan ayrıl (maçı rakibe bırak). Birden çok kez çağrılabilir; ilk çağrı yazar.
+  let leaving = null;
+  const leaveGame = () => leaving || (leaving = Promise.resolve(gameOff && gameOff.leave ? gameOff.leave() : null).catch(() => {}));
+  Online.active = { leave: leaveGame };
+  return () => {
+    alive = false; off.forEach(f => f && f());
+    leaveGame(); // ekran hangi yolla kapanırsa kapansın (profil, başka oda, çıkış) bitmemiş maç rakibe bırakılır: hayalet maç kalmaz
+    if (gameOff && gameOff.stop) gameOff.stop(); // sayaçlar/zamanlayıcılar durur: ekran kapanınca odaya yazmaya devam etmesin
+    if (Online.active && Online.active.leave === leaveGame) Online.active = null;
+  };
 }
 
 /* ---------- ortak sonuç kartı ---------- */
@@ -368,7 +384,7 @@ function crestDuel(ctx) {
       if (!qs) { qs = d.state.qs.map(s => s.split(',').map(Number)); push(); next(); }
       bar(); finishMaybe();
     },
-    leave() { if (!ended) { left = true; ended = true; push(); } },
+    leave() { if (ended) return; left = true; ended = true; return push(); },
     stop() { ended = true; },
   };
 }
@@ -541,7 +557,7 @@ function bombDuel(ctx) {
       if (st.over) { render(); return setTimeout(finish, st.ev && st.ev.t === 'boom' ? 1700 : 0); }
       render();
     },
-    leave() { if (!ended && S && !S.state.over) room.update({ 'state.over': opp, 'state.why': 'oyundan ayrıldın' }); ended = true; clearInterval(loop); },
+    leave() { const p = !ended && S && !S.state.over ? room.update({ 'state.over': opp, 'state.why': 'rakip oyundan ayrıldı' }) : null; ended = true; clearInterval(loop); return p; },
     stop() { ended = true; clearInterval(loop); },
   };
 }
@@ -597,7 +613,7 @@ function geoDuel(ctx) {
   bar();
   return {
     onState(d) { if (ended && !q('#dbar')) return; S = d; bar(); finishMaybe(); },
-    leave() { if (!ended) { mine.left = true; ended = true; halt(); push(); } },
+    leave() { if (ended) return; mine.left = true; ended = true; halt(); return push(); },
     stop() { ended = true; halt(); },
   };
 }
