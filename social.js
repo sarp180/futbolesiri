@@ -642,6 +642,7 @@ Social.profile = function () {
               <label class="big sm pf-up">Fotoğraf yükle<input type="file" accept="image/*" hidden></label>
               ${ph ? '<button class="big ghost sm" id="rmph" type="button">Fotoğrafı kaldır</button>' : ''}
               <button class="big ghost sm" id="fr" type="button">Arkadaşlar ve mesajlar</button>
+              <button class="big ghost sm pf-out" id="out" type="button">Çıkış yap</button>
             </div>
             <p class="pf-msg" id="pm" role="status"></p>
           </div>
@@ -670,6 +671,12 @@ Social.profile = function () {
       const rm = $('#rmph', root);
       if (rm) rm.onclick = async () => { try { await fe.saveProfile({ photo: '' }); draw(); } catch (x) { msg('Kaldırılamadı.', true); } };
       $('#fr', root).onclick = () => fe.openPanel('friends');
+      // Çıkış: oyun verisi önce hesaba yazılır (doSignOut), sonra ana sayfaya dönülür
+      $('#out', root).onclick = async e => {
+        const b = e.currentTarget; // await sonrası currentTarget boşalır
+        b.disabled = true; b.textContent = 'Çıkılıyor…';
+        try { await fe.signOut(); Home.show(); } catch (x) { msg('Çıkış yapılamadı.', true); b.disabled = false; b.textContent = 'Çıkış yap'; }
+      };
       // Ad değiştirme: geri alınamaz, bu yüzden ikinci basışta onay
       let armed = '';
       const nm = (t, k) => { const m = $('#nm', root); m.innerHTML = t; m.className = 'pf-msg' + (k === true ? ' bad' : k ? ' ' + k : ''); };
