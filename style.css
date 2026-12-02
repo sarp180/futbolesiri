@@ -2287,3 +2287,11 @@ p{line-height:1.55}
 .pf-mail{color:var(--ink);font-weight:600}
 .big.ghost.pf-out,.big.ghost.pf-out:hover:not(:disabled){color:#fca5a5}
 [data-theme="light"] .big.ghost.pf-out{color:#dc2626}
+/* Profil: kırmızı cam çıkış tuşu (fotoğraf tuşlarının altında) */
+.big.pf-logout{align-self:flex-start;margin-top:4px;color:#fff;text-shadow:0 1px 1px rgba(90,10,10,.45);
+  background:linear-gradient(180deg,rgba(252,129,129,.6),rgba(220,38,38,.45) 52%,rgba(185,28,28,.55));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -3px 8px -2px rgba(110,10,10,.45),0 1px 2px rgba(0,0,0,.3),0 10px 26px -12px rgba(220,38,38,.85)}
+.big.pf-logout::before{background:linear-gradient(150deg,rgba(255,255,255,.8),rgba(255,255,255,.2) 30%,rgba(254,202,202,.1) 55%,rgba(254,202,202,.5))}
+.big.pf-logout:hover:not(:disabled){filter:brightness(1.08);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -3px 8px -2px rgba(110,10,10,.4),0 2px 4px rgba(0,0,0,.25),0 16px 34px -14px rgba(220,38,38,.95)}
+[data-theme="light"] .big.pf-logout{background:linear-gradient(180deg,#f87171,#dc2626);color:#fff}
+@media (max-aspect-ratio:1/1),(max-width:760px){ .big.pf-logout{align-self:center} }
