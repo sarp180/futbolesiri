@@ -101,6 +101,13 @@ const Theme = {
   document.addEventListener('pointerout', e => { if(!e.relatedTarget){ x = y = -1; later(); } });
 })();
 
+// Kurulum ekranlarındaki "Nasıl oynanır?" geniş ekranda açık, telefonda kapalı gelir (başlat tuşu ekrana sığsın)
+(() => {
+  const wide = matchMedia('(min-aspect-ratio:1/1) and (min-width:761px)');
+  const sync = () => document.querySelectorAll('#app details.a-how:not([data-u])').forEach(d => { d.open = wide.matches; d.dataset.u = '1'; });
+  new MutationObserver(sync).observe(document.getElementById('app'), { childList: true });
+})();
+
 // eski anahtarlardan bir kereliğine taşı
 try{
   if(!Store.raw('g1seen') && localStorage.getItem('zil.g1seen')) Store.set('g1seen', JSON.parse(localStorage.getItem('zil.g1seen')));
@@ -916,7 +923,8 @@ const Game2 = {
           <div class="top"><button class="back">← bölümler</button><span class="crumb">02 / açık artırma</span><span></span></div>
           <div class="a-setup">
             <div>
-              <div class="a-big">AÇIK<br>ARTIRMA</div>
+              <div class="a-big">AÇIK <br>ARTIRMA</div>
+              <details class="a-how"><summary>Nasıl oynanır?</summary>
               <p class="a-rules">
                 herkes <b>${START} ₺</b> ile başlar.<br>
                 ortada blurlu bir futbolcu döner, durunca açık artırma başlar.<br>
@@ -924,6 +932,7 @@ const Game2 = {
                 açan kişi her kartta değişir. herkes en fazla <b>kartların yarısı</b> kadar futbolcu alabilir: biri dolunca kalan kartlar diğerini tamamlayacak şekilde dağıtılır. parası biten oyuncuya da eksik kalan kartlar verilir.<br>
                 her futbolcunun <b>gizli bir güç puanı</b> var, oyun sonunda açıklanır.<br>en güçlü kadroyu kuran kazanır. efsaneler yüksek, az bilinenler düşük puanlıdır.
               </p>
+              </details>
             </div>
             <div class="a-form">
               <label>rakip</label>
@@ -1485,7 +1494,8 @@ const Game4 = {
           <div class="top"><button class="back">← bölümler</button><span class="crumb">04 / gizli futbolcu</span><span></span></div>
           <div class="a-setup">
             <div>
-              <div class="a-big">GİZLİ<br>FUTBOLCU</div>
+              <div class="a-big">GİZLİ <br>FUTBOLCU</div>
+              <details class="a-how"><summary>Nasıl oynanır?</summary>
               <p class="a-rules">
                 ekranda bir futbolcunun tek bir ipucu var.<br>
                 sıran gelince <b>ipucu aç</b> ya da <b>tahmin et</b>. ipucu açınca sıra rakibe geçer.<br>
@@ -1493,6 +1503,7 @@ const Game4 = {
                 ne kadar az ipucuyla bilirsen o kadar çok puan: <b>5, 4, 3, 2, 1</b>.<br>
                 sadece soyadı yazmak yeter: <b>mbappe</b>.
               </p>
+              </details>
             </div>
             <div class="a-form">
               <label>oyuncular</label>

@@ -321,7 +321,10 @@ async function renameUser(raw) {
 const $p = {};
 const panel = h('aside', { class: 'fx', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Sohbet ve arkadaşlar', inert: true });
 // Arka planı karartan katman: tıklayınca çekmece kapanır
-const scrim = h('div', { class: 'fx-scrim', 'aria-hidden': 'true', onclick: () => togglePanel(false) });
+const scrim = h('div', { class: 'fx-scrim', 'aria-hidden': 'true', onclick: e => {
+  const b = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains('chat-btn'));
+  if (b) b.click(); else togglePanel(false);
+} });
 const isOpen = () => panel.classList.contains('open');
 isolateKeys(panel);
 panel.addEventListener('keydown', e => { if (e.key === 'Escape') openChat ? closeChat() : togglePanel(false); });
@@ -380,6 +383,7 @@ let lobbyOff = null;
 }
 
 function showTab(t) {
+  if (t !== curTab) document.querySelector('.inv-menu')?.remove();
   curTab = t;
   syncBtns();
   try { localStorage.setItem('fe.fxTab', t); } catch (e) {}
@@ -398,6 +402,9 @@ function showTab(t) {
 }
 function togglePanel(open, t) {
   const was = isOpen();
+  // Tek pencere kuralı: çekmece açılırken oda sohbeti (telefon) ve açık davet menüsü kapanır
+  if (open) document.querySelectorAll('.rm.chat-open').forEach(r => r.classList.remove('chat-open'));
+  document.querySelector('.inv-menu')?.remove();
   panel.classList.toggle('open', open); scrim.classList.toggle('on', open);
   panel.inert = !open; // kapalıyken klavye/ekran okuyucu içine girmesin
   document.body.classList.toggle('fx-open', open);
@@ -598,14 +605,38 @@ async function stopSync(clearLocal) {
   // Ortak cihazda bir sonraki kişi önceki kullanıcının skorlarını görmesin; veriler hesapta duruyor.
   if (clearLocal) Store.clear();
 }
-async function doSignOut() {
-  await flushAll();
-  await signOut(auth);
+/* Güvenli çıkış: önce açık maçtan ayrıl (rakibe hükmen; hayalet maç kalmasın), bekleyen davetlerimi geri al,
+   "çevrimdışı" yaz, oyun verisini hesaba gönder, dinleyicileri kapat; EN SON oturumu kapat.
+   (Oturum kapandıktan sonra bu yazmaların hiçbirine izin yok; o yüzden sıra önemli.) */
+let signingOut = null;
+function doSignOut() {
+  return signingOut || (signingOut = (async () => {
+    const uid = auth.currentUser?.uid;
+    try {
+      await (window.Online?.leaveActive?.() || null);
+      if (uid) {
+        const mine = await getDocs(query(collection(db, 'invites'), where('from', '==', uid))).catch(() => null);
+        await Promise.all((mine?.docs || []).filter(d => d.data().status === 'pending').map(d => deleteDoc(d.ref).catch(() => {})));
+        await updateDoc(doc(db, 'users', uid), { lastSeen: serverTimestamp(), state: 'offline' }).catch(() => {});
+      }
+      await flushAll();
+    } catch (e) { logErr('Çıkış hazırlığı', e); }
+    stopAll(); // izinsiz kalacak dinleyiciler oturum kapanmadan susturulur (hata yağmuru olmasın)
+    await signOut(auth);
+  })().finally(() => { signingOut = null; }));
 }
 window.addEventListener('pagehide', () => { flushAll(); });
 
 /* ---------------- oturum ---------------- */
+let lastUid = null;
 onAuthStateChanged(auth, async user => {
+  const changed = (user?.uid || null) !== lastUid;
+  lastUid = user?.uid || null;
+  // Çıkışta ya da hesap değişince oturum gerektiren ekranlardan (düello odası, profil) temiz ana sayfaya dön
+  if (changed && document.querySelector('#app .rm, #app .pf') && typeof Home !== 'undefined') {
+    await (window.Online?.leaveActive?.() || null);
+    Home.show();
+  }
   stopAll();
   me = null; friends = new Map(); inReqs = []; outReqs = [];
   if (syncUid && (!user || user.uid !== syncUid)) await stopSync(true);
@@ -735,7 +766,9 @@ function listenInvites(uid) {
       const v = ch.doc.data();
       if (v.status === 'accepted' && v.room) {
         deleteDoc(ch.doc.ref).catch(() => {});
-        if (window.Online) window.Online.open(v.room);
+        // Sadece şu an bekliyorken kabul edildiyse odaya geç ('modified'). Giriş yapınca ilk okumada gelen eski kabuller
+        // ('added') seni eski bir odaya atmasın: hayalet maç olmaz, sadece temizlenir.
+        if (ch.type === 'modified' && window.Online) window.Online.open(v.room);
       } else if (v.status === 'declined') {
         toast('@' + v.toName + ' davetini reddetti.', 'bad', 4000);
         deleteDoc(ch.doc.ref).catch(() => {});
@@ -788,6 +821,7 @@ window.FE = {
   friends: () => [...friends.entries()].map(([uid, f]) => ({ uid, username: f.username, online: isOnline(uid), seen: seenText(uid) })),
   onFriends(cb) { friendWatchers.add(cb); return () => friendWatchers.delete(cb); },
   openPanel: t => togglePanel(true, t),
+  closePanel: () => togglePanel(false),
   dm: uid => showChat(uid),
   rename: renameUser, renameEvery: RENAME_MS, errText,
   signOut: () => doSignOut(),

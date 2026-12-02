@@ -36,6 +36,12 @@ function stallGuard(ctx, host, waitingOnOpp) {
 
 // Oyundan çıkan, rakibine hükmen galibiyet bırakır
 const leaveRoom = ctx => ctx.room.tx(d => (d.state.over ? null : { 'state.over': ctx.opp, 'state.why': 'rakip oyundan ayrıldı' })).catch(() => {});
+// Yazıyı kutusunun genişliğine sığana kadar küçültür (en az 14px)
+function fitText(el) {
+  el.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth + 1 && fs > 14) { fs -= 1.5; el.style.fontSize = fs + 'px'; }
+}
 const overOf = (st, me) => ({ win: st.over === me, tie: st.over === 'tie', why: st.why || '' });
 
 /* =========================================================
@@ -63,7 +69,7 @@ Duel.ortak = {
   },
   mount(ctx) {
     const { root, room, me, opp, names } = ctx;
-    let S = null, ended = false, nextFor = -1, autoFor = 0, finT = 0;
+    let S = null, ended = false, nextFor = -1, autoFor = 0, finT = 0, fitFor = -1;
     root.innerHTML = `
       <div class="dz oo">
         <div class="dz-score" id="sc"></div>
@@ -132,6 +138,8 @@ Duel.ortak = {
       const st = S.state, [A, B] = pairOf(st), f = st.flip[st.r];
       q('#sc').innerHTML = scoreStrip(me, opp, names, S, { score: u => st.sc[u] || 0, goal: OO_TARGET + '\'e ulaşan kazanır' });
       q('#t1').textContent = f ? B : A; q('#t2').textContent = f ? A : B;
+      // Uzun takım adı harf ortasından bölünmesin: kutuya sığana kadar yazıyı küçült
+      if (fitFor !== st.r) { fitFor = st.r; [q('#t1'), q('#t2')].forEach(fitText); }
       const p = st.pend, res = st.res, j = q('#judge');
       let info = 'Tur ' + (st.r + 1) + ' · ikisinde de oynamış bir futbolcu yaz';
       const lock = !!(res || p || st.over);
@@ -142,7 +150,7 @@ Duel.ortak = {
         const ex = pairOf(st)[2].slice(0, 6).map(Soc.esc).join(' · ');
         info = res.skip ? 'İkiniz de pas dediniz.' : (res.by === me ? 'Turu aldın!' : '@' + Soc.esc(names[opp] || 'rakip') + ' turu aldı.');
         msg(res.skip ? 'Örnek cevaplar: <b>' + ex + '</b>' : '<b>' + Soc.esc(res.name) + '</b> · ' + (res.by === me ? 'sen' : '@' + Soc.esc(names[opp] || 'rakip')) + (ex ? '<br><small>örnek cevaplar: ' + ex + '</small>' : ''), res.by === me ? 'ok' : res.skip ? '' : 'warn');
-        if (nextFor !== st.r && !st.over) { nextFor = st.r; const r = st.r; setTimeout(() => { if (!ended) goNext(r); }, 2600); }
+        if (nextFor !== st.r && !st.over) { nextFor = st.r; const r = st.r; setTimeout(() => { if (!ended) goNext(r); }, 2000); }
       } else if (p && p.by === me) {
         info = 'Cevabın rakibin onayında: ' + Soc.esc(p.name);
         msg('Listede yok; rakibin onaylarsa turu alırsın. 20 sn içinde yanıt gelmezse kabul edilir.', '');
@@ -178,7 +186,7 @@ Duel.ortak = {
         if (d.state.over) { render(); clearTimeout(finT); finT = setTimeout(finish, d.state.res ? 1800 : 0); return; }
         render();
       },
-      leave() { if (!ended && S && !S.state.over) leaveRoom(ctx); ended = true; guard.stop(); },
+      leave() { const p = !ended && S && !S.state.over ? leaveRoom(ctx) : null; ended = true; guard.stop(); return p; },
       stop() { ended = true; guard.stop(); clearTimeout(finT); },
     };
   },
@@ -260,7 +268,7 @@ Duel.auction = {
       card.classList.add('blur'); card.classList.remove('pop');
       q('#cno').textContent = '№ ' + String(st.i + 1).padStart(2, '0');
       q('#cfoot').textContent = 'kim bu futbolcu?';
-      const until = Date.now() + 1200;
+      const until = Date.now() + 800;
       (function t() {
         if (ended) return;
         if (Date.now() >= until) { reveal(); return; }
@@ -281,7 +289,7 @@ Duel.auction = {
       else if (kind === 'raise') { if (!s.bid || s.pl[me].m < s.bid + inc) return null; s.bid += inc; s.lead = me; s.turn = opp; }
       else if (kind === 'pass') { if (!s.bid) return null; auGive(s, s.lead, s.bid, false); auSettle(s); }
       return { state: s };
-    }).catch(() => {});
+    }).then(p => { if (!p && !ended) render(); }).catch(() => { if (!ended) render(); });
     const chips = c => c.length ? c.map(x => `<span>${Soc.esc(FOOTBALLERS[x.f][0])}</span>`).join('') : '<em>henüz kart yok</em>';
     function render() {
       const st = S.state, mine = st.turn === me && !spinning && !st.over, theirs = st.turn === opp && !st.over;
@@ -296,7 +304,8 @@ Duel.auction = {
       mp.className = 'a-p au-me' + (st.turn === me && !st.over ? ' turn' : st.over ? '' : ' wait');
       mp.innerHTML = panel(me, true) + '<div class="pb" id="pb"></div>';
       const pb = q('#pb');
-      const add = (txt, cls, fn, dis) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.disabled = !!dis; b.onclick = fn; pb.append(b); };
+      // basınca tüm tuşlar hemen kilitlenir (sunucu yanıtı gelene kadar çift basış olmasın)
+      const add = (txt, cls, fn, dis) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.disabled = !!dis; b.onclick = () => { pb.querySelectorAll('button').forEach(x => x.disabled = true); fn(); }; pb.append(b); };
       // Tuşlar SADECE sıra sendeyken: rakibin adına basılacak bir şey yok
       if (mine) {
         if (!st.bid) add('1 ₺\'den aç', 'big', () => act('open'));
@@ -321,7 +330,7 @@ Duel.auction = {
         unit: 'Takım gücü · kalan para: sen ' + st.pl[me].m + ' ₺, rakip ' + st.pl[opp].m + ' ₺', game: 'auction' });
       const list = u => st.pl[u].c.slice().sort((x, y) => FOOTBALLERS[y.f][3] - FOOTBALLERS[x.f][3])
         .map(c => `<div><span>${Soc.esc(FOOTBALLERS[c.f][0])}</span><b>${FOOTBALLERS[c.f][3]}</b><i>${c.p} ₺</i></div>`).join('') || '<em class="sub">kart yok</em>';
-      root.querySelector('.rm-res .a-btns')?.insertAdjacentHTML('beforebegin',
+      root.querySelector('.rm-res .a-btns')?.insertAdjacentHTML('afterend',
         `<div class="au-squads"><div><p class="geo-k">Senin kadron</p><div class="lst">${list(me)}</div></div><div><p class="geo-k">${Soc.esc(on())}</p><div class="lst">${list(opp)}</div></div></div>`);
     }
     return {
@@ -333,7 +342,7 @@ Duel.auction = {
         if (st.i !== shownI) { shownI = st.i; spin(st); }
         render();
       },
-      leave() { if (!ended && S && !S.state.over) leaveRoom(ctx); ended = true; guard.stop(); clearTimeout(spinT); },
+      leave() { const p = !ended && S && !S.state.over ? leaveRoom(ctx) : null; ended = true; guard.stop(); clearTimeout(spinT); return p; },
       stop() { ended = true; guard.stop(); clearTimeout(spinT); clearTimeout(finT); },
     };
   },
@@ -424,7 +433,7 @@ Duel.gizli = {
       if (res) {
         m.className = 'q-msg ' + (res.who === me ? 'ok' : res.who ? 'no' : 'no');
         m.innerHTML = res.who ? '<b>' + Soc.esc(f.name) + '</b> · ' + (res.who === me ? 'sen' : Soc.esc(on())) + ' +' + res.pts : 'kimse bilemedi: <b>' + Soc.esc(f.name) + '</b>';
-        if (nextFor !== st.i && !st.over) { nextFor = st.i; const i = st.i; setTimeout(() => { if (!ended) goNext(i); }, 2600); }
+        if (nextFor !== st.i && !st.over) { nextFor = st.i; const i = st.i; setTimeout(() => { if (!ended) goNext(i); }, 2000); }
       } else if (st.wrong) {
         m.className = 'q-msg no';
         m.innerHTML = (st.wrong.by === me ? 'Yanlış: ' : Soc.esc(on()) + ' yanlış dedi: ') + '<b>' + Soc.esc(st.wrong.t) + '</b>';
@@ -444,7 +453,7 @@ Duel.gizli = {
         render();
         if (d.state.over) { clearTimeout(finT); finT = setTimeout(finish, d.state.res ? 1800 : 0); }
       },
-      leave() { if (!ended && S && !S.state.over) leaveRoom(ctx); ended = true; guard.stop(); },
+      leave() { const p = !ended && S && !S.state.over ? leaveRoom(ctx) : null; ended = true; guard.stop(); return p; },
       stop() { ended = true; guard.stop(); clearTimeout(finT); },
     };
   },

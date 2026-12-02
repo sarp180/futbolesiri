@@ -2295,3 +2295,171 @@ p{line-height:1.55}
 .big.pf-logout:hover:not(:disabled){filter:brightness(1.08);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -3px 8px -2px rgba(110,10,10,.4),0 2px 4px rgba(0,0,0,.25),0 16px 34px -14px rgba(220,38,38,.95)}
 [data-theme="light"] .big.pf-logout{background:linear-gradient(180deg,#f87171,#dc2626);color:#fff}
 @media (max-aspect-ratio:1/1),(max-width:760px){ .big.pf-logout{align-self:center} }
+
+/* =========================================================
+   DÜELLO EKRANI EKRANA SIĞAR — kaydırma yok
+   Büyük görseller (açık artırma kartı, arma tabağı, bomba) sabit vh yerine KALAN BOŞLUĞA göre boyutlanır
+   (container query: kutunun yüksekliği ve genişliğinin küçüğü). Tuşlar ve yazı alanı hep ekranda kalır.
+   ========================================================= */
+.rm-body,.rm-game{min-height:0}
+.rm-game>.dz,.rm-game>.cr-main,.rm-game>.bm-main,.rm-game>.rm-bar,.rm-game>.bm-players{width:100%}
+/* Açık Artırma */
+.rm-game>.dz.au{flex:1 1 auto;min-height:0}
+.au-mid{flex:1 1 auto;min-height:0;width:100%}
+.au .cardwrap{flex:1 1 0;min-height:110px;height:auto;width:100%;padding:0;container-type:size;display:grid;place-items:center}
+.au .card{height:min(100cqh,133cqw,380px);width:auto;max-width:100%;aspect-ratio:3/4;padding:min(2.4vh,18px) min(1.6vw,16px)}
+.au-opp .cs{max-height:30px}
+.au-me .cs{max-height:34px}
+.au-opp .mo{font-size:clamp(24px,3vw,36px)}
+.au-me .mo{font-size:clamp(30px,4vw,48px)}
+.au .a-p .nm{font-size:clamp(14px,1.3vw,17px)}
+.au .a-p .tags{min-height:0}
+.au .pb{grid-template-columns:repeat(4,minmax(0,1fr))}
+.au .pb .rb.pas{grid-column:auto}
+.au .pb .big,.au .pb .pb-wait{grid-column:1/-1}
+/* Arma Bulmaca düellosu */
+.rm-game>.cr-main{flex:1 1 auto;min-height:0;justify-content:space-between;gap:min(1.6vh,14px)}
+.rm-game .cr-stage{flex:1 1 0;min-height:100px;width:100%;container-type:size;display:grid;place-items:center}
+.rm-game .cr-plate{width:min(94cqh,94cqw,36vh)}
+.rm-game .cr-pop{right:8%}
+.rm-game .cr-opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rm-game .cr-opt{min-height:clamp(46px,7vh,68px);font-size:clamp(14px,1.4vw,19px);padding:8px 12px;gap:10px}
+.rm-game .cr-msg{min-height:32px}
+/* Futbolcu Bombası düellosu */
+.rm-game>.bm-main{flex:1 1 auto;min-height:0;justify-content:space-between;gap:min(1.2vh,10px)}
+.rm-game .bm-stage{flex:1 1 0;min-height:90px;width:100%;container-type:size}
+.rm-game .bm-bombwrap{width:min(100cqh,100cqw,30vh)}
+.rm-game .bm-name{font-size:clamp(28px,4.4vw,60px)}
+.rm-game .bm-chain{max-height:28px;overflow:hidden}
+/* sonuç kartı: tuşlar her zaman görünür, kadrolar altta kendi içinde kayar */
+.rm-game .rm-res{max-height:100%;overflow-y:auto}
+.au-squads .lst{max-height:22vh}
+@media (max-aspect-ratio:1/1),(max-width:760px){
+  .rm-game{gap:8px}
+  .rm-game .bm-form{flex-direction:row}
+  .rm-game .bm-form .big{padding:0 18px}
+  .rm-game .bm-form input{font-size:18px!important;padding:12px 14px}
+  .au-opp{padding:8px 12px!important}
+  .au .pb .rb{font-size:17px;padding:9px 2px}
+  .au .pb .rb.pas{font-size:14px}
+  .au-squads{grid-template-columns:1fr 1fr;gap:8px;font-size:12px}
+  .rm-pl{padding:8px 10px}
+}
+
+/* =========================================================
+   HIZ — zayıf GPU'lu cihazlar (akıllı tahta, telefon)
+   1) Oyun ekranlarında küçük/çok sayıdaki öğelerde arka plan bulanıklığı yok (en pahalı efekt; sahnede onlarca
+      kutu, harf, tuş vardı). Cam görünümü dolgu + kenar ışığıyla korunur, dolgu biraz koyulaştırılır.
+   2) Panel ızgarası sayfayla birlikte kayar (sabit arka plan her kaydırmada tüm paneli yeniden çizdiriyordu).
+   3) Dönen şampiyon çerçevesi sadece profilde döner; listelerde sabit (her avatar her kare yeniden çiziliyordu).
+   ========================================================= */
+:root{--ga:scroll}
+:is(.g,.a,.w,.q,.cr,.bm,.rm,.geo-pick,.lb,.pf) :is(.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt,.bm-p,.bm-lb,.lb-card,.rm-chat,.rm-pl,.pf-card,.gp-r,
+  .lb-champs,.pf-f,.lb-tabs,.lb-champ,.auth-tabs,.dz-pl,.card,.ansbox,.bm-freeze,.cr-combo,.rm-vs div,.w-toast,.q-l,.w-t,.w-k,input,.big,.rb,.back,.sbtn,
+  .seg button,.tools button,.fx-inv,.rm-ct,.dz-judge,.bm-stall,.bm-snd,.geo-card){-webkit-backdrop-filter:none;backdrop-filter:none}
+:is(.g,.a,.w,.q,.cr,.bm,.rm,.geo-pick){--lg-tint:rgba(12,17,30,.6)}
+.av.anim{animation:none}
+.pf .av.anim{animation:fspin 6s linear infinite}
+/* oyun ekranı dolgusu: --lg-tint yukarıda koyulaştı; --lg-fill aynı yerde yeniden çözülür */
+:is(.g,.a,.w,.q,.cr,.bm,.rm,.geo-pick){--lg-fill:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 45%,rgba(255,255,255,.03)),var(--glass-grid),var(--lg-tint)}
+[data-theme="light"] :is(.g,.a,.w,.q,.cr,.bm,.rm,.geo-pick){--lg-tint:rgba(255,255,255,.62);--lg-fill:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.4) 50%,rgba(255,255,255,.5)),var(--glass-grid),var(--lg-tint)}
+/* Arma tabağı her zaman daire (köşe sistemi onu 20px'e çevirmişti) ve kutusundan taşmaz */
+.cr-plate{border-radius:50%!important;aspect-ratio:1;height:auto}
+.rm-game .cr-plate{width:min(92cqh,92cqw,36vh);max-height:100%}
+/* kısa düellolar (Ortak Oyuncu, Gizli Futbolcu) ekranda dikey ortalı */
+.rm-game>.dz.oo,.rm-game>.dz.gz{margin-block:auto}
+/* Ortak Oyuncu: takım adı kelime ortasından bölünmez; JS yazıyı kutuya sığdırır */
+.oo-t{overflow-wrap:normal;word-break:normal;hyphens:none;min-width:0;overflow:hidden;text-wrap:balance}
+/* Açık Artırma (geniş ekran): rakip solda, kart ortada, sen (tuşlarla) sağda → kart büyük, kaydırma yok */
+@media (min-aspect-ratio:1/1) and (min-width:761px){
+  .rm-game>.dz.au{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,1.4fr) minmax(220px,1fr);grid-template-areas:"opp mid me";align-items:center;max-width:1100px;gap:18px}
+  .au-opp{grid-area:opp}.au-mid{grid-area:mid;height:100%}.au-me{grid-area:me}
+  .au .a-p{align-self:center}
+  .au-opp .cs,.au-me .cs{max-height:30vh}
+  .au .card{height:min(100cqh,133cqw,480px)}
+}
+
+/* =========================================================
+   KURULUM ve OYUN EKRANLARI telefonda tek ekrana sığar
+   ========================================================= */
+.a-how summary{cursor:pointer;list-style:none;color:var(--v2);font-weight:600;font-size:14px;padding:6px 0;-webkit-user-select:none;user-select:none}
+.a-how summary::-webkit-details-marker{display:none}
+.a-how summary::after{content:" ▾";font-size:.85em}
+.a-how[open] summary::after{content:" ▴"}
+@media (min-aspect-ratio:1/1) and (min-width:761px){ .a-how summary{display:none} }
+/* Arma: tabak her ekranda kalan boşluğa göre (tek kişilik oyunda da) */
+.cr-main{min-height:0}
+.cr-stage{flex:1 1 0;min-height:100px;width:100%;container-type:size;display:grid;place-items:center}
+.cr-plate{width:min(92cqh,92cqw,36vh)}
+.cr-pop{right:8%}
+@media (max-aspect-ratio:1/1),(max-width:760px){
+  .a-setup{gap:10px;padding-bottom:8px}
+  .a-big{font-size:clamp(28px,8.6vw,46px)!important;line-height:.95;margin:2px 0}
+  .a-how{order:3}
+  .a-rules{margin-top:2px;font-size:13.5px}
+  .a-form{padding:14px!important;gap:6px}
+  .a-form label{margin-top:6px;font-size:12.5px}
+  .a-form input{padding:10px 12px}
+  .a-form .seg button{padding:9px 6px}
+  .a-form .big{margin-top:10px;padding:12px 16px}
+  .a-dsc{font-size:12.5px;min-height:0}
+  .bm-lb{padding:10px;margin-top:6px}
+  .bm-lb ol{max-height:18vh;overflow-y:auto}
+  .cr-best{margin-top:8px}
+  .cr-best div{padding:8px 10px}
+  .cr-note{font-size:12px}
+  /* Arma oyun ekranı */
+  .cr-main{justify-content:space-between;gap:8px}
+  .cr-opt{min-height:48px;font-size:15px;padding:8px 12px}
+  .cr-msg{min-height:36px}
+  /* Semt seçimi */
+  .geo-pick{gap:10px;padding:10px 12px 14px}
+  .gp-head h1{font-size:clamp(30px,9vw,42px);margin:2px 0 6px}
+  .gp-head p:last-child{font-size:13px;line-height:1.45}
+  .gp-wrap{gap:12px}
+  .gp-grid{gap:8px}
+  .gp-r{padding:12px 14px;gap:2px}
+  .gp-r b{font-size:19px}
+  .gp-note{font-size:12.5px;line-height:1.45}
+}
+@media (max-aspect-ratio:1/1),(max-width:760px){
+  /* başlık tek satır (üst çubukta oyunun adı zaten yazıyor) */
+  .a-big br{display:none}
+  .a-big{font-size:clamp(24px,7.4vw,38px)!important;white-space:nowrap;text-align:center}
+  /* isim kutuları yan yana */
+  .a-form:has(#n0){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px}
+  .a-form:has(#n0)>*{min-width:0}
+  .a-form:has(#n0)>:not(#n0):not(#n1){grid-column:1/-1}
+  .bm-names{grid-template-columns:1fr 1fr!important}
+  .a-form .seg button{padding:8px 4px;font-size:14px}
+  .a-form input{padding:9px 12px}
+  /* arma sonuç listesi sık */
+  .cr-end .geo-log li{padding:5px 2px;font-size:13px}
+  .cr-end .geo-card{padding:14px 16px}
+  .cr-end .geo-big{font-size:38px}
+}
+@media (max-height:660px) and (max-aspect-ratio:1/1){
+  .a-form label{margin-top:2px}
+  .a-form .big{margin-top:6px;padding:10px 14px}
+  .a-form{gap:4px}
+  .a-dsc{display:none}
+}
+.a-big{word-spacing:.18em}
+/* kısa laptop ekranı (≈768px): kurulum ekranı kaydırmasız */
+@media (min-aspect-ratio:1/1) and (min-width:761px) and (max-height:820px){
+  .a-big{font-size:min(6vw,11vh)!important}
+  .a-rules{font-size:14px;line-height:1.6;margin-top:2vh}
+  .a-form{padding:20px;gap:6px}
+  .a-form label{margin-top:6px}
+  .a-form .big{margin-top:10px;padding:12px 18px}
+}
+/* Semt 360 düellosu: odadaki semt seçimi (üstte ilerleme çubukları var) — açıklama gizli, semtler 3 sütun */
+.geo-host .gp-head p:last-child{display:none}
+.geo-host .gp-head h1{font-size:clamp(26px,6vw,40px);margin:2px 0 4px}
+@media (max-aspect-ratio:1/1),(max-width:760px){
+  .geo-host .geo-pick{padding:10px}
+  .geo-host .gp-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .geo-host .gp-r{padding:10px}
+  .geo-host .gp-r b{font-size:16px}
+  .geo-host .gp-r small{font-size:11px}
+}
