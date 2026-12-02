@@ -60,7 +60,10 @@ const ERR = {
   'auth/missing-password': 'Şifre gerekli.',
   'failed-precondition': 'Veritabanı hazır değil (Firestore oluşturuldu mu?).',
   'not-found': 'Veritabanı bulunamadı (Firestore oluşturuldu mu?).',
-  taken: 'Bu kullanıcı adı alınmış.',
+  taken: 'Bu kullanıcı adı alınmış ya da daha önce kullanılmış.',
+  same: 'Zaten bu adı kullanıyorsun.',
+  cooldown: 'Kullanıcı adını 7 günde bir değiştirebilirsin.',
+  badname: 'Kullanıcı adı 3–20 karakter olmalı: küçük harf, rakam, _ ve .'
 };
 const errText = e => ERR[e?.code] || ERR[e?.message]
   || (e?.code ? 'Bir şeyler ters gitti (' + e.code + '). Ayrıntı konsolda.' : 'Bir şeyler ters gitti. Ayrıntı konsolda (F12).');
@@ -153,7 +156,10 @@ function applyAv(node, p) {
 }
 // "Semt Allahı" ünvanı olanın adı parlar (.un.god, style.css)
 const isGod = p => !!p && Array.isArray(p.unlocked) && p.unlocked.includes(GOD);
-const applyName = (node, p) => node.classList.toggle('god', isGod(p));
+const applyName = (node, p) => {
+  node.classList.toggle('god', isGod(p));
+  if (p && typeof p.username === 'string' && USER_RE.test(p.username) && node.textContent !== '@' + p.username) node.textContent = '@' + p.username;
+};
 // .av[data-uid] avatarları fotoğraf/çerçeveyle, [data-nuid] isimleri ünvanla doldurur
 const paint = (root = document) => {
   root.querySelectorAll('.av[data-uid]').forEach(n => profile(n.dataset.uid).then(p => n.isConnected && applyAv(n, p)));
@@ -277,6 +283,36 @@ async function claimUsername(user, u) {
     tx.set(doc(db, 'users', user.uid), { username: u, createdAt: serverTimestamp() });
   });
   await updateProfile(user, { displayName: u }).catch(e => logErr('Profil adı güncelleme', e));
+}
+
+/* ---------------- kullanıcı adı değiştirme ----------------
+   Tek işlemde: usernames/{yeni} ayrılır, users/{uid}.username güncellenir. Eski usernames/{eski} SİLİNMEZ:
+   o ad artık kimseye verilmez (her ad bir kez kullanılır) ve eski adla aranınca yine bu kişi bulunur.
+   7 günde bir değiştirilebilir (sınırsız ad kilitlenmesin). Kurallar aynı şeyi sunucuda da denetler. */
+const RENAME_MS = 7 * 864e5;
+async function renameUser(raw) {
+  if (!me) throw new Error('Giriş yapmalısın');
+  const u = normUser(raw);
+  if (!USER_RE.test(u)) throw new Error('badname');
+  if (u === me.username) throw new Error('same');
+  if (me.nameAt && Date.now() - me.nameAt < RENAME_MS) throw new Error('cooldown');
+  await runTransaction(db, async tx => {
+    const nref = doc(db, 'usernames', u), uref = doc(db, 'users', me.uid);
+    if ((await tx.get(nref)).exists()) throw new Error('taken');
+    const at = (await tx.get(uref)).data()?.nameAt?.toMillis?.() || 0;
+    if (at && Date.now() - at < RENAME_MS) throw new Error('cooldown');
+    tx.set(nref, { uid: me.uid });
+    tx.update(uref, { username: u, nameAt: serverTimestamp() });
+  }).catch(e => { if (!['taken', 'cooldown'].includes(e.message)) logErr('Kullanıcı adı değiştirme', e, { yeni: u }); throw e; });
+  await updateProfile(auth.currentUser, { displayName: u }).catch(e => logErr('Profil adı güncelleme', e));
+  // Arkadaşların listesindeki adın (en iyi çaba; başarısız olsa da her yerde güncel ad profilden okunur)
+  const ids = [...friends.keys()];
+  for (let i = 0; i < ids.length; i += 15) {
+    const b = writeBatch(db);
+    ids.slice(i, i + 15).forEach(f => b.update(doc(db, 'users', f, 'friends', me.uid), { username: u }));
+    await b.commit().catch(e => logErr('Arkadaş listelerinde adı güncelleme', e));
+  }
+  return u;
 }
 
 /* ---------------- sohbet ve arkadaşlar paneli (ekranın sağı) ----------------
@@ -442,12 +478,15 @@ async function addFriend() {
     const s = await getDoc(doc(db, 'usernames', u));
     if (!s.exists()) return showAddErr('@' + u + ' bulunamadı.');
     const to = s.data().uid;
-    if (friends.has(to)) return showAddErr('@' + u + ' zaten arkadaşın.');
+    if (to === me.uid) return showAddErr('Bu senin eski adın.');
+    // Adını değiştirmiş biri eski adıyla aranırsa şimdiki adı bulunur (eski adlar kimseye verilmez, hep aynı kişiyi gösterir)
+    const cur = (await getDoc(doc(db, 'users', to))).data()?.username || u;
+    if (friends.has(to)) return showAddErr('@' + cur + ' zaten arkadaşın.');
     const back = inReqs.find(r => r.from === to);
     if (back) { await accept(back); $p.addIn.value = ''; return; }
-    await setDoc(doc(db, 'friendRequests', me.uid + '_' + to), { from: me.uid, fromName: me.username, to, toName: u, at: serverTimestamp() });
+    await setDoc(doc(db, 'friendRequests', me.uid + '_' + to), { from: me.uid, fromName: me.username, to, toName: cur, at: serverTimestamp() });
     $p.addIn.value = '';
-    $p.addMsg.textContent = '@' + u + ' kullanıcısına istek gönderildi.';
+    $p.addMsg.textContent = '@' + cur + ' kullanıcısına istek gönderildi.' + (cur !== u ? ' (@' + u + ' artık @' + cur + ')' : '');
   } catch (e) { showAddErr(e); }
 }
 
@@ -582,7 +621,7 @@ onAuthStateChanged(auth, async user => {
       return;
     }
     const first = !me, d = s.data();
-    me = { uid: user.uid, username: d.username, photo: d.photo || '', frame: d.frame || '', unlocked: d.unlocked || [] };
+    me = { uid: user.uid, username: d.username, photo: d.photo || '', frame: d.frame || '', unlocked: d.unlocked || [], nameAt: d.nameAt?.toMillis?.() || 0 };
     paint(); // kendi avatarların (ana sayfa, sohbet, liderlik) yeni fotoğraf/çerçeveyle
     document.querySelector('.auth')?.remove();
     if (first) { startLive(user.uid); startPresence(user.uid); listenInvites(user.uid); window.dispatchEvent(new Event('fe-auth')); }
@@ -751,6 +790,7 @@ window.FE = {
   onFriends(cb) { friendWatchers.add(cb); return () => friendWatchers.delete(cb); },
   openPanel: t => togglePanel(true, t),
   dm: uid => showChat(uid),
+  rename: renameUser, renameEvery: RENAME_MS, errText,
   weekKey,
   // profil: fotoğraf + çerçeve
   FRAMES, GOD, profile, paint, avHTML, avEl, okPhoto, nameHTML, isGod,

@@ -11,14 +11,16 @@ service cloud.firestore {
     function d() { return request.resource.data; }
 
     // Kullanıcı adı -> uid eşlemesi. Belge kimliği = kullanıcı adı, bu yüzden benzersizdir.
+    // Her ad bir kez kullanılır: ad değiştirilince eski belge silinmez, o ad kimseye (sahibine de) bir daha verilmez.
     match /usernames/{name} {
       allow read: if true; // kayıt öncesi "alınmış mı?" kontrolü için
       allow create: if signedIn()
         && name.matches('^[a-z0-9_.]{3,20}$')
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == uid()
-        && !exists(/databases/$(database)/documents/users/$(uid()))
-        && getAfter(/databases/$(database)/documents/users/$(uid())).data.username == name;
+        && getAfter(/databases/$(database)/documents/users/$(uid())).data.username == name
+        && (!exists(/databases/$(database)/documents/users/$(uid()))                                  // kayıt
+            || get(/databases/$(database)/documents/users/$(uid())).data.username != name);         // ad değiştirme
       allow update, delete: if false;
     }
 
@@ -38,7 +40,14 @@ service cloud.firestore {
               && (d().photo == '' || d().photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))))
           && (!('unlocked' in d()) || (d().unlocked is list && d().unlocked.size() <= 40))
           && (!('frame' in d()) || d().frame in ['', 'cam', 'mavi', 'gumus']
-              || ('unlocked' in d() && d().frame in d().unlocked))));
+              || ('unlocked' in d() && d().frame in d().unlocked)))
+        // Ad değiştirme: yeni ad bu işlemde ilk kez ayrılıyor olmalı (eski/kilitli bir ada dönülemez), 7 günde bir.
+        || (d().diff(resource.data).affectedKeys().hasOnly(['username', 'nameAt'])
+          && d().username is string
+          && !exists(/databases/$(database)/documents/usernames/$(d().username))
+          && getAfter(/databases/$(database)/documents/usernames/$(d().username)).data.uid == uid()
+          && d().nameAt == request.time
+          && (!('nameAt' in resource.data) || request.time > resource.data.nameAt + duration.value(7, 'd'))));
       allow delete: if false;
 
       // users/{uid}/progress/{anahtar}: oyun verileri (skorlar, ilerleme, ayarlar) — sadece sahibi
@@ -63,7 +72,10 @@ service cloud.firestore {
         // Sahibi her şeyi güncelleyebilir; karşı taraf sadece son mesaj / okunmamış sayısını.
         allow update: if signedIn() && (userId == uid()
           || (friendId == uid()
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last', 'lastAt', 'unread'])));
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last', 'lastAt', 'unread', 'username'])
+              // ad değişince arkadaşların listesindeki adın da güncellenir; sadece kendi GÜNCEL adına
+              && (!('username' in request.resource.data.diff(resource.data).affectedKeys())
+                  || request.resource.data.username == get(/databases/$(database)/documents/users/$(uid())).data.username)));
         allow delete: if signedIn() && (userId == uid() || friendId == uid());
       }
     }

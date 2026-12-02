@@ -629,6 +629,7 @@ Social.profile = function () {
       const own = new Set(unlocked || me.unlocked || []), ph = fe.okPhoto(me.photo) ? me.photo : '';
       const has = f => !f.need || own.has(f.id);
       const frames = fe.FRAMES, worn = me.frame || '';
+      const wait = me.nameAt && Date.now() - me.nameAt < fe.renameEvery;
       const prev = f => `<i class="av lg ${ph ? 'ph' : ''} ${f.ring ? 'fr' : ''} ${f.anim ? 'anim' : ''}" style="${ph ? `--ph:url('${ph}');` : ''}${f.ring ? '--ring:' + f.ring : ''}">${ph ? '' : Soc.esc(me.username[0].toUpperCase())}</i>`;
       pw.innerHTML = `
         <div class="pf-card pf-me">
@@ -644,6 +645,14 @@ Social.profile = function () {
             </div>
             <p class="pf-msg" id="pm" role="status"></p>
           </div>
+        </div>
+        <div class="pf-card pf-name">
+          <div class="pf-nh"><b>Kullanıcı adı</b><small>Her kullanıcı adı bir kez kullanılır: değiştirince eski adın kilitlenir, kimseye (sana da) bir daha verilmez. 7 günde bir değiştirebilirsin.</small></div>
+          <form class="pf-nf" id="nf" autocomplete="off">
+            <span class="pf-at">@</span><input id="nn" maxlength="21" placeholder="${Soc.esc(me.username)}" autocapitalize="off" autocorrect="off" spellcheck="false" ${wait ? 'disabled' : ''}>
+            <button class="big sm" type="submit" id="nb" ${wait ? 'disabled' : ''}>Değiştir</button>
+          </form>
+          <p class="pf-msg" id="nm" role="status">${wait ? 'Bir sonraki değişiklik: <b>' + new Date(me.nameAt + fe.renameEvery).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + '</b>' : ''}</p>
         </div>
         <div class="pf-h"><h2>Çerçeveler</h2><p>${unlocked ? frames.filter(has).length + ' / ' + frames.length + ' açık' : 'kilitler kontrol ediliyor…'} · Şampiyon çerçeveleri haftalık liderlik tablosunda 1. olunca açılır ve sende kalır.</p></div>
         <div class="pf-frames">${frames.map(f => `
@@ -661,6 +670,25 @@ Social.profile = function () {
       const rm = $('#rmph', root);
       if (rm) rm.onclick = async () => { try { await fe.saveProfile({ photo: '' }); draw(); } catch (x) { msg('Kaldırılamadı.', true); } };
       $('#fr', root).onclick = () => fe.openPanel('friends');
+      // Ad değiştirme: geri alınamaz, bu yüzden ikinci basışta onay
+      let armed = '';
+      const nm = (t, k) => { const m = $('#nm', root); m.innerHTML = t; m.className = 'pf-msg' + (k === true ? ' bad' : k ? ' ' + k : ''); };
+      const nn = $('#nn', root);
+      nn.addEventListener('keydown', e => e.stopPropagation());
+      nn.oninput = () => { armed = ''; $('#nb', root).textContent = 'Değiştir'; nm(''); };
+      $('#nf', root).onsubmit = async e => {
+        e.preventDefault();
+        const u = nn.value.trim().toLowerCase().replace(/^@/, '');
+        if (!/^[a-z0-9_.]{3,20}$/.test(u)) return nm(fe.errText({ message: 'badname' }), true);
+        if (u === me.username) return nm(fe.errText({ message: 'same' }), true);
+        if (armed !== u) {
+          armed = u; $('#nb', root).textContent = 'Eminim, değiştir';
+          return nm('Adın <b>@' + Soc.esc(u) + '</b> olacak; <b>@' + Soc.esc(me.username) + '</b> kilitlenecek ve bir daha kullanılamayacak. Onaylamak için tekrar bas.', 'warn');
+        }
+        $('#nb', root).disabled = true; nm('Kaydediliyor…');
+        try { await fe.rename(u); draw(); $('#nm', root) && nm('Yeni adın <b>@' + Soc.esc(u) + '</b>.'); }
+        catch (x) { $('#nb', root).disabled = false; armed = ''; $('#nb', root).textContent = 'Değiştir'; nm(fe.errText(x), true); }
+      };
       pw.querySelectorAll('.pf-f:not(.locked)').forEach(b => b.onclick = async () => {
         try { await fe.saveProfile({ frame: b.dataset.f }); draw(); } catch (x) { msg('Çerçeve takılamadı.', true); }
       });
