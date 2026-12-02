@@ -36,22 +36,33 @@ const Bomb = (() => {
     // sitenin diğer oyunlarındaki futbolcular da kabul edilsin
     const have = new Set(all);
     if (window.FB) FB.all.forEach(f => { if (!have.has(f.name)) all.push(f.name); });
+    // Çok yaygın bir ÖN İSİM (Arda, Cristiano, Emre, David…) tek başına kabul edilmez: listede o adı soyadı olarak
+    // taşıyan nadir biri olsa bile (Alp Arda, Domenico Cristiano) yazan kişi ön ismi kastediyor. Tam ad yazılırsa kabul.
+    // Ölçüt: ön isim olarak en az 3 kez ve soyadı olarak geçtiğinin 3 katından fazla; tek isimli oyuncular (Ronaldo, Pedro) hariç.
+    const first = {}, last = {}, full = new Set();
+    all.forEach(n => {
+      full.add(norm(n));
+      const t = n.split(/\s+/).filter(Boolean);
+      if (t.length > 1) { const f = norm(t[0]), l = norm(t[t.length - 1]); first[f] = (first[f] || 0) + 1; last[l] = (last[l] || 0) + 1; }
+    });
+    const givenName = k => !full.has(k) && (first[k] || 0) >= 3 && first[k] > 3 * (last[k] || 0);
     all.forEach((n, i) => {
       add(norm(n), i);
       const t = n.split(/\s+/).filter(Boolean);
       if (t.length > 1) {
-        add(norm(t[t.length - 1]), i);                                   // soyadı: "Ronaldo"
+        const sur = norm(t[t.length - 1]);
+        if (!givenName(sur)) add(sur, i);                                // soyadı: "Ronaldo"
         if (PARTICLES.has(t[t.length - 2].toLowerCase())) add(norm(t.slice(-2).join('')), i); // "van Dijk", "De Bruyne"
       }
     });
-    if (window.FB) FB.valid.forEach(k => { if (!map.has(k) && k.length >= 3) map.set(k, -1); });
+    // (Eskiden Günün Oyuncusu'nun kelime listesi de eklenirdi; o liste ön isimleri de içerdiği için "Arda" geçiyordu.)
     // her harfle başlayan isim sayısı (çok az olan harflerde bir önceki harfe geçilir)
     const starts = {};
     for (const k of map.keys()) starts[k[0]] = (starts[k[0]] || 0) + 1;
     // tanınmış isimler: bot ve açılış için. Harfe göre gruplu.
     const fam = {};
     for (let i = 0; i < famous; i++) { const k = norm(names[i]); (fam[k[0]] = fam[k[0]] || []).push(i); }
-    IDX = { map, all, starts, fam, famous };
+    IDX = { map, all, starts, fam, famous, givenName: k => !map.has(k) && (first[k] || 0) >= 3 };
     return IDX;
   }
   // Sıradaki harf: son harf; o harfle neredeyse hiç isim yoksa bir öncekine bakılır.
@@ -411,7 +422,7 @@ const Bomb = (() => {
         const key = norm(raw);
         if (key.length < 2) return reject('Biraz daha yaz.');
         if (key[0] !== G.letter) return reject(G.letter + ' ile başlamalı!');
-        if (!IDX.map.has(key)) return reject('Listede yok!');
+        if (!IDX.map.has(key)) return reject(IDX.givenName(key) ? 'Sadece ön isim olmaz, soyadını da yaz!' : 'Listede yok!');
         if (G.used.has(key)) return reject('Bu isim zaten söylendi!');
         // doğru
         busy = true; clearInterval(raf);

@@ -338,6 +338,7 @@ function tabBtn(t) {
 }
 const dockBtn = h('button', { class: 'chat-btn', type: 'button', onclick: () => tabBtn('chat'), 'aria-label': 'Sohbet', title: 'Sohbet' });
 dockBtn.innerHTML = CHAT_SVG;
+dockBtn.append($p.chatBadge = h('i', { hidden: true }));
 const frBtn = h('button', { class: 'chat-btn fr-btn', type: 'button', onclick: () => tabBtn('friends'), 'aria-label': 'Arkadaşlar', title: 'Arkadaşlar' });
 frBtn.innerHTML = FR_SVG;
 frBtn.append($p.tabBadge = h('i', { hidden: true })); // okunmamış özel mesaj + gelen istek sayısı arkadaş tuşunda
@@ -424,6 +425,8 @@ function renderTab() {
 }
 // Tuşu o anki ekranın üst çubuğuna koy: ana sayfada menünün sağı, oyunlarda üst çubuğun sonu.
 function syncBtns() {
+  if (lobbyVisible() && lobbyUnread) lobbyUnread = 0;
+  if ($p.chatBadge) { $p.chatBadge.hidden = !lobbyUnread; $p.chatBadge.textContent = lobbyUnread > 99 ? '99+' : lobbyUnread; }
   dockBtn.classList.toggle('on', isOpen() && curTab === 'chat');
   frBtn.classList.toggle('on', isOpen() && curTab === 'friends');
 }
@@ -651,14 +654,45 @@ onAuthStateChanged(auth, async user => {
       return;
     }
     const first = !me, d = s.data();
-    me = { uid: user.uid, username: d.username, photo: d.photo || '', frame: d.frame || '', unlocked: d.unlocked || [], nameAt: d.nameAt?.toMillis?.() || 0 };
+    me = { uid: user.uid, username: d.username, photo: d.photo || '', frame: d.frame || '', unlocked: d.unlocked || [], nameAt: d.nameAt?.toMillis?.() || 0,
+      bio: d.bio || '', noZoom: !!d.noZoom };
     paint(); // kendi avatarların (ana sayfa, sohbet, liderlik) yeni fotoğraf/çerçeveyle
     document.querySelector('.auth')?.remove();
-    if (first) { startLive(user.uid); startPresence(user.uid); listenInvites(user.uid); window.dispatchEvent(new Event('fe-auth')); }
+    if (first) { startLive(user.uid); startPresence(user.uid); listenInvites(user.uid); startLobbyWatch(user.uid); window.dispatchEvent(new Event('fe-auth')); }
     renderLists();
     if (feReady) feReady();
   }, e => logErr('Profil dinleme (users/' + user.uid + ')', e)));
 });
+
+/* Genel sohbet bildirimi: oyun oynarken (sohbet sekmesi kapalıyken) yeni mesaj gelince kısa bir bildirim ve sohbet
+   tuşunda okunmamış sayısı. Sadece en son mesaj dinlenir (ucuz). Art arda mesajlar tek bildirimde güncellenir. */
+let lobbyUnread = 0, chatToast = null;
+const lobbyVisible = () => isOpen() && curTab === 'chat';
+function startLobbyWatch(uid) {
+  let first = true;
+  subs.push(onSnapshot(query(collection(db, 'lobby'), orderBy('at', 'desc'), limit(1)), s => {
+    if (first) { first = false; return; }               // açılıştaki eski mesaj bildirim değil
+    s.docChanges().forEach(ch => {
+      if (ch.type !== 'added') return;
+      const m = ch.doc.data();
+      if (m.from === uid || lobbyVisible()) return;
+      lobbyUnread++; renderTab();
+      notifyChat('@' + m.name + ' genel sohbette', m.text, () => togglePanel(true, 'chat'));
+    });
+  }, e => logErr('Genel sohbet bildirimi', e)));
+}
+// Kısa sohbet bildirimi (oda sohbeti de kullanır): dokununca ilgili sohbet açılır
+function notifyChat(who, text, open) {
+  const body = clean(String(text || '')).slice(0, 90);
+  if (chatToast && chatToast.isConnected) { chatToast.querySelector('b').textContent = who; chatToast.querySelector('span').textContent = body; clearTimeout(chatToast._t); }
+  else {
+    chatToast = toast('', 'chatmsg');
+    chatToast.replaceChildren(h('b', {}, who), h('span', {}, body));
+    chatToast.setAttribute('role', 'button'); chatToast.tabIndex = 0;
+  }
+  chatToast.onclick = () => { chatToast.remove(); open && open(); };
+  chatToast._t = setTimeout(() => chatToast && chatToast.remove(), 4200);
+}
 
 function startLive(uid) {
   subs.push(onSnapshot(collection(db, 'users', uid, 'friends'), s => {
@@ -713,7 +747,9 @@ function watchPresence() {
 /* ---------------- oyun davetleri ----------------
    invites/{id} = { from, fromName, to, toName, game, status: pending|accepted|declined|cancelled, room, at }
    Davet edilen kabul edince odayı kendisi kurar, daveti "accepted + room" yapar; iki taraf da odaya geçer. */
-const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düellosu', gizli: 'Gizli Futbolcu düellosu', bomba: 'Futbolcu Bombası 1v1', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° düellosu' };
+const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düellosu', gizli: 'Gizli Futbolcu düellosu', bomba: 'Futbolcu Bombası (2–6 kişi)', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° (2–6 kişi)' };
+// Grup oyunları: davet edince oda sahibinin bekleme alanı açılır, katılanlar orada toplanır, sahip 2+ kişiyle başlatır
+const GROUP = new Set(['bomba', 'geo']);
 const INVITE_TTL = 2 * 60 * 1000;
 function inviteMenu(anchor, uid, username) {
   document.querySelector('.inv-menu')?.remove();
@@ -768,7 +804,8 @@ function listenInvites(uid) {
         deleteDoc(ch.doc.ref).catch(() => {});
         // Sadece şu an bekliyorken kabul edildiyse odaya geç ('modified'). Giriş yapınca ilk okumada gelen eski kabuller
         // ('added') seni eski bir odaya atmasın: hayalet maç olmaz, sadece temizlenir.
-        if (ch.type === 'modified' && window.Online) window.Online.open(v.room);
+        if (GROUP.has(v.game)) { if (ch.type === 'modified') toast('@' + v.toName + ' bekleme alanına katıldı.', 'info', 3500); }
+        else if (ch.type === 'modified' && window.Online) window.Online.open(v.room);
       } else if (v.status === 'declined') {
         toast('@' + v.toName + ' davetini reddetti.', 'bad', 4000);
         deleteDoc(ch.doc.ref).catch(() => {});
@@ -777,6 +814,7 @@ function listenInvites(uid) {
   }, e => logErr('Gönderilen davetleri dinleme', e)));
 }
 async function acceptInvite(id, v) {
+  if (v.room) return joinLobby(id, v);
   try {
     if (!window.Online) throw new Error('Oyun modülü yüklenemedi');
     const t = toast('Oda hazırlanıyor…', 'info');
@@ -789,6 +827,29 @@ async function acceptInvite(id, v) {
     t.remove();
     window.Online.open(ref.id);
   } catch (e) { logErr('Daveti kabul etme', e, { davet: id }); toast('Oda kurulamadı: ' + errText(e), 'bad', 6000); }
+}
+
+// Grup daveti: oda sahibinin bekleme alanına sona eklen (oyun başlamışsa ya da oda doluysa haber ver)
+async function joinLobby(id, v) {
+  try {
+    const ref = doc(db, 'rooms', v.room);
+    await runTransaction(db, async tx => {
+      const s = await tx.get(ref);
+      if (!s.exists() || s.data().status !== 'wait') throw new Error('gone');
+      const r = s.data();
+      if (r.players.includes(me.uid)) return;
+      if (r.players.length >= 6) throw new Error('full');
+      tx.update(ref, { players: r.players.concat([me.uid]), ['names.' + me.uid]: me.username });
+    });
+    await updateDoc(doc(db, 'invites', id), { status: 'accepted' }).catch(() => {});
+    togglePanel(false);
+    window.Online.open(v.room);
+  } catch (e) {
+    const t = { gone: 'Oyun başlamış ya da iptal edilmiş.', full: 'Bekleme alanı dolu (6 kişi).' }[e.message];
+    if (!t) logErr('Bekleme alanına katılma', e, { oda: v.room });
+    toast(t || 'Katılınamadı: ' + errText(e), 'bad', 5000);
+    deleteDoc(doc(db, 'invites', id)).catch(() => {});
+  }
 }
 
 /* ---------------- skorlar ----------------
@@ -823,8 +884,38 @@ window.FE = {
   openPanel: t => togglePanel(true, t),
   closePanel: () => togglePanel(false),
   dm: uid => showChat(uid),
+  notifyChat,
   rename: renameUser, renameEvery: RENAME_MS, errText,
   signOut: () => doSignOut(),
+  // Başkasının profili (açılır pencere): taze belge, skorlar, arkadaşlık durumu, istek gönderme
+  async loadUser(uid) {
+    if (me && uid === me.uid) return me;
+    const s = await getDoc(doc(db, 'users', uid));
+    if (!s.exists()) return null;
+    const d = s.data();
+    profs.set(uid, { p: Promise.resolve(d), at: Date.now() });
+    return d;
+  },
+  async userScores(uid) {
+    const s = await getDocs(query(collection(db, 'scores'), where('uid', '==', uid), limit(800)));
+    return s.docs.map(x => x.data());
+  },
+  friendState(uid) {
+    if (!me) return 'anon';
+    if (uid === me.uid) return 'self';
+    if (friends.has(uid)) return 'friend';
+    if (outReqs.some(r => r.to === uid)) return 'out';
+    if (inReqs.some(r => r.from === uid)) return 'in';
+    return 'none';
+  },
+  async requestFriend(uid) {
+    if (!me || uid === me.uid) return;
+    const back = inReqs.find(r => r.from === uid);
+    if (back) return accept(back); // o zaten istek göndermiş: kabul et
+    const d = await this.loadUser(uid);
+    if (!d) throw new Error('Kullanıcı bulunamadı');
+    await setDoc(doc(db, 'friendRequests', me.uid + '_' + uid), { from: me.uid, fromName: me.username, to: uid, toName: d.username, at: serverTimestamp() });
+  },
   email: () => auth.currentUser?.email || '',
   // Hesap değiştir: çık (oyun verisi önce hesaba yazılır), ardından giriş penceresini aç
   async switchAccount() { await doSignOut(); openAuth('in'); },
@@ -861,8 +952,18 @@ window.FE = {
 
   async invite(to, game) {
     if (!me) throw new Error('Giriş yapmalısın');
-    const f = friends.get(to);
-    return addDoc(collection(db, 'invites'), { from: me.uid, fromName: me.username, to, toName: f ? f.username : '', game, status: 'pending', room: null, at: serverTimestamp() });
+    const f = friends.get(to), inv = { from: me.uid, fromName: me.username, to, toName: f ? f.username : '', game, status: 'pending', at: serverTimestamp() };
+    if (!GROUP.has(game)) return addDoc(collection(db, 'invites'), { ...inv, room: null });
+    // Açık bekleme alanım (aynı oyun, sahibi benim) varsa ona davet; yoksa yeni bekleme alanı aç ve oraya geç
+    let rid = window.Online?.lobbyFor?.(game);
+    const b = writeBatch(db), fresh = !rid;
+    if (fresh) {
+      const ref = doc(collection(db, 'rooms')); rid = ref.id;
+      b.set(ref, { game, players: [me.uid], names: { [me.uid]: me.username }, state: {}, status: 'wait', createdAt: serverTimestamp(), host: me.uid, invited: [to] });
+    } else b.update(doc(db, 'rooms', rid), { invited: arrayUnion(to) });
+    b.set(doc(collection(db, 'invites')), { ...inv, room: rid });
+    await b.commit();
+    if (fresh && window.Online) { togglePanel(false); window.Online.open(rid); }
   },
 
   // Oyun odası: { sub(cb), update(patch), send(text), onMsgs(cb) }

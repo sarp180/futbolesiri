@@ -35,7 +35,9 @@ service cloud.firestore {
         (d().diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'state'])
           && d().lastSeen == request.time
           && d().state in ['online', 'away', 'offline'])
-        || (d().diff(resource.data).affectedKeys().hasOnly(['photo', 'frame', 'unlocked'])
+        || (d().diff(resource.data).affectedKeys().hasOnly(['photo', 'frame', 'unlocked', 'bio', 'noZoom'])
+          && (!('bio' in d()) || (d().bio is string && d().bio.size() <= 160))
+          && (!('noZoom' in d()) || d().noZoom is bool)
           && (!('photo' in d()) || (d().photo is string && d().photo.size() <= 80000
               && (d().photo == '' || d().photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))))
           && (!('unlocked' in d()) || (d().unlocked is list && d().unlocked.size() <= 40))
@@ -122,7 +124,12 @@ service cloud.firestore {
         && d().from == uid() && d().fromName == myName()
         && isFriend(d().to)
         && d().game in ['bomba', 'arma', 'geo', 'ortak', 'auction', 'gizli']
-        && d().status == 'pending' && d().room == null
+        && d().status == 'pending'
+        // 2 kişilik davette oda kabul edilince kurulur; grup davetinde (Semt 360, Bomba) oda sahibinin bekleme alanı
+        && (d().room == null
+            || (d().game in ['bomba', 'geo']
+                && getAfter(/databases/$(database)/documents/rooms/$(d().room)).data.host == uid()
+                && d().to in getAfter(/databases/$(database)/documents/rooms/$(d().room)).data.invited))
         && d().at == request.time;
       // davet edilen kabul/red eder (kabulde oda kimliği yazılır); gönderen geri alabilir
       allow update: if signedIn()
@@ -135,18 +142,44 @@ service cloud.firestore {
     // rooms/{otomatik}: düello odaları. Sadece iki oyuncu okur/yazar; oyuncular ve oyun türü değişmez.
     match /rooms/{rid} {
       function players() { return resource.data.players; }
-      allow read: if signedIn() && uid() in players();
-      allow create: if signedIn()
-        && d().keys().hasOnly(['game', 'players', 'names', 'state', 'status', 'createdAt'])
-        && d().game in ['bomba', 'arma', 'geo', 'ortak', 'auction', 'gizli']
-        && d().players is list && d().players.size() == 2
-        && uid() in d().players
-        && isFriend(d().players[0] == uid() ? d().players[1] : d().players[0])
-        && d().status == 'live'
-        && d().createdAt == request.time;
-      allow update: if signedIn() && uid() in players()
-        && d().players == players() && d().game == resource.data.game
-        && d().diff(resource.data).affectedKeys().hasOnly(['state', 'status']);
+      function invited() { return resource.data.get('invited', []); }
+      function host() { return resource.data.get('host', ''); }
+      // oyuncular okur; bekleme alanına davet edilenler de (katılmadan önce görebilsin)
+      allow read: if signedIn() && (uid() in players() || uid() in invited());
+      allow create: if signedIn() && d().createdAt == request.time && (
+        // 2 kişilik düello: davet kabul edilince kurulur
+        (d().keys().hasOnly(['game', 'players', 'names', 'state', 'status', 'createdAt'])
+          && d().game in ['bomba', 'arma', 'geo', 'ortak', 'auction', 'gizli']
+          && d().players is list && d().players.size() == 2
+          && uid() in d().players
+          && isFriend(d().players[0] == uid() ? d().players[1] : d().players[0])
+          && d().status == 'live')
+        // grup oyunu (Semt 360, Bomba): oda sahibi bekleme alanını açar, davet ettikçe katılımcılar gelir
+        || (d().keys().hasOnly(['game', 'players', 'names', 'state', 'status', 'createdAt', 'host', 'invited'])
+          && d().game in ['bomba', 'geo'] && d().status == 'wait'
+          && d().host == uid() && d().players == [uid()]
+          && d().names.keys().hasOnly([uid()]) && d().names[uid()] == myName()
+          && d().invited is list && d().invited.size() <= 12));
+      allow update: if signedIn() && d().game == resource.data.game && d().get('host', '') == host() && (
+        // oyun sırasında: oyuncular sadece durum/sonuç yazar
+        (uid() in players() && d().players == players()
+          && d().diff(resource.data).affectedKeys().hasOnly(['state', 'status']))
+        // oda sahibi, bekleme alanında: davet listesi, oyuncu çıkarma, başlatma (state + live) ya da iptal (over)
+        || (host() == uid() && resource.data.status == 'wait'
+          && d().diff(resource.data).affectedKeys().hasOnly(['invited', 'state', 'status', 'players', 'names'])
+          && players().toSet().hasAll(d().players) && uid() in d().players
+          && d().invited is list && d().invited.size() <= 12
+          && d().status in ['wait', 'live', 'over']
+          && (d().status != 'live' || d().players.size() >= 2))
+        // davet edilen katılır: sona kendini ekler (en fazla 6 oyuncu)
+        || (resource.data.status == 'wait' && d().status == 'wait' && uid() in invited() && !(uid() in players())
+          && d().players == players().concat([uid()]) && d().players.size() <= 6
+          && d().diff(resource.data).affectedKeys().hasOnly(['players', 'names'])
+          && d().names[uid()] == myName())
+        // oda sahibi olmayan bekleme alanından çıkar
+        || (resource.data.status == 'wait' && d().status == 'wait' && uid() in players() && host() != uid()
+          && d().players == players().removeAll([uid()])
+          && d().diff(resource.data).affectedKeys().hasOnly(['players', 'names'])));
       allow delete: if false;
 
       match /messages/{mid} {
