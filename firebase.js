@@ -747,9 +747,9 @@ function watchPresence() {
 /* ---------------- oyun davetleri ----------------
    invites/{id} = { from, fromName, to, toName, game, status: pending|accepted|declined|cancelled, room, at }
    Davet edilen kabul edince odayı kendisi kurar, daveti "accepted + room" yapar; iki taraf da odaya geçer. */
-const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düellosu', gizli: 'Gizli Futbolcu düellosu', bomba: 'Futbolcu Bombası (2–6 kişi)', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° (2–6 kişi)' };
+const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düellosu', gizli: 'Gizli Futbolcu düellosu', bomba: 'Futbolcu Bombası (2–6 kişi)', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° (2–6 kişi)', sozluk: 'Sahte Sözlük (3–6 kişi)' };
 // Grup oyunları: davet edince oda sahibinin bekleme alanı açılır, katılanlar orada toplanır, sahip 2+ kişiyle başlatır
-const GROUP = new Set(['bomba', 'geo']);
+const GROUP = new Set(['bomba', 'geo', 'sozluk']);
 const INVITE_TTL = 2 * 60 * 1000;
 function inviteMenu(anchor, uid, username) {
   document.querySelector('.inv-menu')?.remove();
@@ -859,7 +859,7 @@ const pad = n => String(n).padStart(2, '0');
 const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const weekKey = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); const y = t.getUTCFullYear(); return y + '-W' + pad(Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
 // Oyunlar arası "puan": bombada zincir kısa olduğundan ×100; düello galibiyeti +500
-const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s, auction: s => s, ortak: s => s * 300, gizli: s => s * 100 };
+const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s, auction: s => s, ortak: s => s * 300, gizli: s => s * 100, kariyer: s => s * 100, sozluk: s => s * 100 };
 
 // Bir tablonun 1.si (liderlik ekranıyla aynı sıralama): düelloda galibiyet, tek kişilikte en iyi skor; eşitlikte toplam puan.
 function leader(rows, by) {
@@ -950,6 +950,15 @@ window.FE = {
   openAuth: () => openAuth('in'),
   toast,
 
+  // Grup oyunu için boş bekleme alanı aç (Sahte Sözlük kartındaki "Oda kur"); davetler buraya eklenir
+  async createLobby(game) {
+    if (!me) throw new Error('Giriş yapmalısın');
+    if (!GROUP.has(game)) throw new Error('Bu oyun grup oyunu değil');
+    const ref = doc(collection(db, 'rooms'));
+    await setDoc(ref, { game, players: [me.uid], names: { [me.uid]: me.username }, state: {}, status: 'wait', createdAt: serverTimestamp(), host: me.uid, invited: [] });
+    togglePanel(false);
+    window.Online.open(ref.id);
+  },
   async invite(to, game) {
     if (!me) throw new Error('Giriş yapmalısın');
     const f = friends.get(to), inv = { from: me.uid, fromName: me.username, to, toName: f ? f.username : '', game, status: 'pending', at: serverTimestamp() };

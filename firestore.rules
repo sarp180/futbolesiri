@@ -105,7 +105,7 @@ service cloud.firestore {
         && (!('region' in d()) || (d().region is string && d().region.size() <= 20))
         && d().uid == uid()
         && d().username == myName()
-        && d().game in ['bomba', 'arma', 'geo', 'auction', 'ortak', 'gizli']
+        && d().game in ['bomba', 'arma', 'geo', 'auction', 'ortak', 'gizli', 'kariyer', 'sozluk']
         && d().score is int && d().score >= 0 && d().score <= 60000
         && d().pts is int && d().pts >= 0 && d().pts <= 60500
         && d().mode in ['solo', 'duel']
@@ -123,11 +123,11 @@ service cloud.firestore {
         && d().keys().hasOnly(['from', 'fromName', 'to', 'toName', 'game', 'status', 'room', 'at'])
         && d().from == uid() && d().fromName == myName()
         && isFriend(d().to)
-        && d().game in ['bomba', 'arma', 'geo', 'ortak', 'auction', 'gizli']
+        && d().game in ['bomba', 'arma', 'geo', 'ortak', 'auction', 'gizli', 'sozluk']
         && d().status == 'pending'
         // 2 kişilik davette oda kabul edilince kurulur; grup davetinde (Semt 360, Bomba) oda sahibinin bekleme alanı
         && (d().room == null
-            || (d().game in ['bomba', 'geo']
+            || (d().game in ['bomba', 'geo', 'sozluk']
                 && getAfter(/databases/$(database)/documents/rooms/$(d().room)).data.host == uid()
                 && d().to in getAfter(/databases/$(database)/documents/rooms/$(d().room)).data.invited))
         && d().at == request.time;
@@ -156,7 +156,7 @@ service cloud.firestore {
           && d().status == 'live')
         // grup oyunu (Semt 360, Bomba): oda sahibi bekleme alanını açar, davet ettikçe katılımcılar gelir
         || (d().keys().hasOnly(['game', 'players', 'names', 'state', 'status', 'createdAt', 'host', 'invited'])
-          && d().game in ['bomba', 'geo'] && d().status == 'wait'
+          && d().game in ['bomba', 'geo', 'sozluk'] && d().status == 'wait'
           && d().host == uid() && d().players == [uid()]
           && d().names.keys().hasOnly([uid()]) && d().names[uid()] == myName()
           && d().invited is list && d().invited.size() <= 12));
@@ -170,7 +170,8 @@ service cloud.firestore {
           && players().toSet().hasAll(d().players) && uid() in d().players
           && d().invited is list && d().invited.size() <= 12
           && d().status in ['wait', 'live', 'over']
-          && (d().status != 'live' || d().players.size() >= 2))
+          // başlatmak için en az 2 oyuncu; Sahte Sözlük için en az 3
+          && (d().status != 'live' || d().players.size() >= (resource.data.game == 'sozluk' ? 3 : 2)))
         // davet edilen katılır: sona kendini ekler (en fazla 6 oyuncu)
         || (resource.data.status == 'wait' && d().status == 'wait' && uid() in invited() && !(uid() in players())
           && d().players == players().concat([uid()]) && d().players.size() <= 6
