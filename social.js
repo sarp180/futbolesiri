@@ -838,10 +838,17 @@ function cropPhoto(src) {
     const save = () => {
       const N = 640, out = document.createElement('canvas'), k = N / S, sc = cover() * z * k, w = img.width * sc, h = img.height * sc;
       out.width = out.height = N;
+      // Büyük fotoğrafı tek adımda küçültmek ayrıntıyı bulanıklaştırır: hedefe yaklaşana kadar yarıya yarıya küçült
+      let src = img, sw = img.width, sh = img.height;
+      while (sw / 2 >= w && sh / 2 >= h) {
+        const c = document.createElement('canvas'); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2);
+        const cg = c.getContext('2d'); cg.imageSmoothingQuality = 'high'; cg.drawImage(src, 0, 0, c.width, c.height);
+        src = c; sw = c.width; sh = c.height;
+      }
       const g = out.getContext('2d'); g.imageSmoothingQuality = 'high';
-      g.drawImage(img, N / 2 + ox * k - w / 2, N / 2 + oy * k - h / 2, w, h);
-      // 640 px: büyütme penceresinde (560 px, retina dahil) bile keskin kalır; belge sınırı için kalite gerekirse kademeli düşer
-      for (const q of [0.9, 0.85, 0.78, 0.7, 0.6, 0.5]) { const url = out.toDataURL('image/jpeg', q); if (url.length <= 240000) return finish(url); }
+      g.drawImage(src, N / 2 + ox * k - w / 2, N / 2 + oy * k - h / 2, w, h);
+      // 640 px: büyütme penceresinde bile keskin kalır; belge sınırı için kalite gerekirse kademeli düşer
+      for (const q of [0.92, 0.88, 0.82, 0.75, 0.65, 0.55]) { const url = out.toDataURL('image/jpeg', q); if (url.length <= 240000) return finish(url); }
       ov.remove(); reject(new Error('Resim çok büyük.'));
     };
     ov.querySelector('[data-x]').onclick = () => finish(null);
@@ -926,6 +933,8 @@ Social.profile = function () {
         } catch (x) { msg(x.message && !x.code ? x.message : 'Fotoğraf kaydedilemedi.', true); }
       };
       $('.pf-up input', root).onchange = e => { const file = e.target.files[0]; e.target.value = ''; if (file) place(file); };
+      // Eski sürümde yüklenen fotoğraflar 160–320 px saklandı; büyütünce bulanık görünür → yeniden yüklemesini söyle
+      if (ph) { const t = new Image(); t.onload = () => { if (alive && t.naturalWidth < 600 && !$('#pm', root).textContent) msg('Fotoğrafın eski, düşük çözünürlüklü sürümle yüklenmiş (' + t.naturalWidth + ' px). Keskin görünmesi için "Fotoğraf yükle" ile orijinal dosyayı yeniden seç; "Konumu ayarla" eski küçük kopyayı kullanır.'); }; t.src = ph; }
       const rp = $('#repos', root);
       if (rp) rp.onclick = () => place(ph);
       const rm = $('#rmph', root);
@@ -1092,7 +1101,7 @@ document.addEventListener('click', e => {
    ========================================================= */
 Social.admin = function () {
   mountScreen(root => {
-    let alive = true, fe = null, users = [], stats = new Map(), bans = new Map(), filter = '';
+    let alive = true, fe = null, users = [], stats = new Map(), bans = new Map(), filter = '', byUser = new Map();
     root.innerHTML = `<section class="pf adm"><div class="top"><button class="back">← ana sayfa</button><span class="crumb">yönetim paneli</span><span></span></div>
       <div class="pf-wrap" id="aw"><p class="lb-empty">yükleniyor…</p></div></section>`;
     $('.back', root).onclick = () => Home.show();
@@ -1117,7 +1126,7 @@ Social.admin = function () {
         const [u, sc0, b] = await Promise.all([part('kullanıcılar', fe.admin.users()), part('skorlar', fe.admin.scores()), part('engeller', fe.admin.bans())]);
         if (!alive) return;
         const sc = sc0 || [];
-        users = u || []; bans = b || new Map(); stats = new Map();
+        users = u || []; bans = b || new Map(); stats = new Map(); byUser = new Map();
         const today = new Date().toISOString().slice(0, 10);
         let duels = 0, todayN = 0;
         for (const r of sc) {
@@ -1125,6 +1134,7 @@ Social.admin = function () {
           a.n++; if (r.mode === 'duel') { a.d++; if (r.win) a.w++; }
           a.last = Math.max(a.last, ms(r.at));
           stats.set(r.uid, a);
+          if (!byUser.has(r.uid)) byUser.set(r.uid, []); byUser.get(r.uid).push(r);
           if (r.mode === 'duel') duels++;
           if (r.day === today) todayN++;
         }
@@ -1186,6 +1196,7 @@ Social.admin = function () {
           <div class="adm-num"><b>${st.n}</b><small>oyun</small></div>
           <div class="adm-num"><b>${st.w}/${st.d}</b><small>düello</small></div>
           <div class="adm-acts">
+            <button class="big sm" data-a="i" type="button">Detay</button>
             <button class="big ghost sm" data-a="p" type="button">Profil</button>
             <button class="big ghost sm" data-a="g" type="button">Çerçeve ver</button>
             ${self ? '' : `<button class="big ghost sm" data-a="b" type="button">${ban ? 'Engeli kaldır' : 'Engelle'}</button><button class="big ghost sm adm-del" data-a="d" type="button">Sil</button>`}
@@ -1197,6 +1208,7 @@ Social.admin = function () {
     async function act(b) {
       const row = b.closest('.adm-row'), uid = row.dataset.u, u = users.find(x => x.uid === uid), a = b.dataset.a;
       if (a === 'p') return Social.user(uid);
+      if (a === 'i') return detail(u);
       if (a === 'g') {
         // satırın altında: henüz açık olmayan çerçevelerden seç, ver
         row.querySelector('.adm-grant')?.remove();
@@ -1237,7 +1249,59 @@ Social.admin = function () {
         } catch (e) { b.disabled = false; b.textContent = 'Sil'; alert('Silinemedi: ' + (e.code || e.message)); }
       }
     }
+    // Kullanıcı detayı: hesap bilgileri, oyun oyun özet, tarih-saatli oyun geçmişi (panelin yüklediği skorlardan; ek okuma yok)
+    function detail(u) {
+      const rows = (byUser.get(u.uid) || []).slice().sort((x, y) => ms(y.at) - ms(x.at));
+      const GN = g => GAME_NAMES[g] || g;
+      const when = t => (t ? new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+      const per = new Map();
+      for (const r of rows) {
+        const a = per.get(r.game) || { n: 0, d: 0, w: 0, best: 0, last: 0 };
+        a.n++; if (r.mode === 'duel') { a.d++; if (r.win) a.w++; }
+        a.best = Math.max(a.best, r.score || 0); a.last = Math.max(a.last, ms(r.at));
+        per.set(r.game, a);
+      }
+      const days = new Set(rows.map(r => r.day)).size, ban = bans.get(u.uid);
+      const frameName = (fe.FRAMES.find(f => f.id === (u.frame || '')) || {}).name || '—';
+      const ov = document.createElement('div');
+      ov.className = 'dlg adm-dlg';
+      ov.innerHTML = `<div class="dlg-b adm-det" role="dialog" aria-label="@${Soc.esc(u.username)} ayrıntıları">
+        <button class="adm-x" type="button" aria-label="Kapat">×</button>
+        <div class="adm-dh">${fe.avHTML(u.uid, u.username, 'lg')}<div><h2>@${Soc.esc(u.username || '?')}${ban ? ' <em>engelli</em>' : ''}</h2>
+          <small>${online(u) ? 'şu an çevrimiçi' : 'son görülme ' + when(ms(u.lastSeen))} · kayıt ${when(ms(u.createdAt))}</small>
+          ${u.bio ? `<p class="adm-bio">${Soc.esc(u.bio)}</p>` : ''}</div></div>
+        <div class="adm-stats adm-mini">
+          <div><span>Oyun</span><b>${rows.length}</b></div>
+          <div><span>Düello G/O</span><b>${rows.filter(r => r.mode === 'duel' && r.win).length}/${rows.filter(r => r.mode === 'duel').length}</b></div>
+          <div><span>Oynadığı gün</span><b>${days}</b></div>
+          <div><span>Giriş günü · seri</span><b>${u.logins || 0} · ${u.streak || 0}</b></div>
+          <div><span>Açık çerçeve</span><b>${(u.unlocked || []).length}</b></div>
+          <div><span>Takılı çerçeve</span><b class="sm">${Soc.esc(frameName)}</b></div>
+        </div>
+        <h3>Oyunlara göre</h3>
+        ${per.size ? `<div class="adm-tw"><table class="adm-t"><thead><tr><th>Oyun</th><th>Oynama</th><th>Düello G/O</th><th>En iyi</th><th>Son oynama</th></tr></thead><tbody>
+          ${[...per.entries()].sort((x, y) => y[1].n - x[1].n).map(([g, a]) => `<tr><td>${Soc.esc(GN(g))}</td><td>${a.n}</td><td>${a.w}/${a.d}</td><td>${a.best.toLocaleString('tr-TR')}</td><td>${when(a.last)}</td></tr>`).join('')}
+        </tbody></table></div>` : '<p class="lb-empty">Hiç oyun kaydı yok.</p>'}
+        <div class="adm-hh"><h3>Oyun geçmişi</h3>${per.size > 1 ? `<select id="dg"><option value="">Bütün oyunlar</option>${[...per.keys()].map(g => `<option value="${Soc.esc(g)}">${Soc.esc(GN(g))}</option>`).join('')}</select>` : ''}</div>
+        <div class="adm-tw adm-hist" id="dh"></div>
+      </div>`;
+      document.body.append(ov);
+      fe.paint(ov);
+      const hist = g => {
+        const list = rows.filter(r => !g || r.game === g);
+        ov.querySelector('#dh').innerHTML = list.length ? `<table class="adm-t"><thead><tr><th>Ne zaman</th><th>Oyun</th><th>Mod</th><th>Skor</th><th>Sonuç</th></tr></thead><tbody>
+          ${list.slice(0, 300).map(r => `<tr><td>${when(ms(r.at))}</td><td>${Soc.esc(GN(r.game))}${r.region ? ' · ' + Soc.esc(r.region) : ''}</td><td>${r.mode === 'duel' ? 'Düello' : 'Tek kişilik'}</td><td>${(r.score || 0).toLocaleString('tr-TR')}</td><td>${r.mode === 'duel' ? (r.win ? '<b class="ok">Kazandı</b>' : '<span class="no">Kaybetti</span>') : r.pb ? '<b class="ok">Rekor</b>' : '—'}</td></tr>`).join('')}
+          </tbody></table>${list.length > 300 ? '<p class="lb-empty">Son 300 oyun gösteriliyor.</p>' : ''}` : '<p class="lb-empty">Kayıt yok.</p>';
+      };
+      hist('');
+      const sel = ov.querySelector('#dg'); if (sel) sel.onchange = () => hist(sel.value);
+      const esc = e => { if (e.key === 'Escape') close(); };
+      const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+      document.addEventListener('keydown', esc);
+      ov.onclick = e => { if (e.target === ov) close(); };
+      ov.querySelector('.adm-x').onclick = close;
+    }
     load();
-    return () => { alive = false; };
+    return () => { alive = false; document.querySelector('.adm-dlg')?.remove(); };
   });
 };

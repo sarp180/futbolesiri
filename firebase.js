@@ -993,7 +993,8 @@ window.FE = {
   // Yönetim (kurallar sadece yönetici hesabına izin verir)
   admin: {
     async users() { const s = await getDocs(collection(db, 'users')); return s.docs.map(d => ({ uid: d.id, ...d.data() })); },
-    async scores() { const s = await getDocs(query(collection(db, 'scores'), limit(20000))); return s.docs.map(d => d.data()); },
+    // en yeni 20 bin kayıt
+    async scores() { const s = await getDocs(query(collection(db, 'scores'), orderBy('at', 'desc'), limit(20000))); return s.docs.map(d => d.data()); },
     async bans() { const s = await getDocs(collection(db, 'bans')); return new Map(s.docs.map(d => [d.id, d.data()])); },
     ban: (uid, username, reason) => setDoc(doc(db, 'bans', uid), { at: serverTimestamp(), reason: String(reason || '').slice(0, 200), username: username || '' }),
     unban: uid => deleteDoc(doc(db, 'bans', uid)),
