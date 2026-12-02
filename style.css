@@ -2282,3 +2282,8 @@ p{line-height:1.55}
 .pf-out{color:#fca5a5}
 .pf-out:hover:not(:disabled){color:#fecaca;box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 12px 26px -14px rgba(248,113,113,.6)}
 [data-theme="light"] .pf-out{color:#dc2626}
+.pf-acc{align-items:stretch;text-align:left;gap:12px}
+.pf-acc .pf-acts{margin-top:0}
+.pf-mail{color:var(--ink);font-weight:600}
+.big.ghost.pf-out,.big.ghost.pf-out:hover:not(:disabled){color:#fca5a5}
+[data-theme="light"] .big.ghost.pf-out{color:#dc2626}
