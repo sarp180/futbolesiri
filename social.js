@@ -86,8 +86,8 @@ const Social = {
     mountScreen(root => {
       let alive = true;
       const st = Object.assign({ game: 'all', mode: 'solo', scope: 'all', period: 'all', region: 'all' }, (() => { try { return JSON.parse(localStorage.getItem('fe.lbf')) || {}; } catch (e) { return {}; } })());
-      const GAMES = [['all', 'Genel toplam'], ['bomba', 'Futbolcu Bombası'], ['arma', 'Arma Bulmaca'], ['geo', 'Semt 360°'], ['auction', 'Açık Artırma']];
-      const UNIT = { bomba: 'isim', arma: 'puan', geo: 'puan', auction: 'güç' };
+      const GAMES = [['all', 'Genel toplam'], ['bomba', 'Futbolcu Bombası'], ['arma', 'Arma Bulmaca'], ['geo', 'Semt 360°'], ['auction', 'Açık Artırma'], ['ortak', 'Ortak Oyuncu'], ['gizli', 'Gizli Futbolcu']];
+      const UNIT = { bomba: 'isim', arma: 'puan', geo: 'puan', auction: 'güç', ortak: 'doğru', gizli: 'puan' };
       const REGIONS = Geo.REGIONS;
       const regOf = r => r.region || 'gaziemir'; // bölge alanı gelmeden önceki kayıtlar Gaziemir'di
       root.innerHTML = `
@@ -119,8 +119,8 @@ const Social = {
         const geo = st.game === 'geo';
         $('#tr', root).hidden = !geo;
         if (geo) seg('tr', [['all', 'Tüm semtler']].concat(REGIONS.map(r => [r.id, r.name])), 'region');
-        // Açık Artırma sadece düello olarak kaydedilir
-        if (st.game === 'auction' && st.mode !== 'duel') { st.mode = 'duel'; seg('tm', [['solo', 'Tek kişilik rekorlar'], ['duel', 'Düellolar']], 'mode'); }
+        // Bu oyunlar sadece düello olarak kaydedilir
+        if (['auction', 'ortak', 'gizli'].includes(st.game) && st.mode !== 'duel') { st.mode = 'duel'; seg('tm', [['solo', 'Tek kişilik rekorlar'], ['duel', 'Düellolar']], 'mode'); }
       };
       // Semt 360°: her semtin bu haftaki 1.si (tek kişilik en iyi skor) — "kim kendi semtini daha iyi biliyor"
       async function champs(fe, my) {
@@ -214,6 +214,7 @@ const Online = {
       return { qs: qs.map(q => q.join(',')), p: {} };
     }
     if (game === 'geo') return { p: {} }; // herkes kendi semtini odada seçer
+    if (Duel[game]) return Duel[game].init(players); // ortak, auction, gizli (duello.js)
     if (game === 'bomba') {
       const L = Bomb.lib;
       await L.loadData();
@@ -234,7 +235,7 @@ function mountRoom(root, rid) {
     <div class="rm-body"><div class="rm-game" id="rg"><p class="lb-empty">oda açılıyor…</p></div><aside class="rm-chat"><p class="rm-chat-h">Oda sohbeti <button class="rm-cx" type="button" aria-label="Sohbeti kapat">×</button></p><div id="rc"></div></aside></div></section>`;
   const sec = $('.rm', root), badge = $('.rm-ct i', root);
   let seenN = -1;
-  const setOpen = on => { sec.classList.toggle('chat-open', on); if (on) { badge.hidden = true; setTimeout(() => $('#rc input', root)?.focus({ preventScroll: true }), 60); } };
+  const setOpen = on => { sec.classList.toggle('chat-open', on); if (on) { badge.hidden = true; if (matchMedia('(hover:hover)').matches) setTimeout(() => $('#rc input', root)?.focus({ preventScroll: true }), 60); } };
   $('.rm-ct', root).onclick = () => setOpen(!sec.classList.contains('chat-open'));
   $('.rm-cx', root).onclick = () => setOpen(false);
   (async () => {
@@ -259,9 +260,9 @@ function mountRoom(root, rid) {
       if (!started) {
         started = true;
         const opp = d.players.find(p => p !== me.uid);
-        $('.crumb', root).textContent = 'düello · ' + ({ bomba: 'futbolcu bombası 1v1', arma: 'arma bulmaca', geo: 'semt 360°' }[d.game] || d.game) + ' · @' + (d.names[opp] || 'rakip');
+        $('.crumb', root).textContent = 'düello · ' + ({ bomba: 'futbolcu bombası 1v1', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'açık artırma', gizli: 'gizli futbolcu' }[d.game] || d.game) + ' · @' + (d.names[opp] || 'rakip');
         const ctx = { root: $('#rg', root), room, me: me.uid, opp, names: d.names, fe };
-        gameOff = d.game === 'bomba' ? bombDuel(ctx) : d.game === 'geo' ? geoDuel(ctx) : crestDuel(ctx);
+        gameOff = Duel[d.game] ? Duel[d.game].mount(ctx) : d.game === 'bomba' ? bombDuel(ctx) : d.game === 'geo' ? geoDuel(ctx) : crestDuel(ctx);
         $('.back', root).onclick = () => { if (gameOff && gameOff.leave) gameOff.leave(); Home.show('bolumler'); };
       }
       if (gameOff) gameOff.onState(d);

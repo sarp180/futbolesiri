@@ -91,7 +91,7 @@ service cloud.firestore {
         && (!('region' in d()) || (d().region is string && d().region.size() <= 20))
         && d().uid == uid()
         && d().username == myName()
-        && d().game in ['bomba', 'arma', 'geo', 'auction']
+        && d().game in ['bomba', 'arma', 'geo', 'auction', 'ortak', 'gizli']
         && d().score is int && d().score >= 0 && d().score <= 60000
         && d().pts is int && d().pts >= 0 && d().pts <= 60500
         && d().mode in ['solo', 'duel']
@@ -109,7 +109,7 @@ service cloud.firestore {
         && d().keys().hasOnly(['from', 'fromName', 'to', 'toName', 'game', 'status', 'room', 'at'])
         && d().from == uid() && d().fromName == myName()
         && isFriend(d().to)
-        && d().game in ['bomba', 'arma', 'geo']
+        && d().game in ['bomba', 'arma', 'geo', 'ortak', 'auction', 'gizli']
         && d().status == 'pending' && d().room == null
         && d().at == request.time;
       // davet edilen kabul/red eder (kabulde oda kimliği yazılır); gönderen geri alabilir
@@ -126,7 +126,7 @@ service cloud.firestore {
       allow read: if signedIn() && uid() in players();
       allow create: if signedIn()
         && d().keys().hasOnly(['game', 'players', 'names', 'state', 'status', 'createdAt'])
-        && d().game in ['bomba', 'arma', 'geo']
+        && d().game in ['bomba', 'arma', 'geo', 'ortak', 'auction', 'gizli']
         && d().players is list && d().players.size() == 2
         && uid() in d().players
         && isFriend(d().players[0] == uid() ? d().players[1] : d().players[0])
