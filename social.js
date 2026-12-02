@@ -643,6 +643,7 @@ Social.profile = function () {
               ${ph ? '<button class="big ghost sm" id="rmph" type="button">Fotoğrafı kaldır</button>' : ''}
               <button class="big ghost sm" id="fr" type="button">Arkadaşlar ve mesajlar</button>
             </div>
+            <button class="big sm pf-logout" id="out" type="button">Çıkış yap</button>
             <p class="pf-msg" id="pm" role="status"></p>
           </div>
         </div>
@@ -655,10 +656,9 @@ Social.profile = function () {
           <p class="pf-msg" id="nm" role="status">${wait ? 'Bir sonraki değişiklik: <b>' + new Date(me.nameAt + fe.renameEvery).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + '</b>' : ''}</p>
         </div>
         <div class="pf-card pf-acc">
-          <div class="pf-nh"><b>Hesap</b><small>Giriş yapılan hesap: <span class="pf-mail">${Soc.esc(fe.email() || '@' + me.username)}</span><br>Ortak tahtada işin bitince çıkış yap; başka biri kendi hesabıyla girebilsin.</small></div>
+          <div class="pf-nh"><b>Hesap</b><small>Giriş yapılan hesap: <span class="pf-mail">${Soc.esc(fe.email() || '@' + me.username)}</span><br>Ortak tahtada sıra başkasına geçince buradan onun hesabına geç; çıkış tuşu fotoğrafının altında.</small></div>
           <div class="pf-acts">
             <button class="big sm" id="sw" type="button">Başka hesaba geç</button>
-            <button class="big ghost sm pf-out" id="out" type="button">Çıkış yap</button>
           </div>
         </div>
         <div class="pf-h"><h2>Çerçeveler</h2><p>${unlocked ? frames.filter(has).length + ' / ' + frames.length + ' açık' : 'kilitler kontrol ediliyor…'} · Şampiyon çerçeveleri haftalık liderlik tablosunda 1. olunca açılır ve sende kalır.</p></div>

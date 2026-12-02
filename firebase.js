@@ -374,8 +374,7 @@ let lobbyOff = null;
     h('form', { class: 'fx-send', onsubmit: e => { e.preventDefault(); sendMsg(); } }, $p.sendIn, h('button', { class: 'big sm', type: 'submit' }, 'Gönder')));
   $p.foot = h('footer', { class: 'fx-f' },
     h('button', { class: 'fx-lo', onclick: () => { togglePanel(false); window.Social && Social.profile(); } }, 'Profilim'),
-    $p.me,
-    h('button', { class: 'fx-lo', onclick: () => doSignOut() }, 'Çıkış yap'));
+    $p.me); // çıkış profilde (fotoğraf tuşlarının altında)
   panel.append($p.head, $p.lobby, $p.home, $p.chat, $p.foot);
   document.body.append(scrim, panel);
 }
