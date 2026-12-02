@@ -22,6 +22,7 @@ try{ if(localStorage.getItem('fe.theme')==='light'){ document.documentElement.da
 <script src="arma.js"></script>
 <script src="bomba.js"></script>
 <script src="social.js"></script>
+<script src="duello.js"></script>
 <script>
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -719,7 +720,7 @@ const Game1 = {
         <div class="top">
           <button class="back">← bölümler</button>
           <span class="crumb">01 / ortak oyuncu</span>
-          <button class="sbtn" id="ans" disabled>cevaplar</button>
+          <div class="g-tr"><button class="sbtn" id="online" type="button" title="Arkadaşınla çevrimiçi kapış">çevrimiçi</button><button class="sbtn" id="ans" disabled>cevaplar</button></div>
         </div>
         <div class="stage" id="stage">
           <div class="w l blur" id="wl"><span class="t"></span></div>
@@ -736,6 +737,7 @@ const Game1 = {
     const sec = $('.g', root);
     sec.appendChild(Board('zil.g1'));
     $('.back', root).onclick = () => Home.show('bolumler');
+    $('#online', root).onclick = goOnline;
 
     const stage = $('#stage'), wl = $('#wl'), wr = $('#wr');
     const tl = $('.t', wl), tr = $('.t', wr);
@@ -935,6 +937,7 @@ const Game2 = {
               <label>kart sayısı</label>
               <div class="seg" id="sr"></div>
               <button class="big" id="start">başlat</button>
+              <button class="big ghost" id="online" type="button">arkadaşınla çevrimiçi oyna</button>
             </div>
           </div>
         </section>`;
@@ -959,6 +962,7 @@ const Game2 = {
       }
       segs();
       $('#start', root).onclick = play;
+      $('#online', root).onclick = goOnline;
     }
 
     function play(){
@@ -1420,6 +1424,46 @@ const Game3 = {
   }
 };
 
+// Gizli Futbolcu kuralları: tek kişilik oyun ve çevrimiçi düello (duello.js) aynı cevap kontrolünü kullanır.
+const G4 = (() => {
+  const MAXC = 5, LIVES = 2;
+  const { norm } = FB;
+  const keysOf = f => {
+    const parts = f.name.split(' ');
+    const ks = new Set([norm(f.name)]);
+    if(parts.length === 1) ks.add(norm(parts[0]));
+    else {
+      parts.slice(1).forEach(p => { if(norm(p).length >= 3) ks.add(norm(p)); });
+      ks.add(norm(parts.slice(1).join(' ')));
+    }
+    if(FB.OVR[f.name]) ks.add(FB.OVR[f.name]);
+    return [...ks].filter(Boolean);
+  };
+  const lev = (a, b) => {
+    const m = a.length, n = b.length, d = Array.from({length:m+1}, (_,i)=>[i]);
+    for(let j=1;j<=n;j++) d[0][j] = j;
+    for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1]?0:1));
+    return d[m][n];
+  };
+  const accepts = (f, txt) => {
+    const t = norm(txt);
+    if(t.length < 2) return false;
+    return keysOf(f).some(k => k === t || (k.length >= 7 && t.length >= 6 && lev(k, t) <= 1));
+  };
+  const ladder = f => {
+    const parts = f.name.split(' '), letters = norm(f.name).length;
+    const L = ['uyruk: ' + f.nat, (parts.length > 1 ? parts.length + ' kelime, ' : 'tek isim, ') + letters + ' harf'];
+    shuffle(f.clubs).slice(0,2).forEach(c => L.push('oynadığı takımlardan biri: ' + c));
+    const first = norm(f.name)[0];
+    L.push('ilk harf: ' + first);
+    if(parts.length > 1) L.push('ilk adı: ' + parts.slice(0,-1).join(' '));
+    L.push('son harf: ' + norm(f.name).slice(-1));
+    return L.slice(0, MAXC);
+  };
+
+  return { MAXC, LIVES, keysOf, lev, accepts, ladder };
+})();
+
 const Game4 = {
   mount(root){
     const DIFFS = {
@@ -1427,45 +1471,12 @@ const Game4 = {
       orta:['orta','yıldızlar + orta düzey isimler', 2],
       zor:['zor','tüm futbolcular havuzda', 3],
     };
-    const MAXC = 5, LIVES = 2;
+    const { MAXC, LIVES, accepts, ladder } = G4;
     let cfg = Object.assign({ names:['',''], diff:'orta', rounds:8 }, Store.get('g4cfg', {}));
     const save = () => { Store.set('g4cfg', cfg); };
     const { all, norm, esc } = FB;
     let alive = true, tmo = null;
     const nm = i => (cfg.names[i] || '').trim() || 'Oyuncu ' + (i+1);
-
-    const keysOf = f => {
-      const parts = f.name.split(' ');
-      const ks = new Set([norm(f.name)]);
-      if(parts.length === 1) ks.add(norm(parts[0]));
-      else {
-        parts.slice(1).forEach(p => { if(norm(p).length >= 3) ks.add(norm(p)); });
-        ks.add(norm(parts.slice(1).join(' ')));
-      }
-      if(FB.OVR[f.name]) ks.add(FB.OVR[f.name]);
-      return [...ks].filter(Boolean);
-    };
-    const lev = (a, b) => {
-      const m = a.length, n = b.length, d = Array.from({length:m+1}, (_,i)=>[i]);
-      for(let j=1;j<=n;j++) d[0][j] = j;
-      for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1]?0:1));
-      return d[m][n];
-    };
-    const accepts = (f, txt) => {
-      const t = norm(txt);
-      if(t.length < 2) return false;
-      return keysOf(f).some(k => k === t || (k.length >= 7 && t.length >= 6 && lev(k, t) <= 1));
-    };
-    const ladder = f => {
-      const parts = f.name.split(' '), letters = norm(f.name).length;
-      const L = ['uyruk: ' + f.nat, (parts.length > 1 ? parts.length + ' kelime, ' : 'tek isim, ') + letters + ' harf'];
-      shuffle(f.clubs).slice(0,2).forEach(c => L.push('oynadığı takımlardan biri: ' + c));
-      const first = norm(f.name)[0];
-      L.push('ilk harf: ' + first);
-      if(parts.length > 1) L.push('ilk adı: ' + parts.slice(0,-1).join(' '));
-      L.push('son harf: ' + norm(f.name).slice(-1));
-      return L.slice(0, MAXC);
-    };
 
     function setup(){
       clearTimeout(tmo);
@@ -1493,6 +1504,7 @@ const Game4 = {
               <label>tur sayısı</label>
               <div class="seg" id="sr"></div>
               <button class="big" id="start">başlat</button>
+              <button class="big ghost" id="online" type="button">arkadaşınla çevrimiçi oyna</button>
             </div>
           </div>
         </section>`;
@@ -1511,6 +1523,7 @@ const Game4 = {
       };
       segs();
       $('#start', root).onclick = play;
+      $('#online', root).onclick = goOnline;
     }
 
     function play(){
@@ -1600,7 +1613,8 @@ const Game4 = {
         $('.q-acts', root).innerHTML = '<button class="big ghost" id="hint" type="button">ipucu aç</button>';
         bindHint(); render(); focus();
       }
-      const focus = () => { try{ if(window.innerWidth > 700 || true) gi.focus({preventScroll:true}); }catch(e){} };
+      // Telefonda her ipucundan sonra klavye açılıp ipuçlarını kapatmasın: otomatik odak sadece fareli cihazda
+      const focus = () => { try{ if(matchMedia('(hover:hover)').matches) gi.focus({preventScroll:true}); }catch(e){} };
       const flash = cls => { gi.classList.remove('bad','good'); void gi.offsetWidth; gi.classList.add(cls); };
       function bindHint(){
         $('#hint', root).onclick = () => {
@@ -1663,11 +1677,19 @@ const Game4 = {
   }
 };
 
+// Çevrimiçi düello: arkadaş çekmecesini açar; arkadaşın yanındaki "Davet" menüsünden oyun seçilir.
+function goOnline(){
+  if(!window.FE) return;
+  if(!FE.user()) return FE.openAuth();
+  FE.openPanel('friends');
+  FE.toast('Arkadaşının yanındaki "Davet"e bas, oyunu seç. Kabul edince ikiniz aynı odaya geçersiniz.', 'info', 6000);
+}
+
 const GAMES = [
-  { no:'01', title:'Ortak Oyuncu', desc:'iki takım çıkar, ikisinde de oynamış futbolcuyu bul', game:Game1 },
-  { no:'02', title:'Açık Artırma', desc:'20 ₺, blurlu futbolcu kartları, en güçlü kadroyu kuran kazanır', game:Game2 },
+  { no:'01', title:'Ortak Oyuncu', desc:'iki takım çıkar, ikisinde de oynamış futbolcuyu bul · çevrimiçi: ilk yazan kazanır', game:Game1 },
+  { no:'02', title:'Açık Artırma', desc:'20 ₺, blurlu futbolcu kartları, en güçlü kadroyu kuran kazanır · arkadaşınla çevrimiçi de oynanır', game:Game2 },
   { no:'03', title:'Günün Oyuncusu', desc:'her gün 3 gizli futbolcu, 6 hakta soyadını bul', game:Game3 },
-  { no:'04', title:'Gizli Futbolcu', desc:'ipucu aç, tahmin et, ne kadar az ipucu o kadar çok puan', game:Game4 },
+  { no:'04', title:'Gizli Futbolcu', desc:'ipucu aç, tahmin et, ne kadar az ipucu o kadar çok puan · arkadaşınla çevrimiçi de oynanır', game:Game4 },
   { no:'05', title:'Arma Bulmaca', tag:'Logo Quiz', desc:'silüetten kulübü tanı, 4 şıktan birini seç, seri yaptıkça puanı katla', game:Crest },
   { no:'06', title:'Futbolcu Bombası', tag:'İsim Türetme', desc:'son harften yeni bir futbolcu bul, bomba elinde patlamasın', game:Bomb },
   { no:'07', title:'Yakında' },

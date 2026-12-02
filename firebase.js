@@ -77,6 +77,7 @@ function logErr(where, e, extra) {
   return e;
 }
 // Panel ve pencere içindeki tuşlar oyunların klavye dinleyicilerine gitmesin.
+const canHover = () => matchMedia('(hover:hover)').matches;
 const isolateKeys = el => el.addEventListener('keydown', e => e.stopPropagation());
 
 /* ---------------- durum ---------------- */
@@ -357,7 +358,8 @@ function showTab(t) {
     lobbyOff = window.chatBox($p.lobby, { subscribe: cb => window.FE.lobby.on(cb), send: x => window.FE.lobby.send(x), empty: 'Henüz mesaj yok. İlk merhabayı sen de.', me: me.uid });
   }
   if (t !== 'chat' && lobbyOff) { lobbyOff(); lobbyOff = null; $p.lobby.replaceChildren(); }
-  if (isOpen()) setTimeout(() => (t === 'chat' ? $p.lobby.querySelector('input') : openChat ? $p.sendIn : null)?.focus({ preventScroll: true }), 60);
+  // Dokunmatikte klavye kendiliğinden açılıp mesajları kapatmasın; yazmak için kutuya dokunulur
+  if (isOpen() && canHover()) setTimeout(() => (t === 'chat' ? $p.lobby.querySelector('input') : openChat ? $p.sendIn : null)?.focus({ preventScroll: true }), 60);
 }
 function togglePanel(open, t) {
   const was = isOpen();
@@ -489,7 +491,7 @@ function showChat(uid) {
       : [h('p', { class: 'fx-empty' }, 'İlk mesajı sen gönder.')]));
     if (nearBottom || !armedScroll) { $p.msgs.scrollTop = $p.msgs.scrollHeight; armedScroll = true; }
   }, e => { logErr('Mesajları dinleme', e, { sohbet: chatId(me.uid, uid) }); $p.msgs.replaceChildren(h('p', { class: 'fx-empty' }, errText(e))); });
-  setTimeout(() => $p.sendIn.focus({ preventScroll: true }), 50);
+  if (canHover()) setTimeout(() => $p.sendIn.focus({ preventScroll: true }), 50);
 }
 function closeChat() {
   if (msgUnsub) { msgUnsub(); msgUnsub = null; }
@@ -642,7 +644,7 @@ function watchPresence() {
 /* ---------------- oyun davetleri ----------------
    invites/{id} = { from, fromName, to, toName, game, status: pending|accepted|declined|cancelled, room, at }
    Davet edilen kabul edince odayı kendisi kurar, daveti "accepted + room" yapar; iki taraf da odaya geçer. */
-const GAMES = { bomba: 'Futbolcu Bombası 1v1', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° düellosu' };
+const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düellosu', gizli: 'Gizli Futbolcu düellosu', bomba: 'Futbolcu Bombası 1v1', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° düellosu' };
 const INVITE_TTL = 2 * 60 * 1000;
 function inviteMenu(anchor, uid, username) {
   document.querySelector('.inv-menu')?.remove();
@@ -725,7 +727,7 @@ const pad = n => String(n).padStart(2, '0');
 const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const weekKey = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); const y = t.getUTCFullYear(); return y + '-W' + pad(Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
 // Oyunlar arası "puan": bombada zincir kısa olduğundan ×100; düello galibiyeti +500
-const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s, auction: s => s };
+const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s, auction: s => s, ortak: s => s * 300, gizli: s => s * 100 };
 
 // Bir tablonun 1.si (liderlik ekranıyla aynı sıralama): düelloda galibiyet, tek kişilikte en iyi skor; eşitlikte toplam puan.
 function leader(rows, by) {
@@ -793,6 +795,15 @@ window.FE = {
       id: rid,
       sub: cb => onSnapshot(ref, s => cb(s.exists() ? s.data({ serverTimestamps: 'estimate' }) : null), e => { logErr('Oda dinleme', e, { oda: rid }); cb(null, e); }),
       update: patch => updateDoc(ref, patch).catch(e => { logErr('Oda güncelleme', e, { oda: rid }); throw e; }),
+      // Atomik hamle: fn(güncel oda) bir yama döndürürse yazılır, null dönerse hiçbir şey yapılmaz.
+      // İki oyuncu aynı anda basınca biri diğerinin hamlesini ezmesin diye (sıra, teklif, ilk doğru cevap).
+      tx: fn => runTransaction(db, async t => {
+        const s = await t.get(ref);
+        if (!s.exists()) return null;
+        const patch = fn(s.data());
+        if (patch) t.update(ref, patch);
+        return patch;
+      }).catch(e => { logErr('Oda hamlesi', e, { oda: rid }); throw e; }),
       union: (field, ...vals) => updateDoc(ref, { [field]: arrayUnion(...vals) }).catch(e => logErr('Oda güncelleme', e)),
       send: text => { const t = clean(String(text).trim()).slice(0, 300); if (!t || !me) return; return addDoc(collection(db, 'rooms', rid, 'messages'), { from: me.uid, name: me.username, text: t, at: serverTimestamp() }).catch(e => logErr('Oda mesajı', e)); },
       onMsgs: cb => onSnapshot(query(collection(db, 'rooms', rid, 'messages'), orderBy('at', 'desc'), limit(60)),
