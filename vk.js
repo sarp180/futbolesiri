@@ -5,8 +5,9 @@ const VK = (() => {
   const KEY = 'fe.vk';
   const def = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) >= 700;
   let on = (() => { try { const v = localStorage.getItem(KEY); return v === null ? def : v === '1'; } catch (e) { return def; } })();
-  // Oyun ekranlarındaki yazı kutuları; profil, yönetim, liderlik araması ve sohbetler hariç
-  const SEL = '#app input:not([type]), #app input[type=text], #app textarea', SKIP = '.pf,.adm,.lb,.rm-chat,.cb';
+  // Sadece cevap yazılan kutular. Hariç: profil, yönetim, liderlik araması, sohbetler ve oyuncu adı kutuları
+  // (puan tablosu .board, kurulumdaki "Oyuncu N"): isim girmek için klavye gerekmez, bu oyunlarda klavye hiç çıkmaz.
+  const SEL = '#app input:not([type]), #app input[type=text], #app textarea', SKIP = '.pf,.adm,.lb,.rm-chat,.cb,.board,[placeholder^="Oyuncu"]';
   const ok = el => !!el && el.matches(SEL) && !el.closest(SKIP) && !el.disabled && !el.readOnly && el.offsetParent !== null;
   let target = null, raf = 0;
   const ROWS = [['q', 'w', 'e', 'r', 't', 'y', 'u', 'ı', 'o', 'p', 'ğ', 'ü'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ş', 'i'], ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'ö', 'ç', '⌫']];
