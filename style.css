@@ -3050,3 +3050,38 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
 .adm-t .ok{color:#86efac}
 .adm-t .no{color:#fca5a5}
 .adm-det>*{flex-shrink:0}
+
+/* =========================================================
+   Açılış animasyonu (intro.js) — sekmede bir kez
+   Yazı .hero-t ile aynı yazı tipi ve dolgularla çizilir: sonda başlığın yerine kayınca fark edilmez.
+   ========================================================= */
+.intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;cursor:pointer;transition:opacity .25s linear}
+.intro::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 50%,rgba(37,99,235,.22),transparent 70%),var(--bg);transition:opacity .6s cubic-bezier(.22,.8,.24,1)}
+.intro.out{pointer-events:none}
+.intro.out::before,.intro.out .in-sh{opacity:0}
+.intro.gone{opacity:0}
+.in-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.4vh,28px);padding:clamp(18px,3vh,36px) clamp(26px,4vw,60px)}
+.in-sh{position:absolute;inset:0;overflow:hidden;border-radius:28px;pointer-events:none;transition:opacity .3s}
+.in-logo{width:clamp(72px,11vh,132px);height:auto;border-radius:24%;box-shadow:0 18px 50px -14px rgba(59,130,246,.85),0 0 60px -10px rgba(96,165,250,.6)}
+.in-t{font-family:'Plus Jakarta Sans','SF Pro Display',-apple-system,'Inter',sans-serif;font-weight:800;letter-spacing:-.055em;line-height:.95;white-space:nowrap;
+  font-size:clamp(56px,min(9vw,14vh),132px);padding:0 .06em .1em;transform-origin:50% 50%;will-change:transform;
+  filter:drop-shadow(0 12px 28px rgba(29,78,216,.45)) drop-shadow(0 0 46px rgba(96,165,250,.35))}
+.in-w{display:inline-block}
+/* başlıktaki dikey dolgular harf harf: her harf kendi başına uçsa da oturunca yazı başlıkla aynı görünür */
+.in-a .in-c{background:linear-gradient(180deg,#ffffff 0%,#f1f6ff 38%,#c7dcff 78%,#9cc1ff 100%)}
+.in-b .in-c{background:linear-gradient(180deg,#dbeafe 0%,#7cb4ff 42%,#3b82f6 78%,#2563eb 100%)}
+.in-w .in-c{-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+/* her parça kendi rastgele konumundan yaylanarak (cubic-bezier taşma) yerine oturur */
+.in-c{display:inline-block;opacity:0;will-change:transform,opacity;
+  transform:translate3d(var(--x),var(--y),0) rotate(var(--r)) scale(.4);
+  animation:inFly 1.05s cubic-bezier(.34,1.56,.64,1) var(--d) forwards}
+@keyframes inFly{60%{opacity:1}to{opacity:1;transform:none}}
+/* oturunca cam parıltısı yazının üstünden geçer */
+.in-sheen{position:absolute;inset:-20% auto -20% 0;width:38%;mix-blend-mode:screen;
+  background:linear-gradient(100deg,transparent 15%,rgba(219,234,254,.5) 50%,transparent 85%);
+  transform:translate3d(-120%,0,0) skewX(-18deg);animation:inSheen .9s cubic-bezier(.4,0,.2,1) 1.35s forwards}
+@keyframes inSheen{to{transform:translate3d(320%,0,0) skewX(-18deg)}}
+[data-theme="light"] .intro::before{background:radial-gradient(60% 50% at 50% 50%,rgba(59,130,246,.18),transparent 70%),var(--bg)}
+[data-theme="light"] .in-a .in-c{background-image:linear-gradient(180deg,#0b1220 0%,#14213d 55%,#1e3a8a 100%)}
+[data-theme="light"] .in-b .in-c{background-image:linear-gradient(180deg,#60a5fa 0%,#2563eb 60%,#1d4ed8 100%)}
+[data-theme="light"] .in-t{filter:drop-shadow(0 14px 30px rgba(37,99,235,.22))}
