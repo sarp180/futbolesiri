@@ -1837,7 +1837,7 @@ const Home = {
 
         <footer class="foot">futbolesiri · okul tahtası oyunları</footer>
       </div>`;
-    const open = g => { unmount = g.game.mount(app); };
+    const open = g => { window.FE?.notifyGame?.(g.title); unmount = g.game.mount(app); };
     const card = (g, list) => {
       const b = document.createElement('button');
       b.className = 'gcard' + (g.game ? '' : ' off');

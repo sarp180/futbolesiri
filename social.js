@@ -330,6 +330,7 @@ function mountRoom(root, rid) {
         const many = d.players.length > 2;
         $('.crumb', root).textContent = (many ? 'grup · ' : 'düello · ') + ({ bomba: 'futbolcu bombası', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'açık artırma', gizli: 'gizli futbolcu', sozluk: 'sahte sözlük', takim5: '5 takım avı' }[d.game] || d.game) + (many ? ' · ' + d.players.length + ' oyuncu' : ' · @' + (d.names[opp] || 'rakip'));
         const ctx = { root: $('#rg', root), room, me: me.uid, opp, players: d.players.slice(), names: d.names, fe };
+        fe.notifyGame?.((GAME_NAMES[d.game] || d.game) + ' (çevrimiçi)');
         gameOff = Duel[d.game] ? Duel[d.game].mount(ctx) : d.game === 'bomba' ? bombDuel(ctx) : d.game === 'geo' ? geoDuel(ctx) : crestDuel(ctx);
         $('.back', root).onclick = () => { leaveGame(); Home.show('bolumler'); };
       }

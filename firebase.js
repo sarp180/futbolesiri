@@ -233,6 +233,19 @@ async function autoUnlock() {
 const ADMIN_UIDS = ['WQCej7MSsTMCkTY5eE8V1lqtlfk1'];
 const isAdminMe = () => !!auth.currentUser && ADMIN_UIDS.includes(auth.currentUser.uid);
 
+/* Yöneticiye Telegram bildirimi (giriş / oyun başlatma). Bot token'ı sitede değil Cloudflare Worker'da (worker/telegram.js);
+   Worker kimlik kartını doğrular, kullanıcı adını Firestore'dan okur. Yöneticinin kendisi bildirilmez.
+   Aynı olay bu tarayıcıda 2 dk'da bir gider (yenileme/arka arkaya açma bildirim yağdırmasın). */
+const TG_URL = 'https://fe-telegram.futbolesiri.workers.dev'; // worker/telegram.js (Cloudflare)
+function tgNotify(kind, game = '') {
+  const u = auth.currentUser;
+  if (!u || isAdminMe()) return;
+  const k = 'fe.tg.' + kind + '.' + game;
+  try { if (Date.now() - (+localStorage.getItem(k) || 0) < 120000) return; localStorage.setItem(k, Date.now()); } catch (e) { return; }
+  // text/plain: CORS ön isteği olmadan gider; cevap okunmaz
+  u.getIdToken().then(t => fetch(TG_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ t, kind, game }), keepalive: true })).catch(() => {});
+}
+
 // Engellenen hesap: ekranı kapatan uyarı (kurallar zaten her okuma/yazmayı reddeder)
 function showBanned(reason) {
   document.querySelector('.banned')?.remove();
@@ -758,7 +771,7 @@ onAuthStateChanged(auth, async user => {
       bio: d.bio || '', noZoom: !!d.noZoom };
     paint(); // kendi avatarların (ana sayfa, sohbet, liderlik) yeni fotoğraf/çerçeveyle
     document.querySelector('.auth')?.remove();
-    if (first) { countLogin(user.uid, d); autoUnlock(); }
+    if (first) { countLogin(user.uid, d); autoUnlock(); tgNotify('login'); }
     if (first) { startLive(user.uid); startPresence(user.uid); listenInvites(user.uid); startLobbyWatch(user.uid); window.dispatchEvent(new Event('fe-auth')); }
     renderLists();
     if (feReady) feReady();
@@ -986,6 +999,7 @@ window.FE = {
   closePanel: () => togglePanel(false),
   dm: uid => showChat(uid),
   notifyChat,
+  notifyGame: game => tgNotify('game', game),
   rename: renameUser, renameEvery: RENAME_MS, errText,
   signOut: () => doSignOut(),
   isAdmin: isAdminMe,
