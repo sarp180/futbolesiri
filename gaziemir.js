@@ -110,21 +110,21 @@ const Geo = (() => {
   ];
 
   /* ---------- semtler ----------
-     bbox: [güney, batı, kuzey, doğu] (OSM/Nominatim'den, kentsel kısım). area: Overpass'ta ilçe sınırı adı (varsa).
+     bbox: [güney, batı, kuzey, doğu]: semtin sokak noktalarının yoğun kısmı (uç %10'lar dışarıda; Gaziemir'de %4), ilçe sınırı içinde. area: Overpass'ta ilçe sınırı adı (varsa).
      Sadece Gaziemir'in elle doğrulanmış noktaları ve kapalı alan listesi var; diğerleri Overpass'tan beslenir. */
   const REGIONS = [
-    { id: 'gaziemir', name: 'Gaziemir', bbox: [38.285, 27.095, 38.355, 27.185], area: 'Gaziemir', closed: CLOSED, verified: VERIFIED, fallback: FALLBACK, places: PLACES, poolKey: 'fe.geoPool2' },
+    { id: 'gaziemir', name: 'Gaziemir', bbox: [38.298, 27.112, 38.351, 27.173], area: 'Gaziemir', closed: CLOSED, verified: VERIFIED, fallback: FALLBACK, places: PLACES, poolKey: 'fe.geoPool2' },
     // Sarnıç Gaziemir'in içinde: havalimanı/askeri alan çokgenleri ve Gaziemir'in görüntüsü doğrulanmış noktaları burada da geçerli
-    { id: 'sarnic', name: 'Sarnıç', bbox: [38.288, 27.158, 38.309, 27.186], closed: CLOSED, places: PLACES,
+    { id: 'sarnic', name: 'Sarnıç', bbox: [38.292, 27.164, 38.307, 27.182], closed: CLOSED, places: PLACES,
       verified: VERIFIED.concat(FALLBACK).filter(p => p[0] >= 38.288 && p[0] <= 38.309 && p[1] >= 27.158 && p[1] <= 27.186) },
-    { id: 'buca', name: 'Buca', bbox: [38.355, 27.140, 38.405, 27.215], area: 'Buca' },
-    { id: 'esrefpasa', name: 'Eşrefpaşa', bbox: [38.399, 27.119, 38.419, 27.139] },
-    { id: 'ucyol', name: 'Üçyol', bbox: [38.396, 27.112, 38.416, 27.133] },
-    { id: 'balcova', name: 'Balçova', bbox: [38.370, 27.025, 38.405, 27.080] },
+    { id: 'buca', name: 'Buca', bbox: [38.365, 27.145, 38.400, 27.196], area: 'Buca' },
+    { id: 'esrefpasa', name: 'Eşrefpaşa', bbox: [38.402, 27.122, 38.416, 27.137] },
+    { id: 'ucyol', name: 'Üçyol', bbox: [38.398, 27.115, 38.412, 27.131] },
+    { id: 'balcova', name: 'Balçova', bbox: [38.379, 27.037, 38.400, 27.064] },
     // Menderes ilçe merkezi (Cumaovası); havalimanı çokgeni burada da geçerli
-    { id: 'menderes', name: 'Menderes', bbox: [38.232, 27.110, 38.272, 27.152], closed: CLOSED },
-    { id: 'bornova', name: 'Bornova', bbox: [38.445, 27.195, 38.480, 27.250] },
-    { id: 'karsiyaka', name: 'Karşıyaka', bbox: [38.445, 27.075, 38.475, 27.135] },
+    { id: 'menderes', name: 'Menderes', bbox: [38.237, 27.116, 38.266, 27.146], closed: CLOSED },
+    { id: 'bornova', name: 'Bornova', bbox: [38.447, 27.203, 38.476, 27.246] },
+    { id: 'karsiyaka', name: 'Karşıyaka', bbox: [38.456, 27.087, 38.473, 27.121] },
   ];
   // Diğer semtlerin noktaları semt-data.js'te gömülü (Overpass yavaş/kapalı olabiliyor)
   REGIONS.forEach(r => { if (!r.fallback && typeof SEMT_PTS !== 'undefined') r.fallback = SEMT_PTS[r.id] || null; });
@@ -515,9 +515,9 @@ const Geo = (() => {
         // Doğrulanmış noktalar ana havuza karışır; her şey kapalı alan filtresinden geçer.
         pool = dedupe(pl.pts.filter(usable).concat(R.verified || []));
         console.info('[semt360] ' + R.name + ' nokta havuzu: ' + pool.length + ' nokta (' + src + ').');
-        const b = BB(), padLa = (b[2] - b[0]) * 0.7, padLo = (b[3] - b[1]) * 0.7;
+        const b = BB(), padLa = (b[2] - b[0]) * 0.3, padLo = (b[3] - b[1]) * 0.3;
         // Zoom tuşları sol altta (kapat tuşu ayrı başlık şeridinde, çakışmaz). Dokunmatikte iki parmak yeterli.
-        map = L.map(q('#map'), { zoomControl: false, attributionControl: true, minZoom: 12, maxBounds: L.latLngBounds([[b[0] - padLa, b[1] - padLo], [b[2] + padLa, b[3] + padLo]]) });
+        map = L.map(q('#map'), { zoomControl: false, attributionControl: true, minZoom: 13, maxBounds: L.latLngBounds([[b[0] - padLa, b[1] - padLo], [b[2] + padLa, b[3] + padLo]]) });
         if (!touch) L.control.zoom({ position: 'bottomleft' }).addTo(map);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
         L.rectangle([[b[0], b[1]], [b[2], b[3]]], { color: '#3b82f6', weight: 1, fill: false, dashArray: '4 6', interactive: false }).addTo(map);
