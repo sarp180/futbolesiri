@@ -63,7 +63,14 @@ const VK = (() => {
     document.querySelectorAll('.vk-tg').forEach(b => { if (b._l !== label) { b._l = label; b.innerHTML = label; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } });
     const show = on && any;
     if (kb.hidden === show) { kb.hidden = !show; document.body.classList.toggle('vk-on', show); }
-    if (show) document.documentElement.style.setProperty('--vkh', kb.offsetHeight + 'px');
+    if (show) {
+      const h = kb.offsetHeight + 'px';
+      if (document.documentElement.style.getPropertyValue('--vkh') !== h) {
+        document.documentElement.style.setProperty('--vkh', h);
+        // ekran kısalınca yazı kutusu (ve altındaki tuşlar) görünür kalsın
+        const el = pickTarget(); if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' }));
+      }
+    }
   }
   const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
   function set(v) {

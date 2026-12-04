@@ -177,7 +177,8 @@ const Takim5 = {
   },
 };
 
-// Çevrimiçi: herkes aynı anda gizlice yazar; herkes yazınca (ya da oda sahibi beklemeden) tur açılır.
+// Çevrimiçi: herkes aynı anda gizlice yazar; tur ancak herkes yazınca (ya da pas geçince) açılır.
+// Oda sahibi sadece süre (WAIT) dolduktan sonra yazmayanı bekletmeden açabilir: kimsenin hakkı yanmaz, oyun da takılı kalmaz.
 // Firestore iç içe dizi tutmaz: tahtalar "kulüp|kulüp|…" metni olarak saklanır.
 Duel.takim5 = {
   init(players) {
@@ -187,7 +188,8 @@ Duel.takim5 = {
   },
   mount(ctx) {
     const { root, room, me, names } = ctx;
-    let S = null, ended = false, finT = 0, drawn = '';
+    const WAIT = 90000;
+    let S = null, ended = false, finT = 0, drawn = '', rKey = '', rAt = 0, waitT = 0;
     root.innerHTML = `<div class="dz t5 t5-on"><p class="sz-step" id="step"></p><div id="bd"></div><div id="body"></div><div class="sz-score" id="sc"></div></div>`;
     const q = s => root.querySelector(s);
     const nm = u => u === me ? 'Sen' : '@' + Soc.esc(names[u] || '?');
@@ -216,6 +218,7 @@ Duel.takim5 = {
     function render() {
       const st = S.state, act = active(st), mine = st.g[me];
       setHTML(q('#sc'), st.order.map(u => `<span class="${u === me ? 'me' : ''} ${(st.left || {})[u] ? 'out' : ''}">${avx(u, names[u])}${nm(u)} <b>${st.sc[u] || 0}</b></span>`).join(''));
+      if (rKey !== st.r + ':' + st.phase) { rKey = st.r + ':' + st.phase; rAt = Date.now(); } // tur başlangıcı (bu cihazın gördüğü an)
       const key = st.r + ':' + st.phase + ':' + !!mine;
       if (key !== drawn) {
         drawn = key;
@@ -248,8 +251,11 @@ Duel.takim5 = {
       const ww = q('#ww'), wa = q('#wa');
       if (st.phase === 'guess' && ww) {
         const done = act.filter(u => st.g[u]);
-        ww.textContent = done.length + ' / ' + act.length + ' kişi yazdı';
-        wa.innerHTML = leader() && done.length < act.length ? '<button class="big ghost sm" type="button" id="fr">Beklemeden sonucu göster</button>' : '';
+        const left = Math.ceil((rAt + WAIT - Date.now()) / 1000);
+        ww.textContent = done.length + ' / ' + act.length + ' kişi yazdı' + (left > 0 ? ' · herkes yazınca tur açılır' : '');
+        clearTimeout(waitT);
+        if (left > 0) waitT = setTimeout(() => S && !ended && render(), left * 1000);
+        wa.innerHTML = leader() && left <= 0 && done.length < act.length ? '<button class="big ghost sm" type="button" id="fr">Süre doldu · yazmayanı bekleme</button>' : '';
         q('#fr') && (q('#fr').onclick = () => { const r = st.r; tx(s => (s.phase === 'guess' && s.r === r ? toReveal(s) : null)); });
       } else if (st.phase === 'reveal' && wa) {
         wa.innerHTML = leader() ? `<button class="big" type="button" id="nx">${st.r + 1 >= st.R ? 'Sonuçları gör' : 'Sonraki tur'}</button>` : '<p class="sz-msg">Oda sahibi sonraki tura geçirecek…</p>';
@@ -280,7 +286,7 @@ Duel.takim5 = {
         }) : null;
         ended = true; return p;
       },
-      stop() { ended = true; clearTimeout(finT); },
+      stop() { ended = true; clearTimeout(finT); clearTimeout(waitT); },
     };
   },
 };
