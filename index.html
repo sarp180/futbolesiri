@@ -46,6 +46,7 @@ try{ const t = localStorage.getItem('fe.theme') || 'tahta'; if(t !== 'dark'){ do
 <script src="sozluk.js"></script>
 <script src="futboldb.js"></script>
 <script src="takim5.js"></script>
+<script src="yemek.js"></script>
 <script src="vk.js"></script>
 <script>
 
@@ -1781,6 +1782,7 @@ const GAMES = [
 const EXPLORE = [
   { no:'01', title:'Semt 360°', tag:'GeoGuessr tarzı', desc:'semtini seç (Gaziemir, Sarnıç, Buca, Eşrefpaşa, Üçyol, Balçova…), gerçek bir sokağa ışınlan, haritada yerini bul. Arkadaşınla çevrimiçi kapış.', game:Geo },
   { no:'02', title:'Sahte Sözlük', tag:'Yalan Makinesi', desc:'az bilinen gerçek bir kelimeye herkes gizlice sahte tanım yazar; gerçeğini bulan da yalanına kandıran da puan alır. 3–6 kişi, çevrimiçi.', game:Sozluk },
+  { no:'03', title:'Lezzet Mezatı', tag:'Yemek Açık Artırması', desc:'Açık Artırma\'nın yemek hali: hamburger, pizza, kumpir… 20 ₺ ile en iyi 5 malzemeyi topla, sabit puan tablosu kazananı seçer · tahtada ya da çevrimiçi', game:Yemek },
 ];
 
 const app = $('#app');
@@ -1813,7 +1815,7 @@ const Home = {
             <button class="big ghost" data-play="2">Günün oyuncusu</button>
           </div>
           <ul class="stats">
-            <li><b>10</b>oyun</li>
+            <li><b>11</b>oyun</li>
             <li><b>1–6</b>oyuncu</li>
             <li><b>Her gün</b>yeni gizli futbolcu</li>
           </ul>

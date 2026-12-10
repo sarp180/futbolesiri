@@ -213,10 +213,10 @@ function auGive(s, w, price, forced) {
   s.i++; s.bid = 0; s.lead = null;
 }
 // Sıradaki kartı hazırla: ikisi de teklif verebiliyorsa açık artırma, veremiyorsa kartı kurala göre kendiliğinden ver.
-function auSettle(s) {
+function auSettle(s, win = auWinner) {
   for (;;) {
     const [a, b] = s.P, need = u => s.cap - s.pl[u].c.length, can = u => need(u) > 0 && s.pl[u].m >= 1;
-    if (s.i >= s.N || (need(a) <= 0 && need(b) <= 0)) { s.turn = null; s.over = auWinner(s); return s; }
+    if (s.i >= s.N || (need(a) <= 0 && need(b) <= 0)) { s.turn = null; s.over = win(s); return s; }
     const opener = s.P[(s.s0 + s.i) % 2];
     if (can(a) && can(b)) { s.turn = opener; s.bid = 0; s.lead = null; return s; }
     let w, price;
