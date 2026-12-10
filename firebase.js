@@ -861,7 +861,7 @@ function watchPresence() {
 /* ---------------- oyun davetleri ----------------
    invites/{id} = { from, fromName, to, toName, game, status: pending|accepted|declined|cancelled, room, at }
    Davet edilen kabul edince odayı kendisi kurar, daveti "accepted + room" yapar; iki taraf da odaya geçer. */
-const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düellosu', gizli: 'Gizli Futbolcu düellosu', bomba: 'Futbolcu Bombası (2–6 kişi)', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° (2–6 kişi)', sozluk: 'Sahte Sözlük (3–6 kişi)', takim5: '5 Takım Avı (2–6 kişi)' };
+const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düellosu', gizli: 'Gizli Futbolcu düellosu', bomba: 'Futbolcu Bombası (2–6 kişi)', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° (2–6 kişi)', sozluk: 'Sahte Sözlük (3–6 kişi)', takim5: '5 Takım Avı (2–6 kişi)', yemek: 'Lezzet Mezatı düellosu' };
 // Grup oyunları: davet edince oda sahibinin bekleme alanı açılır, katılanlar orada toplanır, sahip 2+ kişiyle başlatır
 const GROUP = new Set(['bomba', 'geo', 'sozluk', 'takim5']);
 const INVITE_TTL = 2 * 60 * 1000;
@@ -973,7 +973,7 @@ const pad = n => String(n).padStart(2, '0');
 const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const weekKey = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); const y = t.getUTCFullYear(); return y + '-W' + pad(Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
 // Oyunlar arası "puan": bombada zincir kısa olduğundan ×100; düello galibiyeti +500
-const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s, auction: s => s, ortak: s => s * 300, gizli: s => s * 100, kariyer: s => s * 100, sozluk: s => s * 100, takim5: s => s * 100 };
+const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s, auction: s => s, ortak: s => s * 300, gizli: s => s * 100, kariyer: s => s * 100, sozluk: s => s * 100, takim5: s => s * 100, yemek: s => s * 10 };
 
 // Bir tablonun 1.si (liderlik ekranıyla aynı sıralama): düelloda galibiyet, tek kişilikte en iyi skor; eşitlikte toplam puan.
 function leader(rows, by) {

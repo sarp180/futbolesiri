@@ -94,8 +94,8 @@ const Social = {
     mountScreen(root => {
       let alive = true;
       const st = Object.assign({ game: 'all', mode: 'solo', scope: 'all', period: 'all', region: 'all' }, (() => { try { return JSON.parse(localStorage.getItem('fe.lbf')) || {}; } catch (e) { return {}; } })());
-      const GAMES = [['all', 'Genel toplam'], ['bomba', 'Futbolcu Bombası'], ['arma', 'Arma Bulmaca'], ['geo', 'Semt 360°'], ['auction', 'Açık Artırma'], ['ortak', 'Ortak Oyuncu'], ['gizli', 'Gizli Futbolcu'], ['kariyer', 'Transfer Geçmişi'], ['sozluk', 'Sahte Sözlük'], ['takim5', '5 Takım Avı']];
-      const UNIT = { bomba: 'isim', arma: 'puan', geo: 'puan', auction: 'güç', ortak: 'doğru', gizli: 'puan', kariyer: 'puan', sozluk: 'puan', takim5: 'puan' };
+      const GAMES = [['all', 'Genel toplam'], ['bomba', 'Futbolcu Bombası'], ['arma', 'Arma Bulmaca'], ['geo', 'Semt 360°'], ['auction', 'Açık Artırma'], ['ortak', 'Ortak Oyuncu'], ['gizli', 'Gizli Futbolcu'], ['kariyer', 'Transfer Geçmişi'], ['sozluk', 'Sahte Sözlük'], ['takim5', '5 Takım Avı'], ['yemek', 'Lezzet Mezatı']];
+      const UNIT = { bomba: 'isim', arma: 'puan', geo: 'puan', auction: 'güç', ortak: 'doğru', gizli: 'puan', kariyer: 'puan', sozluk: 'puan', takim5: 'puan', yemek: 'puan' };
       const REGIONS = Geo.REGIONS;
       const regOf = r => r.region || 'gaziemir'; // bölge alanı gelmeden önceki kayıtlar Gaziemir'di
       root.innerHTML = `
@@ -128,7 +128,7 @@ const Social = {
         $('#tr', root).hidden = !geo;
         if (geo) seg('tr', [['all', 'Tüm semtler']].concat(REGIONS.map(r => [r.id, r.name])), 'region');
         // Bu oyunlar sadece düello olarak kaydedilir
-        if (['auction', 'ortak', 'gizli', 'sozluk'].includes(st.game) && st.mode !== 'duel') { st.mode = 'duel'; seg('tm', [['solo', 'Tek kişilik rekorlar'], ['duel', 'Düellolar']], 'mode'); }
+        if (['auction', 'ortak', 'gizli', 'sozluk', 'yemek'].includes(st.game) && st.mode !== 'duel') { st.mode = 'duel'; seg('tm', [['solo', 'Tek kişilik rekorlar'], ['duel', 'Düellolar']], 'mode'); }
       };
       // Semt 360°: her semtin bu haftaki 1.si (tek kişilik en iyi skor) — "kim kendi semtini daha iyi biliyor"
       async function champs(fe, my) {
@@ -328,7 +328,7 @@ function mountRoom(root, rid) {
         started = true;
         const opp = d.players.find(p => p !== me.uid);
         const many = d.players.length > 2;
-        $('.crumb', root).textContent = (many ? 'grup · ' : 'düello · ') + ({ bomba: 'futbolcu bombası', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'açık artırma', gizli: 'gizli futbolcu', sozluk: 'sahte sözlük', takim5: '5 takım avı' }[d.game] || d.game) + (many ? ' · ' + d.players.length + ' oyuncu' : ' · @' + (d.names[opp] || 'rakip'));
+        $('.crumb', root).textContent = (many ? 'grup · ' : 'düello · ') + ({ bomba: 'futbolcu bombası', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'açık artırma', gizli: 'gizli futbolcu', sozluk: 'sahte sözlük', takim5: '5 takım avı', yemek: 'lezzet mezatı' }[d.game] || d.game) + (many ? ' · ' + d.players.length + ' oyuncu' : ' · @' + (d.names[opp] || 'rakip'));
         const ctx = { root: $('#rg', root), room, me: me.uid, opp, players: d.players.slice(), names: d.names, fe };
         fe.notifyGame?.((GAME_NAMES[d.game] || d.game) + ' (çevrimiçi)');
         gameOff = Duel[d.game] ? Duel[d.game].mount(ctx) : d.game === 'bomba' ? bombDuel(ctx) : d.game === 'geo' ? geoDuel(ctx) : crestDuel(ctx);
@@ -1006,7 +1006,7 @@ Social.profile = function () {
    Başkasının profili (açılır pencere — düello ekranını kapatmaz) ve fotoğraf büyütme.
    Sohbette, liderlikte, arkadaş listesinde, semt birincilerinde bir avatara ya da ada dokununca açılır.
    ========================================================= */
-const GAME_NAMES = { takim5: '5 Takım Avı', sozluk: 'Sahte Sözlük', kariyer: 'Transfer Geçmişi', bomba: 'Futbolcu Bombası', arma: 'Arma Bulmaca', geo: 'Semt 360°', auction: 'Açık Artırma', ortak: 'Ortak Oyuncu', gizli: 'Gizli Futbolcu' };
+const GAME_NAMES = { yemek: 'Lezzet Mezatı', takim5: '5 Takım Avı', sozluk: 'Sahte Sözlük', kariyer: 'Transfer Geçmişi', bomba: 'Futbolcu Bombası', arma: 'Arma Bulmaca', geo: 'Semt 360°', auction: 'Açık Artırma', ortak: 'Ortak Oyuncu', gizli: 'Gizli Futbolcu' };
 function zoomPhoto(src, name) {
   if (!window.FE || !FE.okPhoto(src)) return;
   document.querySelector('.zoom')?.remove();
