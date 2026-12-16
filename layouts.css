@@ -664,3 +664,71 @@ html.st-open .home{overflow:hidden}
 /* açık temada düz düzenlerin giriş kutuları: beyaz zeminde görünür kenar */
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"])[data-theme="light"] :is(.a-form input,.q-form input,.auth-f input,.fx input){background:#fff;border:1px solid rgba(15,23,42,.16);box-shadow:none}
 :root[data-layout="arctic"] .a-big{text-shadow:none}
+
+/* ---------------- 13) düzene özel açılış animasyonları (intro.js; Midnight ve tahta style.css'teki dağılan harfleri kullanır) ---------------- */
+.intro:is(.in-arctic,.in-arena,.in-dashboard) .in-t{filter:none}
+.intro:is(.in-arctic,.in-arena,.in-dashboard) :is(.in-a,.in-b) .in-c{background:none;-webkit-text-fill-color:currentColor;color:var(--ink)}
+.intro:is(.in-arctic,.in-arena,.in-dashboard) .in-b .in-c{color:rgb(var(--b1))}
+[data-theme="light"] .intro:is(.in-arctic,.in-arena,.in-dashboard) .in-b .in-c{color:rgb(var(--b3))}
+.intro:is(.in-arctic,.in-arena,.in-dashboard) .in-logo{box-shadow:none}
+.in-k{font-size:14px;font-weight:600;color:var(--mute);opacity:0;animation:inFade .6s var(--ease) forwards}
+@keyframes inFade{to{opacity:1;transform:none}}
+
+/* Arctic: sakin, ferah; harfler maskenin altından yükselir */
+.in-arctic .in-bg{background:var(--bg)}
+.in-arctic .in-box{gap:18px}
+.in-arctic .in-logo{width:56px;opacity:0;transform:scale(.8);animation:inFade .7s cubic-bezier(.22,.8,.24,1) .05s forwards}
+.in-arctic .in-t{letter-spacing:-.05em}
+.in-arctic .in-w{overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
+.in-arctic .in-c{opacity:1;transform:translate3d(0,105%,0);animation:inRise .8s cubic-bezier(.22,.8,.24,1) calc(120ms + var(--i) * 38ms) forwards}
+@keyframes inRise{to{transform:none}}
+.in-arctic .in-ln{display:block;width:min(420px,60vw);height:2px;background:rgb(var(--b1));transform:scaleX(0);transform-origin:0 50%;animation:inLine .9s cubic-bezier(.65,0,.25,1) .7s forwards}
+@keyframes inLine{to{transform:none}}
+.in-arctic .in-k{transform:translateY(6px);animation-delay:1.05s}
+
+/* Arena: projektörler, saha çizgileri, başlık tabelaya iner */
+.in-arena{--in-grass:rgba(var(--n3),1)}
+.in-arena .in-bg{background:repeating-linear-gradient(90deg,rgba(var(--edge),.025) 0 9vw,transparent 9vw 18vw),var(--bg)}
+.in-fl{position:absolute;top:-30vh;width:70vw;height:120vh;opacity:0;pointer-events:none;background:conic-gradient(from 180deg at 50% 0%,transparent 165deg,rgba(var(--edge),.16) 180deg,transparent 195deg);animation:inLight .9s ease-out forwards}
+.in-fl1{left:-25vw;transform:rotate(-28deg)}
+.in-fl2{right:-25vw;transform:rotate(28deg);animation-delay:.18s}
+@keyframes inLight{0%{opacity:0}35%{opacity:1}55%{opacity:.5}to{opacity:.85}}
+.in-pitch{position:absolute;inset:6vh 6vw;width:88vw;height:88vh;fill:none;stroke:rgba(var(--edge),.16);stroke-width:2;vector-effect:non-scaling-stroke}
+.in-pitch *{stroke-dasharray:1;stroke-dashoffset:1;animation:inDraw 1.3s cubic-bezier(.65,0,.25,1) .2s forwards;vector-effect:non-scaling-stroke}
+.in-pitch circle{animation-delay:.55s}
+@keyframes inDraw{to{stroke-dashoffset:0}}
+.in-arena .in-box{gap:16px}
+.in-arena .in-logo{width:64px;border-radius:50%;opacity:0;transform:translateY(-40vh) rotate(-540deg);animation:inBall .9s cubic-bezier(.3,1.35,.5,1) .35s forwards}
+@keyframes inBall{to{opacity:1;transform:none}}
+.in-arena .in-t{text-transform:uppercase}
+.in-arena .in-c{opacity:0;transform:scale(2.4);animation:inSlam .45s cubic-bezier(.2,.9,.3,1.15) calc(700ms + var(--i) * 45ms) forwards}
+@keyframes inSlam{60%{opacity:1}to{opacity:1;transform:none}}
+.in-bar{display:block;overflow:hidden;background:rgb(var(--b1));transform:scaleX(0);animation:inLine .5s cubic-bezier(.65,0,.25,1) 1.35s forwards}
+.in-bar b{display:block;padding:6px 18px;color:#fff;font-family:var(--serif);font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;opacity:0;animation:inFade .3s ease 1.7s forwards}
+
+/* Dashboard: panel iskeleti kurulur, başlık yazılır, yükleme çubuğu dolar */
+.in-dashboard .in-bg{background:var(--bg)}
+.in-sk{position:absolute;background:var(--surf-2,rgba(255,255,255,.04));border:1px solid var(--line-s);opacity:0;animation:inSlide .55s cubic-bezier(.22,.8,.24,1) forwards}
+.in-sk1{left:0;top:0;bottom:0;width:232px;transform:translateX(-100%);border-width:0 1px 0 0}
+.in-sk2{right:0;top:0;bottom:0;width:304px;transform:translateX(100%);border-width:0 0 0 1px;animation-delay:.1s}
+.in-sk3{left:232px;right:304px;top:0;height:62px;transform:translateY(-100%);border-width:0 0 1px;animation-delay:.2s}
+@keyframes inSlide{to{opacity:1;transform:none}}
+@media (max-width:1240px){ .in-sk2{display:none} .in-sk3{right:0} }
+@media (max-width:860px){ .in-sk1{display:none} .in-sk3{left:0} }
+.in-dashboard .in-box{gap:14px}
+.in-dashboard .in-logo{width:52px;opacity:0;transform:scale(.6);animation:inFade .5s cubic-bezier(.3,1.4,.5,1) .3s forwards}
+.in-dashboard .in-c{opacity:0;animation:inType 1ms linear calc(500ms + var(--i) * 55ms) forwards}
+@keyframes inType{to{opacity:1}}
+.in-dashboard .in-b::after{content:"";display:inline-block;width:.07em;height:.8em;margin-left:.06em;vertical-align:-.04em;background:rgb(var(--b1));animation:inCaret .5s steps(1) 6}
+@keyframes inCaret{50%{opacity:0}}
+.in-load{display:block;width:min(320px,60vw);height:4px;border-radius:4px;overflow:hidden;background:rgba(var(--edge),.1)}
+.in-load i{display:block;height:100%;background:rgb(var(--b1));transform:scaleX(0);transform-origin:0 50%;animation:inLoad 1.4s cubic-bezier(.5,0,.2,1) .45s forwards}
+@keyframes inLoad{40%{transform:scaleX(.55)}to{transform:none}}
+.in-dashboard .in-k{font-size:13px;animation-delay:.5s}
+
+/* hareketi azalt: sadece sırayla belirme */
+.intro.calm:is(.in-arctic,.in-arena,.in-dashboard) :is(.in-c,.in-logo,.in-sk,.in-fl){transform:none;animation:inFade .5s ease-out calc(var(--i,0) * 20ms) forwards}
+.intro.calm .in-pitch *{stroke-dashoffset:0;animation:none}
+.intro.calm :is(.in-ln,.in-bar,.in-load i){transform:none;animation:none}
+.intro.calm .in-bar b{opacity:1;animation:none}
+.intro.calm .in-dashboard .in-b::after,.intro.calm.in-dashboard .in-b::after{display:none}
