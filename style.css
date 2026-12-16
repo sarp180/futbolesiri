@@ -3187,3 +3187,29 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
 [data-theme="tahta"] .in-b .in-c{color:var(--v);text-shadow:0 0 1px rgba(242,201,76,.7)}
 [data-theme="tahta"] .in-logo{box-shadow:0 0 0 2px rgba(242,201,76,.5),0 18px 40px -18px rgba(0,0,0,.8)}
 
+
+/* ---- çevrimiçi oda sohbeti: oyunun üstünde sağ altta küçük, sade, kapatılabilir pencere ----
+   Oyun alanı her zaman tam genişlik; sohbet açılıp kapanınca oyunun yerleşimi değişmez. (social.js setOpen) */
+.rm-body{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.rm-ct{display:inline-flex;align-items:center;font-size:12.5px;padding:7px 10px}
+.rm-cx{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;font-size:18px;color:var(--mute)}
+.rm .rm-chat{display:none;position:fixed;z-index:30;left:auto;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  width:min(300px,calc(100vw - 24px));height:min(320px,42dvh);padding:0;border-radius:14px;
+  background:rgba(var(--n2),.9);border:1px solid var(--line-s);box-shadow:0 18px 40px -16px rgba(0,0,0,.6);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:none}
+.rm.chat-open .rm-chat{display:flex}
+.rm .rm-chat::before,.rm .rm-chat::after{display:none}
+[data-theme="light"] .rm .rm-chat{background:rgba(255,255,255,.95)}
+[data-theme="tahta"] .rm .rm-chat{background:rgba(14,34,21,.95)}
+.rm-chat-h{padding:6px 6px 0 12px;font-size:12px}
+/* mesajlar tek satır gibi: avatar ve saat yok, küçük yazı */
+.rm-chat .cb-list{padding:6px 10px;gap:3px}
+.rm-chat .cb-m{display:block;max-width:100%;align-self:stretch}
+.rm-chat .cb-m .av,.rm-chat .cb-m small{display:none}
+.rm-chat .cb-m .cb-n,.rm-chat .cb-m.mine .cb-n{display:inline;padding:0 4px 0 0;font-size:12px}
+.rm-chat .cb-m p,.rm-chat .cb-m.mine p{display:inline;padding:0;border:0;background:none;color:var(--ink);font-size:13.5px;line-height:1.45;border-radius:0}
+.rm-chat .cb-form{padding:6px;gap:6px}
+.rm-chat .cb-form input{padding:8px 10px;font-size:14px;border-radius:10px}
+.rm-chat .cb-form .big.sm{padding:8px 12px;font-size:13px}
+.rm-chat .cb-empty{padding:10px;font-size:12.5px}
+@media (max-width:860px){ .rm .rm-chat{height:min(260px,38dvh)} }
