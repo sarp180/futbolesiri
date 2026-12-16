@@ -543,6 +543,7 @@ const Geo = (() => {
   }
 
   return {
+    leaflet: loadLeaflet, // Futbol Haritası (mp/games/harita.js) da kullanır
     REGIONS: REGIONS.map(r => ({ id: r.id, name: r.name })),
     name: id => (REG[id] || REG.gaziemir).name,
     // opts: { region, duel, onPick } — region verilmezse önce semt seçtirilir

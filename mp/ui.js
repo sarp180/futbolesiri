@@ -56,6 +56,14 @@
     return { set(d, span) { if (d !== dl) { dl = d; total = span || Math.max(1000, d - now()); } }, stop() { cancelAnimationFrame(raf); } };
   };
 
+  // Oyunun büyük veri dosyası (ör. Zincir için bomba-data.js) sadece o oyun açılınca yüklenir
+  const loaded = {};
+  MP.need = srcs => Promise.all((srcs || []).map(src => loaded[src] || (loaded[src] = new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = src; s.onload = ok;
+    s.onerror = () => { delete loaded[src]; no(new Error('Oyun verisi yüklenemedi, bağlantını kontrol et')); };
+    document.head.append(s);
+  }))));
+
   /* ---------------- giriş: oyun kartından ---------------- */
   // MP.open(root, oyun, künye) → temizleme fonksiyonu (Home ekran değişince çağırır)
   MP.open = (root, gid, meta) => {
@@ -98,6 +106,7 @@
       $('#mp-go', root).onclick = async () => {
         save();
         if (mode === 'board') {
+          try { await MP.need(g.need); } catch (e) { return err(e.message); }
           const names = [...root.querySelectorAll('.a-names input')].map((i, k) => i.value.trim() || 'Oyuncu ' + (k + 1));
           const c = MP.local(gid, cfg, names);
           c.send({ t: 'start', as: c.ids[0] });

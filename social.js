@@ -76,7 +76,7 @@ function chatBox(el, { subscribe, send, empty, me }) {
     e.preventDefault();
     const t = inp.value.trim();
     if (!t) return;
-    if (Date.now() - last < 2500) { err.hidden = false; err.textContent = 'Biraz yavaş: 2 saniyede bir mesaj.'; return; }
+    if (Date.now() - last < 800) { err.hidden = false; err.textContent = 'Biraz yavaş.'; return; }
     last = Date.now(); err.hidden = true; inp.value = ''; stick = true;
     try { await send(t); } catch (x) { err.hidden = false; err.textContent = 'Mesaj gönderilemedi.'; inp.value = t; }
   };
@@ -252,13 +252,21 @@ window.Online = Online;
 function mountRoom(root, rid) {
   let alive = true, off = [], gameOff = null;
   // Telefonda oda sohbeti oyunu kapatmasın: üst çubuktaki küçük tuşla alttan açılır, okunmamış sayısı tuşta görünür.
-  root.innerHTML = `<section class="rm"><div class="top"><button class="back">← bölümler</button><span class="crumb">düello</span><button class="sbtn rm-ct" type="button">Oda sohbeti <i hidden></i></button></div>
+  root.innerHTML = `<section class="rm"><div class="top"><button class="back">← bölümler</button><span class="crumb">düello</span><button class="sbtn rm-ct" type="button">Sohbet <i hidden></i></button></div>
     <div class="rm-body"><div class="rm-game" id="rg"><p class="lb-empty">oda açılıyor…</p></div><aside class="rm-chat"><p class="rm-chat-h">Oda sohbeti <button class="rm-cx" type="button" aria-label="Sohbeti kapat">×</button></p><div id="rc"></div></aside></div></section>`;
   const sec = $('.rm', root), badge = $('.rm-ct i', root);
   let seenN = -1, lastSeenMsg = null;
-  const setOpen = on => { if (on) window.FE?.closePanel?.(); sec.classList.toggle('chat-open', on); if (on) { badge.hidden = true; if (matchMedia('(hover:hover)').matches) setTimeout(() => $('#rc input', root)?.focus({ preventScroll: true }), 60); } };
-  $('.rm-ct', root).onclick = () => setOpen(!sec.classList.contains('chat-open'));
-  $('.rm-cx', root).onclick = () => setOpen(false);
+  // Oda sohbeti oyunun üstünde sağda küçük bir pencere: geniş ekranda açık başlar, telefonda kapalı; tercih saklanır.
+  // focus: sadece kullanıcı açınca imleç sohbete gider (açılışta oyunun yazı kutusundan çalmasın)
+  const setOpen = (on, focus = true) => {
+    if (on && focus) window.FE?.closePanel?.();
+    sec.classList.toggle('chat-open', on);
+    if (on) { badge.hidden = true; if (focus && matchMedia('(hover:hover)').matches) setTimeout(() => $('#rc input', root)?.focus({ preventScroll: true }), 60); }
+  };
+  const remember = on => { try { localStorage.setItem('fe.roomChat', on ? '1' : '0'); } catch (e) {} };
+  $('.rm-ct', root).onclick = () => { const on = !sec.classList.contains('chat-open'); setOpen(on); remember(on); };
+  $('.rm-cx', root).onclick = () => { setOpen(false); remember(false); };
+  setOpen((() => { try { const v = localStorage.getItem('fe.roomChat'); if (v) return v === '1'; } catch (e) {} return matchMedia('(min-width:861px)').matches; })(), false);
   (async () => {
     const fe = await Soc.fe();
     if (!alive) return;

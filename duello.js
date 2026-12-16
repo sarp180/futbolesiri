@@ -47,9 +47,9 @@ const overOf = (st, me) => ({ win: st.over === me, tie: st.over === 'tie', why: 
 /* =========================================================
    ORTAK OYUNCU — iki takım çıkar; ikisinde de oynamış bir futbolcuyu ilk yazan turu alır. 5'e ilk ulaşan kazanır.
    Cevap listesi sadece örnek (çoğu çiftte tek isim): listedeyse anında kabul edilir, değilse rakibe sorulur;
-   rakip 20 sn içinde yanıt vermezse cevap kabul sayılır. İkisi de "pas" derse tur geçilir.
+   rakip 8 sn içinde yanıt vermezse cevap kabul sayılır. İkisi de "pas" derse tur geçilir.
    ========================================================= */
-const OO_TARGET = 5, OO_ROUNDS = 15, OO_WAIT = 20000;
+const OO_TARGET = 5, OO_ROUNDS = 15, OO_WAIT = 8000, NEXT = 1200; // NEXT: tur sonucu ekranda kalma süresi
 function ooMatch(list, typed) {
   const N = FB.norm, t = N(typed);
   if (t.length < 3) return null;
@@ -150,10 +150,10 @@ Duel.ortak = {
         const ex = pairOf(st)[2].slice(0, 6).map(Soc.esc).join(' · ');
         info = res.skip ? 'İkiniz de pas dediniz.' : (res.by === me ? 'Turu aldın!' : '@' + Soc.esc(names[opp] || 'rakip') + ' turu aldı.');
         msg(res.skip ? 'Örnek cevaplar: <b>' + ex + '</b>' : '<b>' + Soc.esc(res.name) + '</b> · ' + (res.by === me ? 'sen' : '@' + Soc.esc(names[opp] || 'rakip')) + (ex ? '<br><small>örnek cevaplar: ' + ex + '</small>' : ''), res.by === me ? 'ok' : res.skip ? '' : 'warn');
-        if (nextFor !== st.r && !st.over) { nextFor = st.r; const r = st.r; setTimeout(() => { if (!ended) goNext(r); }, 2000); }
+        if (nextFor !== st.r && !st.over) { nextFor = st.r; const r = st.r; setTimeout(() => { if (!ended) goNext(r); }, NEXT); }
       } else if (p && p.by === me) {
         info = 'Cevabın rakibin onayında: ' + Soc.esc(p.name);
-        msg('Listede yok; rakibin onaylarsa turu alırsın. 20 sn içinde yanıt gelmezse kabul edilir.', '');
+        msg('Listede yok; rakibin onaylarsa turu alırsın. 8 sn içinde yanıt gelmezse kabul edilir.', '');
         if (autoFor !== p.t) {
           autoFor = p.t; const t = p.t, r = st.r;
           setTimeout(() => {
@@ -183,7 +183,7 @@ Duel.ortak = {
       onState(d) {
         if (ended) return;
         S = d; guard.seen();
-        if (d.state.over) { render(); clearTimeout(finT); finT = setTimeout(finish, d.state.res ? 1800 : 0); return; }
+        if (d.state.over) { render(); clearTimeout(finT); finT = setTimeout(finish, d.state.res ? 1000 : 0); return; }
         render();
       },
       leave() { const p = !ended && S && !S.state.over ? leaveRoom(ctx) : null; ended = true; guard.stop(); return p; },
@@ -434,7 +434,7 @@ Duel.gizli = {
       if (res) {
         m.className = 'q-msg ' + (res.who === me ? 'ok' : res.who ? 'no' : 'no');
         m.innerHTML = res.who ? '<b>' + Soc.esc(f.name) + '</b> · ' + (res.who === me ? 'sen' : Soc.esc(on())) + ' +' + res.pts : 'kimse bilemedi: <b>' + Soc.esc(f.name) + '</b>';
-        if (nextFor !== st.i && !st.over) { nextFor = st.i; const i = st.i; setTimeout(() => { if (!ended) goNext(i); }, 2000); }
+        if (nextFor !== st.i && !st.over) { nextFor = st.i; const i = st.i; setTimeout(() => { if (!ended) goNext(i); }, NEXT); }
       } else if (st.wrong) {
         m.className = 'q-msg no';
         m.innerHTML = (st.wrong.by === me ? 'Yanlış: ' : Soc.esc(on()) + ' yanlış dedi: ') + '<b>' + Soc.esc(st.wrong.t) + '</b>';
@@ -452,7 +452,7 @@ Duel.gizli = {
         if (ended) return;
         S = d; guard.seen();
         render();
-        if (d.state.over) { clearTimeout(finT); finT = setTimeout(finish, d.state.res ? 1800 : 0); }
+        if (d.state.over) { clearTimeout(finT); finT = setTimeout(finish, d.state.res ? 1000 : 0); }
       },
       leave() { const p = !ended && S && !S.state.over ? leaveRoom(ctx) : null; ended = true; guard.stop(); return p; },
       stop() { ended = true; guard.stop(); clearTimeout(finT); },

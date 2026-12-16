@@ -64,6 +64,15 @@
 <script src="mp/ui.js"></script>
 <script src="mp/games/xox.js"></script>
 <script src="mp/games/xox-ui.js"></script>
+<script src="mp/facts.js"></script>
+<script src="mp/career-data.js"></script>
+<script src="mp/quiz.js"></script>
+<script src="mp/quiz-ui.js"></script>
+<script src="mp/games/quiz-games.js"></script>
+<script src="mp/games/kor.js"></script>
+<script src="mp/games/altmis.js"></script>
+<script src="mp/games/on1.js"></script>
+<script src="mp/games/zincir.js"></script>
 <script>
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -1769,6 +1778,15 @@ const GAMES = [
   { no:'07', title:'Transfer Geçmişi', icon:'swap', hue:'129,140,248', tag:'Kariyer Bulmaca', desc:'Ajax → Juventus → Inter… Kulüp sırasından futbolcuyu bul.', game:Career },
   { no:'08', title:'5 Takım Avı', icon:'target', hue:'163,230,53', online:true, tag:'Çoklu Kulüp', desc:'5 kulüp çıkar, en çoğunda oynamış futbolcuyu yaz.', game:Takim5 },
   { no:'09', title:'Futbolcu XOX', icon:'grid', hue:'250,204,21', online:true, tag:'Tahta Kapışması', desc:'Satıra ve sütuna uyan futbolcuyu yaz, üç kareyi diz.', game:{ mount: root => MP.open(root, 'xox', { no:'09', desc:'Kulüp ve milli takım kesişimlerinden futbolcu bul, tahtada üç kareyi yan yana getir.' }) } },
+  { no:"10", title:"Kör Sıralama", icon:"sort", hue:"56,189,248", online:true, tag:"Sırala", desc:"Futbolcular tek tek gelir; nereye koyduysan orada kalır.", game:{ mount: root => MP.open(root, "kor", { no:"10", desc:"Yaş, Ballon d'Or ya da kulüp sayısına göre 5 futbolcuyu sırala. Konan yer değişmez, sıradakini bilmiyorsun." }) } },
+  { no:"11", title:"Futbol Bilgi Arenası", icon:"bolt", hue:"250,204,21", online:true, tag:"Bilgi Yarışması", desc:"Dört şık, herkes aynı anda. Doğru ve hızlı olan kazanır.", game:{ mount: root => MP.open(root, "arena", { no:"11", desc:"Dünya, Türk futbolu, kulüpler, efsaneler ve turnuvalar. Hızlı doğru cevap daha çok puan." }) } },
+  { no:"12", title:"60 Saniye", icon:"timer", hue:"248,113,113", online:true, tag:"Seri Cevap", desc:"Bir kulüp, bir dakika. Formasını giyen herkesi say.", game:{ mount: root => MP.open(root, "altmis", { no:"12", desc:"Kulüp ya da milli takıma uyan olabildiğince çok futbolcu yaz; söylenen bir daha sayılmaz." }) } },
+  { no:"13", title:"Emoji Futbolcu", icon:"smile", hue:"244,114,182", online:true, tag:"Emoji Bulmaca", desc:"Emojilerden futbolcuyu çöz, ilk bilen alır.", game:{ mount: root => MP.open(root, "emoji", { no:"13", desc:"Lakap, sevinç, ülke, unutulmaz an: emojilerin anlattığı futbolcuyu ilk yazan kazanır." }) } },
+  { no:"14", title:"En İyi 11", icon:"pitch", hue:"52,211,153", online:true, tag:"Kadro Kur", desc:"Kategoriye uyan 11 kişilik kadronu kur, kıyasla.", game:{ mount: root => MP.open(root, "on1", { no:"14", desc:"Dizilişini seç, kulübün ya da milli takımın en iyi 11'ini kur. Az seçilen isim ya da oylama kazandırır." }) } },
+  { no:"15", title:"Futbolcu X mi Y mi?", icon:"scale", hue:"167,139,250", online:true, tag:"Karşılaştır", desc:"İki futbolcu, bir soru. Seri yaptıkça puan artar.", game:{ mount: root => MP.open(root, "xy", { no:"15", desc:"Kim daha yaşlı, kim daha çok Ballon d'Or aldı, kim daha çok kulüp gezdi? Doğru seri bonus getirir." }) } },
+  { no:"16", title:"Futbolcu Zinciri", icon:"chain", hue:"251,146,60", online:true, tag:"Sıralı İsim", desc:"Soyadının son harfiyle yeni futbolcu; süren biterse can gider.", game:{ mount: root => MP.open(root, "zincir", { no:"16", desc:"Cristiano Ronaldo → Oliver Kahn → Neymar… Süresinde bulamayan can kaybeder, son kalan kazanır." }) } },
+  { no:"17", title:"Takımını Bul", icon:"search", hue:"45,212,191", online:true, tag:"Kariyer İpucu", desc:"Kulüpler tek tek açılır; erken bilen çok puan alır.", game:{ mount: root => MP.open(root, "bul", { no:"17", desc:"Futbolcunun kulüpleri eskiden yeniye açılır. Ne kadar az ipucuyla bilirsen o kadar çok puan." }) } },
+  { no:"18", title:"Futbol Haritası", icon:"map", hue:"129,140,248", online:true, tag:"Harita Tahmini", desc:"Kulübün stadını haritada işaretle, yaklaştıkça puan.", game:{ mount: root => MP.open(root, "harita", { no:"18", desc:"Türkiye ve Avrupa kulüplerinin stadını haritada bul. Yakın tahmin daha çok puan." }) } },
 ];
 const EXPLORE = [
   { no:'01', title:'Semt 360°', icon:'pin', hue:'52,211,153', online:true, tag:'GeoGuessr tarzı', desc:'Gerçek bir İzmir sokağına ışınlan, haritada yerini bul.', game:Geo },
@@ -1793,6 +1811,15 @@ const GICON = {
   target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   pin: '<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
   book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  sort: '<path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+  bolt: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  timer: '<path d="M10 2h4"/><path d="m12 14 3-3"/><circle cx="12" cy="14" r="8"/>',
+  smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
+  pitch: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/><circle cx="12" cy="12" r="3"/><path d="M2 9h3v6H2M22 9h-3v6h3"/>',
+  scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  chain: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  map: '<path d="M14.1 6.3 9 3.5a2 2 0 0 0-1.8 0L3.6 5.3A1 1 0 0 0 3 6.2v13.2a1 1 0 0 0 1.4.9l3.7-1.8a2 2 0 0 1 1.8 0l5.1 2.6a2 2 0 0 0 1.8 0l3.6-1.8a1 1 0 0 0 .6-.9V5.2a1 1 0 0 0-1.4-.9l-3.7 1.8a2 2 0 0 1-1.8 0z"/><path d="M15 5.8v15M9 3.2v15"/>',
   food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
 };
 // Ana sayfanın yerleşimi seçili tasarım düzenine göre layouts.js'te kurulur; oyun verisi ve açma mantığı burada kalır.

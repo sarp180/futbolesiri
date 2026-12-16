@@ -57,5 +57,5 @@
     return [];
   }
 
-  G.PDB = { all, byName, norm, suggest, resolve, pop, clubs: D.clubs };
+  G.PDB = { all, byName, norm, lev, suggest, resolve, pop, clubs: D.clubs };
 })(globalThis);
