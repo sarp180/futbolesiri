@@ -220,7 +220,7 @@
 }
 
 /* Oda ve kurulum ekranı kendi içinde kayar (ekran height:100% ızgara; taşan bekleme odası, oyuncular ve Başlat görünmüyordu) */
-.mp .mp-body,.mp .a-setup{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.mp .mp-body,.mp .a-setup,.mp>.mp-center{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .mp .mp-body{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 
 /* =========================================================
