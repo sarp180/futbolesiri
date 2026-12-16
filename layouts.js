@@ -33,6 +33,9 @@ const Layouts = (() => {
     <li><b>Bölümü aç</b><span>Ekranı tahtaya yansıt ya da arkadaşına çevrimiçi davet gönder.</span></li>
     <li><b>Takımlara ayrılın</b><span>Oyuncu isimlerini yaz, puanlar otomatik tutulur.</span></li>
     <li><b>Bilen kazanır</b><span>En çok puanı toplayan ya da en güçlü kadroyu kuran kazanır.</span></li></ol></section>`;
+  // Telefonda alt sekme çubuğu (başparmak erişimi): bütün düzenlerde aynı; geniş ekranda gizli (layouts.css / mobile.css)
+  const tabItem = (attr, ic, t) => `<button ${attr}>${svg(I[ic], 'ln')}<span>${t}</span></button>`;
+  const tabs = () => `<nav class="m-tabs" aria-label="Alt menü">${tabItem('data-go="top"', 'home', 'Ana sayfa')}${tabItem('data-go="bolumler"', 'grid', 'Oyunlar')}${tabItem('data-go="diger"', 'compass', 'Diğer')}${tabItem('data-lb', 'trophy', 'Liderlik')}${tabItem('data-studio', 'palette', 'Tasarım')}</nav>`;
   const foot = () => '<footer class="foot">futbolesiri · futbol bilgi oyunları</footer>';
   const counts = c => ({ total: c.games.length + c.explore.length, online: [...c.games, ...c.explore].filter(g => g.online).length });
   const gi = (c, g) => `<span class="gi" aria-hidden="true">${svg(c.icons[g.icon] || '')}</span>`;
@@ -55,7 +58,7 @@ const Layouts = (() => {
       <section class="band" aria-label="İstatistikler"><ul>
         <li><b>${n.total}</b><span>oyun</span></li><li><b>${n.online}</b><span>çevrimiçi oyun</span></li>
         <li><b>1–6</b><span>oyuncu</span></li><li><b data-wk-games>–</b><span>bu hafta oynanan</span></li></ul></section>
-      ${sec('bolumler', 'Bölümler', c.games)}${sec('diger', 'Diğer Oyunlar', c.explore)}${how()}${foot()}</div>`;
+      ${sec('bolumler', 'Bölümler', c.games)}${sec('diger', 'Diğer Oyunlar', c.explore)}${how()}${foot()}${tabs()}</div>`;
   }
 
   /* ---------------- 2) ARCTIC MINIMAL: sola hizalı giriş, yanında ince istatistik listesi, liste düzeninde oyunlar ---------------- */
@@ -70,7 +73,7 @@ const Layouts = (() => {
         <p class="hero-s">Arkadaşlarınla tahtada ya da çevrimiçi yarış. Ortak oyuncuyu bul, kadronu kur, günün oyuncusunu tahmin et.</p>
         <div class="hero-a"><button class="big" data-go="bolumler">Oynamaya başla</button><button class="big ghost" data-play="2">Günün oyuncusu</button></div></div>
         <dl class="arc-stats"><div><dt>Oyun</dt><dd>${n.total}</dd></div><div><dt>Çevrimiçi oynanan</dt><dd>${n.online}</dd></div><div><dt>Oyuncu</dt><dd>1–6</dd></div><div><dt>Bu hafta oynanan</dt><dd data-wk-games>–</dd></div></dl></section>
-      ${sec('bolumler', 'Bölümler', c.games)}${sec('diger', 'Diğer Oyunlar', c.explore)}${how()}${foot()}</div>`;
+      ${sec('bolumler', 'Bölümler', c.games)}${sec('diger', 'Diğer Oyunlar', c.explore)}${how()}${foot()}${tabs()}</div>`;
   }
 
   /* ---------------- 3) FOOTBALL ARENA: maç günü girişi + günün oyuncusu, skor tabelası, liderler, maç kartları ---------------- */
@@ -94,7 +97,7 @@ const Layouts = (() => {
           <div><span>Oyun</span><b>${n.total}</b></div><div><span>Çevrimiçi</span><b>${n.online}</b></div>
           <div><span>Oyuncu</span><b>1–6</b></div><div><span>Bu hafta</span><b data-wk-games>–</b></div></div>
         <div class="ar-lb"><div class="ar-lb-h"><h2>Haftanın liderleri</h2><button class="sbtn" data-lb>Tüm tablo</button></div><ol class="lb-mini" data-wk-top><li class="sk">Yükleniyor…</li></ol></div></section>
-      ${sec('bolumler', 'Bölümler', c.games)}${sec('diger', 'Diğer Oyunlar', c.explore)}${foot()}</div>`;
+      ${sec('bolumler', 'Bölümler', c.games)}${sec('diger', 'Diğer Oyunlar', c.explore)}${foot()}${tabs()}</div>`;
   }
 
   /* ---------------- 4) ESPORTS DASHBOARD: yan menü, kompakt oyun merkezi, sağda canlı bilgi ---------------- */
@@ -120,7 +123,7 @@ const Layouts = (() => {
         <div class="dw"><h3>Çevrimiçi arkadaşlar</h3><ul class="dw-fr" data-friends-list><li class="sk">Giriş yapınca arkadaşların burada görünür.</li></ul></div>
         <div class="dw"><div class="dw-h"><h3>Haftalık liderlik</h3><button class="sbtn" data-lb>Tümü</button></div><ol class="lb-mini" data-wk-top><li class="sk">Yükleniyor…</li></ol></div>
       </aside>
-      <nav class="dash-tabs" aria-label="Alt menü">${item('data-go="top"', 'home', 'Merkez')}${item('data-go="bolumler"', 'grid', 'Oyunlar')}${item('data-chat', 'chat', 'Sohbet')}${item('data-lb', 'trophy', 'Liderlik')}${item('data-studio', 'palette', 'Tasarım')}</nav>
+      ${tabs()}
     </div>`;
   }
 
@@ -219,7 +222,7 @@ const Layouts = (() => {
     if (window.renderAcct) window.renderAcct();
     // kaydırınca üst menü sıkılaşır; görünen bölümün bağlantısı işaretlenir
     root.addEventListener('scroll', () => nav && nav.classList.toggle('scrolled', root.scrollTop > 12), { passive: true });
-    const marks = [...root.querySelectorAll('.links [data-go],.dash-nav [data-go],.dash-tabs [data-go]')];
+    const marks = [...root.querySelectorAll('.links [data-go],.dash-nav [data-go],.m-tabs [data-go]')];
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) marks.forEach(l => l.toggleAttribute('aria-current', l.dataset.go === e.target.id));
     }), { root, rootMargin: '-40% 0px -55% 0px' });
