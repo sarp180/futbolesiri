@@ -212,3 +212,9 @@
   .xo-grid{grid-template-columns:66px repeat(3,minmax(0,1fr))}
   .xo-h b{overflow-wrap:normal;word-break:normal;font-size:10px}
 }
+
+/* telefonda alt taraf kumanda ve klavyenin: bildirim üstte, durum satırının altında çıkar */
+@media (max-width:640px){
+  .mp-toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px));transform:translate(-50%,-12px);width:max-content;max-width:calc(100vw - 24px)}
+  .mp-toast.on{transform:translate(-50%,0)}
+}

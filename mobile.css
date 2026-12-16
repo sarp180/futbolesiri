@@ -1,0 +1,155 @@
+/* =========================================================
+   MOBİL DÜZEN (telefon, ≤640px): masaüstünün küçültülmüşü değil, uygulama gibi ayrı bir yerleşim.
+   - Üst çubuk: logo + ad, sağda sadece sohbet / arkadaşlar (bildirim rozetleri onlarda) ve hesap.
+   - Alt sekme çubuğu (layouts.js .m-tabs): Ana sayfa, Oyunlar, Diğer, Liderlik, Tasarım; başparmak erişiminde.
+   - Giriş alanı kısa: ilk ekranda oyunlar başlar. Kartlar yatay ve içeriği kadar uzun, süs ikonu yok.
+   - Boşluk ölçeği: 8 / 12 / 16 / 24 / 32. Cam efekti sadece üst ve alt çubukta.
+   Safe area: body zaten env(safe-area-inset-*) ile içeri alınır (style.css, dikey ekran); sabit alt çubuk ayrıca hesaplar.
+   ========================================================= */
+
+/* ---------------- alt sekme çubuğu (bütün düzenler) ---------------- */
+.m-tabs{display:none}
+@media (max-width:640px),(max-width:860px) and (max-aspect-ratio:1/1){
+  .m-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:20;left:0;right:0;bottom:0;
+    padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));
+    background:rgba(var(--n2),.88);border-top:1px solid var(--line-s);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+  [data-theme="light"] .m-tabs{background:rgba(255,255,255,.9)}
+  [data-theme="tahta"] .m-tabs{background:rgba(14,34,21,.94);border-top:1.5px solid rgba(243,240,228,.2)}
+  .m-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;border-radius:12px;color:var(--mute);font-size:11px;font-weight:600;letter-spacing:0;-webkit-tap-highlight-color:transparent}
+  .m-tabs svg{width:22px;height:22px}
+  .m-tabs button[aria-current]{color:rgb(var(--b4))}
+  [data-theme="light"] .m-tabs button[aria-current]{color:rgb(var(--b3))}
+  [data-theme="tahta"] .m-tabs button[aria-current]{color:var(--v)}
+  .m-tabs button:active{background:rgba(var(--edge),.06)}
+  /* içerik çubuğun altında kalmasın */
+  .home{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .home .foot{padding-bottom:16px}
+  .home.lay-dash .dash-rail{padding-bottom:24px}
+}
+
+@media (max-width:640px){
+  /* ---------------- üst çubuk ---------------- */
+  .home{padding-inline:12px}
+  .home .nav:not(.dash-top){margin:8px 0 0;top:calc(8px + env(safe-area-inset-top,0px));padding:6px 6px 6px 12px;gap:8px;border-radius:16px;min-height:52px}
+  .home .brand{font-size:16px;font-weight:700;gap:9px;letter-spacing:-.02em}
+  .home .brand .logo{width:24px;height:24px}
+  /* sekme çubuğunda olanlar üstte tekrar etmez */
+  .home .nav-r :is(#theme,.lb-ico,.menu-btn,.nav-cta){display:none!important}
+  .home .nav-r{gap:6px}
+  .home .nav-r :is(.chat-btn,.theme-btn){width:40px;height:40px}
+  .home .acct-pill{padding:3px}
+  .home .acct-n{display:none}
+  .home .acct-pill .av{width:32px;height:32px}
+  .home .acct .big.sm{padding:9px 14px;font-size:14px}
+  .lay-arc .nav-flat,.lay-arena .nav-arena{margin:0 -12px;border-radius:0;top:0;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+
+  /* ---------------- giriş alanı ---------------- */
+  .lay-mid .hero{padding-block:28px 20px}
+  .lay-mid .pill{display:none}
+  .home .hero-t{font-size:clamp(46px,14.5vw,60px);margin:0 0 10px;line-height:.95}
+  [data-font="sport"] .home .hero-t{font-size:clamp(54px,17vw,72px)}
+  .home .hero-s{font-size:15px;line-height:1.5;max-width:34ch}
+  .home .hero-a{flex-direction:row;align-self:stretch;gap:8px;margin-top:20px}
+  .home .hero-a .big{flex:1 1 0;width:auto;min-height:50px;padding:12px 10px;font-size:15px}
+  .home .hero-a .big:first-child{flex-grow:1.35}
+  .hero .pitch{display:none}
+  /* istatistik: tek satır, dört sütun */
+  .band{margin:0 0 24px}
+  .band ul{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .band li,.band li:nth-child(3){padding:12px 4px;border-left:1px solid var(--line-s);border-top:0;align-items:center;text-align:center;gap:2px}
+  .band li:first-child{border-left:0}
+  .band b{font-size:22px}
+  .band span{font-size:11px;line-height:1.25}
+
+  /* ---------------- bölüm başlıkları ---------------- */
+  .home .games,.home .how{padding-block:12px 20px}
+  .home .sec-h{margin-bottom:12px;padding-bottom:10px;gap:4px;flex-direction:column;align-items:flex-start}
+  .home .sec-h h2{font-size:26px}
+  .home .sec-h p{font-size:13px}
+
+  /* ---------------- Midnight kartları: yatay, içerik kadar ---------------- */
+  .home .grid{gap:10px}
+  .gc-mid{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:auto auto auto;column-gap:12px;row-gap:3px;align-items:center;padding:14px 14px 12px;min-height:0;border-radius:16px}
+  .gc-mid .g-top{display:contents}
+  .gc-mid .gi{grid-column:1;grid-row:1/span 2;align-self:start;width:44px;height:44px}
+  .gc-mid .no{grid-column:3;grid-row:1;font-size:12px;align-self:start;padding-top:3px}
+  .gc-mid .tag,.gc-mid .g-mark{display:none}
+  .gc-mid .ttl{grid-column:2;grid-row:1;font-size:19px;line-height:1.2}
+  .gc-mid .dsc{grid-column:2/span 2;grid-row:2;font-size:13.5px;line-height:1.45;-webkit-line-clamp:2}
+  .gc-mid .go{grid-column:1/-1;grid-row:3;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line-s);font-size:14px}
+  .gc-mid .go .g-on{margin-left:auto}
+
+  /* ---------------- Arctic ---------------- */
+  .arc-hero{padding:28px 0 24px;gap:20px}
+  .lay-arc .hero-a{margin-top:20px}
+  .arc-stats>div{padding:10px 0}
+  .arc-stats dd{font-size:20px}
+  .gc-arc{padding:12px 14px;gap:4px 12px;grid-template-columns:36px minmax(0,1fr) 18px}
+  .gc-arc:not(.feat) .no{display:none}
+  .gc-arc:not(.feat) .gi{grid-row:1/span 2;align-self:start}
+  .gc-arc:not(.feat) .gc-meta{grid-column:2;grid-row:2;flex-direction:row;align-items:center;gap:8px}
+  .gc-arc:not(.feat) .go{grid-column:3;grid-row:1/span 2}
+  .gc-arc.feat{padding:16px;gap:8px}
+  .gc-arc.feat .ttl{font-size:22px}
+  .gc-arc.feat .gi{width:40px;height:40px}
+  .gc-arc.feat .go{right:14px;bottom:14px}
+  .lay-arc .how li{padding-top:12px}
+
+  /* ---------------- Arena ---------------- */
+  /* telefonda önce oyunlar: tabela ve liderler ilk bölümden sonra */
+  .home.lay-arena{display:flex;flex-direction:column}
+  .lay-arena>.nav{order:0}.lay-arena>.ar-hero{order:1}.lay-arena>#bolumler{order:2}.lay-arena>.ar-row{order:3}.lay-arena>#diger{order:4}.lay-arena>.foot{order:5}
+  .ar-potd .ar-shirt{display:none}
+  .ar-hero{padding:24px 0 16px;gap:14px}
+  .ar-kick{font-size:12px}
+  .lay-arena .hero-t{margin:8px 0 10px}
+  .lay-arena .hero-a{margin-top:18px}
+  .ar-potd{padding:16px;gap:10px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .ar-potd .ar-tag{grid-column:1/-1}
+  .ar-date b{font-size:44px}
+  .ar-shirt{width:64px;height:64px;top:14px;right:14px}
+  .ar-potd p{grid-column:1/-1;font-size:14px}
+  .ar-potd .big{grid-column:1/-1;padding:12px}
+  .ar-row{gap:10px;margin-bottom:24px}
+  .ar-board{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ar-board>div{min-height:0;padding:10px 8px;gap:6px}
+  .ar-board span{font-size:10px;letter-spacing:.04em}
+  .ar-board b{font-size:28px}
+  .ar-lb{padding:12px 14px}
+  .ar-lb-h h2{font-size:18px}
+  .ar-grid{gap:10px}
+  .gc-arena .mc-b{padding:12px 14px 4px}
+  .gc-arena .ttl{font-size:22px}
+  .gc-arena .dsc{font-size:13.5px}
+  .gc-arena .mc-f{padding:8px 14px 12px}
+
+  /* ---------------- Dashboard ---------------- */
+  .dash-main{padding:0 12px 16px}
+  .lay-dash .dash-top{margin:0 -12px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}
+  .lay-dash .dash-top .nav-r :is(#theme,.lb-ico,.menu-btn){display:none!important}
+  .dash-hero{margin-top:12px;padding:18px;gap:14px}
+  .lay-dash .hero-t{font-size:clamp(36px,11vw,46px)}
+  .lay-dash .hero-a{width:100%}
+  .home .hero-a .big{white-space:nowrap}
+  .dash-hero{padding:16px}
+  .dash-sec{margin-top:20px}
+  .dash-grid{gap:8px}
+  .gc-dash{padding:12px}
+
+  /* ---------------- nasıl oynanır, alt bilgi ---------------- */
+  .home .how ol{gap:8px}
+  .home .how li{padding:14px 16px;gap:4px}
+  .home .foot{padding-top:16px;font-size:12px}
+}
+
+/* çok dar telefon (375 ve altı) */
+@media (max-width:380px){
+  .home .hero-a .big{font-size:14px;padding-inline:8px}
+  .band b{font-size:20px}
+  .gc-mid .ttl{font-size:18px}
+}
+
+/* yatay telefon: giriş alanı kısa, sekme çubuğu inceltilmiş */
+@media (max-height:500px) and (orientation:landscape){
+  .m-tabs button{min-height:40px;flex-direction:row;gap:6px}
+}
