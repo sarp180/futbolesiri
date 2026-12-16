@@ -1,0 +1,13 @@
+# Oda sunucusu (telefon kumandası, çevrimiçi oyunlar). Yayın: npx wrangler deploy -c worker/rooms.toml
+name = "fe-rooms"
+main = "rooms.js"
+compatibility_date = "2025-06-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "RoomDO"
+
+# Ücretsiz planda Durable Object için SQLite depolu sınıf gerekir
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDO"]

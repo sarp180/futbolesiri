@@ -20,3 +20,15 @@ O satır doldurulana kadar site bildirim göndermez.
 ```sh
 node test/telegram-worker.test.mjs
 ```
+
+# Oda sunucusu (telefon kumandası, çevrimiçi oyunlar)
+
+`worker/rooms.js`: her oda bir Durable Object. Oyun kuralları `mp/` klasöründen gelir (site ile aynı dosyalar), yani kuralı değiştirince ikisini birlikte yayınla.
+
+```sh
+npx wrangler deploy -c worker/rooms.toml          # https://fe-rooms.<hesap>.workers.dev
+npx wrangler dev -c worker/rooms.toml --port 8787 # yerel deneme: site 127.0.0.1'de açılınca buna bağlanır
+```
+
+Adres değişirse `mp/net.js` içindeki `MP.SERVER`'ı güncelle. Ücretsiz planda çalışır (SQLite depolu Durable Object).
+Tek ekran modu sunucu istemez; sunucu yayında değilken sadece telefon ve çevrimiçi oda modları çalışmaz.
