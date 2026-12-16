@@ -4,6 +4,8 @@
 // <body>'nin başında çalışır ki site bir an görünüp kaybolmasın. Sadece transform/opacity canlanır (tahtada ve telefonda akıcı).
 (() => {
   try { if (sessionStorage.getItem('introShown')) return; sessionStorage.setItem('introShown', '1'); } catch (e) { return; }
+  // Tasarım Stüdyosu'nda animasyonlar kapalıysa açılış da oynamaz
+  if (document.documentElement.dataset.anim === 'off' || (window.Studio && Studio.preview)) return;
   // "Hareketi azalt" açıksa (Windows'ta Animasyon efektleri kapalı) uçuş/dönme yok: harfler yerinde belirir, parıltı ve geçiş kalır
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rnd = (a, b) => a + Math.random() * (b - a);
