@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-16T17:16:58.112Z",
+        "reason": "User's redesign brief explicitly requested atmospheric gradients and light-effect backgrounds as Design Studio options; a solid background option exists and is user-selectable"
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "files": [
+          "layouts.css"
+        ],
+        "createdAt": "2026-12-16T17:45:20.440Z",
+        "reason": "Studio typography options the user's brief requested (Modern/Geometrik/Minimal); Plus Jakarta is the site's existing brand face"
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "files": [
+          "layouts.css"
+        ],
+        "createdAt": "2026-12-16T17:45:20.514Z",
+        "reason": "Studio typography options the user's brief requested (Modern/Geometrik/Minimal); Plus Jakarta is the site's existing brand face"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "layouts.css"
+        ],
+        "createdAt": "2026-12-16T17:45:20.607Z",
+        "reason": "Studio typography options the user's brief requested (Modern/Geometrik/Minimal); Plus Jakarta is the site's existing brand face"
+      }
+    ]
+  }
+}

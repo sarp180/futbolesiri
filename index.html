@@ -22,15 +22,13 @@
 <meta name="twitter:title" content="Futbol Esiri — futbol bilgi oyunları">
 <meta name="twitter:description" content="Futbol bilgini kanıtla, arkadaşlarınla çevrimiçi kapış.">
 <meta name="twitter:image" content="https://futbolesiri.online/og-image.png">
-<script>
-// Tema boyamadan önce uygulanır (koyu/açık arası yanıp sönme olmasın)
-// Varsayılan tema: tahta (taktik tahtası). Koyu/açık seçen kullanıcının tercihi korunur.
-try{ const t = localStorage.getItem('fe.theme') || 'tahta'; if(t !== 'dark'){ document.documentElement.dataset.theme = t; document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#eef2f9' : '#17331f'; } }catch(e){}
-</script>
+<!-- Tasarım Stüdyosu ayarları boyamadan önce uygulanır (yanıp sönme olmasın) -->
+<script src="studio.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@500..800&family=Caveat+Brush&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@500..800&family=Space+Grotesk:wght@500..700&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&family=Caveat+Brush&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="layouts.css">
 </head>
 <body>
 <script src="intro.js"></script>
@@ -48,6 +46,7 @@ try{ const t = localStorage.getItem('fe.theme') || 'tahta'; if(t !== 'dark'){ do
 <script src="takim5.js"></script>
 <script src="yemek.js"></script>
 <script src="vk.js"></script>
+<script src="layouts.js"></script>
 <script>
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -73,36 +72,10 @@ const Store = {
 };
 window.Store = Store;
 
-// Koyu / açık tema. Seçim localStorage'da saklanır (cihaza özel).
+// Görünüm ayarları Tasarım Stüdyosu'nda (studio.js). Menüdeki tuş stüdyoyu açar.
 const Theme = {
-  ICON: {
-    sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>',
-    moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 20.9 15.4a.6.6 0 0 0-.7-.8z"/></svg>',
-    board: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-7l2.6 3h-2.4L12 18.6 9.8 21H7.4L10 18H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v10h16V6H4zm2.3 2.3 1.4-1.4L9 8.2l1.3-1.3 1.4 1.4-1.3 1.3 1.3 1.3-1.4 1.4L9 11l-1.3 1.3-1.4-1.4 1.3-1.3-1.3-1.3zM15.5 9a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>',
-  },
-  // Sıra: tahta → koyu → açık → tahta. Düğme bir sonraki temayı gösterir.
-  ORDER: ['tahta', 'dark', 'light'],
-  NAME: { tahta: 'Tahta', dark: 'Koyu', light: 'Açık' },
-  next(){ const o = Theme.ORDER; return o[(o.indexOf(Theme.get()) + 1) % o.length]; },
-  get(){ const t = document.documentElement.dataset.theme; return t === 'light' || t === 'tahta' ? t : 'dark'; },
-  set(t){
-    const r = document.documentElement;
-    r.classList.add('theme-anim');
-    if(t === 'dark') delete r.dataset.theme; else r.dataset.theme = t;
-    try{ localStorage.setItem('fe.theme', t); }catch(e){}
-    const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = { light: '#eef2f9', tahta: '#17331f' }[t] || '#060a14';
-    setTimeout(() => r.classList.remove('theme-anim'), 450);
-    Theme.paint();
-  },
-  btn: null,
-  paint(){
-    const b = Theme.btn; if(!b || !b.isConnected) return;
-    const n = Theme.next();
-    b.innerHTML = { tahta: Theme.ICON.board, dark: Theme.ICON.moon, light: Theme.ICON.sun }[n];
-    b.setAttribute('aria-label', Theme.NAME[n] + ' temaya geç');
-    b.title = Theme.NAME[n] + ' tema';
-  },
-  mount(b){ if(!b) return; Theme.btn = b; b.onclick = () => Theme.set(Theme.next()); Theme.paint(); },
+  ICON: '<svg viewBox="0 0 24 24" aria-hidden="true" class="st-ico"><circle cx="13.5" cy="6.5" r="1.3"/><circle cx="17.5" cy="10.5" r="1.3"/><circle cx="8.5" cy="7.5" r="1.3"/><circle cx="6.5" cy="12.5" r="1.3"/><path d="M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2v-.5a2 2 0 0 1 2-2h1.5A4.5 4.5 0 0 0 22 13 10.6 10.6 0 0 0 12 2z"/></svg>',
+  mount(b){ if(!b) return; b.innerHTML = Theme.ICON; b.setAttribute('aria-label', 'Tasarım Stüdyosu'); b.title = 'Tasarım Stüdyosu'; b.onclick = () => Studio.open(); },
 };
 // Liquid glass: cam yüzeydeki ışık tam imlecin ucunda durur (style.css ::after: radial-gradient(circle at var(--mx) var(--my))).
 // Konum viewport bazlı: x = clientX - rect.left, y = clientY - rect.top (px). Sayfa ya da bir kutu kaydırılınca
@@ -1770,108 +1743,52 @@ function goOnline(){
 }
 
 const GAMES = [
-  { no:'01', title:'Ortak Oyuncu', desc:'iki takım çıkar, ikisinde de oynamış futbolcuyu bul · çevrimiçi: ilk yazan kazanır', game:Game1 },
-  { no:'02', title:'Açık Artırma', desc:'20 ₺, blurlu futbolcu kartları, en güçlü kadroyu kuran kazanır · arkadaşınla çevrimiçi de oynanır', game:Game2 },
-  { no:'03', title:'Günün Oyuncusu', desc:'her gün 3 gizli futbolcu, 6 hakta soyadını bul', game:Game3 },
-  { no:'04', title:'Gizli Futbolcu', desc:'ipucu aç, tahmin et, ne kadar az ipucu o kadar çok puan · arkadaşınla çevrimiçi de oynanır', game:Game4 },
-  { no:'05', title:'Arma Bulmaca', tag:'Logo Quiz', desc:'silüetten kulübü tanı, 4 şıktan birini seç, seri yaptıkça puanı katla', game:Crest },
-  { no:'06', title:'Futbolcu Bombası', tag:'İsim Türetme', desc:'son harften yeni bir futbolcu bul, bomba elinde patlamasın', game:Bomb },
-  { no:'07', title:'Transfer Geçmişi', tag:'Kariyer Bulmaca', desc:'kulüpleri eskiden yeniye sırayla gör: Ajax → Juventus → Inter… bu kariyer kimin?', game:Career },
-  { no:'08', title:'5 Takım Avı', tag:'Çoklu Kulüp', desc:'5 kulüp çıkar, en çoğunda oynamış futbolcuyu yaz: kaç kulüp tutarsa o kadar puan · tahtada 1–6 kişi ya da çevrimiçi', game:Takim5 },
+  { no:'01', title:'Ortak Oyuncu', icon:'link', hue:'56,189,248', online:true, desc:'İki takım çıkar, ikisinde de oynamış futbolcuyu bul.', game:Game1 },
+  { no:'02', title:'Açık Artırma', icon:'gavel', hue:'245,180,60', online:true, desc:'20 ₺ ile blurlu kartlara teklif ver, en güçlü kadroyu kur.', game:Game2 },
+  { no:'03', title:'Günün Oyuncusu', icon:'cal', hue:'167,139,250', desc:'Her gün 3 gizli futbolcu. 6 hakta soyadını bul.', game:Game3 },
+  { no:'04', title:'Gizli Futbolcu', icon:'ask', hue:'45,212,191', online:true, desc:'İpucu aç, tahmin et. Az ipucu, çok puan.', game:Game4 },
+  { no:'05', title:'Arma Bulmaca', icon:'shield', hue:'244,114,182', online:true, tag:'Logo Quiz', desc:'Silüetten kulübü tanı, seri yaptıkça puanı katla.', game:Crest },
+  { no:'06', title:'Futbolcu Bombası', icon:'bomb', hue:'251,146,60', online:true, tag:'İsim Türetme', desc:'Son harften yeni futbolcu bul, bomba elinde patlamasın.', game:Bomb },
+  { no:'07', title:'Transfer Geçmişi', icon:'swap', hue:'129,140,248', tag:'Kariyer Bulmaca', desc:'Ajax → Juventus → Inter… Kulüp sırasından futbolcuyu bul.', game:Career },
+  { no:'08', title:'5 Takım Avı', icon:'target', hue:'163,230,53', online:true, tag:'Çoklu Kulüp', desc:'5 kulüp çıkar, en çoğunda oynamış futbolcuyu yaz.', game:Takim5 },
 ];
 const EXPLORE = [
-  { no:'01', title:'Semt 360°', tag:'GeoGuessr tarzı', desc:'semtini seç (Gaziemir, Sarnıç, Buca, Eşrefpaşa, Üçyol, Balçova…), gerçek bir sokağa ışınlan, haritada yerini bul. Arkadaşınla çevrimiçi kapış.', game:Geo },
-  { no:'02', title:'Sahte Sözlük', tag:'Yalan Makinesi', desc:'az bilinen gerçek bir kelimeye herkes gizlice sahte tanım yazar; gerçeğini bulan da yalanına kandıran da puan alır. 3–6 kişi, çevrimiçi.', game:Sozluk },
-  { no:'03', title:'Lezzet Mezatı', tag:'Yemek Açık Artırması', desc:'Açık Artırma\'nın yemek hali: hamburger, pizza, kumpir… 20 ₺ ile en iyi 5 malzemeyi topla, sabit puan tablosu kazananı seçer · tahtada ya da çevrimiçi', game:Yemek },
+  { no:'01', title:'Semt 360°', icon:'pin', hue:'52,211,153', online:true, tag:'GeoGuessr tarzı', desc:'Gerçek bir İzmir sokağına ışınlan, haritada yerini bul.', game:Geo },
+  { no:'02', title:'Sahte Sözlük', icon:'book', hue:'232,121,249', online:true, tag:'Yalan Makinesi', desc:'Herkes sahte tanım yazar. Gerçeği bul, yalanınla kandır. 3–6 kişi.', game:Sozluk },
+  { no:'03', title:'Lezzet Mezatı', icon:'food', hue:'248,113,113', online:true, tag:'Yemek Açık Artırması', desc:'Açık Artırma\'nın yemek hali: 20 ₺ ile en iyi 5 malzemeyi topla.', game:Yemek },
 ];
 
 const app = $('#app');
 let unmount = null;
 // Başka dosyalardaki ekranlar (liderlik, düello odası) da aynı yolla açılır: önceki ekran temizlenir
 window.mountScreen = fn => { if(unmount){ unmount(); unmount = null; } unmount = fn(app) || null; };
+// Oyun kartı ikonları (Lucide çizgi ikonlarından, 24×24)
+const GICON = {
+  link: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
+  gavel: '<path d="m14.5 12.5-8 8a2.12 2.12 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m12 13 1.1 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z"/>',
+  ask: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  bomb: '<circle cx="11" cy="13" r="9"/><path d="m14.4 4.6 1.9-1.9a2.4 2.4 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.9 1.9"/><path d="m22 2-1.5 1.5"/>',
+  swap: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  pin: '<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
+};
+// Ana sayfanın yerleşimi seçili tasarım düzenine göre layouts.js'te kurulur; oyun verisi ve açma mantığı burada kalır.
 const Home = {
   // bolum verilirse (ör. 'diger') ana sayfa o bölümün oyun listesinden açılır
   show(bolum){
     if(unmount){ unmount(); unmount = null; }
-    app.innerHTML = `
-      <div class="home">
-        <header class="nav">
-          <button class="brand" data-go="top"><span class="logo" aria-hidden="true"></span>futbolesiri</button>
-          <nav class="links">
-            <button data-go="bolumler">Bölümler</button>
-            <button data-go="diger">Diğer Oyunlar</button>
-            <button data-chat>Sohbet</button>
-            <button data-lb>Liderlik</button>
-          </nav>
-          <div class="nav-r"><button class="theme-btn lb-ico" data-lb type="button" aria-label="Liderlik tablosu" title="Liderlik tablosu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a5 5 0 0 1-4.2 4.9A5 5 0 0 1 13 15.9V18h3a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h3v-2.1a5 5 0 0 1-3.8-3A5 5 0 0 1 3 8V6a1 1 0 0 1 1-1h3V3zm0 4H5v1a3 3 0 0 0 2 2.8V7zm10 0v3.8A3 3 0 0 0 19 8V7h-2z"/></svg></button><button class="theme-btn" id="theme" type="button"></button><div class="acct" id="acct"></div><button class="big sm nav-cta" data-go="bolumler">Oyna</button></div>
-        </header>
-
-        <section class="hero" id="top">
-          <p class="pill"><i></i>10 oyun · okul tahtasında oyna</p>
-          <h1 class="hero-t">Futbol <em>Esiri</em></h1>
-          <p class="hero-s">Arkadaşlarınla tahtada oynanan futbol bilgi oyunları. Ortak oyuncuyu bul, kadronu kur, günün oyuncusunu tahmin et.</p>
-          <div class="hero-a">
-            <button class="big" data-go="bolumler">Oynamaya başla</button>
-            <button class="big ghost" data-play="2">Günün oyuncusu</button>
-          </div>
-          <ul class="stats">
-            <li><b>11</b>oyun</li>
-            <li><b>1–6</b>oyuncu</li>
-            <li><b>Her gün</b>yeni gizli futbolcu</li>
-          </ul>
-        </section>
-
-        <section class="games" id="bolumler">
-          <div class="sec-h">
-            <h2>Bölümler</h2>
-            <p>Birini seç, tahtaya yansıt, oyna.</p>
-          </div>
-          <div class="grid" id="rows"></div>
-        </section>
-
-        <section class="games" id="diger">
-          <div class="sec-h">
-            <h2>Diğer Oyunlar</h2>
-            <p>Haritalar, sokaklar, bilgi. Tüm sınıf birlikte oynar.</p>
-          </div>
-          <div class="grid" id="explore"></div>
-        </section>
-
-
-        <section class="how" id="nasil">
-          <div class="sec-h"><h2>Nasıl oynanır</h2></div>
-          <ol>
-            <li><b>Bölümü aç</b><span>Ekranı tahtaya ya da projeksiyona yansıt.</span></li>
-            <li><b>Takımlara ayrılın</b><span>Oyuncu isimlerini yaz, puanları alttaki tablodan tut.</span></li>
-            <li><b>Bilen kazanır</b><span>En çok puanı toplayan ya da en güçlü kadroyu kuran kazanır.</span></li>
-          </ol>
-        </section>
-
-        <footer class="foot">futbolesiri · okul tahtası oyunları</footer>
-      </div>`;
     const open = g => { window.FE?.notifyGame?.(g.title); unmount = g.game.mount(app); };
-    const card = (g, list) => {
-      const b = document.createElement('button');
-      b.className = 'gcard' + (g.game ? '' : ' off');
-      b.innerHTML = `<span class="no">${g.no}${g.tag ? '<em class="tag">' + g.tag + '</em>' : ''}</span><span class="ttl">${g.title}</span>` +
-        (g.game ? `<span class="dsc">${g.desc}</span><span class="go">Oyna <i>→</i></span>` : '<span class="dsc">Yeni bölüm hazırlanıyor.</span>');
-      if(g.game) b.onclick = () => open(g); else b.disabled = true;
-      list.appendChild(b);
-    };
-    GAMES.forEach(g => card(g, $('#rows')));
-    EXPLORE.forEach(g => card(g, $('#explore')));
-    app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth', block:'start'}));
-    app.querySelectorAll('[data-play]').forEach(b => b.onclick = () => open(GAMES[+b.dataset.play]));
-    if(window.renderAcct) window.renderAcct();
-    Theme.mount($('#theme'));
-    app.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => Social.leaderboard());
-    // Sohbet ve arkadaşlar ana sayfada değil, sağdan açılan çekmecede (firebase.js)
-    app.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => { if(window.FE && FE.user()) FE.openPanel('chat'); else if(window.FE) FE.openAuth(); });
-    if(bolum){ const s = document.getElementById(bolum); if(s) s.scrollIntoView({block:'start'}); }
+    Layouts.home(app, { games: GAMES, explore: EXPLORE, icons: GICON, open, bolum, mountStudio: b => Theme.mount(b) });
   }
 };
+window.Home = Home;
 Home.show();
 </script>
-<script type="module" src="firebase.js"></script>
+<!-- Tasarım Stüdyosu önizlemesi (index.html?preview) hesaba bağlanmaz: giriş sayılmaz, bildirim gitmez -->
+<script type="module">if(!window.Studio || !Studio.preview) import('./firebase.js');</script>
 </body>
 </html>
