@@ -1,0 +1,249 @@
+/* =========================================================
+   OYUN SALONU: sitenin ana tasarımı (data-layout="salon"; ayar: studio.js, yerleşim: layouts.js salon(), makineler: art.js)
+   Sahne: sınıf tahtası, 2–4 metreden bakan iki kişi. Karanlık salon, ışık sadece tabelalarda, ekranlarda ve basılacak tuşta.
+   Renk görevleri: amber = basılacak ana tuş, krem = seçili / ışıklı tabela, kırmızı = 1. oyuncu, mavi = 2. oyuncu (bütün oyunlarda).
+   Makinenin gövdesi oyunun grubundan renk alır (data-c). Cam, parıltılı yazı ve mor neon yok.
+   ========================================================= */
+:root{--p1:255,86,100;--p2:74,152,255}
+:root[data-layout="salon"]{
+  --r-btn:12px;--r-card:16px;--r-panel:16px;
+  --hall:#0d1615;--hall-2:#152220;--hall-3:#1e302d;--sun:#ffc23d;--sun-lo:#c07c06;--cream:#fff0cc;
+  --ink:#fdf6e6;--mute:#a9bab4;--line:rgba(253,246,230,.1);--line2:rgba(253,246,230,.2);
+  --surf:#152220;--line-s:rgba(253,246,230,.14);
+  --tint-fill:var(--sun);--tint-shadow:0 5px 0 var(--sun-lo);--tint-shadow-hi:0 7px 0 var(--sun-lo);
+  --clear-fill:var(--hall-3);--clear-shadow:0 4px 0 #0a1211;
+}
+:root[data-layout="salon"] body{background:var(--hall)}
+[data-layout="salon"] ::selection{background:var(--sun);color:#10201d}
+[data-layout="salon"] :focus-visible{outline:4px solid var(--cream)!important;outline-offset:3px}
+[data-layout="salon"] :is(.hero-t,.a-big,.a-win,.dlg-t,.lb-head h1,.gp-head h1,.pf-info h1,.auth h3){font-family:var(--serif);font-weight:850;letter-spacing:0;word-spacing:0;text-wrap:balance}
+
+/* ---------------- tuşlar: makine düğmesi gibi, basınca içeri girer ---------------- */
+:root[data-layout="salon"][data-font] :is(.big,.rb,.p .pm button,.back,.sbtn,.seg button,.tools button){transition:transform .09s,box-shadow .09s,background-color .15s,color .15s;transform:none}
+:root[data-layout="salon"][data-font] :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl){background:var(--sun);color:#1b1503;box-shadow:0 5px 0 var(--sun-lo);font-weight:750}
+:root[data-layout="salon"][data-font] :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl):hover:not(:disabled){background:#ffd069}
+:root[data-layout="salon"][data-font] :is(.big.ghost,.back,.sbtn,.seg button:not(.on),.tools button,.p .pm .m,.rb.pas,.fx-inv,.rm-ct){background:var(--hall-3);color:var(--ink);box-shadow:0 4px 0 #080f0e}
+:root[data-layout="salon"][data-font] :is(.big.ghost,.back,.sbtn,.seg button:not(.on),.tools button,.p .pm .m,.rb.pas,.fx-inv,.rm-ct):hover:not(:disabled){background:#2a413d;box-shadow:0 4px 0 #080f0e}
+:root[data-layout="salon"][data-font] :is(.seg button.on,.lb-tabs button.on,.fx-tabs button.on){background:var(--cream);color:#10201d;box-shadow:0 4px 0 #bfae83;font-weight:700}
+:root[data-layout="salon"][data-font] :is(.big,.rb,.p .pm button,.back,.sbtn,.seg button,.tools button):active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #080f0e}
+:root[data-layout="salon"][data-font] :is(.big,.rb):disabled{background:var(--hall-3);color:var(--mute);box-shadow:none;opacity:1}
+
+/* ---------------- atari makinesi ---------------- */
+.cab{--c:#8a2a5c;--c2:#6b1d46;--v:#e2609e;position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0;text-align:center;color:var(--ink);background:none;isolation:isolate;-webkit-tap-highlight-color:transparent;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .25s}
+.cab[data-c="hizli"],[data-c="hizli"]>.cab{--c:#a83f16;--c2:#7f2d0d;--v:#ff8a4c}
+.cab[data-c="bilgi"]{--c:#17663b;--c2:#0f4a2a;--v:#35b56e}
+.cab[data-c="dis"]{--c:#13647a;--c2:#0c4959;--v:#36b6ce}
+/* ekranın yere vuran ışığı */
+.cab::after{content:"";position:absolute;z-index:-1;left:-6%;right:-6%;bottom:-20px;height:46px;border-radius:50%;background:radial-gradient(closest-side,var(--v),transparent);opacity:.2;transition:opacity .3s}
+.cab-s{position:relative;z-index:1;display:grid;place-items:center;height:clamp(66px,4.9vw,96px);margin:0 -2px;padding:4px 10px;border-radius:14px 14px 5px 5px;background:var(--cream);color:#10201d;border:4px solid var(--c);box-shadow:inset 0 -8px 0 rgba(192,124,6,.18)}
+.cab-s span{font-family:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;font-weight:900;font-size:clamp(25px,2.2vw,44px);line-height:.88;text-wrap:balance;letter-spacing:.002em}
+.cab-v{margin:0 8px;padding:9px;background:#070c0b;border:solid var(--c);border-width:0 8px}
+.cab-v svg{display:block;width:100%;height:auto;border-radius:9px;background:var(--v);overflow:hidden}
+.art-t{font-family:'Sofia Sans','Segoe UI',system-ui,sans-serif;font-weight:900}
+.cab-p{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;height:clamp(40px,2.8vw,54px);margin:0;padding:0 12%;background:var(--c);clip-path:polygon(5% 0,95% 0,100% 82%,100% 100%,0 100%,0 82%);box-shadow:inset 0 -7px 0 var(--c2)}
+.joy{position:relative;width:26px;height:26px;border-radius:50%;background:rgb(var(--p1));box-shadow:inset -3px -4px 0 rgba(0,0,0,.2);margin-right:auto;transform:translateY(-3px)}
+.joy.j2{background:rgb(var(--p2));margin:0 0 0 auto}
+.bt{width:15px;height:15px;border-radius:50%;background:rgb(var(--p1));box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.bt.b2{background:rgb(var(--p2))}
+.cab-b{display:grid;place-items:center;min-height:clamp(52px,3.6vw,70px);margin:0 8px;padding:8px 12px 12px;background:var(--c2);border-bottom:8px solid #060a09;font-size:clamp(16px,1.12vw,22px);line-height:1.2;font-weight:600;color:#fff;text-wrap:balance}
+.coin{width:14px;height:40px;border-radius:4px;background:#070c0b;box-shadow:0 0 0 5px rgba(255,255,255,.12)}
+/* açılış: tabela göz kırparak, ekran çizgiden açılarak yanar */
+@keyframes signOn{0%,18%,30%{background:#4b4637;color:#1a2523}10%,24%,100%{background:var(--cream);color:#10201d}}
+@keyframes crtOn{0%{transform:scaleY(.015);filter:brightness(3)}45%{transform:scaleY(.015);filter:brightness(3)}100%{transform:none;filter:none}}
+@keyframes cabIn{from{transform:translateY(26px);opacity:0}}
+.lay-salon .cab{animation:cabIn .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i)*55ms)}
+.lay-salon .cab .cab-s{animation:signOn .6s linear backwards;animation-delay:calc(var(--i)*55ms + .2s)}
+.lay-salon .cab .cab-v svg{animation:crtOn .55s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i)*55ms + .25s)}
+button.cab:hover,button.cab.play{transform:translateY(-6px)}
+button.cab:hover::after,.cab.play::after,.cab.lit::after{opacity:.55}
+button.cab:hover .joy{animation:joy .5s ease-in-out 2 alternate}
+@keyframes joy{30%{transform:translate(-5px,-4px)}70%{transform:translate(5px,-4px)}}
+button.cab:active{transform:translateY(2px) scale(.985)}
+/* rastgele oyun: ışık gezerken diğerleri kararır */
+.rolling .cab{opacity:.32;transition-duration:.12s}
+.rolling .cab.lit{opacity:1;transform:translateY(-8px)}
+.rolling .cab.won{transform:translateY(-10px) scale(1.05);transition-duration:.4s}
+.rolling{pointer-events:none}
+
+/* ekrandaki çizimler: sadece .play iken oynar */
+.an{transform-box:fill-box;transform-origin:center}
+.play .an{animation:var(--k,none) 2.9s cubic-bezier(.22,1,.36,1) var(--d,0s) both}
+.play .an-pop{--k:an-pop}.play .an-in-l{--k:an-inl}.play .an-in-r{--k:an-inr}.play .an-drop{--k:an-drop}.play .an-slot{--k:an-slot}.play .an-look{--k:an-look}.play .an-flip{--k:an-flip}.play .an-draw{--k:an-draw;stroke-dasharray:1}
+.play .an-swing{--k:an-swing;transform-box:view-box;transform-origin:200px 120px}
+.play .an-shake{animation:an-shake .16s linear infinite alternate}
+.play .an-spark{animation:an-spark .3s ease-in-out infinite alternate}
+.play .an-bob{animation:an-bob .55s ease-in-out var(--d) infinite alternate}
+.play .an-turn{animation:an-turn 3s linear infinite}
+@keyframes an-pop{0%{transform:scale(0)}16%{transform:scale(1.18)}24%,100%{transform:none}}
+@keyframes an-inl{0%{transform:translateX(-90px)}30%,100%{transform:none}}
+@keyframes an-inr{0%{transform:translateX(90px)}30%,100%{transform:none}}
+@keyframes an-drop{0%{transform:translateY(-110px)}22%{transform:none}30%{transform:translateY(-9px)}38%,100%{transform:none}}
+@keyframes an-slot{0%,12%{transform:none}38%,100%{transform:translate(-68px,1px) rotate(-8deg) scale(.86)}}
+@keyframes an-look{0%{transform:translateX(-70px)}40%{transform:translateX(70px)}70%,100%{transform:none}}
+@keyframes an-flip{0%{transform:rotateY(180deg)}30%,100%{transform:none}}
+@keyframes an-draw{0%{stroke-dashoffset:1}50%,100%{stroke-dashoffset:0}}
+@keyframes an-swing{0%{transform:none}16%{transform:rotate(16deg)}26%{transform:rotate(-9deg)}36%,100%{transform:none}}
+@keyframes an-shake{from{transform:translate(-2px,1px) rotate(-1deg)}to{transform:translate(2px,-1px) rotate(1deg)}}
+@keyframes an-spark{from{transform:scale(.7) rotate(-15deg)}to{transform:scale(1.15) rotate(15deg)}}
+@keyframes an-bob{from{transform:translateY(5px) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
+@keyframes an-turn{to{transform:rotate(360deg)}}
+
+/* oyuncu rozeti: makinedeki kolun topu */
+.pno{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;font:850 25px/1 var(--disp);font-style:normal;color:#0c1413;background:#8fa39c;box-shadow:inset -4px -5px 0 rgba(0,0,0,.18)}
+.pno1{background:rgb(var(--p1))}.pno2{background:rgb(var(--p2))}
+
+/* ---------------- ana sayfa ---------------- */
+.lay-salon{padding:0!important}
+.lay-salon .nav-salon{position:relative;z-index:3;max-width:1760px;width:100%;margin:0 auto;padding:16px clamp(16px,2.4vw,44px);border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;top:0}
+.lay-salon .nav-salon::before,.lay-salon .nav-salon::after{display:none}
+.lay-salon .brand{font-weight:800;font-size:clamp(20px,1.35vw,27px);gap:12px;letter-spacing:0;color:var(--ink)}
+.lay-salon .links button{color:var(--mute);font-size:clamp(17px,1.15vw,23px);font-weight:600;min-height:48px;padding-inline:14px}
+.lay-salon .links button:hover,.lay-salon .links button[aria-current]{color:var(--ink)}
+.lay-salon .nav-r .nav-cta{display:none}
+.lay-salon .nav-r :is(.theme-btn,.chat-btn){width:48px;height:48px;background:var(--hall-3);box-shadow:none;color:var(--ink)}
+.lay-salon .nav-r :is(.theme-btn,.chat-btn):hover{background:#2a413d!important;box-shadow:none!important}
+.lay-salon .nav-r .acct .big.sm{min-height:48px;padding:10px 24px;font-size:clamp(17px,1.15vw,23px)}
+.lay-salon .acct-pill{background:var(--hall-3);box-shadow:none;min-height:48px}
+.sa-hero{max-width:1760px;margin:0 auto;padding:clamp(4px,1.4vh,20px) clamp(16px,2.4vw,44px) clamp(20px,3.2vh,40px);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+:root[data-layout="salon"] .lay-salon .hero-t{color:var(--cream);font-size:clamp(60px,6.6vw,128px);line-height:.84;margin:0;padding:0;font-weight:900;text-align:left}
+:root[data-layout="salon"] .lay-salon .hero-t em{color:var(--sun);font-style:normal}
+.sa-hero .big{font-size:clamp(21px,1.6vw,30px)!important;font-weight:850!important;min-height:80px;padding:14px 36px;border-radius:18px!important;box-shadow:0 8px 0 var(--sun-lo)!important;display:inline-flex;align-items:center;gap:14px}
+.sa-hero .big:active{transform:translateY(7px)!important;box-shadow:0 1px 0 var(--sun-lo)!important}
+.sa-hero .big svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rolling .sa-hero .big svg{animation:an-turn .6s linear infinite}
+.sa-main{max-width:1760px;margin:0 auto;padding:6px clamp(16px,2.4vw,44px) 40px;display:flex;flex-direction:column;gap:46px}
+.sa-main h2{font-family:var(--serif);font-weight:800;font-size:clamp(26px,1.9vw,38px);line-height:1;letter-spacing:0;margin:0 0 16px;color:var(--ink)}
+.cabs{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(16px,2vw,40px)}
+/* salonun zemini: makineler bunun üstünde durur */
+.cabs::before{content:"";position:absolute;z-index:-1;left:-50vw;right:-50vw;bottom:-26px;height:64px;background:#0a1110}
+.lay-salon{overflow-x:hidden}
+.sa-last{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:clamp(16px,2vw,40px);row-gap:46px}
+.sa-last #diger{grid-column:span 2;scroll-margin-top:24px}
+.sa-last .cabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sa-last .cabs::before{right:0}
+.sa-lb{grid-column:span 3;min-width:0;display:grid;grid-template-columns:1fr auto;align-content:start;background:var(--hall-2);border-radius:18px;padding:26px 28px}
+.sa-lb .lb-mini{grid-column:1/-1;grid-row:2;font-size:19px}
+.sa-lb .lb-mini li{min-height:56px;font-size:19px}
+.sa-lb .sbtn{grid-row:1;grid-column:2;min-height:46px;font-size:17px;padding:8px 18px;margin:-10px 0 14px}
+.lay-salon .foot{max-width:1760px;font-size:15px}
+
+/* ---------------- oyun ekranları: büyük yazı, dolu yüzey ---------------- */
+:root[data-layout="salon"][data-font] .top{background:none;border:0;box-shadow:none;padding:4px 0}
+:root[data-layout="salon"][data-font] .top .crumb{color:var(--ink);font-size:19px;font-weight:700;text-transform:none}
+:root[data-layout="salon"][data-font] .top :is(.back,.sbtn){min-height:48px;font-size:17px;font-weight:600;padding-inline:18px}
+:root[data-layout="salon"][data-font] .top .chat-btn{width:48px;height:48px}
+[data-layout="salon"] .a-big{font-size:clamp(48px,6vw,112px)!important;line-height:.88;color:var(--ink);text-shadow:none!important}
+[data-layout="salon"] .seg button{font-size:clamp(16px,1vw,19px);min-height:52px}
+[data-layout="salon"] :is(.q-form input,.auth-f input,.fx input,.mp-name input,.w-t){background:#0a1211;border:2px solid var(--line2);color:var(--ink);font-size:18px;min-height:54px}
+[data-layout="salon"] :is(.mp-result .big,.a-btns .big){min-height:60px;font-size:20px;padding-inline:28px}
+
+@media (max-width:1100px){
+  .cabs{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:34px}
+  .sa-last #diger,.sa-lb{grid-column:1/-1}
+  .sa-last .cabs::before{right:-50vw}
+}
+@media (max-width:640px){
+  .home.lay-salon .nav:not(.dash-top){margin:0;border-radius:0;padding:10px 12px;top:0}
+  .lay-salon .brand{font-size:0!important;gap:0}
+  .sa-hero{padding:4px 14px 20px;gap:14px}
+  :root[data-layout="salon"] .lay-salon .hero-t{font-size:clamp(52px,17vw,80px)}
+  .sa-hero .big{width:100%;min-height:58px;font-size:20px!important;justify-content:center;box-shadow:0 6px 0 var(--sun-lo)!important}
+  .sa-main{padding:4px 14px 20px;gap:40px}
+  .cabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px}
+  .cab-s{height:60px;border-width:3px;padding:2px 5px}.cab-s span{font-size:23px}
+  .cab-v{margin:0 4px;padding:6px;border-width:0 5px}
+  .cab-p{height:32px;gap:5px}.joy{width:18px;height:18px}.bt{width:10px;height:10px}
+  .cab-b{margin:0 4px;font-size:14.5px;min-height:48px;padding:6px 6px 8px;border-bottom-width:6px}
+  /* tek kalan son makine ortada durur */
+  .cabs>.cab:nth-child(odd):last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 7px)}
+  :root[data-layout="salon"][data-font] .top .crumb{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){ .cab,.cab *{animation:none!important;transition:none!important} }
+[data-anim="off"] :is(.cab,.cab *){animation:none!important}
+
+/* stüdyodaki küçük resim */
+.lt-salon{background:#0d1615}
+.lt-salon .lt-hero{left:10px;top:9px;width:44px;height:8px;background:#ffc23d;border-radius:2px}
+.lt-salon .lt-cards{left:8px;right:8px;top:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.lt-salon .lt-cards b{height:32px;border-radius:3px;background:linear-gradient(#fff0cc 7px,#35b56e 7px 20px,#17663b 20px)}
+.lt-salon .lt-cards b:nth-child(2){background:linear-gradient(#fff0cc 7px,#ff8a4c 7px 20px,#a83f16 20px)}.lt-salon .lt-cards b:nth-child(3){background:linear-gradient(#fff0cc 7px,#e2609e 7px 20px,#8a2a5c 20px)}.lt-salon .lt-cards b:nth-child(4){background:linear-gradient(#fff0cc 7px,#36b6ce 7px 20px,#13647a 20px)}
+.lt-salon :is(.lt-nav,.lt-hero b,.lt-stats,.lt-side,.lt-rail){display:none}
+
+/* ---------------- açılış (intro.js salon()) ---------------- */
+.introing .lay-salon :is(.cab,.cab *){animation-play-state:paused!important}
+.intro-t #app .hero-t{visibility:hidden}
+.in-salon{display:block;overflow:hidden}
+.sn-bg,.sn-st{position:absolute;inset:0}
+.sn-bg{background:linear-gradient(#0a1110,#0a1110) 0 var(--F)/100% 100% no-repeat,#070c0b}
+.sn-t{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);text-align:center;font-family:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;font-weight:900;font-size:clamp(76px,min(17vw,34vh),330px);line-height:.92;white-space:nowrap}
+.sn-t span{display:inline-block;transform-origin:50% 50%}
+.sn-t i{display:inline-block;font-style:normal;color:#15211f}
+.sn-a i[style*="--on"]{color:var(--cream)}.sn-b i[style*="--on"]{color:var(--sun)}
+.sn-t .sn-o{padding:0 .022em}
+.sn-t .sn-o:not(.txt){color:transparent!important}
+.sn-sw{position:absolute;left:50%;top:-6vh;width:0;height:calc(var(--L) + 6vh);transform-origin:50% 0}
+.sn-ch{position:absolute;left:-20px;top:-40vh;width:40px;bottom:calc(var(--D)*.46);overflow:hidden}
+.sn-ch svg{position:absolute;left:0;bottom:0;width:40px;height:100%}
+.sn-bl{position:absolute;width:var(--D);height:var(--D);left:calc(var(--D)/-2);top:calc(var(--D)/-2)}
+.sn-sw .sn-bl{top:auto;bottom:calc(var(--D)/-2)}
+.sn-bl svg{display:block;width:100%;height:100%}
+.sn-x{position:absolute;left:0;top:0;visibility:hidden}
+.sn-l{position:absolute;left:-9px;top:-15px;width:18px;height:30px;border:6px solid #c9b98a;border-radius:9px}
+.sn-lt{position:absolute;left:50%;top:var(--F);width:110vw;height:46vh;margin:-23vh 0 0 -55vw;border-radius:50%;background:radial-gradient(closest-side,rgba(255,194,61,.34),transparent);opacity:0}
+.sn-rg{position:absolute;left:50%;top:var(--F);width:90vw;height:22vh;margin:-11vh 0 0 -45vw;border:6px solid var(--cream);border-radius:50%;opacity:0}
+@media (max-aspect-ratio:3/4){.sn-t{font-size:31vw;line-height:.86}.sn-t span{display:block}}
+/* menüdeki logo */
+.lay-salon .brand .logo{width:clamp(40px,2.7vw,54px);height:clamp(40px,2.7vw,54px);border-radius:0;background:url(favicon.svg) center/contain no-repeat;box-shadow:none}
+
+/* ---------------- giriş, arkadaşlar, sohbet ---------------- */
+:root[data-layout="salon"][data-font] :is(.dlg-b,.fx,.inv-toast,.inv-menu){background:var(--hall-2);border:0;box-shadow:0 24px 60px rgba(0,0,0,.55);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-layout="salon"][data-font] :is(.dlg-b,.fx,.inv-toast,.inv-menu,.auth-tabs):is(::before,::after){display:none}
+[data-layout="salon"] .dlg{background:rgba(4,8,8,.78);-webkit-backdrop-filter:none;backdrop-filter:none}
+[data-layout="salon"] .dlg-b{border-radius:22px;padding:clamp(22px,2vw,36px)}
+[data-layout="salon"] .dlg-b>p{font-size:19px;line-height:1.45;color:var(--mute)}
+[data-layout="salon"] .dlg-t{font-size:clamp(32px,2.6vw,50px);line-height:1}
+.dlg-a{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.dlg-a .big{min-height:62px;font-size:20px}
+[data-layout="salon"] .auth .auth-b{max-width:500px;width:min(500px,calc(100vw - 24px))}
+[data-layout="salon"] .auth-tabs{margin:0 56px 24px 0;padding:0;background:none;border:0;gap:10px}
+[data-layout="salon"] .auth-tabs button{font-size:19px;min-height:54px}
+[data-layout="salon"] .auth-form{gap:18px}
+[data-layout="salon"] .auth-f>span{font-size:17px;color:var(--ink);font-weight:650}
+[data-layout="salon"] :is(.auth-f small,.auth-keep small){font-size:15px;color:var(--mute)}
+[data-layout="salon"] .auth-f input{min-height:58px;font-size:20px}
+[data-layout="salon"] .auth-keep{font-size:18px;column-gap:14px;min-height:48px}
+[data-layout="salon"] .auth-keep input{width:28px;height:28px;accent-color:var(--sun)}
+[data-layout="salon"] .auth-form .big{min-height:64px;font-size:22px}
+[data-layout="salon"] .auth-link{font-size:17px;color:var(--cream);min-height:44px;padding:8px 14px;text-decoration:underline;text-underline-offset:4px}
+[data-layout="salon"] .auth-err{font-size:17px;font-weight:600;color:#ffb0a6}[data-layout="salon"] .auth-err.ok{color:#6fe39b}
+[data-layout="salon"] :is(.auth-x,.fx-x,.fx-back){width:48px;height:48px;font-size:26px;border-radius:12px;background:var(--hall-3);color:var(--ink)}
+.auth-pw{position:relative}
+.auth-pw input{padding-right:96px!important;width:100%}
+.auth-eye{position:absolute;right:6px;bottom:6px;height:46px;padding:0 14px;border-radius:9px;font-size:16px;font-weight:650;color:var(--ink);background:rgba(var(--edge,255,255,255),.1)}
+[data-layout="salon"] .fx{width:min(480px,calc(100vw - 24px));border-radius:20px;overflow:hidden}
+[data-layout="salon"] .fx-h{border:0;padding:16px}
+[data-layout="salon"] .fx-tabs{background:none;border:0;padding:0;gap:8px;flex:1}
+[data-layout="salon"] .fx-tabs button{min-height:50px;font-size:18px;font-weight:650;border-radius:12px}
+[data-layout="salon"] :is(.fx-add,.fx-send,.cb-form) input{min-height:54px;font-size:18px}
+[data-layout="salon"] :is(.fx-add,.fx-send,.cb-form) .big{min-height:54px;font-size:18px}
+[data-layout="salon"] .fx-sec h4{font-size:16px;font-weight:650;color:var(--ink)}
+[data-layout="salon"] .fx-n{font-size:19px}[data-layout="salon"] .fx-n small{font-size:16px}
+[data-layout="salon"] .fx-row .av{width:46px;height:46px;font-size:19px}
+[data-layout="salon"] .fx-friend.on .fx-n small{color:#6fe39b}
+[data-layout="salon"] :is(.fx-inv,.fx-row .big.sm){min-height:48px;padding:8px 16px;font-size:16px;border:0;border-radius:11px}
+[data-layout="salon"] :is(.fx-empty,.cb-empty){font-size:18px;line-height:1.45}
+[data-layout="salon"] .fx-note{font-size:16px}
+[data-layout="salon"] .fx-f{align-items:center;justify-content:space-between;border-color:var(--line)}
+[data-layout="salon"] .fx-f small{font-size:16px}
+[data-layout="salon"] :is(.fx-lo,.fx-rm){min-height:48px;font-size:16px;padding:8px 14px;border-radius:11px}
+:root[data-layout="salon"][data-font] :is(.fx-m,.cb-m) p{border:0;border-radius:14px;background:var(--hall-3);color:var(--ink);font-size:18px;box-shadow:none}
+:root[data-layout="salon"][data-font] :is(.fx-m,.cb-m).mine p{background:var(--cream);color:#10201d}
+[data-layout="salon"] :is(.fx-m,.cb-m) small{font-size:14px}[data-layout="salon"] .cb-n{font-size:16px}
+.cb-m.cont{margin-top:-3px}.cb-m.cont :is(.cb-n,.av){display:none}.fx-m.cont{margin-top:-2px}
+[data-layout="salon"] .inv-host{width:min(460px,calc(100vw - 24px))}
+[data-layout="salon"] .inv-toast{font-size:19px;padding:20px;border-radius:18px;color:var(--ink)}
+:root[data-layout="salon"][data-font] .inv-toast.invite{border:4px solid var(--sun)}
+[data-layout="salon"] .inv-toast b{color:var(--cream)}
+[data-layout="salon"] .inv-acts .big{min-height:58px;font-size:19px}
+[data-layout="salon"] .inv-menu{width:310px;background:var(--hall-3)!important}
+[data-layout="salon"] .inv-menu p{font-size:16px}[data-layout="salon"] .inv-menu button{min-height:48px;font-size:17px}

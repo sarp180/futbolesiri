@@ -7,16 +7,12 @@ import '../mp/pdb-data.js';
 import '../mp/pdb.js';
 import '../mp/core.js';
 import '../mp/games/xox.js';
-import './window-shim.js'; // bomba-data.js tarayıcı için window.BOMB_DATA yazar
-import '../bomba-data.js';
 import '../mp/facts.js';
 import '../mp/career-data.js';
 import '../mp/quiz.js';
 import '../mp/games/quiz-games.js';
 import '../mp/games/kor.js';
 import '../mp/games/altmis.js';
-import '../mp/games/on1.js';
-import '../mp/games/zincir.js';
 
 const MP = globalThis.MP;
 const ORIGINS = ['https://futbolesiri.online', 'https://www.futbolesiri.online'];

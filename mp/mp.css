@@ -337,48 +337,6 @@
 .s60-found li{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:14px;font-weight:600;background:rgba(var(--qa),.1);animation:lgIn .3s var(--ease)}
 .s60-found .mp-av{font-size:16px}
 .s60-miss{color:var(--mute);font-size:14px;line-height:1.5}
-/* en iyi 11 */
-.e11-cat{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.e11-cat b{font-family:var(--serif);font-size:clamp(24px,3vw,36px)}
-.e11-cat small{color:var(--mute)}
-.e11-f{align-self:flex-start}
-.e11-p{display:flex;flex-direction:column;gap:8px;padding:14px 8px;border-radius:12px;background:linear-gradient(rgba(34,197,94,.1),rgba(34,197,94,.04)),repeating-linear-gradient(0deg,transparent 0 40px,rgba(255,255,255,.025) 40px 80px);box-shadow:inset 0 0 0 1px rgba(34,197,94,.3)}
-.e11-r{display:flex;justify-content:center;gap:6px}
-.e11-s{flex:1 1 0;max-width:130px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:10px;background:rgba(var(--edge),.06);box-shadow:inset 0 0 0 1px var(--line-s);font-size:12.5px}
-.e11-s i{font-style:normal;font-size:10px;font-weight:800;color:var(--mute)}
-.e11-s b{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.e11-s em{font-style:normal;font-size:11px;font-weight:800;color:#4ade80}
-.e11-s.full{background:rgba(var(--qa),.14)}
-.e11-s.sel{box-shadow:inset 0 0 0 2px rgb(var(--qa))}
-.e11-s:disabled{cursor:default;color:var(--ink)}
-.e11-in{margin-top:2px}
-.e11-ok{width:100%}
-.e11-st{list-style:none;display:flex;flex-direction:column;gap:6px}
-.e11-st li{display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;background:rgba(var(--edge),.04)}
-.e11-st li.ok b{color:#4ade80}
-.e11-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.e11-c{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line-s)}
-.e11-c h3{display:flex;align-items:baseline;gap:8px;font-size:15px}
-.e11-c h3 small{color:var(--mute);font-weight:500}
-.e11-c h3 em{margin-left:auto;font-style:normal;color:#4ade80}
-.e11-c.can{cursor:pointer;box-shadow:inset 0 0 0 1px rgba(var(--qa),.6)}
-.e11-c.can:hover{background:rgba(var(--qa),.08)}
-/* zincir */
-.zn-l{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
-.zn-l b{font-family:var(--serif);font-size:clamp(72px,10vw,128px);line-height:1;color:rgb(var(--qa))}
-.zn-l small{color:var(--mute)}
-.zn-ch{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.zn-ch li{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(var(--edge),.05);font-size:14px}
-.zn-ch li:last-child{background:rgba(var(--qa),.16);animation:lgIn .35s var(--ease)}
-.zn-ch u{text-decoration:none;color:rgb(var(--qa));font-weight:900}
-.zn-ch .mp-av{font-size:16px}
-.zn-pl{list-style:none;display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:var(--r-card);background:var(--surf);border:1px solid var(--line-s)}
-.zn-pl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px;border-radius:8px;font-size:14px}
-.zn-pl li.on{background:rgba(var(--qa),.16);box-shadow:inset 0 0 0 1px rgba(var(--qa),.6)}
-.zn-pl li.out{opacity:.4;text-decoration:line-through}
-.zn-pl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.zn-h{color:#f87171;letter-spacing:.1em;font-size:12px}
-.zn-pl em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
 
 @media (max-width:760px){
   .qz-main,.qz[data-role="display"] .qz-main{grid-template-columns:minmax(0,1fr)}
@@ -386,7 +344,6 @@
   .qz-c{min-height:52px}
   .qz-stage{padding:14px}
   .map-w{height:46vh}
-  .e11-s{font-size:11px;padding:5px 2px}
   .qz-tx .mp-ac,.qz-60 .mp-ac{top:auto;bottom:calc(100% + 6px)}
 }
-@media (prefers-reduced-motion:reduce){ .qz-rev,.bul-tr li.new,.s60-found li,.zn-ch li:last-child{animation:none} }
+@media (prefers-reduced-motion:reduce){ .qz-rev,.bul-tr li.new,.s60-found li{animation:none} }

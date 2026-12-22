@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#060a14">
+<meta name="theme-color" content="#0d1615">
 <title>Futbol Esiri</title>
-<meta name="description" content="Okul tahtasında ve çevrimiçi oynanan futbol bilgi oyunları: Futbolcu Bombası, Açık Artırma, Semt 360°, Arma Bulmaca, Gizli Futbolcu, Ortak Oyuncu.">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Akıllı tahtada iki kişi ya da çevrimiçi oynanan ücretsiz futbol oyunları: Futbolcu XOX, Emoji Futbolcu, Futbolcu Bombası, Açık Artırma, Arma Bulmaca.">
+<!-- ?v= değişmezse tarayıcı eski simgeyi göstermeye devam eder -->
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=2">
+<link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <!-- ana ekrana eklenince uygulama gibi açılır (tarayıcı çubukları yok); içerik safe area ile çentikten uzak tutulur -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,63 +19,66 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Futbol Esiri">
 <meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="Futbol Esiri — futbol bilgi oyunları">
-<meta property="og:description" content="Futbol bilgini kanıtla, arkadaşlarınla çevrimiçi kapış: Futbolcu Bombası, Açık Artırma, Semt 360° ve daha fazlası.">
+<meta property="og:title" content="Futbol Esiri">
+<meta property="og:description" content="Arkadaşınla kapış: tahtada iki kişi ya da çevrimiçi futbol oyunları.">
 <meta property="og:url" content="https://futbolesiri.online/">
-<meta property="og:image" content="https://futbolesiri.online/og-image.png">
+<meta property="og:image" content="https://futbolesiri.online/og-image.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Futbol Esiri — futbol bilgi oyunları">
+<meta property="og:image:alt" content="Futbol Esiri yazısı ve altında oyun makineleri">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Futbol Esiri — futbol bilgi oyunları">
-<meta name="twitter:description" content="Futbol bilgini kanıtla, arkadaşlarınla çevrimiçi kapış.">
-<meta name="twitter:image" content="https://futbolesiri.online/og-image.png">
+<meta name="twitter:title" content="Futbol Esiri">
+<meta name="twitter:description" content="Arkadaşınla kapış: tahtada iki kişi ya da çevrimiçi futbol oyunları.">
+<meta name="twitter:image" content="https://futbolesiri.online/og-image.jpg?v=2">
 <!-- Tasarım Stüdyosu ayarları boyamadan önce uygulanır (yanıp sönme olmasın) -->
-<script src="studio.js?v=20261216b"></script>
+<script src="studio.js?v=20261222d"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@500..800&family=Space+Grotesk:wght@500..700&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&family=Caveat+Brush&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@500..800&family=Space+Grotesk:wght@500..700&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&family=Caveat+Brush&family=Sofia+Sans:wght@400..800&family=Sofia+Sans+Extra+Condensed:wght@600..900&display=swap">
 <!-- ?v=: GitHub Pages dosyaları 10 dk önbellekte tutar; yayında güncelleme hemen görünsün diye her yayında değiştir -->
-<link rel="stylesheet" href="style.css?v=20261216b">
-<link rel="stylesheet" href="layouts.css?v=20261216b">
-<link rel="stylesheet" href="mp/mp.css?v=20261216b">
-<link rel="stylesheet" href="mobile.css?v=20261216b">
+<link rel="stylesheet" href="style.css?v=20261222d">
+<link rel="stylesheet" href="layouts.css?v=20261222d">
+<link rel="stylesheet" href="mp/mp.css?v=20261222d">
+<link rel="stylesheet" href="mobile.css?v=20261222d">
+<link rel="stylesheet" href="start.css?v=20261222d">
+<link rel="stylesheet" href="salon.css?v=20261222d">
+<link rel="stylesheet" href="play.css?v=20261222d">
 </head>
 <body>
-<script src="intro.js?v=20261216b"></script>
+<script src="intro.js?v=20261222d"></script>
 <div id="app"></div>
 
-<script src="semt-data.js?v=20261216b"></script>
-<script src="gaziemir.js?v=20261216b"></script>
-<script src="arma.js?v=20261216b"></script>
-<script src="bomba.js?v=20261216b"></script>
-<script src="social.js?v=20261216b"></script>
-<script src="duello.js?v=20261216b"></script>
-<script src="kariyer.js?v=20261216b"></script>
-<script src="sozluk.js?v=20261216b"></script>
-<script src="futboldb.js?v=20261216b"></script>
-<script src="takim5.js?v=20261216b"></script>
-<script src="yemek.js?v=20261216b"></script>
-<script src="vk.js?v=20261216b"></script>
-<script src="layouts.js?v=20261216b"></script>
+<script src="semt-data.js?v=20261222d"></script>
+<script src="gaziemir.js?v=20261222d"></script>
+<script src="arma.js?v=20261222d"></script>
+<script src="bomba.js?v=20261222d"></script>
+<script src="social.js?v=20261222d"></script>
+<script src="duello.js?v=20261222d"></script>
+<script src="futboldb.js?v=20261222d"></script>
+<script src="takim5.js?v=20261222d"></script>
+<script src="yemek.js?v=20261222d"></script>
+<script src="vk.js?v=20261222d"></script>
+<script src="art.js?v=20261222d"></script>
+<script src="start.js?v=20261222d"></script>
+<script src="layouts.js?v=20261222d"></script>
 <!-- çok oyunculu altyapı: oda, telefon kumandası, ortak arama; kurallar sunucuyla ortak (worker/rooms.js) -->
-<script src="mp/pdb-data.js?v=20261216b"></script>
-<script src="mp/pdb.js?v=20261216b"></script>
-<script src="mp/core.js?v=20261216b"></script>
-<script src="mp/qr.js?v=20261216b"></script>
-<script src="mp/net.js?v=20261216b"></script>
-<script src="mp/ui.js?v=20261216b"></script>
-<script src="mp/games/xox.js?v=20261216b"></script>
-<script src="mp/games/xox-ui.js?v=20261216b"></script>
-<script src="mp/facts.js?v=20261216b"></script>
-<script src="mp/career-data.js?v=20261216b"></script>
-<script src="mp/quiz.js?v=20261216b"></script>
-<script src="mp/quiz-ui.js?v=20261216b"></script>
-<script src="mp/games/quiz-games.js?v=20261216b"></script>
-<script src="mp/games/kor.js?v=20261216b"></script>
-<script src="mp/games/altmis.js?v=20261216b"></script>
-<script src="mp/games/on1.js?v=20261216b"></script>
-<script src="mp/games/zincir.js?v=20261216b"></script>
+<script src="mp/pdb-data.js?v=20261222d"></script>
+<script src="mp/pdb.js?v=20261222d"></script>
+<script src="mp/core.js?v=20261222d"></script>
+<script src="mp/qr.js?v=20261222d"></script>
+<script src="mp/net.js?v=20261222d"></script>
+<script src="mp/ui.js?v=20261222d"></script>
+<script src="mp/games/xox.js?v=20261222d"></script>
+<script src="mp/games/xox-ui.js?v=20261222d"></script>
+<script src="mp/facts.js?v=20261222d"></script>
+<script src="mp/career-data.js?v=20261222d"></script>
+<script src="mp/quiz.js?v=20261222d"></script>
+<script src="mp/quiz-ui.js?v=20261222d"></script>
+<script src="mp/games/quiz-games.js?v=20261222d"></script>
+<script src="mp/games/kor.js?v=20261222d"></script>
+<script src="mp/games/altmis.js?v=20261222d"></script>
+<script src="mp/duo.js?v=20261222d"></script>
 <script>
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -147,10 +152,11 @@ try{
 
 const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
 
-function Board(key){
+// opts.names: yeni maç, bu isimler ve 0 puanla başlar. opts.claim(i): "+" yerine büyük "Bildim" tuşu
+function Board(key, opts = {}){
   const fresh = () => [{n:'',s:0},{n:'',s:0}];
   const read = () => { const all = Store.get('board', {}); return Array.isArray(all[key]) && all[key].length ? all[key] : fresh(); };
-  let players = read();
+  let players = opts.names ? opts.names.map(n => ({ n, s:0 })) : read();
   const el = document.createElement('div');
   el.className = 'board';
   const save = () => { const all = Store.get('board', {}); all[key] = players; Store.set('board', all); };
@@ -170,7 +176,7 @@ function Board(key){
       c.className = 'p' + (p.s>0 && p.s===max ? ' lead' : '');
       c.innerHTML = (players.length>1 ? '<button class="rm" title="Çıkar">×</button>' : '') +
         '<input class="n" maxlength="14" placeholder="Oyuncu ' + (i+1) + '" autocomplete="off" spellcheck="false"><div class="sc"></div>' +
-        '<div class="pm"><button class="m">−</button><button class="pl">+</button></div>';
+        '<div class="pm"><button class="m" aria-label="Bir puan sil">−</button><button class="pl' + (opts.claim ? ' claim">Bildim' : '">+') + '</button></div>';
       const inp = $('.n', c);
       inp.value = p.n;
       inp.oninput = () => { p.n = inp.value; save(); };
@@ -178,7 +184,7 @@ function Board(key){
       sc.textContent = p.s;
       if(i===bump) sc.classList.add('bump');
       $('.m', c).onclick = () => { p.s--; save(); render(i); };
-      $('.pl', c).onclick = () => { p.s++; save(); render(i); };
+      $('.pl', c).onclick = () => { if(opts.claim && opts.claim(i) === false) return; p.s++; save(); render(i); };
       const rm = $('.rm', c);
       if(rm) rm.onclick = () => { players.splice(i,1); save(); render(); };
       el.appendChild(c);
@@ -187,16 +193,16 @@ function Board(key){
     t.className = 'tools';
     if(players.length<6){
       const a = document.createElement('button');
-      a.textContent = '+ oyuncu';
+      a.textContent = '+ Oyuncu';
       a.onclick = () => { players.push({n:'',s:0}); save(); render(); };
       t.appendChild(a);
     }
     const r = document.createElement('button');
-    r.textContent = 'sıfırla';
+    r.textContent = 'Sıfırla';
     r.onclick = () => {
       const ov = document.createElement('div');
       ov.className = 'dlg';
-      ov.innerHTML = '<div class="dlg-b"><div class="dlg-t">puanlar sıfırlansın mı?</div><p>tüm oyuncuların puanı 0 olacak.</p><div class="dlg-a"><button class="big ghost" data-x="0">vazgeç</button><button class="big" data-x="1">sıfırla</button></div></div>';
+      ov.innerHTML = '<div class="dlg-b"><div class="dlg-t">Puanlar sıfırlansın mı?</div><p>Bütün oyuncuların puanı 0 olur.</p><div class="dlg-a"><button class="big ghost" data-x="0">Vazgeç</button><button class="big" data-x="1">Sıfırla</button></div></div>';
       const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
       const esc = e => { if(e.key==='Escape') close(); };
       document.addEventListener('keydown', esc);
@@ -752,12 +758,24 @@ const TEAMS = [...new Set(PAIRS.flatMap(p=>[p[0],p[1]]))];
 
 const Game1 = {
   mount(root){
+    let stop = null, mode = 'kulup';
+    try { mode = localStorage.getItem('fe.g1mode') || mode; } catch(e){}
+    stop = Start.mount(root, {
+      icon:'link', no:'01', title:'Ortak Oyuncu', line:'İki takım çıkar. İkisinde de oynamış futbolcuyu ilk sen bul.',
+      modes:['two','online'], max:6, invite:'ortak',
+      rules:['Ekranda iki takım dönmeye başlar. <b>Göster</b>\'e basınca durur.','İkisinde de oynamış bir futbolcu bulan yüksek sesle söyler ve kendi <b>Bildim</b> tuşuna basar: <b>+1 puan</b>.','<b>Cevaplar</b> tuşu örnek cevapları açar. Yanlış söylendiyse − ile puanı geri al.'],
+      opts:[{ label:'Takımlar', vals:[['kulup','Kulüpler'],['milli','Milli takım ve kulüp'],['karisik','Karışık']], val:mode, set:v => { try{ localStorage.setItem('fe.g1mode', v); }catch(e){} } }],
+      go: ({ names }) => { stop = Game1.play(root, names); },
+    });
+    return () => stop && stop();
+  },
+  play(root, names){
     root.innerHTML = `
       <section class="g">
         <div class="top">
-          <button class="back">← bölümler</button>
-          <span class="crumb">01 / ortak oyuncu</span>
-          <div class="g-tr"><button class="sbtn" id="online" type="button" title="Arkadaşınla çevrimiçi kapış">çevrimiçi</button><button class="sbtn" id="ans" disabled>cevaplar</button></div>
+          <button class="back">← Oyunlar</button>
+          <span class="crumb">Ortak Oyuncu</span>
+          <button class="sbtn" id="ans" disabled>Cevaplar</button>
         </div>
         <div class="stage" id="stage">
           <div class="w l blur" id="wl"><span class="ic" hidden></span><span class="t"></span></div>
@@ -767,15 +785,13 @@ const Game1 = {
           <div class="ansbox" id="ansbox" hidden></div>
         </div>
         <div>
-          <div class="seg g1-mode" id="md" role="radiogroup" aria-label="Mod"></div>
-          <p class="hint" id="hint">ikisinde de oynamış bir futbolcu bul</p>
-          <div class="ctrl" style="margin-top:1.2vh"><button class="big" id="go">göster</button></div>
+          <p class="hint" id="hint">Hazır olunca Göster'e bas</p>
+          <div class="ctrl" style="margin-top:1.2vh"><button class="big" id="go">Göster</button></div>
         </div>
       </section>`;
     const sec = $('.g', root);
-    sec.appendChild(Board('zil.g1'));
+    sec.appendChild(Board('zil.g1', { names, claim: () => { if(!revealed){ hint.textContent = 'Önce Göster\'e bas'; return false; } showAns(true); hint.textContent = 'Cevap listesinde var mı? Yoksa − ile puanı geri al.'; } }));
     $('.back', root).onclick = () => Home.show('bolumler');
-    $('#online', root).onclick = goOnline;
 
     const stage = $('#stage'), wl = $('#wl'), wr = $('#wr');
     const tl = $('.t', wl), tr = $('.t', wr);
@@ -785,13 +801,7 @@ const Game1 = {
     seen = new Set(Store.get('g1seen', []));
     const pk = p => p[0] + '|' + p[1];
     // Mod: sadece kulüpler (klasik) · milli takım & kulüp · karışık. Seçim cihazda saklanır.
-    const MODES = [['kulup', 'Sadece Kulüpler'], ['milli', 'Milli Takım & Kulüp'], ['karisik', 'Karışık']];
-    let mode = (() => { try { return localStorage.getItem('fe.g1mode') || 'kulup'; } catch(e){ return 'kulup'; } })();
-    const drawModes = () => {
-      $('#md', root).innerHTML = MODES.map(([k, t]) => `<button type="button" data-m="${k}" class="${mode===k?'on':''}" role="radio" aria-checked="${mode===k}">${t}</button>`).join('');
-      $('#md', root).querySelectorAll('button').forEach(b => b.onclick = () => { mode = b.dataset.m; try{ localStorage.setItem('fe.g1mode', mode); }catch(e){} drawModes(); if(revealed) next(); });
-    };
-    drawModes();
+    const mode = (() => { try { return localStorage.getItem('fe.g1mode') || 'kulup'; } catch(e){ return 'kulup'; } })();
     // Milli takım + kulüp ikilileri: veritabanında en az 2 geçerli cevabı olanlar (çözümsüz soru gelmesin)
     let NP = null;
     const natPairs = () => {
@@ -868,25 +878,26 @@ const Game1 = {
       wl.classList.add('pop'); wr.classList.add('pop');
       stage.classList.add('revealed');
       revealed = true;
-      go.textContent = 'yeni tur'; go.classList.add('ghost');
-      hint.textContent = isNat ? 'hem bu milli takımda hem bu kulüpte oynamış kim?' : 'hangi futbolcu ikisinde de oynadı?';
+      go.textContent = 'Yeni tur'; go.classList.add('ghost');
+      hint.textContent = isNat ? 'Hem bu milli takımda hem bu kulüpte kim oynadı?' : 'İkisinde de kim oynadı?';
       ans.disabled = false;
     }
     function next(){
       revealed = false;
       box.hidden = true;
-      go.textContent = 'göster'; go.classList.remove('ghost');
-      hint.textContent = 'ikisinde de oynamış bir futbolcu bul';
+      go.textContent = 'Göster'; go.classList.remove('ghost');
+      hint.textContent = 'Hazır olunca Göster\'e bas';
       ans.disabled = true;
       startSpin();
     }
     go.onclick = () => revealed ? next() : reveal();
-    ans.onclick = () => {
+    ans.onclick = () => showAns(box.hidden);
+    function showAns(on){
       if(!cur) return;
-      if(!box.hidden){ box.hidden = true; return; }
-      box.innerHTML = '<b>örnek cevaplar</b>' + cur[2].join(' · ');
+      if(!on){ box.hidden = true; return; }
+      box.innerHTML = '<b>Örnek cevaplar</b>' + cur[2].join(' · ');
       box.hidden = false;
-    };
+    }
     const key = e => {
       if(e.target.tagName==='INPUT') return;
       if(e.code==='Space' || e.code==='Enter'){ e.preventDefault(); go.click(); }
@@ -989,62 +1000,17 @@ const Game2 = {
     const halt = () => { if(timer){ clearTimeout(timer); timer = null; } if(botT){ clearTimeout(botT); botT = null; } };
     const nm = i => (cfg.bot && i===1) ? 'Bot' : ((cfg.names[i] || '').trim() || ('Oyuncu '+(i+1)));
 
+    let stopS = null;
     function setup(){
       halt();
-      root.innerHTML = `
-        <section class="a">
-          <div class="top"><button class="back">← bölümler</button><span class="crumb">02 / açık artırma</span><span></span></div>
-          <div class="a-setup">
-            <div>
-              <div class="a-big">AÇIK <br>ARTIRMA</div>
-              <details class="a-how"><summary>Nasıl oynanır?</summary>
-              <p class="a-rules">
-                herkes <b>${START} ₺</b> ile başlar.<br>
-                ortada blurlu bir futbolcu döner, durunca açık artırma başlar.<br>
-                sırası gelen <b>1 ₺'den açmak zorunda</b>, diğeri artırır ya da pas der.<br>
-                açan kişi her kartta değişir. herkes en fazla <b>kartların yarısı</b> kadar futbolcu alabilir: biri dolunca kalan kartlar diğerini tamamlayacak şekilde dağıtılır. parası biten oyuncuya da eksik kalan kartlar verilir.<br>
-                her futbolcunun <b>gizli bir güç puanı</b> var, oyun sonunda açıklanır.<br>en güçlü kadroyu kuran kazanır. efsaneler yüksek, az bilinenler düşük puanlıdır.
-              </p>
-              </details>
-            </div>
-            <div class="a-form">
-              <label>rakip</label>
-              <div class="seg" id="sb"></div>
-              <label>oyuncular</label>
-              <input id="n0" maxlength="14" placeholder="Oyuncu 1" autocomplete="off" spellcheck="false">
-              <input id="n1" maxlength="14" placeholder="Oyuncu 2" autocomplete="off" spellcheck="false">
-              <label>zorluk</label>
-              <div class="seg" id="sd"></div>
-              <div class="a-dsc" id="dd"></div>
-              <label>kart sayısı</label>
-              <div class="seg" id="sr"></div>
-              <button class="big" id="start">başlat</button>
-              <button class="big ghost" id="online" type="button">arkadaşınla çevrimiçi oyna</button>
-            </div>
-          </div>
-        </section>`;
-      $('.back', root).onclick = () => Home.show('bolumler');
-      const n0 = $('#n0', root), n1 = $('#n1', root);
-      const u = window.FE && FE.user();
-      if(u && !cfg.names[0]) cfg.names[0] = u.username;
-      if(u) n0.title = '1. oyuncunun sonucu @' + u.username + ' hesabına yazılır';
-      n0.value = cfg.names[0]; n1.value = cfg.names[1];
-      n0.oninput = () => { cfg.names[0] = n0.value; save(); };
-      n1.oninput = () => { cfg.names[1] = n1.value; save(); };
-      function segs(){
-        const sd = $('#sd', root), sr = $('#sr', root), sb = $('#sb', root);
-        sb.innerHTML = [[false,'arkadaş'],[true,'bot']].map(([v,t])=>`<button data-b="${v}" class="${cfg.bot===v?'on':''}">${t}</button>`).join('');
-        sb.querySelectorAll('button').forEach(b=>b.onclick = () => { cfg.bot = b.dataset.b==='true'; save(); segs(); });
-        n1.style.display = cfg.bot ? 'none' : '';
-        sd.innerHTML = Object.keys(DIFFS).map(k=>`<button data-k="${k}" class="${cfg.diff===k?'on':''}">${DIFFS[k][0]}</button>`).join('');
-        sr.innerHTML = [8,10,12].map(n=>`<button data-n="${n}" class="${cfg.rounds===n?'on':''}">${n}</button>`).join('');
-        $('#dd', root).textContent = DIFFS[cfg.diff][1];
-        sd.querySelectorAll('button').forEach(b=>b.onclick = () => { cfg.diff = b.dataset.k; save(); segs(); });
-        sr.querySelectorAll('button').forEach(b=>b.onclick = () => { cfg.rounds = +b.dataset.n; save(); segs(); });
-      }
-      segs();
-      $('#start', root).onclick = play;
-      $('#online', root).onclick = goOnline;
+      stopS = Start.mount(root, {
+        icon:'gavel', no:'02', title:'Açık Artırma', line:'20 ₺ ile gizli futbolculara teklif ver, en güçlü kadroyu kur.',
+        modes:['two','bot','online'], invite:'auction',
+        rules:['Herkes <b>' + START + ' ₺</b> ile başlar. Ortada bulanık bir futbolcu döner, durunca açık artırma başlar.','Sırası gelen <b>1 ₺\'den açar</b>. Diğeri artırır ya da pas der. Açan kişi her kartta değişir.','Herkes en fazla kartların yarısını alır. Biri dolunca kalanlar diğerine gider.','Her futbolcunun <b>gizli bir gücü</b> var. Güçler sonda açılır, toplamı yüksek olan kazanır.'],
+        opts:[{ label:'Futbolcular', vals:[['kolay','Kolay'],['orta','Orta'],['zor','Zor']], val:cfg.diff, set:v => { cfg.diff = v; save(); } },
+          { label:'Kart sayısı', vals:[8,10,12].map(x => [x, x + ' kart']), val:cfg.rounds, set:v => { cfg.rounds = v; save(); } }],
+        go: ({ mode, names }) => { cfg.bot = mode === 'bot'; cfg.names = [names[0], names[1] || '']; save(); play(); },
+      });
     }
 
     function play(){
@@ -1059,21 +1025,21 @@ const Game2 = {
       };
       root.innerHTML = `
         <section class="a">
-          <div class="top"><button class="back">← bölümler</button><span class="crumb">02 / açık artırma · ${DIFFS[cfg.diff][0]}</span><span class="crumb" id="cnt"></span></div>
+          <div class="top"><button class="back">← Oyunlar</button><span class="crumb">Açık Artırma</span><span class="crumb" id="cnt"></span></div>
           <div class="a-main">
             <div class="a-p" id="p0"></div>
             <div class="a-c">
               <div class="cardwrap"><div class="card blur" id="card">
                 <div class="ct"><span id="cno"></span><span class="nat" id="cnat"></span></div>
                 <div class="cn"><div class="gn" id="cg" lang="en"></div><div class="s" id="cs" lang="en"></div></div>
-                <div class="cf" id="cfoot">kim bu futbolcu?</div>
+                <div class="cf" id="cfoot">Kim bu futbolcu?</div>
               </div></div>
               <div class="acts"><p class="a-info" id="info"></p><div class="a-btns" id="btns"></div></div>
             </div>
             <div class="a-p" id="p1"></div>
           </div>
         </section>`;
-      $('.back', root).onclick = () => { halt(); Home.show('bolumler'); };
+      $('.back', root).onclick = async () => { if(await Start.ask('Oyundan çıkılsın mı?', 'Kartlar ve paralar silinir.', 'Çık')) Home.show('bolumler'); };
       const card = $('#card', root), cg = $('#cg', root), cs = $('#cs', root);
       const info = $('#info', root), btns = $('#btns', root);
 
@@ -1089,7 +1055,7 @@ const Game2 = {
         halt();
         card.classList.add('blur'); card.classList.remove('pop');
         $('#cno', root).textContent = '№ ' + String(S.i+1).padStart(2,'0');
-        $('#cfoot', root).textContent = 'kim bu futbolcu?';
+        $('#cfoot', root).textContent = 'Kim bu futbolcu?';
         let last = null;
         (function t(){
           if(!alive) return;
@@ -1103,7 +1069,7 @@ const Game2 = {
         S.cur = S.deck[S.i];
         setCard(S.cur);
         card.classList.remove('blur'); void card.offsetWidth; card.classList.add('pop');
-        $('#cfoot', root).textContent = 'açık artırma';
+        $('#cfoot', root).textContent = 'Açık artırma';
         const need = S.pl.map(p => S.cap - p.cards.length);
         const m0 = S.pl[0].money>=1, m1 = S.pl[1].money>=1;
         const weight = Math.max(.3, (S.cur[3] - 65) / 20);
@@ -1122,7 +1088,7 @@ const Game2 = {
         S.winner = w; S.phase = 'sold';
         S.pl[w].money -= S.bid;
         S.pl[w].cards.push({ n:S.cur[0], nat:S.cur[1], pw:S.cur[3], price:S.bid, forced:!!S.solo });
-        $('#cfoot', root).textContent = 'satıldı · ' + S.bid + ' ₺';
+        $('#cfoot', root).textContent = 'Satıldı · ' + S.bid + ' ₺';
         render();
       }
       function nextRound(){
@@ -1137,17 +1103,17 @@ const Game2 = {
       const active = () => S.phase==='bid' ? S.turn : S.phase==='solo' ? S.winner : -1;
       let lastActive = -2;
       function render(){
-        $('#cnt', root).textContent = 'kart ' + Math.min(S.i+1, S.N) + ' / ' + S.N;
+        $('#cnt', root).textContent = 'Kart ' + Math.min(S.i+1, S.N) + ' / ' + S.N;
         const act = active();
         [0,1].forEach(k=>{
           const p = S.pl[k], el = $('#p'+k, root);
           el.className = 'a-p' + (act===k ? ' turn' : act>=0 ? ' wait' : '') + (S.phase==='sold' && S.winner===k ? ' won' : '') + (act===k && lastActive!==k ? ' lit' : '');
           el.innerHTML =
-            '<div class="tags">' + (S.starter===k ? '<i>açar</i>' : '') + (S.phase==='bid' && S.leader===k ? '<i class="hi">önde</i>' : '') + (act===k ? '<i class="go">sıra sende</i>' : '') + '</div>' +
+            '<div class="tags">' + (S.starter===k ? '<i>Bu kartı açar</i>' : '') + (S.phase==='bid' && S.leader===k ? '<i class="hi">Önde</i>' : '') + (act===k ? '<i class="go">Sıra sende</i>' : '') + '</div>' +
             '<div class="nm">' + esc(p.n) + '</div>' +
             '<div class="mo">' + p.money + '<small>₺</small></div>' +
             '<div class="kc">' + p.cards.length + ' / ' + S.cap + ' kart</div>' +
-            '<div class="cs">' + (p.cards.length ? p.cards.map(c=>'<span>'+esc(c.n)+'</span>').join('') : '<em>henüz kart yok</em>') + '</div>' +
+            '<div class="cs">' + (p.cards.length ? p.cards.map(c=>'<span>'+esc(c.n)+'</span>').join('') : '<em>Henüz kart yok</em>') + '</div>' +
             '<div class="pb"></div>';
         });
         lastActive = act;
@@ -1162,15 +1128,15 @@ const Game2 = {
         };
         const idle = (k, txt) => { const e = document.createElement('p'); e.className = 'pb-wait'; e.textContent = txt; $('#p'+k+' .pb', root).appendChild(e); };
         if(S.phase==='spin'){
-          info.innerHTML = 'futbolcular dönüyor.<br>durdurunca açık artırma başlar';
-          add('durdur', 'big', reveal);
+          info.innerHTML = 'Durdurunca açık artırma başlar';
+          add('Durdur', 'big', reveal);
         } else if(S.phase==='solo'){
           const w = S.pl[S.winner], l = S.pl[1-S.winner];
           const pr = S.solo.price;
           const take = () => { S.bid = pr; sell(S.winner); };
-          info.innerHTML = S.solo.why==='broke' ? '<b>'+esc(l.n)+'</b> parasız kaldı.<br>kart <b>'+esc(w.n)+'</b>\'e 1 ₺\'ye gidiyor'
-            : S.solo.why==='full' ? '<b>'+esc(l.n)+'</b> kadroyu doldurdu ('+S.cap+' kart).<br>kart <b>'+esc(w.n)+'</b>\'e bedava gidiyor'
-            : 'ikisinin de parası bitti.<br>kart <b>'+esc(w.n)+'</b>\'e bedava gidiyor';
+          info.innerHTML = S.solo.why==='broke' ? '<b>'+esc(l.n)+'</b> parasız kaldı.<br>Kart <b>'+esc(w.n)+'</b>\'e 1 ₺\'ye gidiyor'
+            : S.solo.why==='full' ? '<b>'+esc(l.n)+'</b> kadroyu doldurdu ('+S.cap+' kart).<br>Kart <b>'+esc(w.n)+'</b>\'e bedava gidiyor'
+            : 'İkisinin de parası bitti.<br>Kart <b>'+esc(w.n)+'</b>\'e bedava gidiyor';
           if(cfg.bot && S.winner===1){ botDo(take); idle(1, 'kartı alıyor…'); }
           else add(pr ? 'kartı al · 1 ₺' : 'kartı al', 'big', take, false, S.winner);
           idle(1 - S.winner, 'bu kart sana gelmiyor');
@@ -1182,9 +1148,9 @@ const Game2 = {
           const pass = () => sell(S.leader);
           // iki bölmede de aynı tuşlar durur; sadece sırası gelenin tuşları açık
           const pad = (k, opening) => {
-            if(cfg.bot && k===1) return idle(1, S.turn===1 ? 'bot düşünüyor…' : 'bot bekliyor');
+            if(cfg.bot && k===1) return idle(1, S.turn===1 ? 'Bot düşünüyor…' : 'bot bekliyor');
             if(opening) add('1 ₺\'den aç', 'big', open, false, k);
-            else { [1,2,5].forEach(inc => add('+'+inc, 'rb', () => raise(inc), S.pl[k].money < S.bid + inc, k)); add('pas', 'rb pas', pass, false, k); }
+            else { [1,2,5].forEach(inc => add('+'+inc, 'rb', () => raise(inc), S.pl[k].money < S.bid + inc, k)); add('Pas', 'rb pas', pass, false, k); }
           };
           if(S.bid===0){
             info.innerHTML = '<b>'+esc(t.n)+'</b> açıyor.<br>1 ₺\'den başlamak zorunda';
@@ -1192,7 +1158,7 @@ const Game2 = {
             pad(S.turn, true); pad(1 - S.turn, true);
           } else {
             const lead = S.pl[S.leader];
-            info.innerHTML = 'teklif <b>' + S.bid + ' ₺</b> · <b>' + esc(lead.n) + '</b> önde<br>sıra <b>' + esc(t.n) + '</b>\'de' +
+            info.innerHTML = 'Teklif <b>' + S.bid + ' ₺</b> · <b>' + esc(lead.n) + '</b> önde<br>Sıra <b>' + esc(t.n) + '</b>\'de' +
               (isBot ? ' · düşünüyor…' : (t.money < S.bid+1 ? ' · paran yetmiyor, pas' : ''));
             if(isBot){
               botDo(() => {
@@ -1208,7 +1174,7 @@ const Game2 = {
         } else if(S.phase==='sold'){
           const w = S.pl[S.winner];
           info.innerHTML = '<b>' + esc(w.n) + '</b> aldı · <b>' + S.bid + ' ₺</b>';
-          add(S.i+1 >= S.N || S.pl.every(p => p.cards.length >= S.cap) ? 'sonuçlar' : 'sonraki kart', 'big', nextRound);
+          add(S.i+1 >= S.N || S.pl.every(p => p.cards.length >= S.cap) ? 'Sonuçlar' : 'sonraki kart', 'big', nextRound);
         }
       }
       spin(); render();
@@ -1219,61 +1185,50 @@ const Game2 = {
       const tot = p => p.cards.reduce((x,c)=>x+c.pw, 0);
       const T = S.pl.map(tot);
       const avg = (k) => S.pl[k].cards.length ? T[k] / S.pl[k].cards.length : 0;
-      let w = -1, why = 'takım gücü ve para eşit';
-      if(T[0] !== T[1]){ w = T[0] > T[1] ? 0 : 1; why = 'takım gücü ' + T[w] + ' – ' + T[1-w]; }
+      let w = -1, why = 'Takım gücü ve para eşit';
+      if(T[0] !== T[1]){ w = T[0] > T[1] ? 0 : 1; why = 'Takım gücü ' + T[w] + ' – ' + T[1-w]; }
       else if(S.pl[0].money !== S.pl[1].money){ w = S.pl[0].money > S.pl[1].money ? 0 : 1; why = 'güç eşit, kalan parası fazla'; }
       const left = S.N - S.i;
       const all = [];
       S.pl.forEach((p,k)=>p.cards.forEach(c=>all.push(Object.assign({k}, c))));
       const lines = [];
-      if(w >= 0){
-        const l = 1 - w, parts = [];
-        const dc = S.pl[w].cards.length - S.pl[l].cards.length;
-        if(dc > 0) parts.push(dc + ' kart fazla aldı');
-        if(S.pl[w].cards.length && S.pl[l].cards.length && avg(w) > avg(l)) parts.push('kadro ortalaması ' + avg(w).toFixed(1) + ' (rakip ' + avg(l).toFixed(1) + ')');
-        const bw = S.pl[w].cards.slice().sort((x,y)=>y.pw-x.pw)[0], bl = S.pl[l].cards.slice().sort((x,y)=>y.pw-x.pw)[0];
-        if(bw && (!bl || bw.pw > bl.pw)) parts.push('en iyi oyuncusu ' + esc(bw.n) + ' (' + bw.pw + ')');
-        lines.push('<b>' + esc(S.pl[w].n) + '</b> farkı şöyle yarattı: ' + (parts.join(', ') || 'daha ucuza daha iyi kadro kurdu') + '.');
-      }
       if(all.length){
         const paid = all.filter(c=>c.price>0), deal = (paid.length ? paid : all).slice().sort((x,y)=>(y.pw/y.price)-(x.pw/x.price) || y.pw-x.pw)[0];
-        lines.push('en iyi alım: <b>' + esc(deal.n) + '</b>, ' + deal.pw + ' güç, sadece ' + deal.price + ' ₺ (' + esc(S.pl[deal.k].n) + ')');
+        if(paid.length) lines.push('En iyi alım: <b>' + esc(deal.n) + '</b>, ' + deal.pw + ' güç, sadece ' + deal.price + ' ₺ (' + esc(S.pl[deal.k].n) + ')');
         const exp = (paid.length ? paid : all).slice().sort((x,y)=>y.price-x.price || x.pw-y.pw)[0];
-        lines.push('en pahalı kart: <b>' + esc(exp.n) + '</b>, ' + exp.price + ' ₺ (' + esc(S.pl[exp.k].n) + ')' + (exp.pw <= 82 ? ', biraz pahalıya patladı' : ''));
+        if(paid.length) lines.push('En pahalı kart: <b>' + esc(exp.n) + '</b>, ' + exp.price + ' ₺ (' + esc(S.pl[exp.k].n) + ')' + (exp.pw <= 82 ? ', biraz pahalıya patladı' : ''));
       }
       if(left > 0) lines.push(left + ' kart satılmadan kaldı');
       // Giriş yapılmışsa 1. oyuncu hesabın sahibidir: sonuç liderlik tablosuna (Açık Artırma düelloları) yazılır.
       if(window.FE && FE.user()) FE.logScore('auction', T[0], { mode:'duel', win: w===0 });
       root.innerHTML = `
         <section class="a">
-          <div class="top"><button class="back">← bölümler</button><span class="crumb">02 / açık artırma · bitti</span><span></span></div>
+          <div class="top"><button class="back">← Oyunlar</button><span class="crumb">Açık Artırma</span><span></span></div>
           <div class="a-end">
-            <div class="a-win">${w<0 ? 'berabere' : esc(S.pl[w].n)+' <br>kazandı'}<small>${why}</small></div>
+            <div class="a-win">${w<0 ? 'Berabere' : esc(S.pl[w].n)+' <br>kazandı'}<small>${why}</small></div>
             <div class="a-ana">${lines.map(x=>'<div>' + x + '</div>').join('')}</div>
             <div class="a-res" id="res"></div>
-            <div class="a-btns"><button class="big" id="again">tekrar oyna</button><button class="big ghost" id="home">bölümler</button></div>
+            <div class="a-btns"><button class="big" id="again">Tekrar oyna</button><button class="big ghost" id="home">Başka oyun seç</button></div>
           </div>
         </section>`;
       const res = $('#res', root);
       S.pl.forEach((p,k)=>{
         const sorted = p.cards.slice().sort((x,y)=>y.pw-x.pw);
-        const spent = START - p.money;
         const d = document.createElement('div');
         d.className = 'a-p' + (w===k ? ' win' : '');
         d.innerHTML = '<div class="nm">' + esc(p.n) + '</div>' +
           '<div class="mo">' + T[k] + '<small>güç</small></div>' +
-          '<div class="sub">' + p.cards.length + ' kart · ortalama ' + (p.cards.length ? avg(k).toFixed(1) : '0') + '</div>' +
-          '<div class="sub">harcanan ' + spent + ' ₺ · kalan ' + p.money + ' ₺' + (spent > 0 ? ' · ₺ başına ' + (T[k]/spent).toFixed(1) + ' güç' : '') + '</div>' +
-          '<div class="lst">' + (sorted.length ? sorted.map(c=>'<div><span>'+esc(c.n)+'</span><b>'+c.pw+'</b><i>'+c.price+' ₺</i></div>').join('') : '<em class="sub">hiç kart alınmadı</em>') + '</div>';
+          '<div class="sub">' + p.cards.length + ' kart · kalan ' + p.money + ' ₺</div>' +
+          '<div class="lst">' + (sorted.length ? sorted.map(c=>'<div><span>'+esc(c.n)+'</span><b>'+c.pw+'</b><i>'+c.price+' ₺</i></div>').join('') : '<em class="sub">Hiç kart alınmadı</em>') + '</div>';
         res.appendChild(d);
       });
       $('.back', root).onclick = () => Home.show('bolumler');
-      $('#again', root).onclick = setup;
+      $('#again', root).onclick = play;
       $('#home', root).onclick = () => Home.show('bolumler');
     }
 
     setup();
-    return () => { alive = false; halt(); };
+    return () => { alive = false; halt(); if(stopS) stopS(); };
   }
 };
 
@@ -1307,7 +1262,7 @@ const FB = (() => {
 const Game3 = {
   mount(root){
     const KEY = 'g3', MAXR = 6, MAXH = 3;
-    const LV = { kolay:['kolay', 1], orta:['orta', 2], zor:['zor', 3] };
+    const LV = { kolay:['Kolay', 1], orta:['Orta', 2], zor:['Zor', 3] };
     const { all, norm, OVR, esc, valid } = FB;
     const pools = { kolay: all.filter(f=>f.tier===1), orta: all.filter(f=>f.tier===2), zor: all.filter(f=>f.tier===3) };
     const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
@@ -1327,7 +1282,7 @@ const Game3 = {
 
     root.innerHTML = `
       <section class="w">
-        <div class="top"><button class="back">← bölümler</button><span class="crumb">03 / günün oyuncusu</span><button class="sbtn" id="hb">ipucu</button></div>
+        <div class="top"><button class="back">← Oyunlar</button><span class="crumb">Günün Oyuncusu</span><button class="sbtn" id="hb">İpucu</button></div>
         <div class="w-lv seg" id="lv"></div>
         <div class="w-mid">
           <div class="w-grid" id="grid"></div>
@@ -1376,12 +1331,12 @@ const Game3 = {
 
     function hints(f, n){
       const out = [];
-      out.push('uyruk: ' + f.nat);
-      if(f.clubs.length) out.push('oynadığı takımlar: ' + f.clubs.slice(0,3).join(', '));
-      else out.push('ilk harf: ' + f.word[0]);
+      out.push('Uyruk: ' + f.nat);
+      if(f.clubs.length) out.push('Oynadığı takımlar: ' + f.clubs.slice(0,3).join(', '));
+      else out.push('İlk harf: ' + f.word[0]);
       const parts = f.name.split(' ');
-      if(parts.length > 1 && !OVR[f.name]) out.push('ilk adı: ' + parts.slice(0,-1).join(' '));
-      else out.push('son harf: ' + f.word[f.word.length-1]);
+      if(parts.length > 1 && !OVR[f.name]) out.push('İlk adı: ' + parts.slice(0,-1).join(' '));
+      else out.push('Son harf: ' + f.word[f.word.length-1]);
       return out.slice(0, n);
     }
 
@@ -1421,7 +1376,7 @@ const Game3 = {
         rw.forEach(k => {
           const b = document.createElement('button');
           b.className = 'w-k' + (k.length>1 || k==='⌫' ? ' wide' : '') + (kc[k] ? ' ' + kc[k] : '');
-          b.textContent = k === 'ENTER' ? 'gir' : k;
+          b.textContent = k === 'ENTER' ? 'Gir' : k;
           b.disabled = g.s !== 'play';
           b.onclick = () => press(k);
           d.appendChild(b);
@@ -1430,7 +1385,7 @@ const Game3 = {
       });
 
       const hb = $$('#hb');
-      hb.textContent = 'ipucu ' + g.h + '/' + MAXH;
+      hb.textContent = 'İpucu ' + g.h + '/' + MAXH;
       hb.disabled = g.s !== 'play' || g.h >= MAXH;
       hb.onclick = () => { if(g.s==='play' && g.h < MAXH){ g.h++; save(); render(); } };
 
@@ -1438,7 +1393,7 @@ const Game3 = {
       const info = $$('#info');
       let h = '';
       if(g.s === 'play'){
-        h += '<div class="w-hint">' + (g.h ? hints(f, g.h).map(x=>'<span>'+esc(x)+'</span>').join('') : '<em>' + n + ' harfli soyadı. gerçek bir futbolcu adı ya da soyadı yaz. türkçe harf yerine o, s, g, i, u, c</em>') + '</div>';
+        h += '<div class="w-hint">' + (g.h ? hints(f, g.h).map(x=>'<span>'+esc(x)+'</span>').join('') : '<em>' + n + ' harfli bir soyadı bul. Türkçe harf yerine o, s, g, i, u, c yaz.</em>') + '</div>';
       } else {
         h += '<div class="w-res ' + g.s + '"><b>' + (g.s==='won' ? 'bildin' : 'bilemedin') + '</b> · ' + esc(f.name) + '<small>' + esc(f.nat) + (g.s==='won' ? ' · ' + g.rows.length + '. denemede' : '') + '</small></div>';
         h += '<div class="w-next">bu seviyeyi yeniden oynamak için <b id="cd">' + fmt(secs()) + '</b> bekle</div>';
@@ -1534,12 +1489,12 @@ const G4 = (() => {
   };
   const ladder = f => {
     const parts = f.name.split(' '), letters = norm(f.name).length;
-    const L = ['uyruk: ' + f.nat, (parts.length > 1 ? parts.length + ' kelime, ' : 'tek isim, ') + letters + ' harf'];
+    const L = ['Uyruk: ' + f.nat, (parts.length > 1 ? parts.length + ' kelime, ' : 'tek isim, ') + letters + ' harf'];
     shuffle(f.clubs).slice(0,2).forEach(c => L.push('oynadığı takımlardan biri: ' + c));
     const first = norm(f.name)[0];
-    L.push('ilk harf: ' + first);
-    if(parts.length > 1) L.push('ilk adı: ' + parts.slice(0,-1).join(' '));
-    L.push('son harf: ' + norm(f.name).slice(-1));
+    L.push('İlk harf: ' + first);
+    if(parts.length > 1) L.push('İlk adı: ' + parts.slice(0,-1).join(' '));
+    L.push('Son harf: ' + norm(f.name).slice(-1));
     return L.slice(0, MAXC);
   };
 
@@ -1560,54 +1515,17 @@ const Game4 = {
     let alive = true, tmo = null;
     const nm = i => (cfg.names[i] || '').trim() || 'Oyuncu ' + (i+1);
 
+    let stopS = null;
     function setup(){
       clearTimeout(tmo);
-      root.innerHTML = `
-        <section class="a">
-          <div class="top"><button class="back">← bölümler</button><span class="crumb">04 / gizli futbolcu</span><span></span></div>
-          <div class="a-setup">
-            <div>
-              <div class="a-big">GİZLİ <br>FUTBOLCU</div>
-              <details class="a-how"><summary>Nasıl oynanır?</summary>
-              <p class="a-rules">
-                ekranda bir futbolcunun tek bir ipucu var.<br>
-                sıran gelince <b>ipucu aç</b> ya da <b>tahmin et</b>. ipucu açınca sıra rakibe geçer.<br>
-                yanlış tahmin hakkını yakar (turda ${LIVES} hak), sıra rakibe geçer.<br>
-                ne kadar az ipucuyla bilirsen o kadar çok puan: <b>5, 4, 3, 2, 1</b>.<br>
-                sadece soyadı yazmak yeter: <b>mbappe</b>.
-              </p>
-              </details>
-            </div>
-            <div class="a-form">
-              <label>oyuncular</label>
-              <input id="n0" maxlength="14" placeholder="Oyuncu 1" autocomplete="off" spellcheck="false">
-              <input id="n1" maxlength="14" placeholder="Oyuncu 2" autocomplete="off" spellcheck="false">
-              <label>zorluk</label>
-              <div class="seg" id="sd"></div>
-              <div class="a-dsc" id="dd"></div>
-              <label>tur sayısı</label>
-              <div class="seg" id="sr"></div>
-              <button class="big" id="start">başlat</button>
-              <button class="big ghost" id="online" type="button">arkadaşınla çevrimiçi oyna</button>
-            </div>
-          </div>
-        </section>`;
-      $('.back', root).onclick = () => Home.show('bolumler');
-      const n0 = $('#n0', root), n1 = $('#n1', root);
-      n0.value = cfg.names[0]; n1.value = cfg.names[1];
-      n0.oninput = () => { cfg.names[0] = n0.value; save(); };
-      n1.oninput = () => { cfg.names[1] = n1.value; save(); };
-      const segs = () => {
-        const sd = $('#sd', root), sr = $('#sr', root);
-        sd.innerHTML = Object.keys(DIFFS).map(k=>`<button data-k="${k}" class="${cfg.diff===k?'on':''}">${DIFFS[k][0]}</button>`).join('');
-        sr.innerHTML = [5,8,10,15].map(n=>`<button data-n="${n}" class="${cfg.rounds===n?'on':''}">${n}</button>`).join('');
-        $('#dd', root).textContent = DIFFS[cfg.diff][1];
-        sd.querySelectorAll('button').forEach(b => b.onclick = () => { cfg.diff = b.dataset.k; save(); segs(); });
-        sr.querySelectorAll('button').forEach(b => b.onclick = () => { cfg.rounds = +b.dataset.n; save(); segs(); });
-      };
-      segs();
-      $('#start', root).onclick = play;
-      $('#online', root).onclick = goOnline;
+      stopS = Start.mount(root, {
+        icon:'ask', no:'04', title:'Gizli Futbolcu', line:'İpucu aç ya da tahmin et. Ne kadar az ipucu, o kadar çok puan.',
+        modes:['two','online'], invite:'gizli',
+        rules:['Ekranda bir futbolcunun tek ipucu var. Sıran gelince <b>ipucu aç</b> ya da <b>tahmin et</b>.','İpucu açınca sıra rakibe geçer. Yanlış tahmin hakkını yakar: her turda <b>' + LIVES + ' hak</b>.','Az ipucuyla bilen çok puan alır: <b>5, 4, 3, 2, 1</b>. Soyadı yazmak yeter.'],
+        opts:[{ label:'Futbolcular', vals:[['kolay','Kolay'],['orta','Orta'],['zor','Zor']], val:cfg.diff, set:v => { cfg.diff = v; save(); } },
+          { label:'Tur sayısı', vals:[5,8,10,15].map(x => [x, x + ' tur']), val:cfg.rounds, set:v => { cfg.rounds = v; save(); } }],
+        go: ({ names }) => { cfg.names = names.slice(0, 2); save(); play(); },
+      });
     }
 
     function play(){
@@ -1621,53 +1539,53 @@ const Game4 = {
       S.lad = ladder(S.deck[0]);
       root.innerHTML = `
         <section class="q">
-          <div class="top"><button class="back">← bölümler</button><span class="crumb">04 / gizli futbolcu · ${DIFFS[cfg.diff][0]}</span><span class="crumb" id="cnt"></span></div>
+          <div class="top"><button class="back">← Oyunlar</button><span class="crumb">Gizli Futbolcu</span><span class="crumb" id="cnt"></span></div>
           <div class="q-main">
             <div class="q-pl" id="p0"></div>
             <div class="q-doc">
               <div class="q-tag"><span id="tag"></span><span id="turnl"></span></div>
               <div class="q-lines" id="lines"></div>
               <div class="q-worth" id="worth"></div>
-              <form class="q-form" id="frm" autocomplete="off"><input id="gi" placeholder="futbolcunun adı…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40"><button type="submit" class="big" id="gb">tahmin</button></form>
-              <div class="q-acts"><button class="big ghost" id="hint" type="button">ipucu aç</button></div>
+              <form class="q-form" id="frm" autocomplete="off"><input id="gi" placeholder="Futbolcunun adı" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40"><button type="submit" class="big" id="gb">Tahmin et</button></form>
+              <div class="q-acts"><button class="big ghost" id="hint" type="button">İpucu aç</button></div>
               <div class="q-msg" id="msg"></div>
             </div>
             <div class="q-pl" id="p1"></div>
           </div>
         </section>`;
-      $('.back', root).onclick = () => { clearTimeout(tmo); Home.show('bolumler'); };
+      $('.back', root).onclick = async () => { if(await Start.ask('Oyundan çıkılsın mı?', 'Puanlar silinir.', 'Çık')) Home.show('bolumler'); };
       const gi = $('#gi', root), msg = $('#msg', root);
       let fresh = -1;
 
       function render(){
         const f = S.deck[S.i], over = S.phase !== 'play';
-        $('#cnt', root).textContent = 'tur ' + Math.min(S.i+1, S.N) + ' / ' + S.N;
-        $('#tag', root).textContent = 'DOSYA Nº ' + String(S.i+1).padStart(2,'0');
-        $('#turnl', root).textContent = over ? '' : 'sıra: ' + S.pl[S.turn].n;
+        $('#cnt', root).textContent = 'Tur ' + Math.min(S.i+1, S.N) + ' / ' + S.N;
+        $('#tag', root).textContent = (S.i+1) + '. futbolcu';
+        $('#turnl', root).textContent = over ? '' : 'Sıra: ' + S.pl[S.turn].n;
         [0,1].forEach(k => {
           const p = S.pl[k], el = $('#p'+k, root);
           el.className = 'q-pl' + (!over && S.turn===k ? ' turn' : '');
           el.innerHTML = '<div class="nm">' + esc(p.n) + '</div><div class="sc">' + p.score + '</div>' +
             '<div class="lv">' + Array.from({length:LIVES}, (_,j)=>'<i class="d' + (j < p.lives ? '' : ' off') + '"></i>').join('') + '</div>' +
-            '<div class="who">' + (!over && S.turn===k ? 'sıra sende' : '') + '</div>';
+            '<div class="who">' + (!over && S.turn===k ? 'Sıra sende' : '') + '</div>';
         });
         const L = $('#lines', root); L.innerHTML = '';
         for(let j=0;j<MAXC;j++){
           const d = document.createElement('div');
           const on = j < S.shown || (over && S.log.length && S.log[S.log.length-1].who < 0);
           d.className = 'q-l' + (on ? '' : ' off') + (j === fresh ? ' new' : '');
-          d.innerHTML = '<b>' + String(j+1).padStart(2,'0') + '</b><span>' + (on ? esc(S.lad[j] || '—') : 'kapalı') + '</span>';
+          d.innerHTML = '<b>' + String(j+1).padStart(2,'0') + '</b><span>' + (on ? esc(S.lad[j] || '—') : 'Kapalı') + '</span>';
           L.appendChild(d);
         }
         const pts = Math.max(1, MAXC + 1 - S.shown);
-        $('#worth', root).textContent = over ? '' : 'şimdi bilirsen +' + pts + ' puan';
+        $('#worth', root).textContent = over ? '' : 'Şimdi bilirsen +' + pts + ' puan';
         gi.disabled = over; $('#gb', root).disabled = over;
         $('#hint', root).disabled = over || S.shown >= MAXC;
-        $('#hint', root).textContent = S.shown >= MAXC ? 'ipucu kalmadı' : 'ipucu aç';
+        $('#hint', root).textContent = S.shown >= MAXC ? 'İpucu kalmadı' : 'İpucu aç';
         if(over){
           const last = S.log[S.log.length-1];
           msg.className = 'q-msg ' + (last.who >= 0 ? 'ok' : 'no');
-          msg.innerHTML = last.who >= 0 ? '<b>' + esc(f.name) + '</b> · ' + esc(S.pl[last.who].n) + ' +' + last.pts : 'kimse bilemedi: <b>' + esc(f.name) + '</b>';
+          msg.innerHTML = last.who >= 0 ? '<b>' + esc(f.name) + '</b> · ' + esc(S.pl[last.who].n) + ' +' + last.pts : 'Kimse bilemedi: <b>' + esc(f.name) + '</b>';
         }
       }
       const other = () => 1 - S.turn;
@@ -1680,7 +1598,7 @@ const Game4 = {
         clearTimeout(tmo);
         const nextBtn = () => {
           const b = document.createElement('button');
-          b.className = 'big'; b.textContent = S.i+1 >= S.N ? 'sonuçlar' : 'sonraki tur';
+          b.className = 'big'; b.textContent = S.i+1 >= S.N ? 'Sonuçlar' : 'Sonraki tur';
           b.onclick = next; $('.q-acts', root).innerHTML = ''; $('.q-acts', root).appendChild(b);
         };
         nextBtn();
@@ -1694,7 +1612,7 @@ const Game4 = {
         S.pl.forEach(p => p.lives = LIVES);
         S.lad = ladder(S.deck[S.i]);
         fresh = -1; gi.value = ''; gi.className = '';
-        $('.q-acts', root).innerHTML = '<button class="big ghost" id="hint" type="button">ipucu aç</button>';
+        $('.q-acts', root).innerHTML = '<button class="big ghost" id="hint" type="button">İpucu aç</button>';
         bindHint(); render(); focus();
       }
       // Telefonda her ipucundan sonra klavye açılıp ipuçlarını kapatmasın: otomatik odak sadece fareli cihazda
@@ -1722,7 +1640,7 @@ const Game4 = {
           flash('bad');
           S.pl[S.turn].lives--;
           gi.value = '';
-          if(S.pl[0].lives <= 0 && S.pl[1].lives <= 0) { setTimeout(() => { if(alive && S.phase==='play') endRound(-1, 0); }, 650); }
+          if(S.pl[0].lives <= 0 && S.pl[1].lives <= 0) { S.phase = 'wait'; gi.disabled = true; $('#hint', root).disabled = true; tmo = setTimeout(() => { if(alive && S.phase==='wait') endRound(-1, 0); }, 650); }
           else { pass(); render(); }
           focus();
         }
@@ -1737,12 +1655,12 @@ const Game4 = {
       const who = k => S.log.filter(x => x.who === k).length;
       root.innerHTML = `
         <section class="a">
-          <div class="top"><button class="back">← bölümler</button><span class="crumb">04 / gizli futbolcu · bitti</span><span></span></div>
+          <div class="top"><button class="back">← Oyunlar</button><span class="crumb">Gizli Futbolcu</span><span></span></div>
           <div class="a-end">
-            <div class="a-win">${w<0 ? 'berabere' : esc(S.pl[w].n)+' <br>kazandı'}<small>${a.score} – ${b.score} puan</small></div>
-            <div class="a-ana">${S.log.map((x,i) => '<div>' + (i+1) + '. <b>' + esc(x.name) + '</b> · ' + (x.who>=0 ? esc(S.pl[x.who].n) + ' +' + x.pts : 'bilinemedi') + '</div>').join('')}</div>
+            <div class="a-win">${w<0 ? 'Berabere' : esc(S.pl[w].n)+' <br>kazandı'}<small>${a.score} – ${b.score} puan</small></div>
+            <div class="a-ana">${S.log.map((x,i) => '<div>' + (i+1) + '. <b>' + esc(x.name) + '</b> · ' + (x.who>=0 ? esc(S.pl[x.who].n) + ' +' + x.pts : 'Bilinemedi') + '</div>').join('')}</div>
             <div class="a-res" id="res"></div>
-            <div class="a-btns"><button class="big" id="again">tekrar oyna</button><button class="big ghost" id="home">bölümler</button></div>
+            <div class="a-btns"><button class="big" id="again">Tekrar oyna</button><button class="big ghost" id="home">Başka oyun seç</button></div>
           </div>
         </section>`;
       S.pl.forEach((p,k) => {
@@ -1752,47 +1670,35 @@ const Game4 = {
         $('#res', root).appendChild(d);
       });
       $('.back', root).onclick = () => Home.show('bolumler');
-      $('#again', root).onclick = setup;
+      $('#again', root).onclick = play;
       $('#home', root).onclick = () => Home.show('bolumler');
     }
 
     setup();
-    return () => { alive = false; clearTimeout(tmo); };
+    return () => { alive = false; clearTimeout(tmo); if(stopS) stopS(); };
   }
 };
 
-// Çevrimiçi düello: arkadaş çekmecesini açar; arkadaşın yanındaki "Davet" menüsünden oyun seçilir.
-function goOnline(){
-  if(!window.FE) return;
-  if(!FE.user()) return FE.openAuth();
-  FE.openPanel('friends');
-  FE.toast('Arkadaşının yanındaki "Davet"e bas, oyunu seç. Kabul edince ikiniz aynı odaya geçersiniz.', 'info', 6000);
-}
-
 const GAMES = [
-  { no:'01', title:'Ortak Oyuncu', icon:'link', hue:'56,189,248', online:true, desc:'İki takım çıkar, ikisinde de oynamış futbolcuyu bul.', game:Game1 },
-  { no:'02', title:'Açık Artırma', icon:'gavel', hue:'245,180,60', online:true, desc:'20 ₺ ile blurlu kartlara teklif ver, en güçlü kadroyu kur.', game:Game2 },
-  { no:'03', title:'Günün Oyuncusu', icon:'cal', hue:'167,139,250', desc:'Her gün 3 gizli futbolcu. 6 hakta soyadını bul.', game:Game3 },
-  { no:'04', title:'Gizli Futbolcu', icon:'ask', hue:'45,212,191', online:true, desc:'İpucu aç, tahmin et. Az ipucu, çok puan.', game:Game4 },
-  { no:'05', title:'Arma Bulmaca', icon:'shield', hue:'244,114,182', online:true, tag:'Logo Quiz', desc:'Silüetten kulübü tanı, seri yaptıkça puanı katla.', game:Crest },
-  { no:'06', title:'Futbolcu Bombası', icon:'bomb', hue:'251,146,60', online:true, tag:'İsim Türetme', desc:'Son harften yeni futbolcu bul, bomba elinde patlamasın.', game:Bomb },
-  { no:'07', title:'Transfer Geçmişi', icon:'swap', hue:'129,140,248', tag:'Kariyer Bulmaca', desc:'Ajax → Juventus → Inter… Kulüp sırasından futbolcuyu bul.', game:Career },
-  { no:'08', title:'5 Takım Avı', icon:'target', hue:'163,230,53', online:true, tag:'Çoklu Kulüp', desc:'5 kulüp çıkar, en çoğunda oynamış futbolcuyu yaz.', game:Takim5 },
-  { no:'09', title:'Futbolcu XOX', icon:'grid', hue:'250,204,21', online:true, tag:'Tahta Kapışması', desc:'Satıra ve sütuna uyan futbolcuyu yaz, üç kareyi diz.', game:{ mount: root => MP.open(root, 'xox', { no:'09', desc:'Kulüp ve milli takım kesişimlerinden futbolcu bul, tahtada üç kareyi yan yana getir.' }) } },
-  { no:"10", title:"Kör Sıralama", icon:"sort", hue:"56,189,248", online:true, tag:"Sırala", desc:"Futbolcular tek tek gelir; nereye koyduysan orada kalır.", game:{ mount: root => MP.open(root, "kor", { no:"10", desc:"Yaş, Ballon d'Or ya da kulüp sayısına göre 5 futbolcuyu sırala. Konan yer değişmez, sıradakini bilmiyorsun." }) } },
-  { no:"11", title:"Futbol Bilgi Arenası", icon:"bolt", hue:"250,204,21", online:true, tag:"Bilgi Yarışması", desc:"Dört şık, herkes aynı anda. Doğru ve hızlı olan kazanır.", game:{ mount: root => MP.open(root, "arena", { no:"11", desc:"Dünya, Türk futbolu, kulüpler, efsaneler ve turnuvalar. Hızlı doğru cevap daha çok puan." }) } },
-  { no:"12", title:"60 Saniye", icon:"timer", hue:"248,113,113", online:true, tag:"Seri Cevap", desc:"Bir kulüp, bir dakika. Formasını giyen herkesi say.", game:{ mount: root => MP.open(root, "altmis", { no:"12", desc:"Kulüp ya da milli takıma uyan olabildiğince çok futbolcu yaz; söylenen bir daha sayılmaz." }) } },
-  { no:"13", title:"Emoji Futbolcu", icon:"smile", hue:"244,114,182", online:true, tag:"Emoji Bulmaca", desc:"Emojilerden futbolcuyu çöz, ilk bilen alır.", game:{ mount: root => MP.open(root, "emoji", { no:"13", desc:"Lakap, sevinç, ülke, unutulmaz an: emojilerin anlattığı futbolcuyu ilk yazan kazanır." }) } },
-  { no:"14", title:"En İyi 11", icon:"pitch", hue:"52,211,153", online:true, tag:"Kadro Kur", desc:"Kategoriye uyan 11 kişilik kadronu kur, kıyasla.", game:{ mount: root => MP.open(root, "on1", { no:"14", desc:"Dizilişini seç, kulübün ya da milli takımın en iyi 11'ini kur. Az seçilen isim ya da oylama kazandırır." }) } },
-  { no:"15", title:"Futbolcu X mi Y mi?", icon:"scale", hue:"167,139,250", online:true, tag:"Karşılaştır", desc:"İki futbolcu, bir soru. Seri yaptıkça puan artar.", game:{ mount: root => MP.open(root, "xy", { no:"15", desc:"Kim daha yaşlı, kim daha çok Ballon d'Or aldı, kim daha çok kulüp gezdi? Doğru seri bonus getirir." }) } },
-  { no:"16", title:"Futbolcu Zinciri", icon:"chain", hue:"251,146,60", online:true, tag:"Sıralı İsim", desc:"Soyadının son harfiyle yeni futbolcu; süren biterse can gider.", game:{ mount: root => MP.open(root, "zincir", { no:"16", desc:"Cristiano Ronaldo → Oliver Kahn → Neymar… Süresinde bulamayan can kaybeder, son kalan kazanır." }) } },
-  { no:"17", title:"Takımını Bul", icon:"search", hue:"45,212,191", online:true, tag:"Kariyer İpucu", desc:"Kulüpler tek tek açılır; erken bilen çok puan alır.", game:{ mount: root => MP.open(root, "bul", { no:"17", desc:"Futbolcunun kulüpleri eskiden yeniye açılır. Ne kadar az ipucuyla bilirsen o kadar çok puan." }) } },
-  { no:"18", title:"Futbol Haritası", icon:"map", hue:"129,140,248", online:true, tag:"Harita Tahmini", desc:"Kulübün stadını haritada işaretle, yaklaştıkça puan.", game:{ mount: root => MP.open(root, "harita", { no:"18", desc:"Türkiye ve Avrupa kulüplerinin stadını haritada bul. Yakın tahmin daha çok puan." }) } },
+  { no:'01', title:'Ortak Oyuncu', kisa:'İkisinde de oynayanı bul', icon:'link', hue:'56,189,248', online:true, desc:'İki takım çıkar, ikisinde de oynamış futbolcuyu bul.', game:Game1 },
+  { no:'02', title:'Açık Artırma', kisa:'20 ₺ ile kadro kur', icon:'gavel', hue:'245,180,60', online:true, desc:'20 ₺ ile blurlu kartlara teklif ver, en güçlü kadroyu kur.', game:Game2 },
+  { no:'03', title:'Günün Oyuncusu', kisa:'Her gün 3 gizli isim', icon:'cal', hue:'167,139,250', desc:'Her gün 3 gizli futbolcu. 6 hakta soyadını bul.', game:Game3 },
+  { no:'04', title:'Gizli Futbolcu', kisa:'Az ipucuyla bil', icon:'ask', hue:'45,212,191', online:true, desc:'İpucu aç, tahmin et. Az ipucu, çok puan.', game:Game4 },
+  { no:'05', title:'Arma Bulmaca', kisa:'Bulanık armayı tanı', icon:'shield', hue:'244,114,182', online:true, tag:'Logo Quiz', desc:'Silüetten kulübü tanı, seri yaptıkça puanı katla.', game:Crest },
+  { no:'06', title:'Futbolcu Bombası', kisa:'Son harften isim bul', icon:'bomb', hue:'251,146,60', online:true, tag:'İsim Türetme', desc:'Son harften yeni futbolcu bul, bomba elinde patlamasın.', game:Bomb },
+  { no:'07', title:'5 Takım Avı', kisa:'Çoğunda oynayanı yaz', icon:'target', hue:'163,230,53', online:true, tag:'Çoklu Kulüp', desc:'5 kulüp çıkar, en çoğunda oynamış futbolcuyu yaz.', game:Takim5 },
+  { no:'08', title:'Futbolcu XOX', kisa:'Üç kareyi yan yana al', icon:'grid', hue:'250,204,21', online:true, tag:'Tahta Kapışması', desc:'Satıra ve sütuna uyan futbolcuyu yaz, üç kareyi diz.', game:{ mount: root => MP.open(root, 'xox', { icon:'grid', line:'Satıra ve sütuna uyan futbolcuyu yaz, üç kareyi yan yana al.' }) } },
+  { no:"09", title:"Kör Sıralama", kisa:'Gelecek ismi bilmeden sırala', icon:"sort", hue:"56,189,248", online:true, tag:"Sırala", desc:"Futbolcular tek tek gelir; nereye koyduysan orada kalır.", game:{ mount: root => MP.open(root, 'kor', { icon:'sort', line:'Futbolcular tek tek gelir. Koyduğun yer değişmez, iyi düşün.' }) } },
+  { no:"10", title:"Futbol Bilgi Arenası", kisa:'Dört şık, hızlı olan', icon:"bolt", hue:"250,204,21", online:true, tag:"Bilgi Yarışması", desc:"Dört şık, herkes aynı anda. Doğru ve hızlı olan kazanır.", game:{ mount: root => MP.open(root, 'arena', { icon:'bolt', line:'Bir soru, dört şık. Doğru ve hızlı olan puanı alır.' }) } },
+  { no:"11", title:"60 Saniye", kisa:'Süre bitmeden isim say', icon:"timer", hue:"248,113,113", online:true, tag:"Seri Cevap", desc:"Bir kulüp, bir dakika. Formasını giyen herkesi say.", game:{ mount: root => MP.open(root, 'altmis', { icon:'timer', line:'Bir takım çıkar. Süre bitmeden formasını giymiş futbolcuları say.' }) } },
+  { no:"12", title:"Emoji Futbolcu", kisa:'Emojilerden ismi çöz', icon:"smile", hue:"244,114,182", online:true, tag:"Emoji Bulmaca", desc:"Emojilerden futbolcuyu çöz, ilk bilen alır.", game:{ mount: root => MP.open(root, 'emoji', { icon:'smile', line:'Emojiler bir futbolcuyu anlatıyor. İlk bilen puanı alır.' }) } },
+  { no:"13", title:"Futbolcu X mi Y mi?", kisa:'Hangisi daha çok?', icon:"scale", hue:"167,139,250", online:true, tag:"Karşılaştır", desc:"İki futbolcu, bir soru. Seri yaptıkça puan artar.", game:{ mount: root => MP.open(root, 'xy', { icon:'scale', line:'İki futbolcu, bir soru. Üst üste bildikçe puan artar.' }) } },
+  { no:"14", title:"Takımını Bul", kisa:'Kariyerinden futbolcuyu bil', icon:"search", hue:"45,212,191", online:true, tag:"Kariyer İpucu", desc:"Kulüpler tek tek açılır; erken bilen çok puan alır.", game:{ mount: root => MP.open(root, 'bul', { icon:'search', line:'Futbolcunun kulüpleri tek tek açılır. Erken bilen çok puan alır.' }) } },
+  { no:"15", title:"Futbol Haritası", kisa:'Stadı haritada işaretle', icon:"map", hue:"129,140,248", online:true, tag:"Harita Tahmini", desc:"Kulübün stadını haritada işaretle, yaklaştıkça puan.", game:{ mount: root => MP.open(root, 'harita', { icon:'map', line:'Bir kulüp çıkar. Stadı haritada nerede, işaretle.' }) } },
 ];
 const EXPLORE = [
-  { no:'01', title:'Semt 360°', icon:'pin', hue:'52,211,153', online:true, tag:'GeoGuessr tarzı', desc:'Gerçek bir İzmir sokağına ışınlan, haritada yerini bul.', game:Geo },
-  { no:'02', title:'Sahte Sözlük', icon:'book', hue:'232,121,249', online:true, tag:'Yalan Makinesi', desc:'Herkes sahte tanım yazar. Gerçeği bul, yalanınla kandır. 3–6 kişi.', game:Sozluk },
-  { no:'03', title:'Lezzet Mezatı', icon:'food', hue:'248,113,113', online:true, tag:'Yemek Açık Artırması', desc:'Açık Artırma\'nın yemek hali: 20 ₺ ile en iyi 5 malzemeyi topla.', game:Yemek },
+  { no:'16', title:'Semt 360°', kisa:'İzmir sokağını haritada bul', icon:'pin', hue:'52,211,153', online:true, tag:'GeoGuessr tarzı', desc:'Gerçek bir İzmir sokağına ışınlan, haritada yerini bul.', game:Geo },
+  { no:'17', title:'Lezzet Mezatı', kisa:'En iyi malzemeyi kap', icon:'food', hue:'248,113,113', online:true, tag:'Yemek Açık Artırması', desc:'Açık Artırma\'nın yemek hali: 20 ₺ ile en iyi 5 malzemeyi topla.', game:Yemek },
 ];
 
 const app = $('#app');
@@ -1807,18 +1713,14 @@ const GICON = {
   ask: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
   shield: '<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/>',
   bomb: '<circle cx="11" cy="13" r="9"/><path d="m14.4 4.6 1.9-1.9a2.4 2.4 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.9 1.9"/><path d="m22 2-1.5 1.5"/>',
-  swap: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
   grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
   target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   pin: '<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
-  book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
   sort: '<path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
   bolt: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   timer: '<path d="M10 2h4"/><path d="m12 14 3-3"/><circle cx="12" cy="14" r="8"/>',
   smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
-  pitch: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/><circle cx="12" cy="12" r="3"/><path d="M2 9h3v6H2M22 9h-3v6h3"/>',
   scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
-  chain: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   map: '<path d="M14.1 6.3 9 3.5a2 2 0 0 0-1.8 0L3.6 5.3A1 1 0 0 0 3 6.2v13.2a1 1 0 0 0 1.4.9l3.7-1.8a2 2 0 0 1 1.8 0l5.1 2.6a2 2 0 0 0 1.8 0l3.6-1.8a1 1 0 0 0 .6-.9V5.2a1 1 0 0 0-1.4-.9l-3.7 1.8a2 2 0 0 1-1.8 0z"/><path d="M15 5.8v15M9 3.2v15"/>',
   food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
@@ -1828,7 +1730,8 @@ const Home = {
   // bolum verilirse (ör. 'diger') ana sayfa o bölümün oyun listesinden açılır
   show(bolum){
     if(unmount){ unmount(); unmount = null; }
-    const open = g => { window.FE?.notifyGame?.(g.title); unmount = g.game.mount(app); };
+    delete app.dataset.game;
+    const open = g => { window.FE?.notifyGame?.(g.title); app.dataset.game = g.icon; unmount = g.game.mount(app); };
     Layouts.home(app, { games: GAMES, explore: EXPLORE, icons: GICON, open, bolum, mountStudio: b => Theme.mount(b) });
   }
 };

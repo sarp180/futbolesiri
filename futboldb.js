@@ -1,5 +1,5 @@
 // Ortak futbolcu veritabanı: futbolcu → milli takım + oynadığı kulüpler.
-// Kaynaklar: Ortak Oyuncu çiftleri (PAIRS), FOOTBALLERS/FB (uyruk), Transfer Geçmişi kariyerleri (Career.lib.P), Arma armaları (Crest.lib).
+// Kaynaklar: Ortak Oyuncu çiftleri (PAIRS), FOOTBALLERS/FB (uyruk), kulüp geçmişleri (mp/career-data.js), Arma armaları (Crest.lib).
 // Kullanan: Ortak Oyuncu "Milli Takım & Kulüp" modu, 5 Takım Avı. İlk kullanımda bir kez kurulur.
 const FDB = (() => {
   // Aynı kulübün farklı yazımları → tek ad (Arma Bulmaca'daki ad esas: armasını gösterebilmek için)
@@ -27,7 +27,7 @@ const FDB = (() => {
     PAIRS.forEach(([a, b, ans]) => ans.forEach(n => { const p = get(n); p.clubs.add(canon(a)); p.clubs.add(canon(b)); }));
     FOOTBALLERS.forEach(f => { get(f[0]).nat = f[1]; });
     FB.all.forEach(f => { const p = get(f.name); if (!p.nat) p.nat = f.nat; });
-    Career.lib.P.forEach(([n, nat, , clubs]) => { const p = get(n); if (!p.nat) p.nat = nat; clubs.forEach(c => p.clubs.add(canon(c))); });
+    CAREER_DATA.forEach(([n, nat, , clubs]) => { const p = get(n); if (!p.nat) p.nat = nat; clubs.forEach(c => p.clubs.add(canon(c))); });
     const crest = new Map(Crest.lib.CLUBS.map(c => [c[0], Crest.lib.url(c)]));
     // ad anahtarları: tam ad, soyadı, ilk kelimeden sonrası ("van Persie")
     const N = FB.norm, keys = new Map();

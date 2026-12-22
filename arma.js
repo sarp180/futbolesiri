@@ -153,46 +153,16 @@ const Crest = (() => {
       let S = null; // tur durumu
       const toList = () => Home.show('bolumler');
 
+      let stopS = null;
       function setup() {
-        const st = stats();
-        root.innerHTML = `
-          <section class="a">
-            <div class="top"><button class="back">← bölümler</button><span class="crumb">05 / arma bulmaca</span><span></span></div>
-            <div class="a-setup">
-              <div>
-                <div class="a-big">ARMA <br>BULMACA</div>
-                <details class="a-how"><summary>Nasıl oynanır?</summary>
-                <p class="a-rules">
-                  ekranda bir kulübün arması önce <b>çok bulanık ve renksiz</b> çıkar. tanıdıysan 4 şıktan birini seç.<br>
-                  emin değilsen <b>ipucu al</b>: arma önce renklenip netleşir, sonra tamamen açılır, ama puan düşer (<b>1000 → 600 → 300</b>).<br>
-                  üst üste bildikçe <b>seri çarpanı</b> büyür: 2 doğru ×1,5 · 3 doğru ×2 · 4 doğru ×2,5 · 6 doğru ×3.<br>
-                  her tur ${Q} soru. ${CLUBS.length} kulüp, ${new Set(CLUBS.map(c => c[1])).size} lig.
-                </p>
-                </details>
-              </div>
-              <div class="a-form">
-                <label>ligler</label>
-                <div class="seg" id="md"></div>
-                <div class="a-dsc" id="mdd"></div>
-                <div class="cr-best">
-                  <div><span>rekorun</span><b>${st.best.toLocaleString('tr-TR')}</b></div>
-                  <div><span>en uzun seri</span><b>${st.bestStreak}</b></div>
-                  <div><span>oynanan tur</span><b>${st.games}</b></div>
-                </div>
-                <p class="cr-note">${loggedIn() ? 'Rekorların hesabına kaydediliyor, her cihazda görünür.' : 'Giriş yaparsan rekorların hesabına kaydedilir.'}</p>
-                <button class="big" id="start">başlat</button>
-              </div>
-            </div>
-          </section>`;
-        $('.back', root).onclick = toList;
-        const md = $('#md', root);
-        const segs = () => {
-          md.innerHTML = Object.keys(MODES).map(k => `<button data-k="${k}" class="${k === mode ? 'on' : ''}">${MODES[k][0]}</button>`).join('');
-          md.querySelectorAll('button').forEach(b => b.onclick = () => { mode = b.dataset.k; segs(); });
-          $('#mdd', root).textContent = MODES[mode][1];
-        };
-        segs();
-        $('#start', root).onclick = start;
+        stopS = Start.mount(root, {
+          icon: 'shield', no: '05', title: 'Arma Bulmaca', line: 'Bulanık armadan kulübü tanı. Üst üste bildikçe puan katlanır.',
+          modes: ['solo', 'online'], invite: 'arma',
+          rules: ['Arma önce <b>çok bulanık</b> çıkar. Tanıdıysan 4 şıktan birini seç.', 'Emin değilsen <b>İpucu al</b>: arma netleşir ama puan düşer (<b>1000, 600, 300</b>).', 'Üst üste bildikçe seri çarpanı büyür: en fazla <b>×3</b>. Her tur ' + Q + ' soru.'],
+          opts: [{ label: 'Ligler', main: true, only: ['solo'], vals: [['tumu', 'Hepsi'], ['turkiye', 'Türkiye'], ['avrupa', 'Avrupa']], val: mode, set: v => { mode = v; } }],
+          note: () => { const b = stats().best; return b ? 'Rekorun: <b>' + b.toLocaleString('tr-TR') + '</b> puan' : ''; },
+          go: start,
+        });
       }
 
       function start() {
@@ -200,11 +170,11 @@ const Crest = (() => {
         S = { pool, all: CLUBS.filter(MODES[mode][2]), i: 0, score: 0, streak: 0, best: 0, right: 0, log: [], cur: null, lv: 0, done: false };
         root.innerHTML = `
           <section class="cr">
-            <div class="top"><button class="back">← bölümler</button><span class="crumb">05 / arma bulmaca · ${MODES[mode][0]}</span>
+            <div class="top"><button class="back">← Oyunlar</button><span class="crumb">Arma Bulmaca</span>
               <div class="cr-hud"><span>Soru <b id="qn">1/${Q}</b></span><span class="cr-combo" id="cb">Seri <b>0</b></span><span><b id="sc">0</b> puan</span></div></div>
             <div class="cr-main">
               <div class="cr-stage">
-                <div class="cr-plate" id="plate"><img id="img" alt="Tahmin edilecek kulüp arması" draggable="false"><span class="cr-wait" id="wait">yükleniyor…</span></div>
+                <div class="cr-plate" id="plate"><img id="img" alt="Tahmin edilecek kulüp arması" draggable="false"><span class="cr-wait" id="wait">Yükleniyor…</span></div>
                 <div class="cr-pop" id="pop" hidden></div>
               </div>
               <div class="cr-row">
@@ -215,7 +185,7 @@ const Crest = (() => {
               <p class="cr-msg" id="msg" aria-live="polite"></p>
             </div>
           </section>`;
-        $('.back', root).onclick = toList;
+        $('.back', root).onclick = async () => { if (await Start.ask('Oyundan çıkılsın mı?', 'Puanın silinir.', 'Çık')) toList(); };
         $('#hint', root).onclick = hint;
         next();
       }
@@ -306,12 +276,12 @@ const Crest = (() => {
         root.innerHTML = `
           <section class="cr cr-end">
             <div class="geo-card wide">
-              <p class="geo-k">Arma Bulmaca · ${MODES[mode][0]}${record ? ' · <span class="cr-rec">yeni rekor</span>' : ''}</p>
+              <p class="geo-k">Arma Bulmaca${record ? ' · <span class="cr-rec">Yeni rekor</span>' : ''}</p>
               <p class="geo-big">${S.score.toLocaleString('tr-TR')}<small> puan</small></p>
               <p class="geo-sub"><b>${S.right}/${Q}</b> doğru · en uzun seri <b>${S.best}</b> · rekorun <b>${st.best.toLocaleString('tr-TR')}</b></p>
-              <ol class="geo-log">${S.log.map((x, i) => `<li><span>${i + 1}. ${esc(x.name)} · ${x.ok ? LEVELS[x.lv] : 'yanlış'}</span><b>${x.ok ? '✓' : '✗'}</b><i>${x.ok ? '+' + x.pts.toLocaleString('tr-TR') : '0'}</i></li>`).join('')}</ol>
+              <ol class="geo-log">${S.log.map((x, i) => `<li><span>${i + 1}. ${esc(x.name)} · ${x.ok ? LEVELS[x.lv] : 'Yanlış'}</span><b>${x.ok ? '✓' : '✗'}</b><i>${x.ok ? '+' + x.pts.toLocaleString('tr-TR') : '0'}</i></li>`).join('')}</ol>
               <p class="geo-sub">${loggedIn() ? 'Skorun hesabına kaydedildi.' : 'Giriş yaparsan rekorların hesabına kaydedilir.'}</p>
-              <div class="a-btns"><button class="big" id="again">Tekrar oyna</button><button class="big ghost" id="home">Bölümler</button></div>
+              <div class="a-btns"><button class="big" id="again">Tekrar oyna</button><button class="big ghost" id="home">Başka oyun seç</button></div>
             </div>
           </section>`;
         $('#again', root).onclick = start;

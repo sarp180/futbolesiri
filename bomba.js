@@ -181,85 +181,19 @@ const Bomb = (() => {
       let G = null; // oyun durumu
 
       /* ----- kurulum ekranı ----- */
+      let stopS = null;
       function setup() {
-        root.innerHTML = `
-          <section class="a">
-            <div class="top"><button class="back">← bölümler</button><span class="crumb">06 / futbolcu bombası</span><span></span></div>
-            <div class="a-setup">
-              <div>
-                <div class="a-big">FUTBOLCU <br>BOMBASI</div>
-                <details class="a-how"><summary>Nasıl oynanır?</summary>
-                <p class="a-rules">
-                  ekranda bir futbolcu adı çıkar. sıradaki oyuncu, bu ismin <b>son harfiyle başlayan</b> başka bir gerçek futbolcu yazar: Ronaldo → Osimhen → Neymar.<br>
-                  bomba sende patlarsa <b>can</b> kaybedersin. <b>yazmaya başlayınca süre durur</b>, ama en fazla <b>4 saniye</b>; sonra yeniden akar.<br>
-                  türkçe harfler sorun değil (ş=s, ı=i, ö=o…). ad soyad ya da sadece soyad yeter; aynı isim iki kez söylenemez.
-                </p>
-                </details>
-              </div>
-              <div class="a-form" id="frm"></div>
-            </div>
-          </section>`;
-        $('.back', root).onclick = toList;
-        drawForm();
-      }
-      function seg(id, opts, val, on) {
-        const el = $('#' + id, root);
-        el.innerHTML = opts.map(([v, t]) => `<button data-v="${v}" class="${String(v) === String(val) ? 'on' : ''}">${t}</button>`).join('');
-        el.querySelectorAll('button').forEach(b => b.onclick = () => on(b.dataset.v));
-      }
-      function drawForm() {
-        const f = $('#frm', root);
-        const solo = cfg.mode === 'tek';
-        f.innerHTML = `
-          <label>mod</label>
-          <div class="seg" id="sm"></div>
-          ${solo ? `
-            <label>süre</label><div class="seg" id="st"></div>
-            <div class="bm-lb" id="lb"><p class="bm-lb-h">Liderlik tablosu</p><p class="bm-lb-e">yükleniyor…</p></div>
-            <p class="cr-note" id="lbn"></p>
-          ` : `
-            <label>oyuncu / takım sayısı</label><div class="seg" id="sc"></div>
-            <div class="bm-names" id="nm"></div>
-            <label>can</label><div class="seg" id="sl"></div>
-            <label>süre</label><div class="seg" id="st"></div>
-          `}
-          <button class="big" id="go" disabled>isimler yükleniyor…</button>`;
         const save = () => Store.set('bombcfg', cfg);
-        seg('sm', [['sinif', 'sınıf / tahta'], ['tek', 'tek kişilik rekor']], cfg.mode, v => { cfg.mode = v; save(); drawForm(); });
-        seg('st', [[10, '10 sn'], [15, '15 sn'], [20, '20 sn']], cfg.time, v => { cfg.time = +v; save(); drawForm(); });
-        if (!solo) {
-          seg('sc', [2, 3, 4, 5, 6].map(n => [n, n]), cfg.count, v => { cfg.count = +v; save(); drawForm(); });
-          seg('sl', [[1, '1'], [3, '3'], [5, '5']], cfg.lives, v => { cfg.lives = +v; save(); drawForm(); });
-          const nm = $('#nm', root);
-          nm.innerHTML = Array.from({ length: cfg.count }, (_, i) => `<input data-i="${i}" maxlength="16" placeholder="Oyuncu ${i + 1}" autocomplete="off" spellcheck="false" value="${esc(cfg.names[i] || '')}">`).join('');
-          nm.querySelectorAll('input').forEach(inp => inp.oninput = () => { cfg.names[+inp.dataset.i] = inp.value; save(); });
-        } else drawBoard();
-        const go = $('#go', root);
-        loadData().then(() => {
-          if (!alive || !go.isConnected) return;
-          go.disabled = false; go.textContent = 'başlat';
-        }).catch(() => { if (go.isConnected) go.textContent = 'isim listesi yüklenemedi'; });
-        go.onclick = () => { audio(); start(); };
-      }
-      async function drawBoard() {
-        const lb = $('#lb', root), note = $('#lbn', root);
-        const fe = await waitFE();
-        if (!lb.isConnected) return;
-        const me = fe && fe.user();
-        const st = Object.assign({ best: 0 }, Store.get('bomb', {}));
-        note.textContent = me ? 'Rekorun liderlik tablosuna kaydedilir. Senin en iyin: ' + st.best : 'Giriş yaparsan rekorun liderlik tablosuna yazılır. Bu cihazdaki en iyin: ' + st.best;
-        if (!fe) { lb.querySelector('.bm-lb-e').textContent = 'liderlik tablosu yüklenemedi'; return; }
-        try {
-          const all = (await fe.scores({ game: 'bomba' })).filter(r => r.mode === 'solo');
-          const best = new Map();
-          all.forEach(r => { const b = best.get(r.uid); if (!b || r.score > b.score) best.set(r.uid, r); });
-          const rows = [...best.values()].sort((a, b) => b.score - a.score).slice(0, 10);
-          if (!lb.isConnected) return;
-          lb.innerHTML = '<p class="bm-lb-h">Liderlik tablosu <button type="button" class="bm-lb-all">tümü →</button></p>' + (rows.length
-            ? '<ol>' + rows.map((r, i) => `<li class="${me && r.uid === me.uid ? 'me' : ''}"><i>${i + 1}</i><span>@${esc(r.username)}</span><b>${r.score}</b></li>`).join('') + '</ol>'
-            : '<p class="bm-lb-e">Henüz kimse yok. İlk rekoru sen kır.</p>');
-          const allBtn = lb.querySelector('.bm-lb-all'); if (allBtn) allBtn.onclick = () => window.Social && Social.leaderboard();
-        } catch (e) { if (lb.isConnected) lb.querySelector('.bm-lb-e').textContent = 'liderlik tablosu açılamadı'; }
+        stopS = Start.mount(root, {
+          icon: 'bomb', no: '06', title: 'Futbolcu Bombası', line: 'Son harften yeni bir futbolcu bul, bomba elinde patlamasın.',
+          modes: ['two', 'solo', 'online'], max: 6, invite: 'bomba',
+          rules: ['Ekranda bir futbolcu adı çıkar. Sıradaki, bu ismin <b>son harfiyle başlayan</b> başka bir futbolcu yazar: Ronaldo, Osimhen, Neymar…', 'Yazmaya başlayınca süre en fazla <b>4 saniye</b> durur. Bomba sende patlarsa <b>bir can</b> gider.', 'Ad soyad ya da soyad yeter, aynı isim iki kez söylenemez. Son kalan kazanır.'],
+          opts: [{ label: 'Süre', vals: [10, 15, 20].map(x => [x, x + ' saniye']), val: cfg.time, set: v => { cfg.time = v; save(); } },
+            { label: 'Can', only: ['two'], vals: [1, 3, 5].map(x => [x, x + ' can']), val: cfg.lives, set: v => { cfg.lives = v; save(); } }],
+          note: m => { const b = m === 'solo' && Object.assign({ best: 0 }, Store.get('bomb', {})).best; return b ? 'Rekorun: <b>' + b + '</b> isim' : ''; },
+          ready: loadData(),
+          go: ({ mode, names }) => { cfg.mode = mode === 'solo' ? 'tek' : 'sinif'; if (mode === 'two') { cfg.names = names; cfg.count = names.length; } save(); audio(); start(); },
+        });
       }
 
       /* ----- oyun ----- */
@@ -271,32 +205,32 @@ const Bomb = (() => {
         G = { solo, players, turn: 0, used: new Set(), chain: [], score: 0, cur: null, letter: null, T: cfg.time * 1000 };
         root.innerHTML = `
           <section class="bm">
-            <div class="top"><button class="back">← bölümler</button><span class="crumb">06 / futbolcu bombası${solo ? ' · rekor' : ''}</span>
+            <div class="top"><button class="back">← Oyunlar</button><span class="crumb">Futbolcu Bombası</span>
               <div class="bm-hud"><span>Zincir <b id="ch">0</b></span><button class="bm-snd" id="snd" type="button"></button></div></div>
             <div class="bm-players" id="pl"></div>
             <div class="bm-main">
               <div class="bm-last">
-                <p class="bm-k" id="lk">ilk isim</p>
+                <p class="bm-k" id="lk">İlk isim</p>
                 <p class="bm-name" id="ln"></p>
-                <p class="bm-next">sıradaki harf <b id="lt"></b></p>
+                <p class="bm-next">Sıradaki harf <b id="lt"></b></p>
               </div>
               <div class="bm-stage" id="stage">
                 <div class="bm-bombwrap" id="bw">${BOMB_SVG}</div>
-                <div class="bm-freeze" id="fz" hidden><span>süre durdu · yazıyorsun</span><i><b id="fzb"></b></i></div>
+                <div class="bm-freeze" id="fz" hidden><span>Süre durdu · yazıyorsun</span><i><b id="fzb"></b></i></div>
                 <div class="bm-boom" id="boom" hidden></div>
               </div>
               <div class="bm-turn" id="tn"></div>
               <form class="bm-form" id="bf" autocomplete="off">
-                <input id="bi" placeholder="futbolcu adı…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send">
+                <input id="bi" placeholder="Futbolcu adı" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send">
                 <button type="submit" class="big" id="bs">Gönder</button>
               </form>
               <p class="bm-msg" id="bmm" aria-live="polite"></p>
               <div class="bm-chain" id="bc"></div>
             </div>
           </section>`;
-        $('.back', root).onclick = toList;
+        $('.back', root).onclick = async () => { if (await Start.ask('Oyundan çıkılsın mı?', 'Zincir silinir.', 'Çık')) toList(); };
         const snd = $('#snd', root);
-        const paintSnd = () => { snd.textContent = muted ? 'ses kapalı' : 'ses açık'; snd.classList.toggle('off', muted); };
+        const paintSnd = () => { snd.textContent = muted ? 'Ses kapalı' : 'Ses açık'; snd.classList.toggle('off', muted); };
         snd.onclick = () => { muted = !muted; try { localStorage.setItem('fe.bombMute', muted ? '1' : '0'); } catch (e) {} paintSnd(); };
         paintSnd();
         const inp = $('#bi', root);
@@ -324,7 +258,7 @@ const Bomb = (() => {
         // ad soyad tam yazıldıysa listedeki doğru yazımı göster (aksanlarıyla); sadece soyadı yazıldıysa onu baş harfleri büyük göster
         const i = IDX.map.get(key);
         if (i >= 0 && norm(IDX.all[i]) === key) display = IDX.all[i];
-        else display = display.replace(/(^|[s-])(S)/g, (m, s, c) => s + c.toLocaleUpperCase('tr'));
+        else display = display.replace(/(^|[\s-])(\S)/g, (m, s, c) => s + c.toLocaleUpperCase('tr'));
         G.cur = display;
         G.letter = nextLetter(key);
         G.chain.push({ name: display, who, seed: !!isSeed });
@@ -334,7 +268,7 @@ const Bomb = (() => {
         for (let k = display.length - 1; k >= 0; k--) { if (norm(display[k]) === L) { pos = k; break; } }
         ln.innerHTML = pos >= 0 ? esc(display.slice(0, pos)) + '<mark>' + esc(display[pos]) + '</mark>' + esc(display.slice(pos + 1)) : esc(display);
         ln.classList.remove('pop'); void ln.offsetWidth; ln.classList.add('pop');
-        lk.textContent = isSeed ? (G.chain.length > 1 ? 'yeni isim' : 'ilk isim') : (who ? who + ' dedi' : 'son isim');
+        lk.textContent = isSeed ? (G.chain.length > 1 ? 'yeni isim' : 'İlk isim') : (who ? who + ' dedi' : 'son isim');
         $('#lt', root).textContent = L;
         $('#bi', root).placeholder = L + ' ile başlayan bir futbolcu…';
         $('#bc', root).innerHTML = G.chain.slice(-9).map(c => `<span class="${c.seed ? 'seed' : ''}">${esc(c.name)}</span>`).join('');
@@ -360,7 +294,7 @@ const Bomb = (() => {
           return;
         }
         inp.disabled = false; $('#bs', root).disabled = false;
-        $('#tn', root).innerHTML = 'bomba <b>' + esc(p.name) + '</b> elinde';
+        $('#tn', root).innerHTML = 'Bomba <b>' + esc(p.name) + '</b> elinde';
         inp.focus({ preventScroll: true });
         last = performance.now(); nextBeat = last;
         // Sayaç zaman damgasıyla ilerler (setInterval): sekme arka plana geçse de süre doğru akar.
@@ -489,18 +423,18 @@ const Bomb = (() => {
             const ok = await fe.logScore('bomba', G.score, { mode: 'solo', pb: record });
             lbText = ok ? (record ? 'Yeni rekorun liderlik tablosuna yazıldı!' : 'Skorun liderlik tablosuna yazıldı.') : 'Liderlik tablosuna yazılamadı (bağlantı ya da Firestore kuralları).';
           }
-          extra = `<p class="geo-sub">rekorun <b>${st.best}</b> · ${lbText}</p>`;
+          extra = `<p class="geo-sub">Rekorun <b>${st.best}</b> · ${lbText}</p>`;
         }
         if (!alive) return;
         root.innerHTML = `
           <section class="cr cr-end">
             <div class="geo-card wide">
-              <p class="geo-k">Futbolcu Bombası${G.solo ? ' · rekor modu' : ''}${record ? ' · <span class="cr-rec">yeni rekor</span>' : ''}</p>
+              <p class="geo-k">Futbolcu Bombası${G.solo ? '' : ''}${record ? ' · <span class="cr-rec">Yeni rekor</span>' : ''}</p>
               <p class="geo-big">${G.solo ? G.score + '<small> isimlik zincir</small>' : esc(winner ? winner.name : 'Berabere') + '<small> kazandı</small>'}</p>
-              <p class="geo-sub">zincirde <b>${chainLen}</b> isim söylendi</p>
+              <p class="geo-sub">Zincirde <b>${chainLen}</b> isim söylendi</p>
               ${extra}
               <div class="bm-chain end">${G.chain.map(c => `<span class="${c.seed ? 'seed' : ''}">${esc(c.name)}</span>`).join('')}</div>
-              <div class="a-btns"><button class="big" id="again">Tekrar oyna</button><button class="big ghost" id="home">← bölümler</button></div>
+              <div class="a-btns"><button class="big" id="again">Tekrar oyna</button><button class="big ghost" id="home">Başka oyun seç</button></div>
             </div>
           </section>`;
         $('#again', root).onclick = start;

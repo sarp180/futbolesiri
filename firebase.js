@@ -301,7 +301,7 @@ window.renderAcct = renderAcct;
 /* ---------------- giriş / kayıt penceresi ---------------- */
 function openAuth(mode) {
   document.querySelector('.auth')?.remove();
-  const ov = h('div', { class: 'dlg auth', role: 'dialog', 'aria-modal': 'true' });
+  const ov = h('div', { class: 'dlg auth', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Giriş' });
   isolateKeys(ov);
   const close = () => ov.remove();
   ov.onclick = e => { if (e.target === ov && mode !== 'name') close(); };
@@ -314,16 +314,21 @@ function openAuth(mode) {
       user: h('input', { name: 'username', placeholder: 'kullanici_adi', maxlength: 20, autocomplete: 'username', autocapitalize: 'off', spellcheck: 'false' }),
       mail: h('input', { name: 'email', type: 'email', placeholder: 'ornek@mail.com', autocomplete: 'email' }),
       pass: h('input', { name: 'password', type: 'password', placeholder: isUp ? 'En az 6 karakter' : 'Şifren', autocomplete: isUp ? 'new-password' : 'current-password' }),
-      keep: h('input', { type: 'checkbox', checked: true }),
+      keep: h('input', { type: 'checkbox' }),
     };
+    // Ortak tahtada hesap açık kalmasın: büyük ekranda kendiliğinden işaretsiz, telefonda işaretli; son seçim hatırlanır
+    f.keep.checked = (() => { try { const k = localStorage.getItem('fe.keep'); if (k) return k === '1'; } catch (e) {} return matchMedia('(max-width: 900px)').matches; })();
+    const eye = h('button', { type: 'button', class: 'auth-eye', 'aria-pressed': 'false', onclick: () => {
+      const on = f.pass.type === 'password'; f.pass.type = on ? 'text' : 'password'; eye.textContent = on ? 'Gizle' : 'Göster'; eye.setAttribute('aria-pressed', on); f.pass.focus();
+    } }, 'Göster');
     const submit = h('button', { class: 'big', type: 'submit' }, isName ? 'Devam et' : isUp ? 'Hesap oluştur' : 'Giriş yap');
     const field = (label, input, hint) => h('label', { class: 'auth-f' }, h('span', {}, label), input, hint ? h('small', {}, hint) : null);
 
     const form = h('form', { class: 'auth-form', novalidate: true },
-      (isUp || isName) && field('Kullanıcı adı', f.user, '3–20 karakter: küçük harf, rakam, _ ve .'),
+      (isUp || isName) && field('Kullanıcı adı', f.user, '3 ile 20 karakter: küçük harf, rakam, _ ve .'),
       !isName && field('E-posta', f.mail),
-      !isName && field('Şifre', f.pass),
-      !isName && h('label', { class: 'auth-keep' }, f.keep, h('span', {}, 'Bu cihazda açık kalsın'), h('small', {}, 'Ortak tahtada işareti kaldır')),
+      !isName && h('div', { class: 'auth-pw' }, field('Şifre', f.pass), eye),
+      !isName && h('label', { class: 'auth-keep' }, f.keep, h('span', {}, 'Bu cihazda açık kalsın'), h('small', {}, 'Okuldaki tahtada işaretleme')),
       err, submit,
       mode === 'in' && h('button', { type: 'button', class: 'auth-link', onclick: async () => {
         const mail = f.mail.value.trim();
@@ -342,6 +347,8 @@ function openAuth(mode) {
       let step = 'başlangıç';
       try {
         step = 'oturum kalıcılığı (setPersistence)';
+        f.pass.type = 'password'; // tarayıcı şifre alanını tanısın, ekranda açık kalmasın
+        try { if (!isName) localStorage.setItem('fe.keep', f.keep.checked ? '1' : '0'); } catch (x) {}
         if (!isName) await setPersistence(auth, f.keep.checked ? browserLocalPersistence : browserSessionPersistence);
         if (mode === 'in') {
           step = 'giriş (signInWithEmailAndPassword)';
@@ -375,8 +382,8 @@ function openAuth(mode) {
       !isName && h('div', { class: 'seg auth-tabs' },
         h('button', { type: 'button', class: mode === 'in' ? 'on' : '', onclick: () => { mode = 'in'; draw(); } }, 'Giriş yap'),
         h('button', { type: 'button', class: isUp ? 'on' : '', onclick: () => { mode = 'up'; draw(); } }, 'Kayıt ol')),
-      h('div', { class: 'dlg-t' }, isName ? 'Kullanıcı adını seç' : isUp ? 'Hesap oluştur' : 'Tekrar hoş geldin'),
-      h('p', {}, isName ? 'Arkadaşların seni bu adla bulacak.' : isUp ? 'Arkadaşlarını ekle, her cihazdan sohbet et.' : 'Arkadaşların ve sohbetlerin seni bekliyor.'),
+      isName && h('div', { class: 'dlg-t' }, 'Kullanıcı adını seç'),
+      isName && h('p', {}, 'Arkadaşların seni bu adla bulacak.'),
       form,
       isName && h('button', { type: 'button', class: 'auth-link', onclick: () => { signOut(auth); close(); } }, 'Çıkış yap'));
     ov.replaceChildren(box);
@@ -474,7 +481,7 @@ let lobbyOff = null;
   $p.home = h('div', { class: 'fx-v', hidden: true },
     h('form', { class: 'fx-add', onsubmit: e => { e.preventDefault(); addFriend(); } }, $p.addIn, h('button', { class: 'big sm', type: 'submit' }, 'Ekle')),
     $p.addMsg,
-    h('div', { class: 'fx-body' }, $p.inReq, $p.outReq, h('section', { class: 'fx-sec' }, h('h4', {}, 'Arkadaşların · özel mesaj için dokun'), $p.list)));
+    h('div', { class: 'fx-body' }, $p.inReq, $p.outReq, h('section', { class: 'fx-sec' }, h('h4', {}, 'Arkadaşların'), $p.list)));
 
   $p.cName = h('b');
   $p.cAv = h('span');
@@ -490,7 +497,8 @@ let lobbyOff = null;
     h('form', { class: 'fx-send', onsubmit: e => { e.preventDefault(); sendMsg(); } }, $p.sendIn, h('button', { class: 'big sm', type: 'submit' }, 'Gönder')));
   $p.foot = h('footer', { class: 'fx-f' },
     h('button', { class: 'fx-lo', onclick: () => { togglePanel(false); window.Social && Social.profile(); } }, 'Profilim'),
-    $p.me); // çıkış profilde (fotoğraf tuşlarının altında)
+    $p.me,
+    h('button', { class: 'fx-lo', onclick: () => { togglePanel(false); doSignOut(); } }, 'Çıkış yap')); // tahtada hesabı açık bırakmamak için el altında
   panel.append($p.head, $p.lobby, $p.home, $p.chat, $p.foot);
   document.body.append(scrim, panel);
 }
@@ -566,7 +574,7 @@ function renderLists() {
       h('button', { class: 'big sm', onclick: () => accept(r) }, 'Kabul et'),
       h('button', { class: 'big ghost sm', onclick: () => deleteDoc(doc(db, 'friendRequests', r.id)).catch(showAddErr) }, 'Reddet')))] : []));
   $p.outReq.replaceChildren(...(outReqs.length ? [h('h4', {}, 'Gönderilen istekler'), ...outReqs.map(r =>
-    h('div', { class: 'fx-row' }, h('span', { class: 'av dim' }, r.toName[0].toUpperCase()), h('span', { class: 'fx-n' }, '@' + r.toName, h('small', {}, 'yanıt bekleniyor')),
+    h('div', { class: 'fx-row' }, h('span', { class: 'av dim' }, r.toName[0].toUpperCase()), h('span', { class: 'fx-n' }, '@' + r.toName, h('small', {}, 'Yanıt bekleniyor')),
       h('button', { class: 'big ghost sm', onclick: () => deleteDoc(doc(db, 'friendRequests', r.id)).catch(showAddErr) }, 'Geri al')))] : []));
   const arr = [...friends.entries()].sort(([, a], [, b]) => (b.lastAt?.toMillis?.() || 0) - (a.lastAt?.toMillis?.() || 0) || a.username.localeCompare(b.username));
   // çevrimiçi olanlar üstte
@@ -575,9 +583,9 @@ function renderLists() {
     h('div', { class: 'fx-row fx-friend' + (f.unread ? ' new' : '') + (isOnline(uid) ? ' on' : '') },
       h('button', { class: 'fx-open', onclick: () => showChat(uid), 'aria-label': '@' + f.username + ' ile sohbet' },
         (a => (a.append(h('em', { class: 'pres' + (isOnline(uid) ? ' on' : ''), title: seenText(uid) })), a))(avEl(uid, f.username)),
-        h('span', { class: 'fx-n' }, nameEl(uid, f.username), h('small', {}, isOnline(uid) ? 'çevrimiçi' : (f.last || seenText(uid)))),
+        h('span', { class: 'fx-n' }, nameEl(uid, f.username), h('small', {}, isOnline(uid) ? 'Çevrimiçi' : (f.last || seenText(uid)))),
         h('span', { class: 'fx-meta' }, h('small', {}, hhmm(f.lastAt)), f.unread ? h('i', {}, String(f.unread)) : null)),
-      h('button', { class: 'fx-inv', title: 'Oyuna davet et', onclick: e => { e.stopPropagation(); inviteMenu(e.currentTarget, uid, f.username); } }, 'Davet')))
+      h('button', { class: 'fx-inv', title: 'Oyuna davet et', onclick: e => { e.stopPropagation(); inviteMenu(e.currentTarget, uid, f.username); } }, 'Davet et')))
     : [h('p', { class: 'fx-empty' }, 'Henüz arkadaşın yok. Yukarıdan kullanıcı adıyla ekleyebilirsin.')]));
   watchPresence();
   friendWatchers.forEach(cb => { try { cb(); } catch (e) {} });
@@ -645,9 +653,11 @@ function showChat(uid) {
   msgUnsub = onSnapshot(q, snap => {
     const nearBottom = $p.msgs.scrollHeight - $p.msgs.scrollTop - $p.msgs.clientHeight < 80;
     const list = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }), pending: d.metadata.hasPendingWrites })).reverse();
-    $p.msgs.replaceChildren(...(list.length ? list.map(m =>
-      h('div', { class: 'fx-m' + (m.from === me.uid ? ' mine' : '') + (m.pending ? ' pending' : '') },
-        h('p', {}, clean(m.text)), h('small', {}, m.pending ? 'gönderiliyor…' : hhmm(m.at))))
+    // Aynı kişinin art arda yazdıkları tek öbek: saat sadece öbeğin sonunda
+    const same = (a, b) => a && b && a.from === b.from && Math.abs((a.at?.toMillis?.() || 0) - (b.at?.toMillis?.() || 0)) < 5 * 60000;
+    $p.msgs.replaceChildren(...(list.length ? list.map((m, i) =>
+      h('div', { class: 'fx-m' + (m.from === me.uid ? ' mine' : '') + (m.pending ? ' pending' : '') + (same(list[i - 1], m) ? ' cont' : '') },
+        h('p', {}, clean(m.text)), same(m, list[i + 1]) && !m.pending ? null : h('small', {}, m.pending ? 'Gönderiliyor…' : hhmm(m.at))))
       : [h('p', { class: 'fx-empty' }, 'İlk mesajı sen gönder.')]));
     if (nearBottom || !armedScroll) { $p.msgs.scrollTop = $p.msgs.scrollHeight; armedScroll = true; }
   }, e => { logErr('Mesajları dinleme', e, { sohbet: chatId(me.uid, uid) }); $p.msgs.replaceChildren(h('p', { class: 'fx-empty' }, errText(e))); });
@@ -861,9 +871,9 @@ function watchPresence() {
 /* ---------------- oyun davetleri ----------------
    invites/{id} = { from, fromName, to, toName, game, status: pending|accepted|declined|cancelled, room, at }
    Davet edilen kabul edince odayı kendisi kurar, daveti "accepted + room" yapar; iki taraf da odaya geçer. */
-const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düellosu', gizli: 'Gizli Futbolcu düellosu', bomba: 'Futbolcu Bombası (2–6 kişi)', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° (2–6 kişi)', sozluk: 'Sahte Sözlük (3–6 kişi)', takim5: '5 Takım Avı (2–6 kişi)', yemek: 'Lezzet Mezatı düellosu' };
+const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düellosu', gizli: 'Gizli Futbolcu düellosu', bomba: 'Futbolcu Bombası (2–6 kişi)', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° (2–6 kişi)', takim5: '5 Takım Avı (2–6 kişi)', yemek: 'Lezzet Mezatı düellosu' };
 // Grup oyunları: davet edince oda sahibinin bekleme alanı açılır, katılanlar orada toplanır, sahip 2+ kişiyle başlatır
-const GROUP = new Set(['bomba', 'geo', 'sozluk', 'takim5']);
+const GROUP = new Set(['bomba', 'geo', 'takim5']);
 const INVITE_TTL = 2 * 60 * 1000;
 function inviteMenu(anchor, uid, username) {
   document.querySelector('.inv-menu')?.remove();
@@ -888,7 +898,11 @@ function toast(text, kind, ms) {
 }
 const toastHost = () => document.querySelector('.inv-host') || document.body.appendChild(h('div', { class: 'inv-host', 'aria-live': 'polite' }));
 const shown = new Set();
+// Gönderdiğim davetlerin durumu (başlangıç ekranındaki arkadaş listesi gösterir): 'uid|oyun' → { s: pending|declined, id, at }
+const sent = new Map();
+const sentChanged = () => window.dispatchEvent(new Event('fe-invite'));
 function listenInvites(uid) {
+  sent.clear();
   // bana gelen bekleyen davetler → kabul / red bildirimi
   subs.push(onSnapshot(query(collection(db, 'invites'), where('to', '==', uid), where('status', '==', 'pending')), s => {
     const live = new Set();
@@ -912,8 +926,14 @@ function listenInvites(uid) {
   // gönderdiğim davetler → kabul edilince odaya geç, reddedilince haber ver
   subs.push(onSnapshot(query(collection(db, 'invites'), where('from', '==', uid)), s => {
     s.docChanges().forEach(ch => {
-      if (ch.type === 'removed') return;
-      const v = ch.doc.data();
+      const v = ch.doc.data({ serverTimestamps: 'estimate' }), key = v.to + '|' + v.game, old = sent.get(key);
+      if (ch.type === 'removed') { if (old && old.id === ch.doc.id && old.s === 'pending') sent.delete(key); return; }
+      if (v.status === 'pending') {
+        const at = v.at?.toMillis?.() || Date.now(), left = at + INVITE_TTL - Date.now();
+        if (left > 0) { sent.set(key, { s: 'pending', id: ch.doc.id, at }); setTimeout(sentChanged, left + 100); }
+        else deleteDoc(ch.doc.ref).catch(() => {}); // süresi dolmuş davet ortada kalmasın
+      } else if (v.status === 'declined') sent.set(key, { s: 'declined', id: ch.doc.id, at: Date.now() });
+      else sent.delete(key);
       if (v.status === 'accepted' && v.room) {
         deleteDoc(ch.doc.ref).catch(() => {});
         // Sadece şu an bekliyorken kabul edildiyse odaya geç ('modified'). Giriş yapınca ilk okumada gelen eski kabuller
@@ -925,6 +945,7 @@ function listenInvites(uid) {
         deleteDoc(ch.doc.ref).catch(() => {});
       }
     });
+    sentChanged();
   }, e => logErr('Gönderilen davetleri dinleme', e)));
 }
 async function acceptInvite(id, v) {
@@ -973,7 +994,7 @@ const pad = n => String(n).padStart(2, '0');
 const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const weekKey = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); const y = t.getUTCFullYear(); return y + '-W' + pad(Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
 // Oyunlar arası "puan": bombada zincir kısa olduğundan ×100; düello galibiyeti +500
-const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s, auction: s => s, ortak: s => s * 300, gizli: s => s * 100, kariyer: s => s * 100, sozluk: s => s * 100, takim5: s => s * 100, yemek: s => s * 10 };
+const PTS = { bomba: s => s * 100, arma: s => s, geo: s => s, auction: s => s, ortak: s => s * 300, gizli: s => s * 100, takim5: s => s * 100, yemek: s => s * 10 };
 
 // Bir tablonun 1.si (liderlik ekranıyla aynı sıralama): düelloda galibiyet, tek kişilikte en iyi skor; eşitlikte toplam puan.
 function leader(rows, by) {
@@ -995,6 +1016,9 @@ window.FE = {
   seen: uid => seenText(uid),
   friends: () => [...friends.entries()].map(([uid, f]) => ({ uid, username: f.username, online: isOnline(uid), seen: seenText(uid) })),
   onFriends(cb) { friendWatchers.add(cb); return () => friendWatchers.delete(cb); },
+  inviteState(uid, game) { const x = sent.get(uid + '|' + game); return !x ? '' : x.s === 'pending' && Date.now() - x.at > INVITE_TTL ? 'expired' : x.s; },
+  async cancelInvite(uid, game) { const x = sent.get(uid + '|' + game); if (!x) return; await deleteDoc(doc(db, 'invites', x.id)); sent.delete(uid + '|' + game); },
+  openAuth: mode => openAuth(mode || 'in'),
   openPanel: t => togglePanel(true, t),
   closePanel: () => togglePanel(false),
   dm: uid => showChat(uid),
@@ -1112,10 +1136,9 @@ window.FE = {
     if (Object.keys(patch).length) await this.saveProfile(patch).catch(() => {});
     return list;
   },
-  openAuth: () => openAuth('in'),
   toast,
 
-  // Grup oyunu için boş bekleme alanı aç (Sahte Sözlük kartındaki "Oda kur"); davetler buraya eklenir
+  // Grup oyunu için boş bekleme alanı aç (oyun ekranındaki "Oda kur"); davetler buraya eklenir
   async createLobby(game) {
     if (!me) throw new Error('Giriş yapmalısın');
     if (!GROUP.has(game)) throw new Error('Bu oyun grup oyunu değil');

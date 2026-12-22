@@ -1,7 +1,7 @@
 /* =========================================================
    TASARIM SİSTEMİ — düzenler, renk, zemin, kart, tipografi, efektler (studio.js ayarlar, layouts.js ana sayfayı kurar)
    <html> öznitelikleri:
-     data-layout  midnight | arctic | arena | dashboard | tahta   → sayfa mimarisi ve bileşen biçimi
+     data-layout  salon (salon.css) | midnight | arctic | arena | dashboard | tahta   → sayfa mimarisi ve bileşen biçimi
      data-theme   (yok = koyu) | light | tahta                    → parlaklık
      data-bg      minimal | atmos | geo | grid | pitch | glow     → zemin
      data-card    glass | solid | minimal | elevated | outlined   → yüzeyler (kartlar, oyuncu kutuları, paneller)
@@ -43,20 +43,21 @@
 :root[data-layout][data-theme="light"]{--turn-glow:0 0 0 1px rgba(var(--b4),.5),0 24px 50px -22px rgba(var(--b3),calc(.6*var(--glow-k)))}
 .hero-t::before{opacity:calc(.6*var(--glow-k))}
 /* düz düzenler: butonlar cam değil, dolu */
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"]){
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]){
   --tint-fill:rgb(var(--b3));
   --tint-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.25),0 8px 18px -10px rgba(var(--b3),calc(.7*var(--glow-k)));
   --tint-shadow-hi:inset 0 1px 0 rgba(255,255,255,.22),0 2px 4px rgba(0,0,0,.25),0 12px 24px -12px rgba(var(--b3),calc(.85*var(--glow-k)));
   --clear-fill:rgba(var(--edge),.05);
   --clear-shadow:inset 0 0 0 1px rgba(var(--edge),.14);
 }
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"])[data-theme="light"]{--clear-fill:#fff;--clear-shadow:inset 0 0 0 1px rgba(15,23,42,.14),0 1px 2px rgba(15,23,42,.05)}
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"])[data-theme="light"]{--clear-fill:#fff;--clear-shadow:inset 0 0 0 1px rgba(15,23,42,.14),0 1px 2px rgba(15,23,42,.05)}
 :root[data-layout="arena"]{--tint-fill:rgb(var(--b1))}
 
 /* ---------------- 2) tipografi ---------------- */
 :root[data-font="modern"]{--serif:'Plus Jakarta Sans','Inter',system-ui,sans-serif;--disp:'Inter','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
 :root[data-font="geo"]{--serif:'Space Grotesk','Inter',system-ui,sans-serif;--disp:'Inter','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
 :root[data-font="minimal"]{--serif:'Inter','Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;--disp:'Inter','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+:root[data-font="salon"]{--serif:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;--disp:'Sofia Sans','Segoe UI',system-ui,sans-serif}
 :root[data-font="sport"]{--serif:'Barlow Condensed','Arial Narrow',sans-serif;--disp:'Barlow','Segoe UI',system-ui,sans-serif}
 [data-font] .hero-t,[data-font] .in-t{font-family:var(--serif)}
 [data-font="minimal"] :is(.hero-t,.sec-h h2,.gcard .ttl,.lb-head h1,.gp-head h1,.a-big,.dlg-t){font-weight:650;letter-spacing:-.035em}
@@ -149,19 +150,19 @@
 @keyframes lgIn{from{opacity:0;transform:translateY(calc(10px*var(--motion))) scale(calc(1 - .006*var(--motion)))}}
 
 /* ---------------- 6) düz düzenlerde cam katmanları kalkar (Arctic, Arena, Dashboard) ---------------- */
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"]) :is(.big,.back,.sbtn,.tools button,.seg button,.p .pm button,.rb,.theme-btn,.acct-pill,.bm-snd,.chat-btn,.geo-size,.geo-close,.geo-fab,.fx-inv,.rm-ct,.lb-tabs button.on,.fx-tabs button.on,.nav,.top,.fx,.dlg-b,.auth .auth-b,.geo-card,.geo-map,.inv-toast,.inv-menu)::before,
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"]) :is(.big,.back,.sbtn,.tools button,.seg button,.p .pm button,.rb,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct)::after{display:none}
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"]) :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl,.seg button.on,.lb-tabs button.on,.fx-tabs button.on,.geo-fab){text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--tint-fill);box-shadow:var(--tint-shadow);color:#fff}
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"]) :is(.big.ghost,.back,.sbtn,.tools button,.seg button:not(.on),.p .pm .m,.rb.pas,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--clear-fill);box-shadow:var(--clear-shadow)}
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"]) :is(.big.ghost,.back,.sbtn,.tools button,.seg button:not(.on),.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct):hover:not(:disabled){background:rgba(var(--b1),.1);box-shadow:inset 0 0 0 1px rgba(var(--b1),.45)}
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big,.back,.sbtn,.tools button,.seg button,.p .pm button,.rb,.theme-btn,.acct-pill,.bm-snd,.chat-btn,.geo-size,.geo-close,.geo-fab,.fx-inv,.rm-ct,.lb-tabs button.on,.fx-tabs button.on,.nav,.top,.fx,.dlg-b,.auth .auth-b,.geo-card,.geo-map,.inv-toast,.inv-menu)::before,
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big,.back,.sbtn,.tools button,.seg button,.p .pm button,.rb,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct)::after{display:none}
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl,.seg button.on,.lb-tabs button.on,.fx-tabs button.on,.geo-fab){text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--tint-fill);box-shadow:var(--tint-shadow);color:#fff}
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big.ghost,.back,.sbtn,.tools button,.seg button:not(.on),.p .pm .m,.rb.pas,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--clear-fill);box-shadow:var(--clear-shadow)}
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big.ghost,.back,.sbtn,.tools button,.seg button:not(.on),.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct):hover:not(:disabled){background:rgba(var(--b1),.1);box-shadow:inset 0 0 0 1px rgba(var(--b1),.45)}
 /* biçim: düzene göre köşe yarıçapı */
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"]) :is(.big,.back,.sbtn,.tools button,.seg button,.rb,.p .pm button,.w-k,.fx-inv,.rm-ct,.acct-pill,.geo-fab){border-radius:var(--r-btn)}
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big,.back,.sbtn,.tools button,.seg button,.rb,.p .pm button,.w-k,.fx-inv,.rm-ct,.acct-pill,.geo-fab){border-radius:var(--r-btn)}
 :root:is([data-layout="arena"],[data-layout="dashboard"]) :is(.theme-btn,.chat-btn){border-radius:var(--r-btn)!important}
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"]) :is(.gcard,.p,.a-p,.q-pl,.q-doc,.a-form,.bm-p,.bm-lb,.soc-card,.lobby,.lb-card,.rm-chat,.rm-pl,.pf-card,.gp-r,.lb-champs,.pf-f,.lb-champ,.cr-opt,.how li){border-radius:var(--r-card)}
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"]) :is(.top,.dlg-b,.auth .auth-b,.geo-card,.geo-map,.inv-toast,.inv-menu){border-radius:var(--r-panel)}
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"]) :is(.a-form input,.q-form input,.auth-f input,.fx input,.w-t){border-radius:var(--r-btn)}
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.gcard,.p,.a-p,.q-pl,.q-doc,.a-form,.bm-p,.bm-lb,.soc-card,.lobby,.lb-card,.rm-chat,.rm-pl,.pf-card,.gp-r,.lb-champs,.pf-f,.lb-champ,.cr-opt,.how li){border-radius:var(--r-card)}
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.top,.dlg-b,.auth .auth-b,.geo-card,.geo-map,.inv-toast,.inv-menu){border-radius:var(--r-panel)}
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.a-form input,.q-form input,.auth-f input,.fx input,.w-t){border-radius:var(--r-btn)}
 /* paneller, pencereler, üst çubuk: düz yüzey */
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"]) :is(.fx,.dlg-b,.auth .auth-b,.geo-card,.inv-toast,.inv-menu){
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.fx,.dlg-b,.auth .auth-b,.geo-card,.inv-toast,.inv-menu){
   background:var(--surf);border:1px solid var(--line-s);-webkit-backdrop-filter:none;backdrop-filter:none;
   box-shadow:0 30px 70px -30px rgba(var(--elev),calc(var(--elev-a) + .15))}
 :root:is([data-layout="arctic"],[data-layout="dashboard"]) .top{background:var(--surf);border:1px solid var(--line-s);box-shadow:0 1px 2px rgba(var(--elev),calc(.2*var(--elev-a)));-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -174,10 +175,10 @@
 :root[data-layout="arena"] .a-form label{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700}
 /* Arctic: başlıklar renk geçişsiz, düz mürekkep */
 :root[data-layout="arctic"] :is(.a-big,.lb-head h1,.gp-head h1){color:var(--ink)}
-:root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"]) .hero-t{background:none;-webkit-text-fill-color:currentColor;color:var(--ink);filter:none;text-shadow:none}
-:root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"]) .hero-t em{background:none;-webkit-text-fill-color:currentColor;color:rgb(var(--b1))}
-:root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"])[data-theme="light"] .hero-t em{color:rgb(var(--b3))}
-:root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"]) .hero-t::before{display:none}
+:root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"],[data-layout="salon"]) .hero-t{background:none;-webkit-text-fill-color:currentColor;color:var(--ink);filter:none;text-shadow:none}
+:root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"],[data-layout="salon"]) .hero-t em{background:none;-webkit-text-fill-color:currentColor;color:rgb(var(--b1))}
+:root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"],[data-layout="salon"])[data-theme="light"] .hero-t em{color:rgb(var(--b3))}
+:root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"],[data-layout="salon"]) .hero-t::before{display:none}
 
 /* oyun kurulum ekranları (8 oyunda ortak: .a-setup > [başlık+kurallar] + .a-form): düzene göre yerleşim */
 @media (min-width:1000px) and (min-aspect-ratio:1/1){
@@ -656,7 +657,7 @@
 @media (max-width:420px){ .st-g3{grid-template-columns:repeat(2,minmax(0,1fr))} .st-lay{grid-template-columns:96px minmax(0,1fr)} .lt{width:96px;height:64px;transform-origin:0 0} }
 html.st-open .home{overflow:hidden}
 /* açık temada düz düzenlerin giriş kutuları: beyaz zeminde görünür kenar */
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"])[data-theme="light"] :is(.a-form input,.q-form input,.auth-f input,.fx input){background:#fff;border:1px solid rgba(15,23,42,.16);box-shadow:none}
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"])[data-theme="light"] :is(.a-form input,.q-form input,.auth-f input,.fx input){background:#fff;border:1px solid rgba(15,23,42,.16);box-shadow:none}
 :root[data-layout="arctic"] .a-big{text-shadow:none}
 
 /* ---------------- 13) düzene özel açılış animasyonları (intro.js; Midnight ve tahta style.css'teki dağılan harfleri kullanır) ---------------- */
