@@ -246,7 +246,7 @@ Duel.auction = {
           <div class="cardwrap"><div class="card blur" id="card">
             <div class="ct"><span id="cno"></span><span class="nat" id="cnat"></span></div>
             <div class="cn"><div class="gn" id="cg" lang="en"></div><div class="s" id="cs" lang="en"></div></div>
-            <div class="cf" id="cfoot">kim bu futbolcu?</div>
+            <div class="cf" id="cfoot">Kim bu futbolcu?</div>
           </div></div>
           <p class="a-info" id="info"></p>
         </div>
@@ -267,7 +267,7 @@ Duel.auction = {
       clearTimeout(spinT); spinning = true;
       card.classList.add('blur'); card.classList.remove('pop');
       q('#cno').textContent = '№ ' + String(st.i + 1).padStart(2, '0');
-      q('#cfoot').textContent = 'kim bu futbolcu?';
+      q('#cfoot').textContent = 'Kim bu futbolcu?';
       const until = Date.now() + 800;
       (function t() {
         if (ended) return;
@@ -279,7 +279,7 @@ Duel.auction = {
     function reveal() {
       spinning = false;
       const st = S.state;
-      if (st.i < st.N) { setCard(FOOTBALLERS[st.deck[st.i]]); card.classList.remove('blur'); void card.offsetWidth; card.classList.add('pop'); q('#cfoot').textContent = 'açık artırma'; }
+      if (st.i < st.N) { setCard(FOOTBALLERS[st.deck[st.i]]); card.classList.remove('blur'); void card.offsetWidth; card.classList.add('pop'); q('#cfoot').textContent = 'Açık artırma'; }
       render();
     }
     const act = (kind, inc) => room.tx(d => {
@@ -290,11 +290,11 @@ Duel.auction = {
       else if (kind === 'pass') { if (!s.bid) return null; auGive(s, s.lead, s.bid, false); auSettle(s); }
       return { state: s };
     }).then(p => { if (!p && !ended) render(); }).catch(() => { if (!ended) render(); });
-    const chips = c => c.length ? c.map(x => `<span>${Soc.esc(FOOTBALLERS[x.f][0])}</span>`).join('') : '<em>henüz kart yok</em>';
+    const chips = c => c.length ? c.map(x => `<span>${Soc.esc(FOOTBALLERS[x.f][0])}</span>`).join('') : '<em>Henüz kart yok</em>';
     function render() {
       const st = S.state, mine = st.turn === me && !spinning && !st.over, theirs = st.turn === opp && !st.over;
       const panel = (u, isMe) => `
-        <div class="tags">${st.lead === u && st.bid ? '<i class="hi">önde</i>' : ''}${st.turn === u && !st.over ? `<i class="go">${isMe ? 'sıra sende' : 'sırası'}</i>` : ''}</div>
+        <div class="tags">${st.lead === u && st.bid ? '<i class="hi">Önde</i>' : ''}${st.turn === u && !st.over ? `<i class="go">${isMe ? 'Sıra sende' : 'Sırası'}</i>` : ''}</div>
         <div class="nm">${avx(u, names[u])}${isMe ? 'Sen' : Soc.esc(on())}</div>
         <div class="au-row"><div class="mo">${st.pl[u].m}<small>₺</small></div><div class="kc">${st.pl[u].c.length} / ${st.cap} kart</div></div>
         <div class="cs">${chips(st.pl[u].c)}</div>`;
@@ -310,7 +310,7 @@ Duel.auction = {
       // Tuşlar SADECE sıra sendeyken: rakibin adına basılacak bir şey yok
       if (mine) {
         if (!st.bid) add('1 ₺\'den aç', 'big', () => act('open'));
-        else { [1, 2, 5].forEach(inc => add('+' + inc, 'rb', () => act('raise', inc), st.pl[me].m < st.bid + inc)); add('pas', 'rb pas', () => act('pass')); }
+        else { [1, 2, 5].forEach(inc => add('+' + inc, 'rb', () => act('raise', inc), st.pl[me].m < st.bid + inc)); add('Pas', 'rb pas', () => act('pass')); }
       } else {
         const w = document.createElement('p'); w.className = 'pb-wait';
         w.textContent = st.over ? '' : spinning ? 'kart açılıyor…' : on() + ' düşünüyor…';
@@ -319,9 +319,9 @@ Duel.auction = {
       const last = st.log[st.log.length - 1];
       const lastTxt = last ? '<b>' + Soc.esc(FOOTBALLERS[last.f][0]) + '</b> → ' + (last.w === me ? 'sana' : Soc.esc(on())) + ' · ' + last.p + ' ₺' + (last.x ? ' (kendiliğinden)' : '') : '';
       q('#info').innerHTML = spinning ? (lastTxt || 'ilk kart açılıyor…')
-        : st.over ? 'açık artırma bitti'
-        : (st.bid ? 'teklif <b>' + st.bid + ' ₺</b> · ' + (st.lead === me ? 'sen öndesin' : Soc.esc(on()) + ' önde') : (st.turn === me ? 'sen açıyorsun · 1 ₺\'den başlamak zorunda' : Soc.esc(on()) + ' açıyor'))
-          + (lastTxt ? '<br><small>son: ' + lastTxt + '</small>' : '');
+        : st.over ? 'Açık artırma bitti'
+        : (st.bid ? 'Teklif <b>' + st.bid + ' ₺</b> · ' + (st.lead === me ? 'sen öndesin' : Soc.esc(on()) + ' önde') : (st.turn === me ? 'sen açıyorsun · 1 ₺\'den başlamak zorunda' : Soc.esc(on()) + ' açıyor'))
+          + (lastTxt ? '<br><small>Son: ' + lastTxt + '</small>' : '');
     }
     function finish() {
       if (ended) return; ended = true; guard.stop(); clearTimeout(spinT);
@@ -374,8 +374,8 @@ Duel.gizli = {
           <div class="q-lines" id="lines"></div>
           <div class="q-worth" id="worth"></div>
           <div class="gz-ctl" id="ctl">
-            <form class="q-form" id="f" autocomplete="off"><input id="in" placeholder="futbolcunun adı…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send"><button type="submit" class="big">tahmin</button></form>
-            <div class="q-acts"><button class="big ghost" id="hint" type="button">ipucu aç</button></div>
+            <form class="q-form" id="f" autocomplete="off"><input id="in" placeholder="Futbolcunun adı" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send"><button type="submit" class="big">Tahmin et</button></form>
+            <div class="q-acts"><button class="big ghost" id="hint" type="button">İpucu aç</button></div>
           </div>
           <p class="pb-wait" id="wait" hidden></p>
           <div class="q-msg" id="msg"></div>
@@ -427,13 +427,13 @@ Duel.gizli = {
       q('#worth').textContent = res ? '' : 'şimdi bilen +' + Math.max(1, G4.MAXC + 1 - st.shown) + ' puan alır';
       // Tahmin ve ipucu tuşları SADECE sırası gelenin ekranında
       q('#ctl').hidden = !mine;
-      q('#hint').disabled = st.shown >= G4.MAXC; q('#hint').textContent = st.shown >= G4.MAXC ? 'ipucu kalmadı' : 'ipucu aç';
+      q('#hint').disabled = st.shown >= G4.MAXC; q('#hint').textContent = st.shown >= G4.MAXC ? 'İpucu kalmadı' : 'İpucu aç';
       const w = q('#wait'); w.hidden = mine || !!res || !!st.over;
       w.textContent = st.lives[opp] > 0 ? on() + ' düşünüyor…' : '';
       const m = q('#msg');
       if (res) {
         m.className = 'q-msg ' + (res.who === me ? 'ok' : res.who ? 'no' : 'no');
-        m.innerHTML = res.who ? '<b>' + Soc.esc(f.name) + '</b> · ' + (res.who === me ? 'sen' : Soc.esc(on())) + ' +' + res.pts : 'kimse bilemedi: <b>' + Soc.esc(f.name) + '</b>';
+        m.innerHTML = res.who ? '<b>' + Soc.esc(f.name) + '</b> · ' + (res.who === me ? 'sen' : Soc.esc(on())) + ' +' + res.pts : 'Kimse bilemedi: <b>' + Soc.esc(f.name) + '</b>';
         if (nextFor !== st.i && !st.over) { nextFor = st.i; const i = st.i; setTimeout(() => { if (!ended) goNext(i); }, NEXT); }
       } else if (st.wrong) {
         m.className = 'q-msg no';

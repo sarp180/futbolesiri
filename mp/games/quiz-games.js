@@ -176,7 +176,7 @@
   // tam puan 15 km içinde; Türkiye'de 500 km, Avrupa'da 1500 km uzakta puan biter
   MP.harita = { km, score: (d, b) => (d <= 15 ? 1000 : Math.max(0, Math.round(1000 * (1 - d / (b === 'tr' ? 500 : 1500))))) };
   MP.quiz({
-    id: 'harita', title: 'Futbol Haritası', mode: 'all', revMs: 7000,
+    id: 'harita', title: 'Futbol Haritası', mode: 'all', turns: true, revMs: 7000,
     settings: {
       bolge: { label: 'Harita', opts: Object.keys(BOLGE), fmt: k => BOLGE[k], def: 'karisik' },
       rounds: { def: 5, opts: [5, 8, 10] }, time: { def: 20, opts: [15, 20, 30] }, reveal: { def: true },
@@ -226,7 +226,7 @@
         update(v, ok) {
           cur = v; can = ok;
           if (!map) return;
-          const g = v.g, k = g.i + g.stage;
+          const g = v.g, k = g.i + g.stage + (g.turn || '');
           if (k !== last) {
             last = k; layer.clearLayers(); pick = null;
             map.fitBounds(BOX[g.stage === 'rev' && g.sol ? 'karisik' : v.cfg.bolge === 'karisik' ? g.pub.b : v.cfg.bolge], { animate: false });

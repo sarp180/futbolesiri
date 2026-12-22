@@ -55,7 +55,7 @@ const Soc = {
    ========================================================= */
 function chatBox(el, { subscribe, send, empty, me }) {
   el.classList.add('cb');
-  el.innerHTML = `<div class="cb-list" aria-live="polite"><p class="cb-empty">yükleniyor…</p></div>
+  el.innerHTML = `<div class="cb-list" aria-live="polite"><p class="cb-empty">Yükleniyor…</p></div>
     <form class="cb-form" autocomplete="off"><input maxlength="300" placeholder="Mesaj yaz…" autocomplete="off"><button class="big sm" type="submit">Gönder</button></form>
     <p class="cb-err" hidden></p>`;
   const list = el.querySelector('.cb-list'), form = el.querySelector('form'), inp = form.querySelector('input'), err = el.querySelector('.cb-err');
@@ -63,11 +63,13 @@ function chatBox(el, { subscribe, send, empty, me }) {
   let last = 0, stick = true;
   list.addEventListener('scroll', () => { stick = list.scrollHeight - list.scrollTop - list.clientHeight < 60; });
   const unsub = subscribe((msgs, e) => {
-    if (!msgs) { list.innerHTML = '<p class="cb-empty">Sohbet açılamadı' + (e && e.code === 'permission-denied' ? ' (Firestore kuralları yayınlanmamış olabilir)' : '') + '.</p>'; return; }
-    list.innerHTML = msgs.length ? msgs.map(m => `
-      <div class="cb-m ${m.from === me ? 'mine' : ''} ${m.pending ? 'pending' : ''}">
+    if (!msgs) { list.innerHTML = '<p class="cb-empty">Sohbet açılamadı' + (e && e.code === 'permission-denied' ? '' : '') + '.</p>'; return; }
+    // aynı kişinin art arda yazdıkları tek öbek: ad başta, saat sonda bir kez
+    const ms = x => (x.at && x.at.toMillis ? x.at.toMillis() : +x.at || 0), same = (a, b) => a && b && a.from === b.from && Math.abs(ms(a) - ms(b)) < 5 * 60000;
+    list.innerHTML = msgs.length ? msgs.map((m, i) => `
+      <div class="cb-m ${m.from === me ? 'mine' : ''} ${m.pending ? 'pending' : ''} ${same(msgs[i - 1], m) ? 'cont' : ''}">
         ${m.from === me || !window.FE ? '' : FE.avHTML(m.from, m.name, 'sm')}
-        ${window.FE ? FE.nameHTML(m.from, m.name).replace('class="un"', 'class="cb-n un"') : `<span class="cb-n">@${Soc.esc(m.name || '?')}</span>`}<p>${Soc.esc(Clean.text(m.text))}</p><small>${Soc.hhmm(m.at)}</small>
+        ${window.FE ? FE.nameHTML(m.from, m.name).replace('class="un"', 'class="cb-n un"') : `<span class="cb-n">@${Soc.esc(m.name || '?')}</span>`}<p>${Soc.esc(Clean.text(m.text))}</p>${same(m, msgs[i + 1]) ? '' : `<small>${Soc.hhmm(m.at)}</small>`}
       </div>`).join('') : `<p class="cb-empty">${empty}</p>`;
     if (window.FE) FE.paint(list);
     if (stick) list.scrollTop = list.scrollHeight;
@@ -94,22 +96,22 @@ const Social = {
     mountScreen(root => {
       let alive = true;
       const st = Object.assign({ game: 'all', mode: 'solo', scope: 'all', period: 'all', region: 'all' }, (() => { try { return JSON.parse(localStorage.getItem('fe.lbf')) || {}; } catch (e) { return {}; } })());
-      const GAMES = [['all', 'Genel toplam'], ['bomba', 'Futbolcu Bombası'], ['arma', 'Arma Bulmaca'], ['geo', 'Semt 360°'], ['auction', 'Açık Artırma'], ['ortak', 'Ortak Oyuncu'], ['gizli', 'Gizli Futbolcu'], ['kariyer', 'Transfer Geçmişi'], ['sozluk', 'Sahte Sözlük'], ['takim5', '5 Takım Avı'], ['yemek', 'Lezzet Mezatı']];
-      const UNIT = { bomba: 'isim', arma: 'puan', geo: 'puan', auction: 'güç', ortak: 'doğru', gizli: 'puan', kariyer: 'puan', sozluk: 'puan', takim5: 'puan', yemek: 'puan' };
+      const GAMES = [['all', 'Genel toplam'], ['bomba', 'Futbolcu Bombası'], ['arma', 'Arma Bulmaca'], ['geo', 'Semt 360°'], ['auction', 'Açık Artırma'], ['ortak', 'Ortak Oyuncu'], ['gizli', 'Gizli Futbolcu'], ['takim5', '5 Takım Avı'], ['yemek', 'Lezzet Mezatı']];
+      const UNIT = { bomba: 'isim', arma: 'puan', geo: 'puan', auction: 'güç', ortak: 'doğru', gizli: 'puan', takim5: 'puan', yemek: 'puan' };
       const REGIONS = Geo.REGIONS;
       const regOf = r => r.region || 'gaziemir'; // bölge alanı gelmeden önceki kayıtlar Gaziemir'di
       root.innerHTML = `
         <section class="lb">
-          <div class="top"><button class="back">← ana sayfa</button><span class="crumb">liderlik tablosu</span><span></span></div>
+          <div class="top"><button class="back">← Ana sayfa</button><span class="crumb">Liderlik tablosu</span><span></span></div>
           <div class="lb-wrap">
-            <div class="lb-head"><h1>Liderlik</h1><p>Kim kaç puan topladı, kaç rekor kırdı, kaç düello kazandı.</p></div>
+            <div class="lb-head"><h1>Liderlik</h1></div>
             <div class="lb-tabs" id="tg" role="tablist"></div>
             <div class="lb-filters">
               <div class="seg" id="tm"></div><div class="seg" id="ts"></div><div class="seg" id="tp"></div>
             </div>
             <div class="seg lb-reg" id="tr"></div>
             <div class="lb-champs" id="ch" hidden></div>
-            <div class="lb-card" id="tb"><p class="lb-empty">yükleniyor…</p></div>
+            <div class="lb-card" id="tb"><p class="lb-empty">Yükleniyor…</p></div>
             <p class="lb-note" id="tn"></p>
           </div>
         </section>`;
@@ -128,7 +130,7 @@ const Social = {
         $('#tr', root).hidden = !geo;
         if (geo) seg('tr', [['all', 'Tüm semtler']].concat(REGIONS.map(r => [r.id, r.name])), 'region');
         // Bu oyunlar sadece düello olarak kaydedilir
-        if (['auction', 'ortak', 'gizli', 'sozluk', 'yemek'].includes(st.game) && st.mode !== 'duel') { st.mode = 'duel'; seg('tm', [['solo', 'Tek kişilik rekorlar'], ['duel', 'Düellolar']], 'mode'); }
+        if (['auction', 'ortak', 'gizli', 'yemek'].includes(st.game) && st.mode !== 'duel') { st.mode = 'duel'; seg('tm', [['solo', 'Tek kişilik rekorlar'], ['duel', 'Düellolar']], 'mode'); }
       };
       // Semt 360°: her semtin bu haftaki 1.si (tek kişilik en iyi skor) — "kim kendi semtini daha iyi biliyor"
       async function champs(fe, my) {
@@ -141,7 +143,7 @@ const Social = {
           const best = rows.filter(x => x.mode === 'solo' && regOf(x) === r.id).sort((a, b) => b.score - a.score)[0];
           return `<div class="lb-champ ${best ? '' : 'none'}"><span>${Soc.esc(r.name)}</span>${best
             ? `<b>${fe.avHTML(best.uid, best.username, 'sm')}${fe.nameHTML(best.uid, best.username)}</b><em>${best.score.toLocaleString('tr-TR')}</em>`
-            : '<b>henüz yok</b><em>ilk sen ol</em>'}</div>`;
+            : '<b>Henüz yok</b><em>İlk sen ol</em>'}</div>`;
         });
         el.innerHTML = '<p class="lb-champs-h">Bu haftanın semt birincileri · 1. olan o semtin şampiyon çerçevesini, hepsinde 1. olan <b>Semt Allahı</b> ünvanını kazanır</p><div>' + cells.join('') + '</div>';
         el.hidden = false; fe.paint(el);
@@ -149,7 +151,7 @@ const Social = {
       let token = 0;
       async function load() {
         const my = ++token, tb = $('#tb', root), tn = $('#tn', root);
-        tb.innerHTML = '<p class="lb-empty">yükleniyor…</p>';
+        tb.innerHTML = '<p class="lb-empty">Yükleniyor…</p>';
         const fe = await Soc.fe();
         if (!alive || my !== token) return;
         if (!fe) { tb.innerHTML = '<p class="lb-empty">Bağlantı kurulamadı.</p>'; return; }
@@ -252,8 +254,8 @@ window.Online = Online;
 function mountRoom(root, rid) {
   let alive = true, off = [], gameOff = null;
   // Telefonda oda sohbeti oyunu kapatmasın: üst çubuktaki küçük tuşla alttan açılır, okunmamış sayısı tuşta görünür.
-  root.innerHTML = `<section class="rm"><div class="top"><button class="back">← bölümler</button><span class="crumb">düello</span><button class="sbtn rm-ct" type="button">Sohbet <i hidden></i></button></div>
-    <div class="rm-body"><div class="rm-game" id="rg"><p class="lb-empty">oda açılıyor…</p></div><aside class="rm-chat"><p class="rm-chat-h">Oda sohbeti <button class="rm-cx" type="button" aria-label="Sohbeti kapat">×</button></p><div id="rc"></div></aside></div></section>`;
+  root.innerHTML = `<section class="rm"><div class="top"><button class="back">← Oyunlar</button><span class="crumb">Düello</span><button class="sbtn rm-ct" type="button">Sohbet <i hidden></i></button></div>
+    <div class="rm-body"><div class="rm-game" id="rg"><p class="lb-empty">Oda açılıyor…</p></div><aside class="rm-chat"><p class="rm-chat-h">Oda sohbeti <button class="rm-cx" type="button" aria-label="Sohbeti kapat">×</button></p><div id="rc"></div></aside></div></section>`;
   const sec = $('.rm', root), badge = $('.rm-ct i', root);
   let seenN = -1, lastSeenMsg = null;
   // Oda sohbeti oyunun üstünde sağda küçük bir pencere: geniş ekranda açık başlar, telefonda kapalı; tercih saklanır.
@@ -274,29 +276,29 @@ function mountRoom(root, rid) {
     if (!me) { $('#rg', root).innerHTML = '<p class="lb-empty">Düello için giriş yapmalısın.</p>'; return; }
     const room = fe.room(rid);
     // ---- bekleme alanı (grup oyunu, oda sahibi başlatana kadar) ----
-    const GN = { bomba: 'Futbolcu Bombası', geo: 'Semt 360°', sozluk: 'Sahte Sözlük', takim5: '5 Takım Avı' };
+    const GN = { bomba: 'Futbolcu Bombası', geo: 'Semt 360°', takim5: '5 Takım Avı' };
     function waitRoom(d) {
       const host = d.host === me.uid, n = d.players.length, pending = (d.invited || []).filter(u => !d.players.includes(u));
-      const minP = d.game === 'sozluk' ? 3 : 2; // Sahte Sözlük 2 kişiyle anlamsız: en az 3
-      $('.crumb', root).textContent = 'bekleme alanı · ' + (GN[d.game] || d.game);
+      const minP = 2;
+      $('.crumb', root).textContent = 'Bekleme odası · ' + (GN[d.game] || d.game);
       $('#rg', root).innerHTML = `
         <div class="lw">
           <p class="geo-k">Bekleme alanı · ${Soc.esc(GN[d.game] || d.game)}</p>
           <h2>Oyuncular <small>${n} / 6</small></h2>
           <div class="lw-list">
-            ${d.players.map(u => `<div class="lw-p">${fe.avHTML(u, d.names[u])}<span>${u === me.uid ? 'Sen' : fe.nameHTML(u, d.names[u] || '?')}</span>${u === d.host ? '<em>oda sahibi</em>' : '<em class="ok">hazır</em>'}</div>`).join('')}
-            ${pending.map(() => '<div class="lw-p dim"><i class="av dim">?</i><span>davet edildi</span><em>bekleniyor…</em></div>').join('')}
+            ${d.players.map(u => `<div class="lw-p">${fe.avHTML(u, d.names[u])}<span>${u === me.uid ? 'Sen' : fe.nameHTML(u, d.names[u] || '?')}</span>${u === d.host ? '<em>Oda sahibi</em>' : '<em class="ok">Hazır</em>'}</div>`).join('')}
+            ${pending.map(() => '<div class="lw-p dim"><i class="av dim">?</i><span>Davet edildi</span><em>Bekleniyor…</em></div>').join('')}
           </div>
           ${host ? `
             <div class="a-btns lw-acts"><button class="big" id="lwGo" ${n < minP ? 'disabled' : ''}>${n < minP ? 'En az ' + minP + ' oyuncu gerekli (' + n + '/' + minP + ')' : 'Oyunu başlat · ' + n + ' kişi'}</button>
               <button class="big ghost" id="lwMore">Daha fazla oyuncu davet et</button></div>
-            <p class="geo-sub">Arkadaşlar kabul ettikçe burada görünür. ${minP === 2 ? 'İstersen 2 kişiyle hemen başlat.' : 'Sahte Sözlük en az 3 kişiyle oynanır.'}</p>` : `
+            <p class="geo-sub">Arkadaşlar kabul ettikçe burada görünür. İstersen 2 kişiyle hemen başlat.</p>` : `
             <p class="geo-sub lw-wait">Oda sahibi başlatınca oyun başlar.</p>
             <div class="a-btns lw-acts"><button class="big ghost" id="lwOut">Bekleme alanından çık</button></div>`}
         </div>`;
       fe.paint($('#rg', root));
       if (host) {
-        $('#lwMore', root).onclick = () => { fe.openPanel('friends'); fe.toast('Arkadaşının yanındaki "Davet"e bas, ' + (GN[d.game] || '') + ' seç: aynı bekleme alanına gelir.', 'info', 6000); };
+        $('#lwMore', root).onclick = () => { fe.openPanel('friends'); fe.toast('Arkadaşının yanındaki "Davet et"e bas, ' + (GN[d.game] || '') + ' seç: aynı bekleme alanına gelir.', 'info', 6000); };
         $('#lwGo', root).onclick = async e => {
           const b = e.currentTarget; b.disabled = true; b.textContent = 'Başlatılıyor…';
           try {
@@ -330,13 +332,13 @@ function mountRoom(root, rid) {
       if (!d) { $('#rg', root).innerHTML = '<p class="lb-empty">Oda açılamadı' + (e && e.code === 'permission-denied' ? ' (izin yok)' : '') + '.</p>'; return; }
       Online.active && (Online.active.info = { game: d.game, status: d.status, host: d.host || '' });
       if (!started && d.status === 'wait') return waitRoom(d);
-      if (!started && d.status === 'over') { $('#rg', root).innerHTML = '<div class="geo-card rm-res"><p class="geo-k">Bekleme alanı</p><p class="geo-big" style="font-size:34px">Oyun iptal edildi</p><div class="a-btns"><button class="big ghost" id="rmHome">← bölümler</button></div></div>'; $('#rmHome', root).onclick = () => Home.show('bolumler'); return; }
+      if (!started && d.status === 'over') { $('#rg', root).innerHTML = '<div class="geo-card rm-res"><p class="geo-k">Bekleme alanı</p><p class="geo-big" style="font-size:34px">Oyun iptal edildi</p><div class="a-btns"><button class="big ghost" id="rmHome">← Oyunlar</button></div></div>'; $('#rmHome', root).onclick = () => Home.show('bolumler'); return; }
       if (!started && d.status === 'live' && !d.players.includes(me.uid)) { $('#rg', root).innerHTML = '<p class="lb-empty">Oyun sen katılmadan başladı.</p>'; return; }
       if (!started) {
         started = true;
         const opp = d.players.find(p => p !== me.uid);
         const many = d.players.length > 2;
-        $('.crumb', root).textContent = (many ? 'grup · ' : 'düello · ') + ({ bomba: 'futbolcu bombası', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'açık artırma', gizli: 'gizli futbolcu', sozluk: 'sahte sözlük', takim5: '5 takım avı', yemek: 'lezzet mezatı' }[d.game] || d.game) + (many ? ' · ' + d.players.length + ' oyuncu' : ' · @' + (d.names[opp] || 'rakip'));
+        $('.crumb', root).textContent = (many ? 'grup · ' : 'düello · ') + ({ bomba: 'futbolcu bombası', arma: 'arma bulmaca', geo: 'semt 360°', ortak: 'ortak oyuncu', auction: 'Açık artırma', gizli: 'gizli futbolcu', takim5: '5 takım avı', yemek: 'lezzet mezatı' }[d.game] || d.game) + (many ? ' · ' + d.players.length + ' oyuncu' : ' · @' + (d.names[opp] || 'rakip'));
         const ctx = { root: $('#rg', root), room, me: me.uid, opp, players: d.players.slice(), names: d.names, fe };
         fe.notifyGame?.((GAME_NAMES[d.game] || d.game) + ' (çevrimiçi)');
         gameOff = Duel[d.game] ? Duel[d.game].mount(ctx) : d.game === 'bomba' ? bombDuel(ctx) : d.game === 'geo' ? geoDuel(ctx) : crestDuel(ctx);
@@ -376,7 +378,7 @@ function duelResult(ctx, { myScore, oppScore, win, tie, why, unit, game, region 
       <p class="geo-big">${tie ? 'Berabere' : win ? 'Kazandın!' : 'Kaybettin'}</p>
       <div class="rm-vs"><div class="${win ? 'w' : ''}">${avx(ctx.me, names[ctx.me], 'lg')}<span>Sen</span><b>${myScore}</b></div><i>vs</i><div class="${!win && !tie ? 'w' : ''}">${avx(opp, names[opp], 'lg')}<span>@${Soc.esc(names[opp] || 'rakip')}</span><b>${oppScore}</b></div></div>
       <p class="geo-sub">${unit}. Sonuç liderlik tablosundaki "Düellolar" sekmesine yazıldı.</p>
-      <div class="a-btns"><button class="big" id="rmLb">Liderlik tablosu</button><button class="big ghost" id="rmHome">← bölümler</button></div>
+      <div class="a-btns"><button class="big" id="rmLb">Liderlik tablosu</button><button class="big ghost" id="rmHome">← Oyunlar</button></div>
     </div>`;
   $('#rmLb', root).onclick = () => Social.leaderboard();
   $('#rmHome', root).onclick = () => Home.show('bolumler');
@@ -393,7 +395,7 @@ function crestDuel(ctx) {
   root.innerHTML = `
     <div class="rm-bar" id="dbar"></div>
     <div class="cr-main">
-      <div class="cr-stage"><div class="cr-plate"><img id="img" alt="Tahmin edilecek kulüp arması" draggable="false"><span class="cr-wait" id="wait">yükleniyor…</span></div><div class="cr-pop" id="pop" hidden></div></div>
+      <div class="cr-stage"><div class="cr-plate"><img id="img" alt="Tahmin edilecek kulüp arması" draggable="false"><span class="cr-wait" id="wait">Yükleniyor…</span></div><div class="cr-pop" id="pop" hidden></div></div>
       <div class="cr-row"><span class="cr-worth" id="worth"></span><button class="big ghost" id="hint">İpucu al</button></div>
       <div class="cr-opts" id="opts"></div>
       <p class="cr-msg" id="msg" aria-live="polite"></p>
@@ -488,11 +490,11 @@ function bombDuel(ctx) {
   root.innerHTML = `
     <div class="bm-players" id="pl"></div>
     <div class="bm-main">
-      <div class="bm-last"><p class="bm-k" id="lk">ilk isim</p><p class="bm-name" id="ln"></p><p class="bm-next">sıradaki harf <b id="lt"></b></p></div>
+      <div class="bm-last"><p class="bm-k" id="lk">İlk isim</p><p class="bm-name" id="ln"></p><p class="bm-next">Sıradaki harf <b id="lt"></b></p></div>
       <div class="bm-stage" id="stage"><div class="bm-bombwrap" id="bw">${B.BOMB_SVG}</div>
-        <div class="bm-freeze" id="fz" hidden><span>süre durdu · yazıyor</span><i><b id="fzb"></b></i></div><div class="bm-boom" id="boom" hidden></div></div>
+        <div class="bm-freeze" id="fz" hidden><span>Süre durdu · yazıyor</span><i><b id="fzb"></b></i></div><div class="bm-boom" id="boom" hidden></div></div>
       <div class="bm-turn" id="tn"></div>
-      <form class="bm-form" id="bf" autocomplete="off"><input id="bi" placeholder="futbolcu adı…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send"><button type="submit" class="big" id="bs">Gönder</button></form>
+      <form class="bm-form" id="bf" autocomplete="off"><input id="bi" placeholder="Futbolcu adı" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send"><button type="submit" class="big" id="bs">Gönder</button></form>
       <p class="bm-msg" id="bmm" aria-live="polite"></p>
       <div class="bm-stall" id="stall" hidden><span id="stallT">Rakip yanıt vermiyor.</span><button class="big ghost sm" id="claim">Hükmen kazan</button></div>
       <div class="bm-chain" id="bc"></div>
@@ -583,7 +585,7 @@ function bombDuel(ctx) {
     inp.disabled = !mine; q('#bs').disabled = !mine;
     const out = st.lives[me] <= 0;
     inp.placeholder = mine ? L + ' ile başlayan bir futbolcu…' : out ? 'elendin · izliyorsun' : '@' + (names[st.turn] || 'rakip') + ' yazıyor';
-    q('#tn').innerHTML = mine ? 'bomba <b>sende</b>' : 'bomba <b>@' + Soc.esc(names[st.turn] || 'rakip') + '</b> elinde' + (many() ? ' · ' + aliveOf(st).length + ' kişi kaldı' : '');
+    q('#tn').innerHTML = mine ? 'Bomba <b>sende</b>' : 'Bomba <b>@' + Soc.esc(names[st.turn] || 'rakip') + '</b> elinde' + (many() ? ' · ' + aliveOf(st).length + ' kişi kaldı' : '');
     q('#stallT').textContent = '@' + (names[st.turn] || 'rakip') + ' yanıt vermiyor.';
     q('#claim').textContent = many() ? 'Onu ele' : 'Hükmen kazan';
   }
@@ -693,7 +695,7 @@ function groupResult(ctx, { rank, why, unit, game, region, winner }) {
       <p class="geo-big">${win ? 'Kazandın!' : pos === 1 ? 'Berabere 1.' : pos + '. oldun'}</p>
       <ol class="rm-rank">${rank.map((r, i) => `<li class="${r.uid === me ? 'me' : ''} ${i === 0 ? 'p1' : ''}"><i>${i + 1}</i><span>${avx(r.uid, names[r.uid])}${r.uid === me ? 'Sen' : '@' + Soc.esc(names[r.uid] || '?')}</span><em>${Soc.esc(r.label || '')}</em><b>${r.score.toLocaleString('tr-TR')}</b></li>`).join('')}</ol>
       <p class="geo-sub">${unit}. Sonuç liderlik tablosundaki "Düellolar" sekmesine yazıldı.</p>
-      <div class="a-btns"><button class="big" id="rmLb">Liderlik tablosu</button><button class="big ghost" id="rmHome">← bölümler</button></div>
+      <div class="a-btns"><button class="big" id="rmLb">Liderlik tablosu</button><button class="big ghost" id="rmHome">← Oyunlar</button></div>
     </div>`;
   $('#rmLb', root).onclick = () => Social.leaderboard();
   $('#rmHome', root).onclick = () => Home.show('bolumler');
@@ -869,8 +871,8 @@ function cropPhoto(src) {
 Social.profile = function () {
   mountScreen(root => {
     let alive = true, fe = null, unlocked = null;
-    root.innerHTML = `<section class="pf"><div class="top"><button class="back">← ana sayfa</button><span class="crumb">profil</span><span></span></div>
-      <div class="pf-wrap" id="pw"><p class="lb-empty">yükleniyor…</p></div></section>`;
+    root.innerHTML = `<section class="pf"><div class="top"><button class="back">← Ana sayfa</button><span class="crumb">Profil</span><span></span></div>
+      <div class="pf-wrap" id="pw"><p class="lb-empty">Yükleniyor…</p></div></section>`;
     $('.back', root).onclick = () => Home.show();
     const pw = $('#pw', root);
     const msg = (t, bad) => { const m = $('#pm', root); if (m) { m.textContent = t; m.className = 'pf-msg' + (bad ? ' bad' : ''); } };
@@ -1034,7 +1036,7 @@ Social.user = async function (uid) {
   document.querySelector('.uvd')?.remove();
   const ov = document.createElement('div');
   ov.className = 'dlg uvd';
-  ov.innerHTML = '<div class="dlg-b uv"><p class="lb-empty">yükleniyor…</p></div>';
+  ov.innerHTML = '<div class="dlg-b uv"><p class="lb-empty">Yükleniyor…</p></div>';
   const close = () => { ov.remove(); document.removeEventListener('keydown', esc, true); };
   const esc = e => { if (e.key === 'Escape' && !document.querySelector('.zoom')) { e.stopPropagation(); close(); } };
   ov.addEventListener('keydown', e => e.stopPropagation());
@@ -1111,8 +1113,8 @@ document.addEventListener('click', e => {
 Social.admin = function () {
   mountScreen(root => {
     let alive = true, fe = null, users = [], stats = new Map(), bans = new Map(), filter = '', byUser = new Map();
-    root.innerHTML = `<section class="pf adm"><div class="top"><button class="back">← ana sayfa</button><span class="crumb">yönetim paneli</span><span></span></div>
-      <div class="pf-wrap" id="aw"><p class="lb-empty">yükleniyor…</p></div></section>`;
+    root.innerHTML = `<section class="pf adm"><div class="top"><button class="back">← Ana sayfa</button><span class="crumb">yönetim paneli</span><span></span></div>
+      <div class="pf-wrap" id="aw"><p class="lb-empty">Yükleniyor…</p></div></section>`;
     $('.back', root).onclick = () => Home.show();
     const aw = $('#aw', root);
     const ms = t => t?.toMillis?.() || 0;
@@ -1203,7 +1205,7 @@ Social.admin = function () {
           <div class="adm-who"><b>@${Soc.esc(u.username || '?')}${self ? ' <em>sen</em>' : ''}${ban ? ' <em class="bad">engelli</em>' : ''}</b>
             <small>${online(u) ? '<i class="pres on"></i>çevrimiçi' : 'son görülme ' + ago(ms(u.lastSeen))} · kayıt ${date(ms(u.createdAt))}</small></div>
           <div class="adm-num"><b>${st.n}</b><small>oyun</small></div>
-          <div class="adm-num"><b>${st.w}/${st.d}</b><small>düello</small></div>
+          <div class="adm-num"><b>${st.w}/${st.d}</b><small>Düello</small></div>
           <div class="adm-acts">
             <button class="big sm" data-a="i" type="button">Detay</button>
             <button class="big ghost sm" data-a="p" type="button">Profil</button>

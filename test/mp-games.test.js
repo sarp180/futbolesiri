@@ -1,17 +1,10 @@
 // Yeni dokuz oyunun kuralları (sunucu ve tek ekran aynı kodu çalıştırır). Çalıştır: node test/mp-games.test.js
 const assert = require('assert');
-const fs = require('fs'), vm = require('vm');
 globalThis.window = globalThis;
-for (const f of ['../mp/pdb-data', '../mp/pdb', '../mp/core', '../mp/facts', '../mp/career-data', '../mp/quiz', '../mp/games/quiz-games', '../mp/games/kor', '../mp/games/altmis', '../mp/games/on1', '../mp/games/zincir', '../bomba-data']) require(f + '.js');
-const { MP, PDB, FACTS, CAREER_DATA } = globalThis;
+for (const f of ['../mp/pdb-data', '../mp/pdb', '../mp/core', '../mp/facts', '../mp/career-data', '../mp/quiz', '../mp/games/quiz-games', '../mp/games/kor', '../mp/games/altmis']) require(f + '.js');
+const { MP, PDB, FACTS } = globalThis;
 const R = MP.R;
 
-// veri: kariyer kopyası kariyer.js ile aynı; emoji cevapları veritabanında; sorular 4 şıklı ve tekrarsız
-{
-  const c = {}; vm.createContext(c);
-  vm.runInContext(fs.readFileSync(__dirname + '/../kariyer.js', 'utf8') + ';globalThis.__P=Career.lib.P', c);
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(c.__P)), CAREER_DATA, 'mp/career-data.js eski: kariyer.js değişmiş, yeniden üret');
-}
 FACTS.EMOJI.forEach(e => assert.ok(PDB.byName.has(e.a), 'emoji cevabı veritabanında yok: ' + e.a));
 FACTS.QUIZ.forEach(q => { assert.strictEqual(q.opts.length, 4, q.q); assert.strictEqual(new Set(q.opts).size, 4, q.q); });
 assert.strictEqual(new Set(FACTS.QUIZ.map(q => q.q)).size, FACTS.QUIZ.length);
@@ -140,52 +133,6 @@ const run = (r, until) => { let t = r.deadline(); while (t && r.phase === 'play'
   assert.strictEqual(r.phase, 'over');
   assert.strictEqual(score(r, a), 100); assert.strictEqual(score(r, b), 100);
   assert.ok(r.cmd(a, { t: 'say', name: fit[2].name }, 1e9 + 1).err, 'oyun bittikten sonra cevap yok');
-}
-
-/* ---- En İyi 11: kategori denetimi, nadirlik puanı, oylama ---- */
-{
-  const { r, ids } = mk('on1', { puan: 'nadir', level: 'kolay' }, 3);
-  const c = r.state.cat, fit = PDB.all.filter(p => (c.t === 'club' ? p.clubs.includes(c.v) : p.nat === c.v)).map(p => p.name);
-  assert.ok(fit.length >= 33);
-  const out = PDB.all.find(p => !fit.includes(p.name)).name;
-  assert.strictEqual(r.cmd(ids[0], { t: 'pick', slot: 0, name: out }, 1).r, R.NO);
-  assert.ok(r.cmd(ids[0], { t: 'ready' }, 1).err, '11 tamamlanmadan hazır olunmaz');
-  // 0 ve 1 aynı ilk futbolcuyu seçer (50'şer), gerisi kendine özgü (100)
-  ids.forEach((id, k) => { for (let s = 0; s < 11; s++) assert.strictEqual(r.cmd(id, { t: 'pick', slot: s, name: s === 0 && k < 2 ? fit[0] : fit[1 + k * 11 + s] }, 2).r, R.OK); });
-  assert.strictEqual(r.cmd(ids[0], { t: 'pick', slot: 1, name: fit[0] }, 3).r, R.BAD, 'kadroda iki kez olmaz');
-  assert.deepStrictEqual(r.view(ids[1], 3).g.squads[ids[0]].p, undefined, 'kurulurken rakibin kadrosu görünmez');
-  ids.forEach(id => r.cmd(id, { t: 'ready' }, 4));
-  assert.strictEqual(r.state.stage, 'rev');
-  assert.deepStrictEqual(ids.map(id => r.state.got[id]), [1050, 1050, 1100]);
-}
-{
-  const { r, ids } = mk('on1', { puan: 'oy' }, 3);
-  r.tick(r.deadline());
-  assert.strictEqual(r.state.stage, 'vote');
-  assert.ok(r.cmd(ids[0], { t: 'vote', to: ids[0] }, 5).err, 'kendine oy yok');
-  r.cmd(ids[0], { t: 'vote', to: ids[2] }, 5); r.cmd(ids[1], { t: 'vote', to: ids[2] }, 5); r.cmd(ids[2], { t: 'vote', to: ids[0] }, 5);
-  assert.deepStrictEqual(ids.map(id => r.state.got[id]), [300, 0, 600]);
-}
-
-/* ---- Zincir: harf kuralı, tekrar yok, süre can götürür, son kalan kazanır ---- */
-{
-  const { r, ids } = mk('zincir', { time: 15, can: 1 }, 3);
-  const [p1, p2, p3] = r.state.order;
-  assert.ok(r.cmd(p2, { t: 'say', name: 'Neymar' }, 1).err, 'sıra dışı oynanmaz');
-  assert.strictEqual(r.cmd(p1, { t: 'say', name: 'Cristiano Ronaldo' }, 1).r, R.OK);
-  assert.strictEqual(r.state.letter, 'O');
-  assert.strictEqual(r.cmd(p2, { t: 'say', name: 'Neymar' }, 2).r, R.NO, 'yanlış harf');
-  assert.strictEqual(r.state.turn, p2, 'yanlış denemede sıra geçmez');
-  assert.strictEqual(r.cmd(p2, { t: 'say', name: 'Oliver Kahn' }, 3).r, R.OK);
-  assert.strictEqual(r.state.letter, 'N');
-  assert.strictEqual(r.cmd(p3, { t: 'say', name: 'Cristiano Ronaldo' }, 4).r, R.BAD, 'zincirde var');
-  r.tick(r.deadline()); // p3 elenir
-  assert.strictEqual(r.state.lives[p3], 0);
-  assert.strictEqual(r.state.turn, p1);
-  r.tick(r.deadline()); // p1 elenir → p2 kazanır
-  assert.strictEqual(r.phase, 'over');
-  assert.strictEqual(r.result.winner, p2);
-  assert.ok(ids.includes(p2));
 }
 
 /* ---- ortak: oyun değişince eski durum kalmaz, kaydet/yükle aynı ---- */

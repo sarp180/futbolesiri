@@ -11,10 +11,23 @@ for (const d of api.YEMEKLER) {
   assert.equal(new Set(d.ing.map(i => i.n)).size, d.ing.length, d.n + ': aynı malzeme iki kez');
   d.ing.forEach(i => assert(i.p >= 1 && i.p <= 10, d.n + ' / ' + i.n + ': puan 1–10 olmalı'));
   assert(d.combo.length >= 3, d.n + ': combo az');
+  // Yemeği o yemek yapan malzeme mezata çıkmaz: temel listesi dolu; temeldeki ad ya da yemeğin kendi adı malzemelerde geçmez
+  const low = x => x.toLocaleLowerCase('tr'), words = x => low(x).split(' ').filter(w => w.length > 3);
+  assert(d.base.length >= 1, d.n + ': temel boş');
+  const dish = words(d.n);
+  for (const i of d.ing) {
+    assert(!d.base.some(b => low(b) === low(i.n)), d.n + ': temel malzeme mezatta: ' + i.n);
+    assert(!words(i.n).some(w => dish.includes(w)), d.n + ': yemeğin kendisi mezatta: ' + i.n);
+  }
 }
-// Puanlama: Hamburger, köfte + cheddar + karamelize soğan → 10 + 8 + 7 + 4 (cheddar+soğan)
+// Bildirilen örnekler
+for (const [n, x] of [['Hot dog', 'Sosis'], ['Köfte ekmek', 'Izgara köfte']]) {
+  const d = api.YEMEKLER.find(y => y.n === n);
+  assert(d.base.includes(x) && !d.ing.some(i => i.n === x), n + ': ' + x + ' hazır gelmeli');
+}
+// Puanlama: Hamburger, bacon + cheddar + karamelize soğan → 8 + 9 + 8 + 3 (bacon+cheddar) + 4 (cheddar+soğan)
 const H = api.YEMEKLER.find(d => d.n === 'Hamburger'), ix = n => H.ing.findIndex(i => i.n === n);
-assert.deepEqual(api.ymScore(H, [ix('Dana köfte'), ix('Cheddar'), ix('Karamelize soğan')]).total, 29);
+assert.deepEqual(api.ymScore(H, [ix('Kıtır bacon'), ix('Cheddar'), ix('Karamelize soğan')]).total, 32);
 assert.equal(api.ymScore(H, []).total, 0);
 
 // 2000 rastgele oyun: para eksiye düşmez, kimse 5'ten fazla malzeme almaz, oyun biter, kazanan doğru

@@ -9,11 +9,6 @@
   MP.ui = MP.ui || {};
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   MP.esc = esc;
-  const MODES = {
-    board: { t: 'Tek ekran', d: 'Akıllı tahtada ya da bilgisayarda. Herkes ekrandaki kendi alanını kullanır; aynı anda iki dokunuş gerekmez.' },
-    phone: { t: 'Telefon kumandası', d: 'Tahta oyunun ekranı olur. Oyuncular QR ile telefonlarından katılır, cevaplar telefondan verilir.' },
-    online: { t: 'Çevrimiçi oda', d: 'Herkes kendi cihazından katılır. Oda kodunu ya da bağlantıyı arkadaşlarına gönder.' },
-  };
   const myName = () => { try { return (G.FE && FE.user && FE.user() && FE.user().username) || localStorage.getItem('fe.mp.name') || ''; } catch (e) { return ''; } };
   const joinURL = code => location.origin + location.pathname + '?oda=' + code;
 
@@ -71,55 +66,31 @@
     let cleanup = () => {};
     const KEY = 'fe.mp.' + gid;
     const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
-    let mode = MODES[saved.mode] ? saved.mode : 'board', cfg = MP.cfg(g, saved.cfg);
-    const back = () => Home.show(meta.list || 'bolumler');
+    const cfg = MP.cfg(g, saved.cfg);
+    // Kurulum bütün oyunlarla ortak ekrandan (start.js); burada sadece bu oyunun ayarları ve kuralları verilir
     function setup(msg) {
       cleanup(); cleanup = () => {};
-      const keys = Object.keys(g.settings).filter(k => !(k === 'teams' && mode === 'board'));
-      const n = Math.max(2, Math.min(g.max, saved.n || 2));
-      root.innerHTML = `
-        <section class="a mp">
-          <div class="top"><button class="back" type="button">← ${meta.list === 'diger' ? 'diğer oyunlar' : 'bölümler'}</button><span class="crumb">${esc(meta.no)} / ${esc(g.title.toLocaleLowerCase('tr'))}</span><span></span></div>
-          <div class="a-setup">
-            <div>
-              <div class="a-big">${esc(meta.big || g.title)}</div>
-              <p class="mp-tag">${esc(meta.desc || '')}</p>
-              <ol class="mp-rules">${g.rules(cfg).map(r => `<li>${r}</li>`).join('')}</ol>
-            </div>
-            <div class="a-form">
-              <label>nasıl oynanacak?</label>
-              <div class="seg mp-modes">${Object.entries(MODES).map(([k, m]) => `<button type="button" data-mode="${k}" class="${k === mode ? 'on' : ''}">${m.t}</button>`).join('')}</div>
-              <p class="mp-d">${MODES[mode].d}</p>
-              ${keys.map(k => setRow(g, k, cfg[k])).join('')}
-              ${mode === 'board' ? `<label>oyuncular</label><div class="a-names">${Array.from({ length: n }, (_, i) => `<input data-i="${i}" maxlength="16" placeholder="Oyuncu ${i + 1}" autocomplete="off" spellcheck="false" value="${esc((saved.names || [])[i] || '')}">`).join('')}</div>` : ''}
-              <button class="big" id="mp-go" type="button">${mode === 'board' ? 'Başlat' : mode === 'phone' ? 'Ekranı hazırla' : 'Oda kur'}</button>
-              <form class="mp-join" id="mp-join"><input name="c" maxlength="5" placeholder="ODA KODU" aria-label="Oda kodu" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"><button class="big ghost" type="submit">Odaya katıl</button></form>
-              <p class="mp-err" role="alert">${esc(msg || '')}</p>
-            </div>
-          </div>
-        </section>`;
-      $('.back', root).onclick = back;
-      const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ mode, cfg, n, names: [...root.querySelectorAll('.a-names input')].map(i => i.value.trim()) })); } catch (e) {} };
-      root.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; save(); Object.assign(saved, { mode }); setup(); });
-      wireSet(root, g, (k, v) => { cfg[k] = v; saved.cfg = cfg; save(); setup(); });
-      const err = m => { $('.mp-err', root).textContent = m; };
-      $('#mp-go', root).onclick = async () => {
-        save();
-        if (mode === 'board') {
-          try { await MP.need(g.need); } catch (e) { return err(e.message); }
-          const names = [...root.querySelectorAll('.a-names input')].map((i, k) => i.value.trim() || 'Oyuncu ' + (k + 1));
-          const c = MP.local(gid, cfg, names);
-          c.send({ t: 'start', as: c.ids[0] });
-          return room(c);
-        }
-        const b = $('#mp-go', root); b.disabled = true; b.textContent = 'Oda kuruluyor…';
-        try {
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ cfg })); } catch (e) {} };
+      cleanup = Start.mount(root, {
+        icon: meta.icon, title: g.title, line: meta.line, list: meta.list, err: typeof msg === 'string' ? msg : '',
+        modes: ['two', 'phone', 'online'], max: g.max, rules: m => (m === 'two' && MP.duoRules && MP.duoRules[gid] ? MP.duoRules[gid] : g.rules)(cfg),
+        opts: Object.keys(g.settings).map(k => {
+          const s = Object.assign({}, MP.SET[k], g.settings[k]), fmt = k === 'rounds' ? v => v + ' tur' : s.fmt || (MP.SET[k] && MP.SET[k].fmt) || String;
+          return { label: s.label, vals: s.opts.map(v => [v, String(fmt(v))]), val: cfg[k], set: v => { cfg[k] = v; save(); }, only: k === 'teams' ? ['phone', 'online'] : null };
+        }),
+        join: c => { if (!MP.isCode(c)) return 'Oda kodu 5 karakterdir, örnek: K7M2Q'; nameForm(c); },
+        async go({ mode, names }) {
+          if (mode === 'two') {
+            await MP.need(g.need);
+            const c = MP.local(gid, cfg, names);
+            c.send({ t: 'start', as: c.ids[0] });
+            c.send({ t: 'go', as: c.ids[0] }); // kurallar zaten "Nasıl oynanır?"da: tahtada ikinci bir ekran açılmaz
+            return room(c);
+          }
           const code = await MP.create(gid, cfg, mode === 'phone');
-          if (mode === 'phone') room(MP.connect(code, { role: 'display' }));
-          else nameForm(code);
-        } catch (e) { err(e.message); b.disabled = false; b.textContent = mode === 'phone' ? 'Ekranı hazırla' : 'Oda kur'; }
-      };
-      $('#mp-join', root).onsubmit = e => { e.preventDefault(); const c = e.target.c.value.trim().toUpperCase(); if (!MP.isCode(c)) return err('Oda kodu 5 karakter (ör. K7M2Q)'); nameForm(c); };
+          if (mode === 'phone') room(MP.connect(code, { role: 'display' })); else nameForm(code);
+        },
+      });
     }
     // Katılmadan önce isim ve simge
     function nameForm(code) {
@@ -171,15 +142,15 @@
 
   /* ---------------- oda kabuğu ---------------- */
   MP.shell = (root, conn, { back }) => {
-    let view = null, inst = null, gid = null, clock = null, phase = '';
-    root.innerHTML = `<section class="a mp mp-room"><div class="top"><button class="back" type="button">← ayrıl</button><span class="crumb" id="mp-cr"></span><span class="mp-net" id="mp-net" hidden>Bağlantı koptu, yeniden bağlanılıyor…</span></div><div class="mp-body" id="mp-body"></div><div class="mp-toast" id="mp-toast" role="status" aria-live="polite"></div></section>`;
+    let view = null, inst = null, gid = null, clock = null, phase = '', setsOpen = false;
+    root.innerHTML = `<section class="a mp mp-room"><div class="top"><button class="back" type="button">← Çık</button><span class="crumb" id="mp-cr"></span><span class="mp-net" id="mp-net" hidden>Bağlantı koptu, yeniden bağlanılıyor…</span></div><div class="mp-body" id="mp-body"></div><div class="mp-toast" id="mp-toast" role="status" aria-live="polite"></div></section>`;
     const body = $('#mp-body', root);
     let tt = 0;
     const toast = (m, kind) => { const t = $('#mp-toast', root); t.textContent = m; t.className = 'mp-toast on ' + (kind || ''); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); };
     const send = m => conn.send(m);
     const api = { send, toast, now: () => conn.now(), local: conn.local };
     const leave = () => { stop(); conn.close(true); back(); };
-    $('.back', root).onclick = () => { if (!view || view.phase === 'lobby' || view.phase === 'over' || confirm('Oyundan ayrılmak istiyor musun?')) leave(); };
+    $('.back', root).onclick = async () => { if (!view || view.phase !== 'play' || await Start.ask('Oyundan çıkılsın mı?', 'Puanlar silinir.', 'Çık')) leave(); };
     function stop() { if (inst) { inst.destroy && inst.destroy(); inst = null; } if (clock) clock.stop(); }
     conn.on(o => {
       if (o.net) { $('#mp-net', root).hidden = o.net === 'on'; return; }
@@ -189,11 +160,11 @@
     function render(v) {
       view = v; gid = v.game;
       const g = MP.games[v.game], host = v.local || v.host === v.me, role = v.local ? 'local' : v.me === 'D' ? 'display' : 'player';
-      $('#mp-cr', root).textContent = g.title.toLocaleLowerCase('tr') + (v.code ? ' · oda ' + v.code : ' · tek ekran');
+      $('#mp-cr', root).textContent = g.title;
       root.firstElementChild.dataset.role = role; root.firstElementChild.dataset.phase = v.phase;
       if (v.phase !== 'play' && inst) { inst.destroy && inst.destroy(); inst = null; }
       if (v.phase === 'play') {
-        if (!inst || phase !== 'play') { body.innerHTML = ''; inst = MP.ui[v.game].mount(body, Object.assign({ role }, api)); }
+        if (!inst || phase !== 'play') { body.innerHTML = ''; const duo = role === 'local' && v.players.length === 2 && MP.duo && MP.duo[v.game]; inst = (duo || MP.ui[v.game].mount)(body, Object.assign({ role }, api)); }
         inst.update(v);
       } else if (v.phase === 'lobby') lobby(v, g, host, role);
       else if (v.phase === 'rules') rules(v, g, host);
@@ -203,25 +174,26 @@
     function lobby(v, g, host, role) {
       const teams = g.teams === 'need' || (g.teams === 'opt' && v.cfg.teams);
       const err = host ? canStart(v, g) : '';
-      const pl = p => `<li class="${p.on ? '' : 'off'}"><span class="mp-av">${esc(p.av)}</span><b>${esc(p.name)}</b>${p.id === v.host ? '<em>oda sahibi</em>' : ''}${p.id === v.me ? '<em>sen</em>' : ''}${!p.on ? '<em>bağlantı yok</em>' : ''}
+      const pl = p => `<li class="${p.on ? '' : 'off'}"><span class="mp-av">${esc(p.av)}</span><b>${esc(p.name)}</b>${p.id === v.host ? '<em>Oda sahibi</em>' : ''}${p.id === v.me ? '<em>Sen</em>' : ''}${!p.on ? '<em>Bağlantı yok</em>' : ''}
         ${teams && (host || p.id === v.me) ? `<button type="button" class="sbtn" data-team="${p.id}" aria-label="Takım değiştir">⇄</button>` : ''}${host && p.id !== v.host && !v.local ? `<button type="button" class="sbtn" data-kick="${p.id}" aria-label="Çıkar">×</button>` : ''}</li>`;
       const list = teams ? [0, 1].map(t => `<div class="mp-team"><h3>${t ? 'Takım O' : 'Takım X'}</h3><ul class="mp-pl">${v.players.filter(p => p.team === t).map(pl).join('') || '<li class="sk">Boş</li>'}</ul></div>`).join('')
         : `<ul class="mp-pl">${v.players.map(pl).join('') || '<li class="sk">Henüz kimse yok</li>'}</ul>`;
       body.innerHTML = `<div class="mp-lobby ${role === 'display' ? 'big-screen' : ''}">
         ${v.code ? `<div class="mp-card mp-code">
-          <span class="mp-k">Katılmak için</span>
+          <h2>Katılmak için okut</h2>
           ${MP.qr.svg(joinURL(v.code))}
-          <p>QR'ı okut ya da <b>${esc(location.host + location.pathname.replace(/index\.html$/, ''))}</b> → <b>Odaya katıl</b></p>
+          <p>Ya da <b>${esc(location.host)}</b> adresinde bu kodu yaz</p>
           <div class="mp-bigcode" aria-label="Oda kodu ${esc(v.code.split('').join(' '))}">${esc(v.code)}</div>
           <button type="button" class="sbtn" id="mp-copy">Bağlantıyı kopyala</button>
         </div>` : ''}
         <div class="mp-card mp-who">
-          <div class="mp-row"><h2>Oyuncular <small>${v.players.length}/${MP.MAXP}</small></h2>${v.display ? `<span class="mp-pill ${v.screen ? 'on' : ''}">Ekran bağlı</span>` : ''}</div>
+          <div class="mp-row"><h2>Oyuncular <small>${v.players.length}/${MP.MAXP}</small></h2>${v.display ? (v.screen ? '' : '<span class="mp-pill">Ekran bağlı değil</span>') : ''}</div>
           ${list}
-          ${host ? `<div class="mp-sets">${Object.keys(g.settings).filter(k => !(k === 'teams' && v.local)).map(k => setRow(g, k, v.cfg[k])).join('')}</div>
-            <button class="big" type="button" id="mp-start" ${err ? 'disabled' : ''}>Oyunu başlat</button>${err ? `<p class="mp-d">${esc(err)}</p>` : ''}`
+          ${host ? `<details class="mp-more" ${setsOpen ? 'open' : ''}><summary>Ayarlar</summary><div class="mp-sets">${Object.keys(g.settings).filter(k => !(k === 'teams' && v.local)).map(k => setRow(g, k, v.cfg[k])).join('')}</div></details>
+            <button class="big" type="button" id="mp-start" ${err ? 'disabled' : ''}>${err || 'Oyunu başlat'}</button>`
           : `<p class="mp-wait">Oda sahibi oyunu başlatınca ekranın kendiliğinden açılır.</p>`}
         </div></div>`;
+      const more = $('.mp-more', body); if (more) more.ontoggle = () => { setsOpen = more.open; };
       if (host) {
         wireSet(body, g, (k, val) => send({ t: 'cfg', cfg: { [k]: val } }));
         const s = $('#mp-start', body); if (s) s.onclick = () => send({ t: 'start' });
@@ -242,15 +214,15 @@
     function over(v, g, host) {
       const ui = MP.ui[v.game];
       body.innerHTML = `<div class="mp-center"><div class="mp-card mp-result">${ui.result(v)}
-        <div class="mp-row">${host ? '<button class="big" type="button" id="mp-again">Tekrar oyna</button>' : '<p class="mp-wait">Oda sahibi yeni oyunu başlatabilir.</p>'}<button class="big ghost" type="button" id="mp-out">Çık</button></div></div></div>`;
-      const a = $('#mp-again', body); if (a) a.onclick = () => send({ t: 'again' });
-      $('#mp-out', body).onclick = leave;
+        <div class="mp-row">${host ? '<button class="big" type="button" id="mp-again">Tekrar oyna</button>' : '<p class="mp-wait">Oda sahibi yeni oyunu başlatabilir.</p>'}<button class="big ghost" type="button" id="mp-out">Başka oyun seç</button></div></div></div>`;
+      const a = $('#mp-again', body); if (a) a.onclick = () => { send({ t: 'again' }); if (v.local) { send({ t: 'start' }); send({ t: 'go' }); } }; // tahtada doğrudan yeni oyun
+      $('#mp-out', body).onclick = () => { stop(); conn.close(true); Home.show(); };
     }
     return () => { stop(); conn.close(true); };
   };
   function canStart(v, g) {
     const ps = v.players.filter(p => !p.spec), teams = g.teams === 'need' || (g.teams === 'opt' && v.cfg.teams);
-    if (ps.length < g.min) return `En az ${g.min} oyuncu gerekli (${ps.length} katıldı)`;
+    if (ps.length < g.min) return ps.length ? `${g.min - ps.length} oyuncu daha bekleniyor` : 'Oyuncular bekleniyor';
     if (!teams && ps.length > g.max) return `En fazla ${g.max} oyuncu: takım modunu aç`;
     if (teams && [0, 1].some(t => !ps.some(p => p.team === t))) return 'İki takımda da en az bir oyuncu olmalı';
     return '';

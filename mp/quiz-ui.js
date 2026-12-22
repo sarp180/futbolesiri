@@ -32,6 +32,8 @@
   MP.resultHTML = (v, extra = () => '') => {
     const r = v.result, P = new Map(v.players.map(p => [p.id, p])), rows = r.rows || [];
     const nm = id => esc((P.get(id) || {}).name || '?');
+    // iki kişi: her biri kendi renginde, büyük puan
+    if (rows.length === 2) return `<h2 class="mp-win">${r.winner === 'tie' ? 'Berabere!' : nm(r.winner) + ' kazandı!'}</h2><div class="du-end">${v.players.filter(p => !p.spec).map((p, i) => { const x = rows.find(q => q.id === p.id); return x ? `<div data-s="${i}" class="${r.winner === p.id ? 'win' : ''}"><b>${esc(p.name)}</b><strong>${x.pts}</strong><small>${x.ok || 0} doğru, ${x.no || 0} yanlış</small></div>` : ''; }).join('')}</div>${extra(r)}`;
     const d = rows.length > 1 ? rows[0].pts - rows[1].pts : 0;
     return `<span class="mp-k">Oyun sonu</span>
       <h2 class="mp-win">${r.winner === 'tie' ? 'Berabere' : `${esc((P.get(r.winner) || {}).av || '')} ${nm(r.winner)} kazandı`}</h2>
@@ -41,7 +43,9 @@
   };
 
   // opts: { cls, q(pub, v), kind: 'choice' | 'text' | answer(el, send) → {update(v, can), clear()}, choices(pub), sol(sol, v), mode }
+  MP.quizOpts = {}; // iki kişilik tahta görünümü (mp/duo.js) aynı soru ve cevap parçalarını kullanır
   MP.quizUI = (id, opts) => {
+    MP.quizOpts[id] = opts;
     MP.ui[id] = {
       mount(el, api) {
         const local = api.role === 'local', display = api.role === 'display';
@@ -59,7 +63,7 @@
         // cevap hakkı: tur sürüyor, bu oyuncu cevaplamamış ve kilitli değil
         const can = pid => {
           const g = v.g; if (display || !g || g.stage !== 'q' || !pid) return false;
-          if (g.ans[pid]) return false;
+          if (g.ans[pid] || (g.turn && g.turn !== pid)) return false;
           if (opts.mode === 'first') return !g.lock[pid];
           if (opts.mode === 'clue') return g.lock[pid] !== g.clue;
           return true;

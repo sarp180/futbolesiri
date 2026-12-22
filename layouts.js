@@ -1,6 +1,6 @@
 // Ana sayfa yerleşimleri: her tasarım düzeninin kendi mimarisi (menü, giriş alanı, istatistik, oyun kartları).
 // Oyun verisi ve oyunu açma mantığı index.html'de (GAMES, EXPLORE, open); burası sadece görünümü kurar.
-// Düzen seçimi studio.js'te: <html data-layout="midnight|arctic|arena|dashboard|tahta">.
+// Düzen seçimi studio.js'te: <html data-layout="salon|midnight|arctic|arena|dashboard|tahta">.
 // Her düzende ortak kalan çapalar: #top, #bolumler, #diger (oyunlardan dönüş), .nav-r (#theme, #acct; firebase.js sohbet/arkadaş tuşlarını buraya koyar),
 // .hero-t ve .brand .logo (açılış animasyonu bunların yerine oturur).
 const Layouts = (() => {
@@ -16,6 +16,7 @@ const Layouts = (() => {
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
     palette: '<circle cx="13.5" cy="6.5" r="1.3"/><circle cx="17.5" cy="10.5" r="1.3"/><circle cx="8.5" cy="7.5" r="1.3"/><circle cx="6.5" cy="12.5" r="1.3"/><path d="M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2v-.5a2 2 0 0 1 2-2h1.5A4.5 4.5 0 0 0 22 13 10.6 10.6 0 0 0 12 2z"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    dice: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/>',
     shirt: '<path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1.3 3.6a1 1 0 0 0 1.3.6L8 11v9a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-9l2.3 1a1 1 0 0 0 1.3-.6l1.3-3.6a1 1 0 0 0-.5-1.2z"/>',
   };
   const PITCH = '<svg class="pitch" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="40" y="40" width="1120" height="520"/><path d="M600 40v520"/><circle cx="600" cy="300" r="92"/><circle cx="600" cy="300" r="4"/><rect x="40" y="170" width="150" height="260"/><rect x="40" y="240" width="56" height="120"/><path d="M190 240a92 92 0 0 1 0 120"/><rect x="1010" y="170" width="150" height="260"/><rect x="1104" y="240" width="56" height="120"/><path d="M1010 240a92 92 0 0 0 0 120"/></svg>';
@@ -26,7 +27,7 @@ const Layouts = (() => {
   const acct = () => `<div class="acct" id="acct">${preview() ? '<button class="big ghost sm" type="button" tabindex="-1">Giriş yap</button>' : ''}</div>`;
   const navR = (cta = true) => `<div class="nav-r"><button class="theme-btn lb-ico" data-lb type="button" aria-label="Liderlik tablosu" title="Liderlik tablosu">${svg(I.trophy, 'ln')}</button><button class="theme-btn" id="theme" type="button"></button>${acct()}${cta ? '<button class="big sm nav-cta" data-go="bolumler">Oyna</button>' : ''}<button class="theme-btn menu-btn" type="button" aria-label="Menü" aria-expanded="false" aria-controls="links">${svg(I.menu, 'ln')}</button></div>`;
   const links = () => `<nav class="links" id="links" aria-label="Ana menü"><button data-go="bolumler">Bölümler</button><button data-go="diger">Diğer Oyunlar</button><button data-chat>Sohbet</button><button data-lb>Liderlik</button></nav>`;
-  const brand = () => '<button class="brand" data-go="top"><span class="logo" aria-hidden="true"></span>futbolesiri</button>';
+  const brand = () => '<button class="brand" data-go="top"><span class="logo" aria-hidden="true"></span>Futbol Esiri</button>';
   const nav = (cls = '') => `<header class="nav ${cls}">${brand()}${links()}${navR()}</header>`;
   const title = () => '<h1 class="hero-t">Futbol <em>Esiri</em></h1>';
   const how = () => `<section class="how" id="nasil"><div class="sec-h"><h2>Nasıl oynanır</h2></div><ol>
@@ -44,6 +45,59 @@ const Layouts = (() => {
   const DESC = { bolumler: 'Birini seç, tahtaya yansıt ya da arkadaşını davet et.', diger: 'Haritalar, sokaklar, kelimeler. Tüm sınıf birlikte oynar.' };
   // Kart düzeni her düzende farklı; tıklama hepsinde aynı (data-g = "liste:sıra")
   const cards = (c, list, key, fn) => list.map((g, i) => fn(g, i, `data-g="${key}:${i}" style="--gh:${g.hue || 'var(--b1)'}"`)).join('');
+
+  /* ---------------- 0) OYUN SALONU (ana tasarım): karanlık salonda her oyun bir atari makinesi ---------------- */
+  // Satır başına 5 makine: 5 / 5 / 5 / 2 + haftanın liderleri. Gruplar, çizimler ve makine art.js'te.
+  const HEADS = { hizli: 'Hızlı kapışma', bilgi: 'Futbolcu bilgisi', plan: 'Tahmin ve strateji', dis: 'Futbol dışı' };
+  function salon(c) {
+    const all = c.games.map((g, i) => [g, 'g:' + i]).concat(c.explore.map((g, i) => [g, 'e:' + i]));
+    let n = 0;
+    const card = ([g, at]) => `<button class="cab" data-g="${at}" data-c="${Art.group(g.icon)}" style="--i:${n++}">${Art.cab(g.icon, esc(g.title), esc(g.kisa || g.desc))}</button>`;
+    const row = k => {
+      const gs = Art.GROUPS[k].map(ic => all.find(([g]) => g.icon === ic)).filter(Boolean);
+      return `<h2 id="gr-${k}">${HEADS[k]}</h2><div class="cabs" role="group" aria-labelledby="gr-${k}">${gs.map(card).join('')}</div>`;
+    };
+    return `<div class="home lay-salon">${nav('nav-salon').replace('Bölümler', 'Oyunlar').replace('Diğer Oyunlar', 'Futbol dışı')}
+      <section class="sa-hero" id="top">${title()}<button class="big" data-rnd>${svg(I.dice, 'ln')}Rastgele oyun</button></section>
+      <main class="sa-main" id="bolumler"><section>${row('hizli')}</section><section>${row('bilgi')}</section><section>${row('plan')}</section>
+        <div class="sa-last"><section id="diger">${row('dis')}</section>
+        <section class="sa-lb" aria-labelledby="sa-lb"><h2 id="sa-lb">Haftanın liderleri</h2><ol class="lb-mini" data-wk-top><li class="sk">Yükleniyor…</li></ol><button class="sbtn" data-lb>Bütün tablo</button></section></div></main>
+      ${foot()}${tabs()}</div>`;
+  }
+  const still = () => document.documentElement.dataset.anim === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const inView = el => { const r = el.getBoundingClientRect(); return r.top > -r.height * .3 && r.bottom < innerHeight + r.height * .3; };
+  // Ekrandaki makinelerden biri sırayla kendi gösterimini oynatır (aynı anda tek makine: göz yormaz, tahtayı yavaşlatmaz)
+  function demo(root) {
+    if (still()) return;
+    let last = null;
+    const t = setInterval(() => {
+      if (!root.isConnected) return clearInterval(t);
+      if (document.hidden || root.classList.contains('rolling')) return;
+      const l = [...root.querySelectorAll('.cab')].filter(x => x !== last && inView(x));
+      if (last) last.classList.remove('play');
+      last = l[Math.floor(Math.random() * l.length)] || null;
+      if (last) last.classList.add('play');
+    }, 3200);
+  }
+  // Rastgele oyun: ışık makineler arasında gezer, gittikçe yavaşlar, birinde durur ve o oyun açılır
+  function roll(root) {
+    if (root.classList.contains('rolling')) return;
+    const cabs = [...root.querySelectorAll('.cab')], win = cabs[Math.floor(Math.random() * cabs.length)];
+    if (still() || !cabs.length) return win && win.click();
+    win.closest('.cabs').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    root.classList.add('rolling');
+    let i = 0, cur = null; const N = 15;
+    const hop = () => {
+      if (!root.isConnected) return;
+      if (cur) cur.classList.remove('lit');
+      const l = cabs.filter(x => x !== cur && x !== win && inView(x));
+      cur = i >= N || !l.length ? win : l[Math.floor(Math.random() * l.length)];
+      cur.classList.add('lit');
+      if (cur === win) { win.classList.add('won', 'play'); return setTimeout(() => root.isConnected && win.click(), 900); }
+      setTimeout(hop, 70 + 11 * i++ ** 1.35);
+    };
+    setTimeout(hop, 260);
+  }
 
   /* ---------------- 1) MIDNIGHT GAMING: ortada büyük giriş, ayrı istatistik şeridi, derin kartlar ---------------- */
   function midnight(c) {
@@ -198,10 +252,10 @@ const Layouts = (() => {
   }
 
   /* ---------------- kurulum ve olaylar (bütün düzenlerde aynı) ---------------- */
-  const RENDER = { midnight, arctic, arena, dashboard, tahta };
+  const RENDER = { salon, midnight, arctic, arena, dashboard, tahta };
   function home(app, c) {
     const lay = document.documentElement.dataset.layout;
-    app.innerHTML = (RENDER[lay] || midnight)(c);
+    app.innerHTML = (RENDER[lay] || salon)(c);
     const root = app.firstElementChild, nav = root.querySelector('.nav'), menu = root.querySelector('.menu-btn');
     const lists = { g: c.games, e: c.explore };
     const setMenu = on => { if (!menu) return; nav.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); };
@@ -211,6 +265,8 @@ const Layouts = (() => {
     const on = (sel, fn) => root.querySelectorAll(sel).forEach(b => b.addEventListener('click', e => { setMenu(false); fn(b, e); }));
     on('[data-go]', b => go(b.dataset.go));
     on('[data-g]', b => { const [k, i] = b.dataset.g.split(':'); c.open(lists[k][+i]); });
+    on('[data-rnd]', () => roll(root));
+    if (root.classList.contains('lay-salon')) demo(root);
     on('[data-play]', b => c.open(c.games[+b.dataset.play]));
     on('[data-lb]', () => window.Social && Social.leaderboard());
     on('[data-studio]', () => window.Studio && Studio.open());

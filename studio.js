@@ -7,6 +7,7 @@
 (() => {
   const PREVIEW = /[?&]preview\b/.test(location.search);
   const LAYOUTS = {
+    salon:     { name: 'Oyun Salonu', desc: 'Sitenin ana tasarımı. Her oyun kendi ekranı ve kolları olan bir atari makinesi. Hep koyu; büyük yazı sınıf tahtasında uzaktan okunur.', dark: true, nh: 172, ns: 26, bg: 'minimal', card: 'solid', font: 'salon' },
     midnight:  { name: 'Midnight Gaming', desc: 'Derin gece mavisi, katmanlı yüzeyler, ortada büyük giriş ve ayrı istatistik şeridi.', bg: 'atmos', card: 'glass', font: 'modern' },
     arctic:    { name: 'Arctic Minimal', desc: 'Açık ve ferah. Sola hizalı giriş, ince çizgiler, liste düzeninde oyunlar.', light: true, nh: 212, ns: 22, bg: 'minimal', card: 'outlined', font: 'minimal' },
     arena:     { name: 'Football Arena', desc: 'Stadyum havası: skor tabelası, maç kartları, öne çıkan günün oyuncusu ve liderlik.', nh: 150, ns: 42, bg: 'pitch', card: 'solid', font: 'sport' },
@@ -15,6 +16,8 @@
   };
   // ns: koyu zeminin doygunluğu (düzenin kendi zemin rengi yoksa paletinki kullanılır)
   const PALETTES = {
+    amber:    { name: 'Salon Kehribarı', hex: '#ffc23d', ns: 26 },
+    grass:    { name: 'Çim Yeşili',      hex: '#0b7a43', ns: 30 },
     blue:     { name: 'Midnight Blue',   hex: '#3b82f6', ns: 52 },
     purple:   { name: 'Midnight Purple', hex: '#8b5cf6', ns: 42 },
     emerald:  { name: 'Emerald',         hex: '#10b981', ns: 32 },
@@ -24,10 +27,11 @@
   };
   const BGS = { minimal: 'Minimal', atmos: 'Atmosferik', geo: 'Geometrik', grid: 'Izgara', pitch: 'Futbol sahası', glow: 'Işık' };
   const CARDS = { glass: 'Cam', solid: 'Dolu', minimal: 'Sade', elevated: 'Yükseltilmiş', outlined: 'Çizgili' };
-  const FONTS = { modern: 'Modern', geo: 'Geometrik', minimal: 'Minimal', sport: 'Sportif' };
+  const FONTS = { salon: 'Salon', modern: 'Modern', geo: 'Geometrik', minimal: 'Minimal', sport: 'Sportif' };
   const BRIGHT = { auto: 'Tasarıma göre', dark: 'Karanlık', light: 'Aydınlık', system: 'Sistem' };
-  const DEF = { layout: 'midnight', palette: 'blue', accent: '', bright: 'auto', bg: 'auto', bgi: 60, card: 'auto', border: 50, shadow: 50, font: 'auto', anim: true, hover: true, bgmove: true, glow: 50, motion: 50 };
+  const DEF = { layout: 'salon', palette: 'amber', accent: '', bright: 'auto', bg: 'auto', bgi: 60, card: 'auto', border: 50, shadow: 50, font: 'auto', anim: true, hover: true, bgmove: true, glow: 50, motion: 50 };
   // Midnight Blue, sitenin özgün mavisi: üretmek yerine eski değerleri birebir koru
+  const AMBER = ['255,194,61', '255,221,150', '210,150,30', '255,204,95', '255,232,185', '120,80,10', '255,210,120', '190,130,20'];
   const BLUE = ['59,130,246', '147,197,253', '37,99,235', '96,165,250', '191,219,254', '30,64,175', '125,176,255', '29,78,216'];
 
   const num = (v, d) => Number.isFinite(+v) ? Math.max(0, Math.min(100, +v)) : d;
@@ -52,6 +56,8 @@
     if (lay) s.layout = lay;
     else if (read('fe.theme') === 'tahta') s.layout = 'tahta';           // eski tek tuşlu tema seçimi
     if (!json('fe.color') && read('fe.theme') === 'light') s.bright = 'light';
+    // Eski varsayılan (Midnight Gaming) bir kez yeni ana tasarıma taşınır; sonradan bilerek seçilirse kalır (fe.d2)
+    if (s.layout === 'midnight' && !read('fe.d2')) { s.layout = 'salon'; if (!s.accent && s.palette === 'blue') s.palette = 'amber'; }
     return clean(s);
   }
   let S = load();
@@ -88,7 +94,7 @@
   function resolve(s) {
     const L = LAYOUTS[s.layout], P = PALETTES[s.palette];
     if (L.tahta) return { layout: 'tahta', mode: 'tahta' };
-    const light = s.bright === 'light' || (s.bright === 'system' && !!(mql && mql.matches)) || (s.bright === 'auto' && !!(L.light || P.light));
+    const light = !L.dark && (s.bright === 'light' || (s.bright === 'system' && !!(mql && mql.matches)) || (s.bright === 'auto' && !!(L.light || P.light)));
     return { layout: s.layout, mode: light ? 'light' : 'dark', bg: s.bg === 'auto' ? L.bg : s.bg, card: s.card === 'auto' ? L.card : s.card, font: s.font === 'auto' ? L.font : s.font };
   }
   const VARS = ['--b1', '--b2', '--b3', '--b4', '--b5', '--b6', '--b7', '--b8', '--n1', '--n2', '--n3', '--bg', '--bg2'];
@@ -103,7 +109,7 @@
       for (const k of ['bg', 'card', 'font']) delete r.dataset[k];
     } else {
       const hex = s.accent || P.hex;
-      (s.accent ? ramp(s.accent) : s.palette === 'blue' ? BLUE : ramp(P.hex)).forEach((c, i) => st.setProperty('--b' + (i + 1), c));
+      (s.accent ? ramp(s.accent) : s.palette === 'blue' ? BLUE : s.palette === 'amber' ? AMBER : ramp(P.hex)).forEach((c, i) => st.setProperty('--b' + (i + 1), c));
       // zemin: düzenin kendi tonu (Arena yeşil, Dashboard grafit…), yoksa paletin tonu
       const h = L.nh != null ? L.nh : hexHsl(hex)[0], ns = L.ns != null ? L.ns : s.accent ? 30 : P.ns;
       st.setProperty('--n1', hsl(h, ns * .8, 8)); st.setProperty('--n2', hsl(h, ns, 9.5)); st.setProperty('--n3', hsl(h, ns * 1.2, 3.5));
@@ -125,7 +131,7 @@
   }
   function save() {
     try {
-      localStorage.setItem('fe.layout', S.layout);
+      localStorage.setItem('fe.layout', S.layout); localStorage.setItem('fe.d2', '1');
       localStorage.setItem('fe.color', JSON.stringify({ palette: S.palette, accent: S.accent, bright: S.bright }));
       const rest = Object.assign({}, S); delete rest.layout; delete rest.palette; delete rest.accent; delete rest.bright;
       localStorage.setItem('fe.studio', JSON.stringify(rest));

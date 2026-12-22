@@ -1,15 +1,17 @@
 {
   "name": "Futbol Esiri",
   "short_name": "Futbol Esiri",
-  "description": "Tahtada ve çevrimiçi oynanan futbol bilgi oyunları",
+  "description": "Tahtada iki kişi ya da çevrimiçi oynanan futbol oyunları",
   "lang": "tr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#060a14",
-  "theme_color": "#060a14",
+  "background_color": "#0d1615",
+  "theme_color": "#0d1615",
   "icons": [
-    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

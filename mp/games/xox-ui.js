@@ -119,10 +119,10 @@
           p.f.querySelector('.xo-pass').hidden = !on;
           p.f.querySelector('[type=submit]').disabled = !on;
           p.input.disabled = !on;
-          p.input.placeholder = on ? (sel[s] == null ? 'Kare seç, futbolcu yaz…' : 'Futbolcu yaz…') : 'Kilitli';
+          p.input.placeholder = on ? (sel[s] == null ? 'Önce kare seç' : 'Futbolcunun adı') : '';
           const ps = p.f.querySelector('.xo-ps');
-          ps.textContent = (api.role === 'local' ? `${s} · ${nm(s)} — ` : '') + (st.stage !== 'play' ? 'Tahta bitti' : on ? (sel[s] == null ? 'Sıra sende: tahtadan bir kare seç' : 'Futbolcuyu yaz, Enter ile gönder')
-            : hiz ? (st.bz.out.includes(s) ? 'Bu turda hakkın bitti' : st.bz.who ? 'Rakip yazıyor, giriş kilitli' : 'İlk basan yazar') : 'Rakibin sırası, giriş kilitli');
+          ps.textContent = (st.stage !== 'play' ? 'Tahta bitti' : on ? (sel[s] == null ? 'Sıra sende, bir kare seç' : 'Şimdi futbolcuyu yaz')
+            : hiz ? (st.bz.out.includes(s) ? 'Bu turda hakkın bitti' : st.bz.who ? 'Rakip yazıyor' : 'İlk basan yazar') : 'Rakibin sırası');
           p.f.querySelector('.xo-cell').textContent = on && sel[s] != null ? `${st.rows[Math.floor(sel[s] / 3)].v} × ${st.cols[sel[s] % 3].v}` : '';
           const prepOn = on && hiz && st.bz.until && !st.bz.typing;
           p.f.querySelector('.xo-prep').hidden = !prepOn;

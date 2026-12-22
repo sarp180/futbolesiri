@@ -45,85 +45,52 @@ const T5 = (() => {
 // Bölümler kartı: yerel (sırayla) ya da çevrimiçi oda
 const Takim5 = {
   mount(root) {
-    let n = (() => { try { return +localStorage.getItem('fe.t5n') || 2; } catch (e) { return 2; } })();
     const toList = () => Home.show('bolumler');
+    let stopS = null;
     function setup() {
-      root.innerHTML = `
-        <section class="a">
-          <div class="top"><button class="back">← bölümler</button><span class="crumb">08 / 5 takım avı</span><span></span></div>
-          <div class="a-setup">
-            <div>
-              <div class="a-big">5 TAKIM <br>AVI</div>
-              <details class="a-how"><summary>Nasıl oynanır?</summary>
-              <p class="a-rules">
-                ekrana <b>5 kulüp</b> gelir. bunların mümkün olduğunca çoğunda oynamış <b>tek bir futbolcu</b> yaz.<br>
-                futbolcu kaç kulüpte oynadıysa o kadar puan: 4 kulüp <b>+4</b>, 3 kulüp <b>+3</b>, hiçbiri <b>0</b>. tutan kulüpler yeşil tikle yanar.<br>
-                sırayla oynanır; aynı turda aynı futbolcu iki kez yazılamaz. ${T5.ROUNDS} tur. soyadı yazmak yeter.
-              </p>
-              </details>
-            </div>
-            <div class="a-form">
-              <label>oyuncu sayısı (aynı tahtada sırayla)</label>
-              <div class="seg" id="sn"></div>
-              <div class="a-names" id="nm"></div>
-              <button class="big" id="start">başlat</button>
-              <button class="big ghost" id="on" type="button">Çevrimiçi oda kur (2–6 kişi)</button>
-              <p class="cr-note" id="nt"></p>
-            </div>
-          </div>
-        </section>`;
-      $('.back', root).onclick = toList;
-      const seg = () => {
-        $('#sn', root).innerHTML = [1, 2, 3, 4, 5, 6].map(k => `<button type="button" data-k="${k}" class="${n === k ? 'on' : ''}">${k}</button>`).join('');
-        $('#sn', root).querySelectorAll('button').forEach(b => b.onclick = () => { n = +b.dataset.k; try { localStorage.setItem('fe.t5n', n); } catch (e) {} seg(); });
-        const old = [...root.querySelectorAll('#nm input')].map(i => i.value);
-        $('#nm', root).innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<input data-i="${i}" maxlength="14" placeholder="Oyuncu ${i + 1}" autocomplete="off" spellcheck="false" value="${Soc.esc(old[i] || '')}">`).join('') : '';
-        root.querySelectorAll('#nm input').forEach(i => i.addEventListener('keydown', e => e.stopPropagation()));
-      };
-      seg();
-      $('#start', root).onclick = () => play([...root.querySelectorAll('#nm input')].map((i, k) => i.value.trim() || 'Oyuncu ' + (k + 1)));
-      $('#on', root).onclick = async e => {
-        const fe = window.FE, b = e.currentTarget;
-        if (!fe) return;
-        if (!fe.user()) { fe.openAuth(); $('#nt', root).textContent = 'Çevrimiçi oda için önce giriş yap.'; return; }
-        b.disabled = true; b.textContent = 'Oda kuruluyor…';
-        try { await fe.createLobby('takim5'); }
-        catch (x) { b.disabled = false; b.textContent = 'Çevrimiçi oda kur (2–6 kişi)'; $('#nt', root).textContent = 'Oda kurulamadı: ' + (fe.errText ? fe.errText(x) : x.message); }
-      };
+      stopS = Start.mount(root, {
+        icon: 'target', no: '07', title: '5 Takım Avı', line: '5 kulüp çıkar. En çoğunda oynamış futbolcuyu yaz.',
+        modes: ['two', 'solo', 'online'], max: 6, invite: 'takim5',
+        rules: ['Ekrana <b>5 kulüp</b> gelir. Bunların olabildiğince çoğunda oynamış <b>tek bir futbolcu</b> yaz.', 'Kaç kulüpte oynadıysa o kadar puan: 3 kulüp <b>+3</b>, 4 kulüp <b>+4</b>, hiçbiri 0.', 'Sırayla oynanır. Aynı turda aynı futbolcu iki kez yazılamaz. ' + T5.ROUNDS + ' tur.'],
+        go: ({ mode, names }) => play(mode === 'solo' ? [] : names),
+      });
     }
 
     function play(names) {
       const P = names.length ? names : ['Sen'], solo = P.length === 1;
-      const S = { r: 0, turn: 0, sc: P.map(() => 0), b: T5.board(), used: [], log: [], done: false };
+      const S = { r: 0, turn: 0, sc: P.map(() => 0), b: T5.board(), used: [], log: [], done: false, busy: false };
       root.innerHTML = `
         <section class="t5">
-          <div class="top"><button class="back">← bölümler</button><span class="crumb">08 / 5 takım avı</span>
+          <div class="top"><button class="back">← Oyunlar</button><span class="crumb">5 Takım Avı</span>
             <div class="cr-hud"><span>Tur <b id="rd"></b></span></div></div>
           <div class="t5-main">
             <div id="bd"></div>
             <p class="t5-turn" id="tn"></p>
-            <form class="q-form" id="f" autocomplete="off"><input id="in" placeholder="futbolcunun adı…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send"><button type="submit" class="big">yaz</button></form>
+            <form class="q-form" id="f" autocomplete="off"><input id="in" placeholder="Futbolcunun adı" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send"><button type="submit" class="big">Yaz</button></form>
             <div class="tr-acts" id="ac"></div>
             <p class="q-msg" id="msg" aria-live="polite"></p>
             <div class="t5-score" id="sc"></div>
           </div>
         </section>`;
-      $('.back', root).onclick = toList;
+      $('.back', root).onclick = async () => { if (await Start.ask('Oyundan çıkılsın mı?', 'Puanlar silinir.', 'Çık')) toList(); };
       const inp = $('#in', root), msg = (t, k) => { const m = $('#msg', root); m.innerHTML = t; m.className = 'q-msg ' + (k || ''); };
       inp.addEventListener('keydown', e => e.stopPropagation());
       const focus = () => { if (matchMedia('(hover:hover)').matches) inp.focus({ preventScroll: true }); };
       function draw(hit) {
         $('#rd', root).textContent = (S.r + 1) + '/' + T5.ROUNDS;
         $('#bd', root).innerHTML = T5.clubHTML(S.b.clubs, hit);
-        $('#tn', root).innerHTML = S.done ? '' : (solo ? '' : `<b>${Soc.esc(P[S.turn])}</b> · `) + 'bu 5 kulübün en çoğunda oynamış futbolcu?';
+        $('#tn', root).innerHTML = S.done ? '' : (solo ? '' : `<b>${Soc.esc(P[S.turn])}</b> · `) + 'Bu 5 kulübün en çoğunda kim oynadı?';
         $('#sc', root).innerHTML = solo ? `<span class="me">Puan <b>${S.sc[0]}</b></span>` : P.map((p, i) => `<span class="${i === S.turn && !S.done ? 'me' : ''}">${Soc.esc(p)} <b>${S.sc[i]}</b></span>`).join('');
         const ac = $('#ac', root); ac.innerHTML = '';
         const add = (t, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = t; b.onclick = fn; ac.append(b); };
-        if (S.done) add(S.r + 1 >= T5.ROUNDS ? 'sonuçlar' : 'sonraki tur', 'big', nextRound);
-        else add('pas (0 puan)', 'big ghost', () => answer(null));
-        inp.disabled = S.done; $('#f button', root).disabled = S.done;
+        if (S.done) add(S.r + 1 >= T5.ROUNDS ? 'Sonuçlar' : 'Sonraki tur', 'big', nextRound);
+        else { add('Pas (0 puan)', 'big ghost', () => answer(null)); ac.firstChild.disabled = S.busy; }
+        inp.disabled = S.done || S.busy; $('#f button', root).disabled = S.done || S.busy;
       }
+      // busy: cevap gösterilirken her şey kilitli; tahtada çift dokunuş sıradaki oyuncunun hakkını yakmasın
       function answer(j) {
+        if (S.busy || S.done) return;
+        S.busy = true;
         const pts = j ? j.hit.length : 0;
         S.sc[S.turn] += pts;
         if (j) S.used.push(j.name);
@@ -132,10 +99,10 @@ const Takim5 = {
         msg(j ? `<b>${Soc.esc(j.name)}</b> · ${pts ? pts + ' kulüpte oynamış · +' + pts : 'bu kulüplerin hiçbirinde oynamamış · 0'}` : Soc.esc(P[S.turn]) + ' pas geçti', pts ? 'ok' : 'no');
         S.turn++;
         if (S.turn >= P.length) return setTimeout(endRound, 1100);
-        setTimeout(() => { if (!S.done) { draw(); focus(); } }, 1100);
+        setTimeout(() => { S.busy = false; if (!S.done) { draw(); focus(); } }, 1100);
       }
       function endRound() {
-        S.done = true; draw();
+        S.busy = false; S.done = true; draw();
         const b = S.b.best;
         msg(`En iyi cevap: <b>${b.names.map(Soc.esc).join(', ')}</b> · ${b.k} kulüp`, 'ok');
       }
@@ -147,7 +114,7 @@ const Takim5 = {
       }
       $('#f', root).onsubmit = e => {
         e.preventDefault();
-        if (S.done || inp.disabled) return;
+        if (S.done || S.busy || inp.disabled) return;
         const t = inp.value.trim(); if (!t) return;
         const j = T5.judge(t, S.b.clubs);
         if (!j) { inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); return msg('Bu futbolcuyu tanımıyoruz, tam adını dene.', 'no'); }
@@ -160,13 +127,13 @@ const Takim5 = {
         if (window.FE) FE.logScore('takim5', solo ? S.sc[0] : rank[0].s, { mode: 'solo', pb: false });
         root.innerHTML = `
           <section class="cr cr-end">
-            <div class="top"><button class="back">← bölümler</button><span class="crumb">08 / 5 takım avı · bitti</span><span></span></div>
+            <div class="top"><button class="back">← Oyunlar</button><span class="crumb">5 Takım Avı · bitti</span><span></span></div>
             <div class="geo-card wide">
               <p class="geo-k">5 Takım Avı · ${T5.ROUNDS} tur</p>
               <p class="geo-big">${solo ? S.sc[0] + '<small> puan</small>' : Soc.esc(rank[0].p) + (rank[1] && rank[1].s === rank[0].s ? ' · berabere' : ' kazandı')}</p>
               <ol class="geo-log">${solo ? S.log.map(x => `<li><span>${x.r + 1}. ${Soc.esc(x.n)}</span><b>${x.pts ? '✓' : '✗'}</b><i>+${x.pts}</i></li>`).join('')
                 : rank.map((x, i) => `<li><span>${i + 1}. ${Soc.esc(x.p)}</span><b></b><i>${x.s}</i></li>`).join('')}</ol>
-              <div class="a-btns"><button class="big" id="again">Tekrar oyna</button><button class="big ghost" id="home">Bölümler</button></div>
+              <div class="a-btns"><button class="big" id="again">Tekrar oyna</button><button class="big ghost" id="home">Başka oyun seç</button></div>
             </div>
           </section>`;
         $('.back', root).onclick = toList; $('#home', root).onclick = toList; $('#again', root).onclick = () => play(P);
@@ -226,8 +193,8 @@ Duel.takim5 = {
         const body = q('#body');
         if (st.phase === 'guess' && !mine) {
           q('#step').textContent = 'Tur ' + (st.r + 1) + ' / ' + st.R + ' · Bu 5 kulübün en çoğunda oynamış futbolcuyu gizlice yaz';
-          body.innerHTML = `<form class="q-form" id="f" autocomplete="off"><input id="in" placeholder="futbolcunun adı…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send"><button type="submit" class="big">gönder</button></form>
-            <div class="tr-acts"><button class="big ghost" type="button" id="ps">pas (0 puan)</button></div><p class="q-msg" id="msg"></p>`;
+          body.innerHTML = `<form class="q-form" id="f" autocomplete="off"><input id="in" placeholder="Futbolcunun adı" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send"><button type="submit" class="big">gönder</button></form>
+            <div class="tr-acts"><button class="big ghost" type="button" id="ps">Pas (0 puan)</button></div><p class="q-msg" id="msg"></p>`;
           const inp = q('#in');
           inp.addEventListener('keydown', e => e.stopPropagation());
           q('#f').onsubmit = e => {

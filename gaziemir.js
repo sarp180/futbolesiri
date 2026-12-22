@@ -279,7 +279,7 @@ const Geo = (() => {
     const b = bests(), last = lastRegion();
     root.innerHTML = `
       <section class="geo-pick">
-        ${opts.duel ? '' : '<div class="top"><button class="back">← diğer oyunlar</button><span class="crumb">diğer oyunlar / semt 360°</span><span></span></div>'}
+        ${opts.duel ? '' : '<div class="top"><button class="back">← Oyunlar</button><span class="crumb">Semt 360°</span><span></span></div>'}
         <div class="gp-wrap">
           <div class="gp-head">
             <p class="geo-k">${opts.duel ? 'Çevrimiçi · herkes kendi semtinde oynar' : 'Semt 360°'}</p>
@@ -308,8 +308,8 @@ const Geo = (() => {
         <iframe class="geo-sv" id="sv" title="360° sokak görünümü" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
         <div class="geo-load" id="load"><span class="geo-spin"></span><p>${esc(R.name)} sokakları yükleniyor…</p></div>
         <div class="top geo-top">
-          ${duel ? '<span></span>' : '<button class="back">← semtler</button>'}
-          <span class="crumb">semt 360° · ${esc(R.name)}</span>
+          ${duel ? '<span></span>' : '<button class="back">← Çık</button>'}
+          <span class="crumb">${esc(R.name)}</span>
           <div class="geo-hud"><span>Tur <b id="rd">1/${ROUNDS}</b></span><span><b id="tot">0</b> puan</span><button class="sbtn" id="skip" title="Bu oyunda ${PASSES} kez başka sokağa geçebilirsin"></button></div>
         </div>
         <button class="geo-fab" id="fab" type="button" aria-label="Haritayı aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 2.2 6 2v11.6l-6-2V6.2z"/></svg><span id="fabt">Harita</span></button>
@@ -335,7 +335,7 @@ const Geo = (() => {
     const mobile = matchMedia('(max-aspect-ratio: 1/1)');
     let alive = true, map = null, L = null, layer = null, pick = null, pool = null, src = '', done = false;
     let round = 0, total = 0, cur = null, log = [], used = [], busy = false, watchdog = null, passes = PASSES;
-    const drawSkip = () => { const b = q('#skip'); b.textContent = passes ? `başka sokak (${passes})` : 'pas hakkı bitti'; b.disabled = !passes; };
+    const drawSkip = () => { const b = q('#skip'); b.textContent = passes ? `Başka sokak (${passes})` : 'Pas hakkın bitti'; b.disabled = !passes; };
     drawSkip();
 
     // Geri dönüşler ana sayfanın en üstüne değil, Diğer Oyunlar listesine
@@ -354,7 +354,7 @@ const Geo = (() => {
       const a = gm.getBoundingClientRect();
       gm.classList.toggle('open', on); geo.classList.toggle('map-open', on);
       if (map) map.invalidateSize({ pan: false });
-      q('#gsub').textContent = on ? (done ? 'tur sonucu' : pick ? 'işaretlendi' : 'tahmin ettiğin yere dokun') : '';
+      q('#gsub').textContent = on ? (done ? 'Tur sonucu' : pick ? 'İşaretlendi' : 'tahmin ettiğin yere dokun') : '';
       // Bilgisayar/tahtada köşeden büyüyüp küçülme (FLIP: son boyuta geç, eskisinden ölçekleyerek gel). Telefonda CSS kaydırması.
       if (!anim || mobile.matches || calm.matches || !a.width) return;
       const b = gm.getBoundingClientRect();
@@ -452,11 +452,11 @@ const Geo = (() => {
       gres.innerHTML = `
         <div class="gm-r1"><span class="geo-k">Tur ${round} / ${ROUNDS}</span><b class="gm-d">${fmtDist(m)}</b><span class="gm-p">+${fmt(pts)}</span></div>
         <div class="geo-bar"><i style="width:${(pts / 50).toFixed(1)}%"></i></div>
-        <p class="geo-sub">gerçek yer <b>${esc(place ? place + ' mahallesi' : R.name)}</b> civarı</p>
+        <p class="geo-sub">Gerçek yer <b>${esc(place ? place + ' mahallesi' : R.name)}</b> civarı</p>
         <button class="big" id="nx">${last ? 'Sonucu gör' : 'Sonraki sokak'}</button>`;
       q('#nx').onclick = next;
       setOpen(true);
-      q('#gsub').textContent = 'tur sonucu';
+      q('#gsub').textContent = 'Tur sonucu';
       setTimeout(() => { if (!alive) return; map.invalidateSize(); map.fitBounds(L.latLngBounds([pick, cur]).pad(0.35), { maxZoom: 17 }); }, 120);
     }
 
@@ -529,7 +529,7 @@ const Geo = (() => {
           layer.clearLayers();
           L.marker(pick, { icon: pin, keyboard: false }).addTo(layer);
           guessB.disabled = false; tip.textContent = 'Emin misin? Yerini değiştirmek için tekrar dokun';
-          q('#gsub').textContent = 'işaretlendi';
+          q('#gsub').textContent = 'İşaretlendi';
         });
         next();
       } catch (e) {
@@ -551,7 +551,19 @@ const Geo = (() => {
       let stop = null;
       const back = () => { if (stop) stop(); stop = null; picker(root, go, opts); };
       const go = id => { if (opts.onPick) opts.onPick(id); stop = play(root, REG[id] || REGIONS[0], opts, back); };
-      if (opts.region) go(opts.region); else picker(root, go, opts);
+      // Tahtada ortak başlangıç ekranı, düelloda odanın içinde semt seçimi
+      const setup = () => {
+        if (stop) stop();
+        const b = bests(); let id = lastRegion();
+        stop = Start.mount(root, {
+          icon: 'pin', no: '16', title: 'Semt 360°', line: 'Gerçek bir İzmir sokağına düş, haritada yerini bul.', list: 'diger', modes: ['solo', 'online'], invite: 'geo',
+          rules: ['Bir sokağın ortasındasın. Etrafına bak, tabelaları ve binaları incele.', 'Haritada olduğun yeri işaretle. Ne kadar yakınsan o kadar puan: tur başına en fazla <b>5.000</b>.', ROUNDS + ' tur oynanır. Her semtin ayrı haftalık birincisi var.'],
+          opts: [{ label: 'Semtini seç', main: true, only: ['solo'], vals: REGIONS.map(r => [r.id, r.name]), val: id, set: v => { id = v; try { localStorage.setItem('fe.geoRegion', v); } catch (e) {} } }],
+          note: () => (b[id] ? 'Bu semtte rekorun: <b>' + fmt(b[id]) + '</b>' : ''),
+          go: () => { stop = play(root, REG[id] || REGIONS[0], opts, setup); },
+        });
+      };
+      if (opts.region) go(opts.region); else if (opts.duel) picker(root, go, opts); else setup();
       return () => { if (stop) stop(); };
     },
   };
