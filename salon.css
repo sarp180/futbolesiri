@@ -13,10 +13,11 @@
   --tint-fill:var(--sun);--tint-shadow:0 5px 0 var(--sun-lo);--tint-shadow-hi:0 7px 0 var(--sun-lo);
   --clear-fill:var(--hall-3);--clear-shadow:0 4px 0 #0a1211;
 }
+:root[data-layout="salon"]{scrollbar-color:rgba(253,246,230,.26) transparent}
 :root[data-layout="salon"] body{background:var(--hall)}
 [data-layout="salon"] ::selection{background:var(--sun);color:#10201d}
 [data-layout="salon"] :focus-visible{outline:4px solid var(--cream)!important;outline-offset:3px}
-[data-layout="salon"] :is(.hero-t,.a-big,.a-win,.dlg-t,.lb-head h1,.gp-head h1,.pf-info h1,.auth h3){font-family:var(--serif);font-weight:850;letter-spacing:0;word-spacing:0;text-wrap:balance}
+[data-layout="salon"] :is(.hero-t,.a-big,.a-win,.dlg-t,.gp-head h1,.auth h3){font-family:var(--serif);font-weight:850;letter-spacing:0;word-spacing:0;text-wrap:balance}
 
 /* ---------------- tuşlar: makine düğmesi gibi, basınca içeri girer ---------------- */
 :root[data-layout="salon"][data-font] :is(.big,.rb,.p .pm button,.back,.sbtn,.seg button,.tools button){transition:transform .09s,box-shadow .09s,background-color .15s,color .15s;transform:none}
@@ -24,7 +25,7 @@
 :root[data-layout="salon"][data-font] :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl):hover:not(:disabled){background:#ffd069}
 :root[data-layout="salon"][data-font] :is(.big.ghost,.back,.sbtn,.seg button:not(.on),.tools button,.p .pm .m,.rb.pas,.fx-inv,.rm-ct){background:var(--hall-3);color:var(--ink);box-shadow:0 4px 0 #080f0e}
 :root[data-layout="salon"][data-font] :is(.big.ghost,.back,.sbtn,.seg button:not(.on),.tools button,.p .pm .m,.rb.pas,.fx-inv,.rm-ct):hover:not(:disabled){background:#2a413d;box-shadow:0 4px 0 #080f0e}
-:root[data-layout="salon"][data-font] :is(.seg button.on,.lb-tabs button.on,.fx-tabs button.on){background:var(--cream);color:#10201d;box-shadow:0 4px 0 #bfae83;font-weight:700}
+:root[data-layout="salon"][data-font] :is(.seg button.on,.fx-tabs button.on){background:var(--cream);color:#10201d;box-shadow:0 4px 0 #bfae83;font-weight:700}
 :root[data-layout="salon"][data-font] :is(.big,.rb,.p .pm button,.back,.sbtn,.seg button,.tools button):active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #080f0e}
 :root[data-layout="salon"][data-font] :is(.big,.rb):disabled{background:var(--hall-3);color:var(--mute);box-shadow:none;opacity:1}
 

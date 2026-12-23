@@ -189,7 +189,7 @@
 [data-layout="salon"] .xo-c.is-X{background:rgba(var(--x),.24)}[data-layout="salon"] .xo-c.is-O{background:rgba(var(--o),.24)}
 [data-layout="salon"] .xo-c small{font-size:clamp(12px,.95vw,18px)}
 @media (min-width:901px) and (min-aspect-ratio:1/1){
-  [data-layout="salon"] .xo[data-role="local"] .xo-gw{width:min(960px,48vw,calc((100dvh - 305px) * 1.02))}
+  [data-layout="salon"] .xo[data-role="local"] .xo-gw{width:min(960px,48vw,calc((100dvh - var(--kb,0px) - 305px) * 1.02))}
   [data-layout="salon"] .xo-h img{width:clamp(44px,3.6vw,72px);height:clamp(44px,3.6vw,72px)}
   [data-layout="salon"] .xo-nat img{height:clamp(32px,2.5vw,50px)}
   [data-layout="salon"] .xo-in input{height:66px;font-size:23px}
@@ -615,3 +615,70 @@
 [data-layout="salon"] .mp-name{width:min(clamp(340px,34vw,660px),100%)}
 [data-layout="salon"] .mp-name :is(.mp-k,label){font-size:clamp(15px,1.05vw,21px);letter-spacing:0;text-transform:none;color:var(--ink)}
 [data-layout="salon"] .mp-name input{font-size:clamp(17px,1.3vw,26px);min-height:clamp(50px,6vh,68px)}
+
+/* ---------- Sitenin klavyesi açıkken (vk.js, html.vk-on): oyun, klavyenin üstünde kalan --av yüksekliğine sığar ---------- */
+.vk-on{--av:calc(100dvh - var(--kb,0px))}
+:root.vk-on[data-layout="salon"][data-font] .q-doc{gap:8px;padding-block:12px}
+:root.vk-on[data-layout="salon"][data-font] .q-lines{gap:6px}
+:root.vk-on[data-layout="salon"][data-font] .q-l{flex:1 1 0;min-height:34px;max-height:64px;padding-block:0}
+:root.vk-on[data-layout="salon"][data-font] .q{overflow-y:auto;grid-template-rows:auto minmax(min-content,1fr)}
+:root.vk-on[data-layout="salon"][data-font] .bm{overflow-y:auto;grid-template-rows:auto auto minmax(min-content,1fr)}
+:root.vk-on[data-layout="salon"][data-font] .bm{padding-bottom:8px}
+:root.vk-on[data-layout="salon"][data-font] .bm-main{gap:7px}
+:root.vk-on[data-layout="salon"][data-font] .bm-name{font-size:clamp(34px,min(5.4vw,calc(var(--av) * .1)),78px)}
+:root.vk-on[data-layout="salon"][data-font] .bm-stage{flex:none}
+:root.vk-on[data-layout="salon"][data-font] .bm-bombwrap{width:clamp(76px,calc(var(--av) * .18),240px)}
+:root.vk-on[data-layout="salon"][data-font] .t5{grid-template-rows:auto minmax(min-content,1fr)}
+:root.vk-on[data-layout="salon"][data-font] .t5-main{gap:clamp(8px,calc(var(--av) * .018),20px)}
+:root.vk-on[data-layout="salon"][data-font] .t5-club{min-height:0;padding-block:10px}
+:root.vk-on[data-layout="salon"][data-font] .t5-club img{height:clamp(34px,calc(var(--av) * .12),130px)}
+:root.vk-on[data-layout="salon"][data-font] .xo[data-role="local"] .xo-c{aspect-ratio:auto;height:clamp(46px,calc((var(--av) - 410px) / 3),300px)}
+:root.vk-on[data-layout="salon"][data-font] .xo[data-role="local"]{gap:10px;padding-bottom:0}
+:root.vk-on[data-layout="salon"][data-font] .xo[data-role="local"] .xo-mid{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;padding:0}
+:root.vk-on[data-layout="salon"][data-font] .xo[data-role="local"] .xo-side{padding-block:10px}
+:root.vk-on[data-layout="salon"][data-font] .xo[data-role="local"] .xo-h{gap:3px;padding-block:4px}
+:root.vk-on[data-layout="salon"][data-font] .xo[data-role="local"] .xo-h img{width:auto;max-width:80%;height:clamp(24px,calc(var(--av) * .068),64px)}
+:root.vk-on[data-layout="salon"][data-font] .duo .bul-tr li{min-height:clamp(38px,calc(var(--av) * .072),88px);padding-block:4px}
+:root.vk-on[data-layout="salon"][data-font] .duo .qz-emo{font-size:clamp(44px,calc(var(--av) * .15),150px)}
+:root.vk-on[data-layout="salon"][data-font] .duo .s60-cat{gap:8px}
+:root.vk-on[data-layout="salon"][data-font] .duo .s60-cat img{height:clamp(56px,calc(var(--av) * .17),190px)}
+@media (min-width:901px){:root.vk-on[data-layout="salon"][data-font] .xo[data-role="local"] .xo-gw{width:min(960px,48vw)}}
+/* Tablet ve küçük tahta: yükseklik az, boşluklar ve ikincil parçalar kısılır */
+@media (max-height:900px),(max-aspect-ratio:1/1){
+  :root.vk-on[data-layout="salon"][data-font] :is(.q,.bm,.t5,.a,.rm){padding-top:8px;padding-bottom:8px;gap:8px}
+  :root.vk-on[data-layout="salon"][data-font] .top :is(.back,.sbtn){min-height:44px;padding-block:6px}
+  :root.vk-on[data-layout="salon"][data-font] .mp .mp-body{padding-bottom:4px}
+  :root.vk-on[data-layout="salon"][data-font] .q-doc{gap:6px;padding-block:8px}
+  :root.vk-on[data-layout="salon"][data-font] .q-lines{gap:4px}
+  :root.vk-on[data-layout="salon"][data-font] .q-l{min-height:27px;font-size:18px}
+  :root.vk-on[data-layout="salon"][data-font] .q-l.off{font-size:15px}
+  :root.vk-on[data-layout="salon"][data-font] :is(.q-form,.bm-form) :is(input,.big),:root.vk-on[data-layout="salon"][data-font] .q-acts .big{min-height:0;height:50px;padding-block:0}
+  :root.vk-on[data-layout="salon"][data-font] :is(.q-msg,.bm-msg):empty{display:none}
+  :root.vk-on[data-layout="salon"][data-font] .bm-players .bm-p{padding-block:5px}
+  :root.vk-on[data-layout="salon"][data-font] .bm-main{gap:5px}
+  :root.vk-on[data-layout="salon"][data-font] .bm-chain{max-height:34px;overflow:hidden}
+  :root.vk-on[data-layout="salon"][data-font] .bm-name{font-size:clamp(30px,calc(var(--av) * .09),60px)}
+  :root.vk-on[data-layout="salon"][data-font] .t5-turn{font-size:20px}
+  :root.vk-on[data-layout="salon"][data-font] .t5-club{min-height:0;padding-block:6px}
+  :root.vk-on[data-layout="salon"][data-font] .t5-score span{padding-block:6px}
+  :root.vk-on[data-layout="salon"][data-font] .xo[data-role="local"]{gap:6px}
+  :root.vk-on[data-layout="salon"][data-font] .xo[data-role="local"] .xo-c{height:clamp(40px,calc((var(--av) - 290px) / 3),120px)}
+  :root.vk-on[data-layout="salon"][data-font] .xo-in input{height:48px}
+  :root.vk-on[data-layout="salon"][data-font] .xo[data-role="local"] .xo-side{padding-block:5px}
+  :root.vk-on[data-layout="salon"][data-font] .xo[data-role="local"] .xo-mid .mp-clock{width:50px;height:50px}
+  :root.vk-on[data-layout="salon"][data-font] .xo-pad{padding:10px;gap:6px}
+  :root.vk-on[data-layout="salon"][data-font] .xo-pad :is(input,.big){min-height:0;height:48px;padding-block:0}
+  :root.vk-on[data-layout="salon"][data-font] .duo{--gap:10px}
+  :root.vk-on[data-layout="salon"][data-font] .duo .du-hud .mp-clock{width:56px;height:56px}
+  :root.vk-on[data-layout="salon"][data-font] .duo .du-hud .mp-clock b{font-size:24px}
+  :root.vk-on[data-layout="salon"][data-font] .duo .du-m{gap:8px}
+  :root.vk-on[data-layout="salon"][data-font] .duo .du-tx{padding:8px 10px;gap:6px}
+  :root.vk-on[data-layout="salon"][data-font] .duo .du-tx :is(input,.big){min-height:0;height:48px;padding-block:0}
+  :root.vk-on[data-layout="salon"][data-font] .duo .bul-tr{gap:6px}
+  :root.vk-on[data-layout="salon"][data-font] .duo .bul-tr li{min-height:38px;padding-block:3px}
+  :root.vk-on[data-layout="salon"][data-font] .duo .qz-emo{font-size:clamp(44px,calc(var(--av) * .15),90px)}
+  :root.vk-on[data-layout="salon"][data-font] .duo .s60-cat b{font-size:clamp(28px,calc(var(--av) * .09),56px)}
+  :root.vk-on[data-layout="salon"][data-font] .duo .s60-cat img{height:clamp(44px,calc(var(--av) * .15),110px)}
+}
+/* Dik tablet, telefon: XOX'ta iki oyuncunun alanı tahtanın altında durur */
+@media (max-width:900px){:root.vk-on[data-layout="salon"][data-font] .xo[data-role="local"] .xo-c{height:clamp(40px,calc((var(--av) - 570px) / 3),120px)}}

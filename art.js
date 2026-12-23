@@ -49,6 +49,7 @@
   const GROUPS = { hizli: ['grid', 'bolt', 'smile', 'timer', 'bomb'], bilgi: ['link', 'ask', 'shield', 'search', 'target'], plan: ['gavel', 'sort', 'scale', 'map', 'cal'], dis: ['pin', 'eye', 'pen', 'orbit', 'mark', 'food', 'rope', 'react', 'odd', 'four', 'cards'] };
   window.Art = {
     GROUPS,
+    pic: k => `<svg viewBox="0 0 240 150">${A[k] || A.ask}</svg>`, // sadece ekran resmi (liderlikteki oyun listesi)
     group: k => Object.keys(GROUPS).find(g => GROUPS[g].includes(k)) || 'plan',
     cab: (k, title, line, tag = 'span') => `<${tag} class="cab-s"><span>${title}</span></${tag}><span class="cab-v" aria-hidden="true"><svg viewBox="0 0 240 150">${A[k] || A.ask}</svg></span>`
       + `<span class="cab-p" aria-hidden="true"><i class="joy"></i><i class="bt"></i><i class="bt"></i><i class="bt b2"></i><i class="bt b2"></i><i class="joy j2"></i></span><span class="cab-b">${line || '<i class="coin" aria-hidden="true"></i>'}</span>`,

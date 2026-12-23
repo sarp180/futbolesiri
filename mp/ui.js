@@ -19,11 +19,15 @@
     const box = document.createElement('ul');
     box.className = 'mp-ac'; box.hidden = true; box.setAttribute('role', 'listbox');
     input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('autocomplete', 'off');
+    box._in = input;
     input.after(box);
     let items = [], hi = -1;
     const paint = () => {
       box.innerHTML = items.map((p, i) => `<li role="option" data-i="${i}" class="${i === hi ? 'on' : ''}" aria-selected="${i === hi}"><b>${esc(p.name)}</b><small>${esc([p.nat, ...p.clubs.slice(0, 2)].filter(Boolean).join(' · '))}</small></li>`).join('');
       box.hidden = !items.length;
+      // sitenin klavyesi açıksa öneriler onun üst şeridinde, değilse kutunun altında durur
+      const slot = typeof VK !== 'undefined' && VK.slot;
+      if (slot ? box.parentNode !== slot : box.previousElementSibling !== input) { if (slot) slot.append(box); else input.after(box); }
     };
     const update = () => { const ex = exclude(); items = G.PDB.suggest(input.value, { filter: p => !ex.has(p.name) && (!filter || filter(p)), limit: 6 }); hi = -1; paint(); };
     input.addEventListener('input', update);

@@ -60,9 +60,9 @@
 :root[data-font="salon"]{--serif:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;--disp:'Sofia Sans','Segoe UI',system-ui,sans-serif}
 :root[data-font="sport"]{--serif:'Barlow Condensed','Arial Narrow',sans-serif;--disp:'Barlow','Segoe UI',system-ui,sans-serif}
 [data-font] .hero-t,[data-font] .in-t{font-family:var(--serif)}
-[data-font="minimal"] :is(.hero-t,.sec-h h2,.gcard .ttl,.lb-head h1,.gp-head h1,.a-big,.dlg-t){font-weight:650;letter-spacing:-.035em}
-[data-font="geo"] :is(.hero-t,.sec-h h2,.gcard .ttl,.lb-head h1,.gp-head h1,.a-big,.dlg-t){letter-spacing:-.03em}
-[data-font="sport"] :is(.hero-t,.sec-h h2,.lb-head h1,.gp-head h1,.pf-info h1,.a-big,.a-win,.gcard .ttl,.dlg-t,.pf-h h2,.gp-r b,.w-res,.stage .w){text-transform:uppercase;letter-spacing:.005em;font-weight:800}
+[data-font="minimal"] :is(.hero-t,.sec-h h2,.gcard .ttl,.gp-head h1,.a-big,.dlg-t){font-weight:650;letter-spacing:-.035em}
+[data-font="geo"] :is(.hero-t,.sec-h h2,.gcard .ttl,.gp-head h1,.a-big,.dlg-t){letter-spacing:-.03em}
+[data-font="sport"] :is(.hero-t,.sec-h h2,.gp-head h1,.a-big,.a-win,.gcard .ttl,.dlg-t,.gp-r b,.w-res,.stage .w){text-transform:uppercase;letter-spacing:.005em;font-weight:800}
 [data-font="sport"] .hero-t{line-height:.88;font-size:clamp(64px,10vw,150px)}
 [data-font="sport"] :is(.links button,.crumb,.gcard .go,.big,.back,.seg button,.rb){letter-spacing:.01em}
 [data-font="sport"] body{letter-spacing:0}
@@ -130,17 +130,17 @@
 :root[data-card="outlined"]{--lg-fill:transparent;--lg-edge:rgba(var(--edge),calc(.2*var(--card-border)));--lg-rim:transparent;--lg-spec:transparent;--lg-blur:none;--lg-shadow:0 0 0 transparent;--lg-shadow-hi:0 0 0 transparent}
 :root[data-card="outlined"][data-theme="light"]{--lg-fill:rgba(255,255,255,.55)}
 /* cam: kenar ışığı kaydırıcıya bağlı */
-:root[data-card="glass"] :is(.gcard,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt,.bm-p,.bm-lb,.soc-card,.lobby,.lb-card,.rm-chat,.rm-pl,.pf-card,.gp-r,.lb-champs,.pf-f,.lb-champ)::before{opacity:var(--card-border)}
+:root[data-card="glass"] :is(.gcard,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt,.bm-p,.bm-lb,.soc-card,.lobby,.rm-chat,.rm-pl,.gp-r)::before{opacity:var(--card-border)}
 /* cam olmayanlarda üstten vuran parlama kalkar */
-:root[data-card]:not([data-card="glass"]) :is(.gcard,.how li,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt,.bm-p,.bm-lb,.soc-card,.lb-card,.rm-chat,.rm-pl,.pf-card,.gp-r,.pf-f,.geo-card,.dlg-b)::after{display:none}
-:root[data-card] :is(.gcard:not(.off),.soc-card,.how li,.gp-r,.pf-f:not(.locked):not(.on),.cr-opt:not(:disabled),.rm-pl):hover{box-shadow:var(--lg-shadow-hi,var(--lg-shadow))}
+:root[data-card]:not([data-card="glass"]) :is(.gcard,.how li,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt,.bm-p,.bm-lb,.soc-card,.rm-chat,.rm-pl,.gp-r,.geo-card,.dlg-b)::after{display:none}
+:root[data-card] :is(.gcard:not(.off),.soc-card,.how li,.gp-r,.cr-opt:not(:disabled),.rm-pl):hover{box-shadow:var(--lg-shadow-hi,var(--lg-shadow))}
 :root[data-card] .gcard:not(.off):hover{outline:1px solid rgba(var(--gh),.45);outline-offset:-1px}
 .how li{border-color:var(--lg-edge,rgba(255,255,255,.1))}
 
 /* ---------------- 5) efektler ---------------- */
 :root[data-anim="off"] *,:root[data-anim="off"] *::before,:root[data-anim="off"] *::after{
   animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
-:root[data-hover="off"] :is(.gcard,.soc-card,.how li,.gp-r,.pf-f,.cr-opt,.rm-pl,.big,.rb,.back,.sbtn,.seg button,.tools button,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct,.geo-fab,.p .pm button):hover{transform:none!important;filter:none!important}
+:root[data-hover="off"] :is(.gcard,.soc-card,.how li,.gp-r,.cr-opt,.rm-pl,.big,.rb,.back,.sbtn,.seg button,.tools button,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct,.geo-fab,.p .pm button):hover{transform:none!important;filter:none!important}
 :root[data-hover="off"] .gcard:hover{outline:none!important}
 :root[data-hover="off"] :is(.gcard:hover .gi,.gcard:hover .g-mark){transform:none!important}
 :root[data-hover="off"] *{--mx:28%!important;--my:-12%!important}
@@ -150,15 +150,15 @@
 @keyframes lgIn{from{opacity:0;transform:translateY(calc(10px*var(--motion))) scale(calc(1 - .006*var(--motion)))}}
 
 /* ---------------- 6) düz düzenlerde cam katmanları kalkar (Arctic, Arena, Dashboard) ---------------- */
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big,.back,.sbtn,.tools button,.seg button,.p .pm button,.rb,.theme-btn,.acct-pill,.bm-snd,.chat-btn,.geo-size,.geo-close,.geo-fab,.fx-inv,.rm-ct,.lb-tabs button.on,.fx-tabs button.on,.nav,.top,.fx,.dlg-b,.auth .auth-b,.geo-card,.geo-map,.inv-toast,.inv-menu)::before,
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big,.back,.sbtn,.tools button,.seg button,.p .pm button,.rb,.theme-btn,.acct-pill,.bm-snd,.chat-btn,.geo-size,.geo-close,.geo-fab,.fx-inv,.rm-ct,.fx-tabs button.on,.nav,.top,.fx,.dlg-b,.auth .auth-b,.geo-card,.geo-map,.inv-toast,.inv-menu)::before,
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big,.back,.sbtn,.tools button,.seg button,.p .pm button,.rb,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct)::after{display:none}
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl,.seg button.on,.lb-tabs button.on,.fx-tabs button.on,.geo-fab){text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--tint-fill);box-shadow:var(--tint-shadow);color:#fff}
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl,.seg button.on,.fx-tabs button.on,.geo-fab){text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--tint-fill);box-shadow:var(--tint-shadow);color:#fff}
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big.ghost,.back,.sbtn,.tools button,.seg button:not(.on),.p .pm .m,.rb.pas,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--clear-fill);box-shadow:var(--clear-shadow)}
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big.ghost,.back,.sbtn,.tools button,.seg button:not(.on),.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct):hover:not(:disabled){background:rgba(var(--b1),.1);box-shadow:inset 0 0 0 1px rgba(var(--b1),.45)}
 /* biçim: düzene göre köşe yarıçapı */
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big,.back,.sbtn,.tools button,.seg button,.rb,.p .pm button,.w-k,.fx-inv,.rm-ct,.acct-pill,.geo-fab){border-radius:var(--r-btn)}
 :root:is([data-layout="arena"],[data-layout="dashboard"]) :is(.theme-btn,.chat-btn){border-radius:var(--r-btn)!important}
-:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.gcard,.p,.a-p,.q-pl,.q-doc,.a-form,.bm-p,.bm-lb,.soc-card,.lobby,.lb-card,.rm-chat,.rm-pl,.pf-card,.gp-r,.lb-champs,.pf-f,.lb-champ,.cr-opt,.how li){border-radius:var(--r-card)}
+:root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.gcard,.p,.a-p,.q-pl,.q-doc,.a-form,.bm-p,.bm-lb,.soc-card,.lobby,.rm-chat,.rm-pl,.gp-r,.cr-opt,.how li){border-radius:var(--r-card)}
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.top,.dlg-b,.auth .auth-b,.geo-card,.geo-map,.inv-toast,.inv-menu){border-radius:var(--r-panel)}
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.a-form input,.q-form input,.auth-f input,.fx input,.w-t){border-radius:var(--r-btn)}
 /* paneller, pencereler, üst çubuk: düz yüzey */
@@ -174,7 +174,7 @@
 :root[data-layout="arena"] .crumb{text-transform:uppercase;font-weight:700;letter-spacing:.04em;font-size:12px}
 :root[data-layout="arena"] .a-form label{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700}
 /* Arctic: başlıklar renk geçişsiz, düz mürekkep */
-:root[data-layout="arctic"] :is(.a-big,.lb-head h1,.gp-head h1){color:var(--ink)}
+:root[data-layout="arctic"] :is(.a-big,.gp-head h1){color:var(--ink)}
 :root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"],[data-layout="salon"]) .hero-t{background:none;-webkit-text-fill-color:currentColor;color:var(--ink);filter:none;text-shadow:none}
 :root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"],[data-layout="salon"]) .hero-t em{background:none;-webkit-text-fill-color:currentColor;color:rgb(var(--b1))}
 :root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"],[data-layout="salon"])[data-theme="light"] .hero-t em{color:rgb(var(--b3))}
