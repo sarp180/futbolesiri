@@ -4,13 +4,15 @@
 // Vektör harita: OpenFreeMap döşemeleri (OpenStreetMap verisi, anahtar istemez), çizim MapLibre GL ile, renkler salonun paletinden.
 // Ekran kartı WebGL çizemiyorsa ya da harita 20 sn'de gelmezse resim döşemelerine döner; oyun haritasız kalmaz.
 const Harita = (() => {
-  const SRC = ['https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', 'https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js'];
+  // [adres, bütünlük özeti]: dosya değiştirilirse tarayıcı çalıştırmaz
+  const SRC = [['https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', 'sha256-vpYzxNhw4m+zfxz+XFp3GBZnEUAD6hYgeseFDY2ordE='],
+    ['https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js', 'sha256-Hmz4yz61/ZCYeaob82o4P7UGyaWy27+rq85lopTdH8s=']];
   const C = { land: '#22363a', soft: '#294146', green: '#24523f', water: '#143a57', build: '#2c474c', minor: '#5d7a7d', mid: '#93a7a0', main: '#d9a441', rail: '#3f585c', text: '#fdf6e6', dim: '#c6d3cd', halo: '#14211f' };
 
   let libs = null;
-  const css = () => { if (document.getElementById('ml-css')) return; const l = document.createElement('link'); l.id = 'ml-css'; l.rel = 'stylesheet'; l.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.append(l); };
-  const load = () => libs || (css(), libs = SRC.reduce((p, src) => p.then(() => new Promise((ok, no) => {
-    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { libs = null; no(new Error('Harita çizici yüklenemedi')); };
+  const css = () => { if (document.getElementById('ml-css')) return; const l = document.createElement('link'); l.id = 'ml-css'; l.rel = 'stylesheet'; l.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; l.integrity = 'sha256-V2sIX92Uh6ZaGSFTKMHghsB85b9toJtmazgG09AI2uk='; l.crossOrigin = 'anonymous'; document.head.append(l); };
+  const load = () => libs || (css(), libs = SRC.reduce((p, [src, sri]) => p.then(() => new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = src; s.integrity = sri; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => { libs = null; no(new Error('Harita çizici yüklenemedi')); };
     document.head.append(s);
   })), Promise.resolve()));
   const webgl = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } };

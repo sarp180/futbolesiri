@@ -6,10 +6,6 @@ const Geo = (() => {
   const ROUNDS = 5, MAXSEEN = 5000, PASSES = 3; // PASSES: oyun başına elle "başka sokak" hakkı
   const BAD_KEY = 'fe.geoBad';
 
-  // Street View metadata servisi (ücretsiz). Google Cloud'da "Street View Static API" açıksa her nokta
-  // gösterilmeden önce doğrulanır; kapalıysa bu adım kendiliğinden atlanır.
-  const SV_KEY = 'AIzaSyAWkvrjsDnYY7x2N49tKXz4RfvU__Fn0Vg';
-
   // Sonuç ekranında "hangi mahalle" bilgisi için mahalle merkezleri (OSM)
   const PLACES = [
     ['Hürriyet', 38.29867, 27.17863], ['Emrez', 38.35783, 27.13083], ['Zafer', 38.3346, 27.10561],
@@ -103,37 +99,17 @@ const Geo = (() => {
     return randomSpot();
   }
 
-  // Street View metadata ile doğrulama: görüntü varsa panoramanın gerçek konumuna "yapışır".
-  let svCheck = 'unknown'; // 'on' | 'off'
-  async function checkSV(p) {
-    if (svCheck === 'off') return { ok: true, p, checked: false };
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 5000);
-    try {
-      const r = await fetch('https://maps.googleapis.com/maps/api/streetview/metadata?location=' + p[0] + ',' + p[1] + '&radius=60&source=outdoor&key=' + SV_KEY, { signal: ctl.signal });
-      const j = await r.json();
-      if (j.status === 'OK' && j.location) {
-        if (svCheck !== 'on') console.info('[gaziemir] Street View doğrulaması açık.');
-        svCheck = 'on';
-        const s = [r5(j.location.lat), r5(j.location.lng)];
-        return { ok: inside(s), p: s, checked: true };
-      }
-      if (j.status === 'ZERO_RESULTS' || j.status === 'NOT_FOUND') { svCheck = 'on'; return { ok: false, checked: true }; }
-      svCheck = 'off'; // REQUEST_DENIED vb.: servis projede açık değil
-      console.info('[gaziemir] Street View doğrulaması kullanılamıyor (' + j.status + '). Google Cloud\x27da "Street View Static API" açılırsa görüntüsüz noktalar otomatik elenir.', j.error_message || '');
-      return { ok: true, p, checked: false };
-    } catch (e) { return { ok: true, p, checked: false }; }
-    finally { clearTimeout(to); }
-  }
-
   /* ---------- Leaflet (sadece bu oyun açılınca yüklenir) ---------- */
   let leafletP = null;
   const loadLeaflet = () => leafletP || (leafletP = new Promise((ok, no) => {
     if (window.L) return ok(window.L);
     const css = document.createElement('link');
     css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY='; css.crossOrigin = 'anonymous';
     document.head.append(css);
     const s = document.createElement('script');
     s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='; s.crossOrigin = 'anonymous'; // dosya değiştirilirse tarayıcı çalıştırmaz
     s.onload = () => ok(window.L);
     s.onerror = () => { leafletP = null; no(new Error('Leaflet yüklenemedi')); };
     document.head.append(s);
@@ -281,15 +257,9 @@ const Geo = (() => {
       if (m > 60) L.marker([(p[0] + cur[0]) / 2, (p[1] + cur[1]) / 2], { icon: L.divIcon({ className: 'geo-m', html: '<b>' + fmtDist(m) + '</b>', iconSize: [0, 0] }), interactive: false, keyboard: false }).addTo(layer);
     }
 
-    // Rastgele, oynanmamış bir konum; Street View servisi açıksa görüntüsü de doğrulanmış.
+    // Rastgele, oynanmamış bir konum. Görüntüsü olmayan yer show() içinde kendiliğinden atlanır.
     async function findPoint() {
-      for (let tries = 0; tries < 15 && alive; tries++) {
-        const p = pickPoint(used), c = await checkSV(p);
-        if (!c.ok) { markBad(p); continue; }
-        used.push(c.p);
-        return c.p;
-      }
-      const p = pickPoint(used); // servis arka arkaya "görüntü yok" dedi: oyunu bekletme
+      const p = pickPoint(used);
       used.push(p);
       return p;
     }

@@ -215,9 +215,10 @@ const Layouts = (() => {
         $$('[data-wk-games]').forEach(b => b.textContent = fmt(c.games) + (c.capped ? '+' : ''));
         $$('[data-wk-players]').forEach(b => b.textContent = fmt(c.players) + (c.capped ? '+' : ''));
         $$('[data-wk-top]').forEach(o => o.innerHTML = c.top.length
-          ? c.top.map((a, i) => `<li><span class="lm-r">${i + 1}</span><button class="lm-n" data-uid="${esc(a.uid)}">${esc(a.name)}</button><b>${fmt(a.pts)}</b></li>`).join('')
+          ? c.top.map((a, i) => `<li><span class="lm-r">${i + 1}</span>${fe.avHTML ? fe.avHTML(a.uid, a.name) : ''}<button class="lm-n" data-uid="${esc(a.uid)}">${esc(a.name)}</button><b>${fmt(a.pts)}</b></li>`).join('')
           : '<li class="sk">Bu hafta henüz skor yok. İlk sen ol.</li>');
         $$('[data-uid]').forEach(b => b.onclick = () => window.Social && Social.user(b.dataset.uid));
+        if (fe.paint) $$('[data-wk-top]').forEach(o => fe.paint(o));
       }, () => { $$('[data-wk-top]').forEach(o => o.innerHTML = '<li class="sk">Liderlik şu an yüklenemedi.</li>'); });
       const me = root.querySelector('[data-me]'), fr = root.querySelector('[data-friends-list]'), hi = root.querySelector('[data-hi]');
       if (!me && !fr && !hi) return;

@@ -31,7 +31,7 @@ service cloud.firestore {
     }
 
     match /usernames/{name} {
-      allow read: if true; // kayıt öncesi "alınmış mı?" kontrolü için
+      allow get: if true; // kayıt öncesi "alınmış mı?" kontrolü için; tek tek sorulur, liste halinde çekilemez
       allow create: if signedIn()
         && name.matches('^[a-z0-9_.]{3,20}$')
         && request.resource.data.keys().hasOnly(['uid'])
@@ -48,6 +48,7 @@ service cloud.firestore {
       allow create: if signedIn() && userId == uid()
         && request.resource.data.keys().hasOnly(['username', 'createdAt'])
         && request.resource.data.username is string
+        && request.resource.data.createdAt == request.time
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid();
       // Ya çevrimiçi sinyali ya da profil (fotoğraf, çerçeve, açılan çerçeveler) güncellenir.
       // Yönetici kullanıcıya çerçeve açabilir / çerçevesini çıkarabilir
@@ -183,6 +184,7 @@ service cloud.firestore {
           && d().game in ['bomba', 'arma', 'geo', 'ortak', 'auction', 'gizli', 'yemek']
           && d().players is list && d().players.size() == 2
           && uid() in d().players
+          && d().names.keys().hasOnly(d().players) && d().names[uid()] == myName()
           && isFriend(d().players[0] == uid() ? d().players[1] : d().players[0])
           && d().status == 'live')
         // grup oyunu (Semt 360, Bomba): oda sahibi bekleme alanını açar, davet ettikçe katılımcılar gelir

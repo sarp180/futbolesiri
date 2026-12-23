@@ -10,6 +10,8 @@ import {
   onSnapshot, writeBatch, runTransaction, serverTimestamp, increment, getDocs, addDoc, arrayUnion
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
+// Bu değerler gizli değildir: tarayıcı Firebase'e bunlarla bağlanır, saklanamazlar. Veriyi firestore.rules korur.
+// Gizli olan tek anahtar (Telegram botu) Cloudflare'de durur, bu depoda yoktur.
 const firebaseConfig = {
   apiKey: 'AIzaSyAWkvrjsDnYY7x2N49tKXz4RfvU__Fn0Vg',
   authDomain: 'futbolesiri-b2b7b.firebaseapp.com',
@@ -117,7 +119,6 @@ const clean = t => (window.Clean ? window.Clean.text(t) : t);
    users/{uid}: photo (küçültülmüş JPEG data URL), frame (çerçeve kimliği), unlocked (açılmış çerçeveler).
    Fotoğraf Storage yerine belgenin içinde: 160 px JPEG ~10–20 KB, ek servis gerekmiyor. */
 const REGIONS = typeof Geo !== 'undefined' ? Geo.REGIONS : [{ id: 'gaziemir', name: 'Gaziemir' }];
-const CHAMP = c => `conic-gradient(from var(--fa,0deg),${c})`;
 const GOD = 'semt-allahi';
 // Kilit kuralı (req): logins = farklı gün giriş, streak = üst üste gün, games = toplam oyun, wins = düello galibiyeti,
 // top10/top3 = haftayı genel sıralamada ilk 10/3'te bitirme sayısı, first = haftayı 1. bitirme sayısı. Sadece "Çerçevesiz" herkese açık.
@@ -128,40 +129,39 @@ const NEED = {
   first: n => (n > 1 ? n + ' farklı haftayı' : 'Bir haftayı') + ' genel sıralamada 1. bitir',
 };
 const R = (k, n) => ({ req: { k, n }, need: NEED[k](n) });
+// Çizimler cerceve.js'te (aynı kimlikle). anim: ışık halkanın üstünde döner. Kimlikler kullanıcı belgesinde saklanır, değiştirilmez.
 const FRAMES = [
   { id: '', name: 'Çerçevesiz' },
   // Giriş ödülleri
-  { id: 'cam', cat: 'giris', name: 'Cam', ...R('logins', 2), ring: 'linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.18) 48%,rgba(255,255,255,.75))' },
-  { id: 'kurbaga', cat: 'giris', name: 'Kurbağa Gölü', fx: 'kurbaga', ...R('logins', 3), ring: 'linear-gradient(140deg,#bbf7d0,#22c55e 45%,#15803d 70%,#86efac)' },
-  { id: 'cicek', cat: 'giris', name: 'Bahar Çiçeği', fx: 'cicek', ...R('logins', 7), ring: 'conic-gradient(#fbcfe8,#f472b6,#c084fc,#a78bfa,#f9a8d4,#fbcfe8)' },
-  { id: 'hayalet', cat: 'giris', name: 'Hayalet', fx: 'hayalet', ...R('streak', 7), ring: 'linear-gradient(140deg,#f8fafc,#cbd5e1 40%,rgba(148,163,184,.5) 60%,#f1f5f9)' },
-  { id: 'gumus', cat: 'giris', name: 'Gümüş', ...R('logins', 10), ring: 'linear-gradient(140deg,#f8fafc,#94a3b8 50%,#e2e8f0)' },
-  { id: 'ninja', cat: 'giris', name: 'Gölge Ninja', fx: 'ninja', ...R('logins', 15), ring: 'linear-gradient(140deg,#0f172a,#64748b 30%,#e2e8f0 45%,#334155 60%,#0b1120)' },
-  { id: 'ejderha', cat: 'giris', name: 'Ejderha', fx: 'ejderha', ...R('logins', 30), ring: 'conic-gradient(#7f1d1d,#ef4444,#f97316,#fbbf24,#f97316,#ef4444,#7f1d1d)' },
-  { id: 'kurt', cat: 'giris', name: 'Buzul Kurdu', fx: 'kurt', ...R('logins', 50), ring: 'conic-gradient(#e0f2fe,#7dd3fc,#1e3a8a,#0f172a,#38bdf8,#e0f2fe)' },
+  { id: 'cam', cat: 'giris', name: 'Cam', ...R('logins', 2) },
+  { id: 'kurbaga', cat: 'giris', name: 'Kurbağa Gölü', ...R('logins', 3) },
+  { id: 'cicek', cat: 'giris', name: 'Bahar Çiçeği', ...R('logins', 7) },
+  { id: 'hayalet', cat: 'giris', name: 'Hayalet', ...R('streak', 7) },
+  { id: 'gumus', cat: 'giris', name: 'Gümüş', ...R('logins', 10) },
+  { id: 'ninja', cat: 'giris', name: 'Gölge Ninja', ...R('logins', 15) },
+  { id: 'ejderha', cat: 'giris', name: 'Ejderha', ...R('logins', 30) },
+  { id: 'kurt', cat: 'giris', name: 'Buzul Kurdu', ...R('logins', 50) },
   // Oyun ödülleri
-  { id: 'mavi', cat: 'oyun', name: 'Gece mavisi', ...R('games', 5), ring: 'linear-gradient(140deg,#bfdbfe,#3b82f6 50%,#1e3a8a)' },
-  { id: 'ates', cat: 'oyun', name: 'Ateş Topu', fx: 'ates', ...R('games', 25), ring: 'conic-gradient(#fef08a,#f97316,#b91c1c,#f97316,#fef08a)' },
-  { id: 'buz', cat: 'oyun', name: 'Buz Kristali', fx: 'buz', ...R('games', 50), ring: 'linear-gradient(140deg,#f0f9ff,#7dd3fc 40%,#0ea5e9 60%,#e0f2fe)' },
-  { id: 'yildirim', cat: 'oyun', name: 'Yıldırım', fx: 'yildirim', ...R('games', 100), ring: 'conic-gradient(#fefce8,#facc15,#1e293b,#38bdf8,#facc15,#fefce8)' },
-  { id: 'siber', cat: 'oyun', name: 'Siberpunk', fx: 'siber', ...R('games', 200), ring: 'conic-gradient(#f0abfc,#22d3ee,#a3e635,#f472b6,#f0abfc)' },
-  { id: 'sovalye', cat: 'oyun', name: 'Çelik Şövalye', fx: 'sovalye', ...R('wins', 5), ring: 'linear-gradient(140deg,#f8fafc,#64748b 35%,#e2e8f0 50%,#334155 70%,#cbd5e1)' },
-  { id: 'kartal', cat: 'oyun', name: 'Altın Kartal', fx: 'kartal', ...R('wins', 15), ring: 'conic-gradient(#fef3c7,#f59e0b,#92400e,#fbbf24,#fef3c7)' },
-  { id: 'kopekbaligi', cat: 'oyun', name: 'Köpekbalığı', fx: 'kopekbaligi', ...R('wins', 30), ring: 'linear-gradient(160deg,#bae6fd,#0ea5e9 40%,#075985 70%,#38bdf8)' },
-  { id: 'buyucu', cat: 'oyun', name: 'Büyücü', fx: 'buyucu', ...R('wins', 60), ring: 'conic-gradient(#ede9fe,#a78bfa,#5b21b6,#c084fc,#ede9fe)' },
+  { id: 'mavi', cat: 'oyun', name: 'Gece mavisi', ...R('games', 5) },
+  { id: 'ates', cat: 'oyun', name: 'Ateş Topu', ...R('games', 25) },
+  { id: 'buz', cat: 'oyun', name: 'Buz Kristali', ...R('games', 50) },
+  { id: 'yildirim', cat: 'oyun', name: 'Yıldırım', ...R('games', 100) },
+  { id: 'siber', cat: 'oyun', name: 'Siberpunk', ...R('games', 200) },
+  { id: 'sovalye', cat: 'oyun', name: 'Çelik Şövalye', ...R('wins', 5) },
+  { id: 'kartal', cat: 'oyun', name: 'Altın Kartal', ...R('wins', 15) },
+  { id: 'kopekbaligi', cat: 'oyun', name: 'Köpekbalığı', ...R('wins', 30) },
+  { id: 'buyucu', cat: 'oyun', name: 'Büyücü', ...R('wins', 60) },
   // Haftalık liderlik ödülleri (efsanevi)
-  { id: 'galaksi', cat: 'hafta', name: 'Galaksi', fx: 'galaksi', anim: true, ...R('top10', 1), ring: CHAMP('#1e1b4b,#c084fc,#38bdf8,#f472b6,#1e1b4b') },
-  { id: 'ucl', cat: 'hafta', name: 'Şampiyonlar Ligi Yıldızı', fx: 'ucl', anim: true, ...R('top3', 1), ring: CHAMP('#f8fafc,#1e40af,#93c5fd,#0b1a4a,#f8fafc') },
-  { id: 'altintop', cat: 'hafta', name: 'Altın Top', fx: 'altintop', anim: true, ...R('first', 1), ring: CHAMP('#fffbeb,#fbbf24,#92400e,#fde68a,#fffbeb') },
-  { id: 'tac', cat: 'hafta', name: 'Kral Tacı', fx: 'tac', anim: true, ...R('first', 2), ring: CHAMP('#fef9c3,#facc15,#ef4444,#facc15,#3b82f6,#fef9c3') },
-  { id: 'mezat', cat: 'sampiyon', name: 'Mezat Kralı', need: 'Açık Artırma düellolarında haftanın 1.si ol', anim: true, ring: CHAMP('#fde68a,#f59e0b,#16a34a,#fde68a') },
-  { id: 'fitil', cat: 'sampiyon', name: 'Fitil', need: 'Futbolcu Bombası düellolarında haftanın 1.si ol', anim: true, ring: CHAMP('#fecaca,#f97316,#dc2626,#fecaca') },
-  { id: 'arma', cat: 'sampiyon', name: 'Arma Ustası', need: 'Arma Bulmaca düellolarında haftanın 1.si ol', anim: true, ring: CHAMP('#a7f3d0,#14b8a6,#3b82f6,#a7f3d0') },
-  ...REGIONS.map(r => ({ id: 'semt-' + r.id, cat: 'sampiyon', name: r.name + ' Şampiyonu', need: 'Semt 360°: ' + r.name + ' haftalık 1.si ol', anim: true,
-    ring: CHAMP('#fff7cc,#fbbf24,#b45309,#fde68a,#fff7cc'), region: r.id })),
+  { id: 'galaksi', cat: 'hafta', name: 'Galaksi', anim: true, ...R('top10', 1) },
+  { id: 'ucl', cat: 'hafta', name: 'Şampiyonlar Ligi Yıldızı', anim: true, ...R('top3', 1) },
+  { id: 'altintop', cat: 'hafta', name: 'Altın Top', anim: true, ...R('first', 1) },
+  { id: 'tac', cat: 'hafta', name: 'Kral Tacı', anim: true, ...R('first', 2) },
+  { id: 'mezat', cat: 'sampiyon', name: 'Mezat Kralı', need: 'Açık Artırma düellolarında haftanın 1.si ol', anim: true },
+  { id: 'fitil', cat: 'sampiyon', name: 'Fitil', need: 'Futbolcu Bombası düellolarında haftanın 1.si ol', anim: true },
+  { id: 'arma', cat: 'sampiyon', name: 'Arma Ustası', need: 'Arma Bulmaca düellolarında haftanın 1.si ol', anim: true },
+  ...REGIONS.map(r => ({ id: 'semt-' + r.id, cat: 'sampiyon', name: r.name + ' Şampiyonu', need: 'Semt 360°: ' + r.name + ' haftalık 1.si ol', anim: true, region: r.id })),
   // Ünvanlı çerçeve: aynı haftada TÜM semtlerde 1. olana. Sahibinin adı her yerde parlayarak yazılır.
-  { id: GOD, cat: 'sampiyon', name: 'Semt Allahı', title: 'Semt Allahı', need: 'Semt 360°: aynı hafta tüm semtlerde 1. ol', anim: true,
-    ring: CHAMP('#ffffff,#fde68a,#f59e0b,#93c5fd,#ffffff,#fbbf24,#ffffff') },
+  { id: GOD, cat: 'sampiyon', name: 'Semt Allahı', title: 'Semt Allahı', need: 'Semt 360°: aynı hafta tüm semtlerde 1. ol', anim: true },
 ];
 const FRAME = Object.fromEntries(FRAMES.map(f => [f.id, f]));
 // Başkasının belgesinden gelen değer CSS'e girdiği için sıkı kontrol (url("...") dışına taşamasın)
@@ -177,13 +177,7 @@ function profile(uid) {
   return p;
 }
 function applyAv(node, p) {
-  const ph = p && okPhoto(p.photo) ? p.photo : '', f = p && FRAME[p.frame];
-  node.classList.toggle('ph', !!ph);
-  if (ph) node.style.setProperty('--ph', `url("${ph}")`); else node.style.removeProperty('--ph');
-  node.classList.toggle('fr', !!f?.ring);
-  node.classList.toggle('anim', !!f?.anim);
-  if (f?.fx) node.dataset.fx = f.fx; else delete node.dataset.fx;
-  if (f?.ring) node.style.setProperty('--ring', f.ring); else node.style.removeProperty('--ring');
+  window.Cerceve.giy(node, { photo: p && okPhoto(p.photo) ? p.photo : '', frame: p && p.frame, anim: !!(p && FRAME[p.frame]?.anim) });
 }
 // "Semt Allahı" ünvanı olanın adı parlar (.un.god, style.css)
 const isGod = p => !!p && Array.isArray(p.unlocked) && p.unlocked.includes(GOD);
@@ -198,8 +192,14 @@ const paint = (root = document) => {
 };
 const nameHTML = (uid, name) => `<span class="un" data-nuid="${String(uid).replace(/[^A-Za-z0-9]/g, '')}">@${String(name || '?').replace(/[&<>"']/g, '')}</span>`;
 const nameEl = (uid, name) => { const e = h('span', { class: 'un', 'data-nuid': uid }, '@' + name); profile(uid).then(p => applyName(e, p)); return e; };
-const avHTML = (uid, name, cls = '') => `<i class="av ${cls}" data-uid="${String(uid).replace(/[^A-Za-z0-9]/g, '')}">${String(name || '?')[0].toUpperCase().replace(/[<>&"']/g, '')}</i>`;
-const avEl = (uid, name, cls = '') => { const e = h('span', { class: 'av ' + cls, 'data-uid': uid }, String(name || '?')[0].toUpperCase()); profile(uid).then(p => applyAv(e, p)); return e; };
+const avHTML = (uid, name, cls = '') => `<i class="av ${cls}" data-r="${Cerceve.renk(uid)}" data-uid="${String(uid).replace(/[^A-Za-z0-9]/g, '')}">${String(name || '?')[0].toUpperCase().replace(/[<>&"']/g, '')}</i>`;
+const avEl = (uid, name, cls = '') => { const e = h('span', { class: 'av ' + cls, 'data-r': Cerceve.renk(uid), 'data-uid': uid }, String(name || '?')[0].toUpperCase()); profile(uid).then(p => applyAv(e, p)); return e; };
+
+// Oda belgesini iki oyuncu da yazabilir ve kurallar içindeki oyun durumunu denetleyemez. Rakip bir puan ya da ad yerine
+// HTML yazarsa ekranda çalışmasın diye odadan gelen her metin burada, tek yerde temizlenir.
+const safeRoom = o => typeof o === 'string' ? o.replace(/[<>"]/g, '')
+  : Array.isArray(o) ? o.map(safeRoom)
+    : o && Object.getPrototypeOf(o) === Object.prototype ? Object.fromEntries(Object.entries(o).map(([k, v]) => [safeRoom(k), safeRoom(v)])) : o;
 
 /* ---------------- giriş serisi ve çerçeve kilitleri ----------------
    users/{uid}.logins (farklı gün giriş), streak (üst üste gün), loginAt. Gün UTC'ye göre sayılır; kurallar da aynı
@@ -265,6 +265,8 @@ function watchBan(uid) {
 }
 
 // Sistem duyurusu: yönetici yazar, herkese (giriş yapmayanlara da) sayfanın üstünde gösterilir; kapatılan duyuru bir daha çıkmaz
+// kapatma simgesi (yazı tipinin × işareti yerine)
+const xIcon = () => { const i = h('span'); i.style.display = 'grid'; i.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; return i; };
 let annNow = null;
 function renderAnnounce() {
   document.querySelector('.ann')?.remove();
@@ -273,9 +275,8 @@ function renderAnnounce() {
   const key = String(a.at?.toMillis?.() || a.text);
   try { if (localStorage.getItem('fe.annSeen') === key) return; } catch (e) {}
   const bar = h('div', { class: 'ann', role: 'status' },
-    h('span', { class: 'ann-i', 'aria-hidden': 'true' }, '!'),
     h('p', {}, clean(a.text)),
-    h('button', { class: 'ann-x', 'aria-label': 'Duyuruyu kapat', onclick: () => { try { localStorage.setItem('fe.annSeen', key); } catch (e) {} bar.remove(); } }, '×'));
+    h('button', { class: 'ann-x', 'aria-label': 'Duyuruyu kapat', onclick: () => { try { localStorage.setItem('fe.annSeen', key); } catch (e) {} bar.remove(); } }, xIcon()));
   document.body.append(bar);
 }
 onSnapshot(doc(db, 'config', 'announce'), s => { annNow = s.exists() ? s.data({ serverTimestamps: 'estimate' }) : null; renderAnnounce(); }, () => {});
@@ -378,7 +379,7 @@ function openAuth(mode) {
     };
 
     const box = h('div', { class: 'dlg-b auth-b' },
-      !isName && h('button', { class: 'auth-x', 'aria-label': 'Kapat', onclick: close }, '×'),
+      !isName && h('button', { class: 'auth-x', 'aria-label': 'Kapat', onclick: close }, xIcon()),
       !isName && h('div', { class: 'seg auth-tabs' },
         h('button', { type: 'button', class: mode === 'in' ? 'on' : '', onclick: () => { mode = 'in'; draw(); } }, 'Giriş yap'),
         h('button', { type: 'button', class: isUp ? 'on' : '', onclick: () => { mode = 'up'; draw(); } }, 'Kayıt ol')),
@@ -469,7 +470,7 @@ let lobbyOff = null;
   $p.tabs = h('div', { class: 'fx-tabs', role: 'tablist' },
     $p.tChat = h('button', { type: 'button', role: 'tab', onclick: () => showTab('chat') }, 'Sohbet'),
     $p.tFr = h('button', { type: 'button', role: 'tab', onclick: () => showTab('friends') }, 'Arkadaşlar', $p.frBadge = h('i', { hidden: true })));
-  $p.head = h('header', { class: 'fx-h' }, $p.tabs, h('button', { class: 'fx-x', 'aria-label': 'Paneli kapat', onclick: () => togglePanel(false) }, '×'));
+  $p.head = h('header', { class: 'fx-h' }, $p.tabs, h('button', { class: 'fx-x', 'aria-label': 'Paneli kapat', onclick: () => togglePanel(false) }, xIcon()));
 
   $p.lobby = h('div', { class: 'fx-v fx-lobby' });
 
@@ -1168,14 +1169,14 @@ window.FE = {
     const ref = doc(db, 'rooms', rid);
     return {
       id: rid,
-      sub: cb => onSnapshot(ref, s => cb(s.exists() ? s.data({ serverTimestamps: 'estimate' }) : null), e => { logErr('Oda dinleme', e, { oda: rid }); cb(null, e); }),
+      sub: cb => onSnapshot(ref, s => cb(s.exists() ? safeRoom(s.data({ serverTimestamps: 'estimate' })) : null), e => { logErr('Oda dinleme', e, { oda: rid }); cb(null, e); }),
       update: patch => updateDoc(ref, patch).catch(e => { logErr('Oda güncelleme', e, { oda: rid }); throw e; }),
       // Atomik hamle: fn(güncel oda) bir yama döndürürse yazılır, null dönerse hiçbir şey yapılmaz.
       // İki oyuncu aynı anda basınca biri diğerinin hamlesini ezmesin diye (sıra, teklif, ilk doğru cevap).
       tx: fn => runTransaction(db, async t => {
         const s = await t.get(ref);
         if (!s.exists()) return null;
-        const patch = fn(s.data());
+        const patch = fn(safeRoom(s.data()));
         if (patch) t.update(ref, patch);
         return patch;
       }).catch(e => { logErr('Oda hamlesi', e, { oda: rid }); throw e; }),
