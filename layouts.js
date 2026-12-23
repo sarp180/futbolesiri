@@ -1,7 +1,7 @@
 // Ana sayfa yerleşimleri: her tasarım düzeninin kendi mimarisi (menü, giriş alanı, istatistik, oyun kartları).
 // Oyun verisi ve oyunu açma mantığı index.html'de (GAMES, EXPLORE, open); burası sadece görünümü kurar.
 // Düzen seçimi studio.js'te: <html data-layout="salon|midnight|arctic|arena|dashboard|tahta">.
-// Her düzende ortak kalan çapalar: #top, #bolumler, #diger (oyunlardan dönüş), .nav-r (#theme, #acct; firebase.js sohbet/arkadaş tuşlarını buraya koyar),
+// Her düzende ortak kalan çapalar: #top, #bolumler, #diger, #pembe (oyunlardan dönüş; #pembe sadece salonda var, yoksa #diger), .nav-r (#theme, #acct; firebase.js sohbet/arkadaş tuşlarını buraya koyar),
 // .hero-t ve .brand .logo (açılış animasyonu bunların yerine oturur).
 const Layouts = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -48,7 +48,7 @@ const Layouts = (() => {
 
   /* ---------------- 0) OYUN SALONU (ana tasarım): karanlık salonda her oyun bir atari makinesi ---------------- */
   // Satır başına 5 makine: 5 / 5 / 5, futbol dışı üç satır; son iki satırın sağında haftanın liderleri (2×2 makinelik yer). Gruplar, çizimler ve makine art.js'te.
-  const HEADS = { hizli: 'Hızlı kapışma', bilgi: 'Futbolcu bilgisi', plan: 'Tahmin ve strateji', dis: 'Futbol dışı' };
+  const HEADS = { hizli: 'Hızlı kapışma', bilgi: 'Futbolcu bilgisi', plan: 'Tahmin ve strateji', dis: 'Futbol dışı', pembe: 'Kızlara özel' };
   function salon(c) {
     const all = c.games.map((g, i) => [g, 'g:' + i]).concat(c.explore.map((g, i) => [g, 'e:' + i]));
     let n = 0;
@@ -57,10 +57,11 @@ const Layouts = (() => {
       const gs = Art.GROUPS[k].map(ic => all.find(([g]) => g.icon === ic)).filter(Boolean);
       return `<h2 id="gr-${k}">${HEADS[k]}</h2><div class="cabs" role="group" aria-labelledby="gr-${k}">${gs.map(card).join('')}${more}</div>`;
     };
-    return `<div class="home lay-salon">${nav('nav-salon').replace('Bölümler', 'Oyunlar').replace('Diğer Oyunlar', 'Futbol dışı')}
+    return `<div class="home lay-salon">${nav('nav-salon').replace('Bölümler', 'Oyunlar').replace('Diğer Oyunlar', 'Futbol dışı').replace('<button data-chat>', '<button data-go="pembe">Kızlara özel</button><button data-chat>')}
       <section class="sa-hero" id="top">${title()}<button class="big" data-rnd>${svg(I.dice, 'ln')}Rastgele oyun</button></section>
       <main class="sa-main" id="bolumler"><section>${row('hizli')}</section><section>${row('bilgi')}</section><section>${row('plan')}</section>
-        <section id="diger">${row('dis', `<section class="sa-lb" aria-labelledby="sa-lb"><h2 id="sa-lb">Haftanın liderleri</h2><ol class="lb-mini" data-wk-top><li class="sk">Yükleniyor…</li></ol><button class="sbtn" data-lb>Bütün tablo</button></section>`)}</section></main>
+        <section id="diger">${row('dis', `<section class="sa-lb" aria-labelledby="sa-lb"><h2 id="sa-lb">Haftanın liderleri</h2><ol class="lb-mini" data-wk-top><li class="sk">Yükleniyor…</li></ol><button class="sbtn" data-lb>Bütün tablo</button></section>`)}</section>
+        <section id="pembe" class="sa-pembe"><i class="pb-tente" aria-hidden="true"></i><p>Giydir, süsle, kankanı tanı.</p>${row('pembe')}</section></main>
       ${foot()}${tabs()}</div>`;
   }
   const still = () => document.documentElement.dataset.anim === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -282,9 +283,9 @@ const Layouts = (() => {
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) marks.forEach(l => l.toggleAttribute('aria-current', l.dataset.go === e.target.id));
     }), { root, rootMargin: '-40% 0px -55% 0px' });
-    ['top', 'bolumler', 'diger', 'nasil'].forEach(id => { const s = document.getElementById(id); if (s) io.observe(s); });
+    ['top', 'bolumler', 'diger', 'pembe', 'nasil'].forEach(id => { const s = document.getElementById(id); if (s) io.observe(s); });
     hydrate(root);
-    if (c.bolum) { const s = document.getElementById(c.bolum); if (s) s.scrollIntoView({ block: 'start' }); }
+    if (c.bolum) { const s = document.getElementById(c.bolum) || document.getElementById('diger'); if (s) s.scrollIntoView({ block: 'start' }); }
   }
   return { home };
 })();
