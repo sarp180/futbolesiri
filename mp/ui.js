@@ -73,7 +73,8 @@
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ cfg })); } catch (e) {} };
       cleanup = Start.mount(root, {
         icon: meta.icon, title: g.title, line: meta.line, list: meta.list, err: typeof msg === 'string' ? msg : '',
-        modes: ['two', 'phone', 'online'], max: g.max, rules: m => (m === 'two' && MP.duoRules && MP.duoRules[gid] ? MP.duoRules[gid] : g.rules)(cfg),
+        modes: ['two', 'phone', 'online'], max: g.yerel || g.max, // yerel: aynı ekrana sığan oyuncu
+        rules: m => (m === 'two' && MP.duoRules && MP.duoRules[gid] ? MP.duoRules[gid] : g.rules)(cfg),
         opts: Object.keys(g.settings).map(k => {
           const s = Object.assign({}, MP.SET[k], g.settings[k]), fmt = k === 'rounds' ? v => v + ' tur' : s.fmt || (MP.SET[k] && MP.SET[k].fmt) || String;
           return { label: s.label, vals: s.opts.map(v => [v, String(fmt(v))]), val: cfg[k], set: v => { cfg[k] = v; save(); }, only: k === 'teams' ? ['phone', 'online'] : null };
@@ -113,7 +114,7 @@
 
   /* ---------------- katılma: kod → isim → oda ---------------- */
   MP.join = async (root, code, { back, onRoom }) => {
-    root.innerHTML = `<section class="a mp"><div class="top"><button class="back" type="button">← geri</button><span class="crumb">oda ${esc(code)}</span><span></span></div><div class="mp-center"><p class="mp-d">Oda aranıyor…</p></div></section>`;
+    root.innerHTML = `<section class="a mp"><div class="top"><button class="back" type="button">← Çık</button><span class="crumb">Oda ${esc(code)}</span><span></span></div><div class="mp-center"><p class="mp-d">Oda aranıyor…</p></div></section>`;
     $('.back', root).onclick = () => back();
     let info;
     try { info = await MP.info(code); } catch (e) { $('.mp-center', root).innerHTML = `<p class="mp-err">${esc(e.message)}</p>`; return; }
@@ -122,11 +123,11 @@
     let av = (() => { try { return localStorage.getItem('fe.mp.av'); } catch (e) { return ''; } })() || MP.AV[Math.floor(Math.random() * MP.AV.length)];
     $('.mp-center', root).innerHTML = `
       <form class="mp-card mp-name" id="mp-nf">
-        <span class="mp-k">${esc(g.title)} · oda ${esc(code)}</span>
+        <span class="mp-k">${esc(g.title)} · Oda ${esc(code)}</span>
         <h2>Odaya katıl</h2>
-        <label for="mp-nm">adın</label>
+        <label for="mp-nm">Adın</label>
         <input id="mp-nm" maxlength="16" placeholder="Oyuncu adı" autocomplete="nickname" spellcheck="false" value="${esc(myName())}" required>
-        <label>simgen</label>
+        <label>Simgen</label>
         <div class="mp-avs">${MP.AV.map(a => `<button type="button" data-av="${a}" class="${a === av ? 'on' : ''}" aria-label="${a}">${a}</button>`).join('')}</div>
         <button class="big" type="submit">Katıl</button>
         ${info.phase !== 'lobby' ? '<p class="mp-d">Oyun başlamış: bu turu izleyerek katılırsın, yeni oyunda oynarsın.</p>' : ''}
@@ -223,7 +224,7 @@
   function canStart(v, g) {
     const ps = v.players.filter(p => !p.spec), teams = g.teams === 'need' || (g.teams === 'opt' && v.cfg.teams);
     if (ps.length < g.min) return ps.length ? `${g.min - ps.length} oyuncu daha bekleniyor` : 'Oyuncular bekleniyor';
-    if (!teams && ps.length > g.max) return `En fazla ${g.max} oyuncu: takım modunu aç`;
+    if (!teams && ps.length > g.max) return g.teams === 'opt' ? `En fazla ${g.max} oyuncu: takım modunu aç` : `En fazla ${g.max} oyuncu oynayabilir`;
     if (teams && [0, 1].some(t => !ps.some(p => p.team === t))) return 'İki takımda da en az bir oyuncu olmalı';
     return '';
   }

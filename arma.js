@@ -1,4 +1,4 @@
-// Arma Bulmaca — kulüp armasından takımı bul (Logo Quiz)
+// Arma Bulmaca — kulüp armasından takımı bul (Logo Quiz). Tek başına, çevrimiçi ya da tahtada iki kişi (two).
 // Armalar: Wikipedia/Wikimedia küçük görselleri (her biri tek tek kontrol edildi).
 // index.html içindeki $, Store ve Home'u kullanır.
 const Crest = (() => {
@@ -156,13 +156,54 @@ const Crest = (() => {
       let stopS = null;
       function setup() {
         stopS = Start.mount(root, {
-          icon: 'shield', no: '05', title: 'Arma Bulmaca', line: 'Bulanık armadan kulübü tanı. Üst üste bildikçe puan katlanır.',
-          modes: ['solo', 'online'], invite: 'arma',
-          rules: ['Arma önce <b>çok bulanık</b> çıkar. Tanıdıysan 4 şıktan birini seç.', 'Emin değilsen <b>İpucu al</b>: arma netleşir ama puan düşer (<b>1000, 600, 300</b>).', 'Üst üste bildikçe seri çarpanı büyür: en fazla <b>×3</b>. Her tur ' + Q + ' soru.'],
-          opts: [{ label: 'Ligler', main: true, only: ['solo'], vals: [['tumu', 'Hepsi'], ['turkiye', 'Türkiye'], ['avrupa', 'Avrupa']], val: mode, set: v => { mode = v; } }],
-          note: () => { const b = stats().best; return b ? 'Rekorun: <b>' + b.toLocaleString('tr-TR') + '</b> puan' : ''; },
-          go: start,
+          icon: 'shield', no: '05', title: 'Arma Bulmaca', line: 'Bulanık armadan kulübü tanı. Ne kadar erken bilirsen o kadar puan.',
+          modes: ['two', 'solo', 'online'], invite: 'arma',
+          rules: m => m === 'two' ? ['Arma <b>çok bulanık</b> başlar, bekledikçe netleşir.', 'Herkes kendi tarafındaki <b>dört şıktan</b> birini seçer. İlk doğru bilen soruyu alır.', 'Çok bulanıkken bilen <b>3</b>, bulanıkken <b>2</b>, netken <b>1 puan</b> alır. Yanlış seçen o soruda bir daha deneyemez.'] : ['Arma önce <b>çok bulanık</b> çıkar. Tanıdıysan 4 şıktan birini seç.', 'Emin değilsen <b>İpucu al</b>: arma netleşir ama puan düşer (<b>1000, 600, 300</b>).', 'Üst üste bildikçe seri çarpanı büyür: en fazla <b>×3</b>. Her tur ' + Q + ' soru.'],
+          opts: [{ label: 'Ligler', main: true, only: ['two', 'solo'], vals: [['tumu', 'Hepsi'], ['turkiye', 'Türkiye'], ['avrupa', 'Avrupa']], val: mode, set: v => { mode = v; } }],
+          note: m => { const b = stats().best; return b && m === 'solo' ? 'Rekorun: <b>' + b.toLocaleString('tr-TR') + '</b> puan' : ''; },
+          go: a => (a.mode === 'two' ? two(a.names) : start()),
         });
+      }
+
+      // Tahtada iki kişi: arma ortada kendi kendine netleşir, şıklar iki yanda, ilk doğru bilen alır (sahne: kapis.js)
+      let stage = null;
+      const LV_MS = 5000; // her bulanıklık basamağının süresi; en son net hali iki katı kalır
+      function two(names) {
+        if (stage) stage.stop();
+        if (stopS) { stopS(); stopS = null; }
+        const all = CLUBS.filter(MODES[mode][2]), pool = shuffle(all), pts = [0, 0], ok = [0, 0];
+        const s = stage = Kapis.stage(root, { title: 'Arma Bulmaca', names, cls: 'kp-arma', setup: () => { s.stop(); setup(); }, home: () => { s.stop(); toList(); }, again: () => two(names),
+          center: '<div class="cr-plate"><img alt="Tahmin edilecek arma" draggable="false"></div><p class="kp-say" aria-live="polite"></p>' });
+        const img = s.$('.cr-plate img'), say = s.$('.kp-say');
+        let i = 0, c = null, opts = [], lv = 0, open = false, out = [], timers = [];
+        const worth = () => 3 - lv;
+        const level = n => { lv = n; img.className = 'lv' + n; say.textContent = `Şimdi bilen ${worth()} puan alır`; };
+        const ask = async () => {
+          if (i >= Q) return s.end({ win: pts[0] === pts[1] ? -1 : pts[0] > pts[1] ? 0 : 1, scores: pts, subs: ok.map(n => n + ' arma bildi') });
+          img.className = 'lv0'; img.removeAttribute('src'); say.textContent = 'Arma geliyor…'; c = null;
+          while (pool.length && !c) { const x = pool.shift(); if (await preload(x)) c = x; if (!s.alive()) return; }
+          if (!c) { say.textContent = 'Armalar yüklenemedi. İnternet bağlantını kontrol et.'; return; }
+          i++; out = [false, false]; open = true;
+          const same = shuffle(all.filter(x => x !== c && x[1] === c[1])).slice(0, 2), rest = shuffle(all.filter(x => x !== c && !same.includes(x))).slice(0, 3 - same.length);
+          opts = shuffle([c, ...same, ...rest]);
+          img.src = url(c); level(0); s.hud(`${i} / ${Q}`, ''); s.clock(LV_MS * 4);
+          s.P.forEach((p, k) => { s.st(k, ''); p.r.classList.remove('done'); p.b.innerHTML = opts.map((o, j) => `<button type="button" class="qz-c" data-j="${j}">${esc(o[0])}</button>`).join(''); });
+          timers = [s.after(LV_MS, () => level(1)), s.after(LV_MS * 2, () => level(2)), s.after(LV_MS * 4, () => close(-1))];
+        };
+        const close = w => {
+          if (!open) return; open = false; timers.forEach(s.cancel); s.clock(0);
+          if (w >= 0) { pts[w] += worth(); ok[w]++; s.score(w, pts[w]); s.st(w, `Bildin! +${worth()}`, 'ok'); }
+          img.className = 'lv2'; say.innerHTML = `<b>${esc(c[0])}</b>`;
+          s.P.forEach(p => p.b.querySelectorAll('.qz-c').forEach((b, j) => { b.disabled = true; if (opts[j] === c) b.classList.add('good'); }));
+          s.after(2600, ask);
+        };
+        s.P.forEach((p, k) => s.on(p.b, 'click', e => {
+          const b = e.target.closest('.qz-c'); if (!b || b.disabled || !open || out[k]) return;
+          if (opts[+b.dataset.j] === c) return close(k);
+          out[k] = true; b.classList.add('bad'); p.b.querySelectorAll('.qz-c').forEach(x => { x.disabled = true; }); s.st(k, 'Yanlış, bu soruda hakkın bitti', 'no');
+          if (out[0] && out[1]) close(-1);
+        }));
+        ask();
       }
 
       function start() {
@@ -297,7 +338,7 @@ const Crest = (() => {
       };
       document.addEventListener('keydown', key);
       setup();
-      return () => { alive = false; document.removeEventListener('keydown', key); };
+      return () => { alive = false; if (stage) stage.stop(); if (stopS) stopS(); document.removeEventListener('keydown', key); };
     }
   };
 })();

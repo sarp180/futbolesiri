@@ -47,21 +47,20 @@ const Layouts = (() => {
   const cards = (c, list, key, fn) => list.map((g, i) => fn(g, i, `data-g="${key}:${i}" style="--gh:${g.hue || 'var(--b1)'}"`)).join('');
 
   /* ---------------- 0) OYUN SALONU (ana tasarım): karanlık salonda her oyun bir atari makinesi ---------------- */
-  // Satır başına 5 makine: 5 / 5 / 5 / 2 + haftanın liderleri. Gruplar, çizimler ve makine art.js'te.
+  // Satır başına 5 makine: 5 / 5 / 5, futbol dışı üç satır; son iki satırın sağında haftanın liderleri (2×2 makinelik yer). Gruplar, çizimler ve makine art.js'te.
   const HEADS = { hizli: 'Hızlı kapışma', bilgi: 'Futbolcu bilgisi', plan: 'Tahmin ve strateji', dis: 'Futbol dışı' };
   function salon(c) {
     const all = c.games.map((g, i) => [g, 'g:' + i]).concat(c.explore.map((g, i) => [g, 'e:' + i]));
     let n = 0;
     const card = ([g, at]) => `<button class="cab" data-g="${at}" data-c="${Art.group(g.icon)}" style="--i:${n++}">${Art.cab(g.icon, esc(g.title), esc(g.kisa || g.desc))}</button>`;
-    const row = k => {
+    const row = (k, more = '') => {
       const gs = Art.GROUPS[k].map(ic => all.find(([g]) => g.icon === ic)).filter(Boolean);
-      return `<h2 id="gr-${k}">${HEADS[k]}</h2><div class="cabs" role="group" aria-labelledby="gr-${k}">${gs.map(card).join('')}</div>`;
+      return `<h2 id="gr-${k}">${HEADS[k]}</h2><div class="cabs" role="group" aria-labelledby="gr-${k}">${gs.map(card).join('')}${more}</div>`;
     };
     return `<div class="home lay-salon">${nav('nav-salon').replace('Bölümler', 'Oyunlar').replace('Diğer Oyunlar', 'Futbol dışı')}
       <section class="sa-hero" id="top">${title()}<button class="big" data-rnd>${svg(I.dice, 'ln')}Rastgele oyun</button></section>
       <main class="sa-main" id="bolumler"><section>${row('hizli')}</section><section>${row('bilgi')}</section><section>${row('plan')}</section>
-        <div class="sa-last"><section id="diger">${row('dis')}</section>
-        <section class="sa-lb" aria-labelledby="sa-lb"><h2 id="sa-lb">Haftanın liderleri</h2><ol class="lb-mini" data-wk-top><li class="sk">Yükleniyor…</li></ol><button class="sbtn" data-lb>Bütün tablo</button></section></div></main>
+        <section id="diger">${row('dis', `<section class="sa-lb" aria-labelledby="sa-lb"><h2 id="sa-lb">Haftanın liderleri</h2><ol class="lb-mini" data-wk-top><li class="sk">Yükleniyor…</li></ol><button class="sbtn" data-lb>Bütün tablo</button></section>`)}</section></main>
       ${foot()}${tabs()}</div>`;
   }
   const still = () => document.documentElement.dataset.anim === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches;

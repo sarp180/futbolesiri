@@ -1,5 +1,6 @@
 // Yeni oyunların sabit veri seti (tarayıcı ve oda sunucusu aynı dosyayı okur). Hepsi değişmeyen, doğrulanabilir bilgiler:
-//   PEOPLE: doğum yılı ve Ballon d'Or sayısı (2025 ödülü dahil; null = o dönemde aday olamazdı / karşılaştırmada kullanılmaz).
+//   PEOPLE: doğum yılı ve Ballon d'Or sayısı (2026 ödülü dahil; null = o dönemde aday olamazdı / karşılaştırmada kullanılmaz).
+//   BOY: futbolcuların boyu (cm). KUPA: kulübün Şampiyon Kulüpler / Şampiyonlar Ligi kupası (2025-26 dahil). KURULUS: kulübün kuruluş yılı.
 //   QUIZ: Futbol Bilgi Arenası soruları; ilk şık doğru, sırası oyunda karışır. kat: dunya | turk | kulup | efsane | turnuva; sv: 1 kolay · 2 orta · 3 zor.
 //   EMOJI: Emoji Futbolcu ipuçları; cevap futbolcu veritabanındaki (PDB) ad.
 //   PLACES: Futbol Haritası; kulübün stadının yaklaşık konumu (enlem, boylam). b: tr = Türkiye, eu = Avrupa.
@@ -13,7 +14,7 @@
     ['Rodri', 1996, 1], ['Ousmane Dembélé', 1997, 1], ['Lev Yaşin', 1929, 1], ['Eusébio', 1942, 1],
     ['Pelé', 1940, null], ['Diego Maradona', 1960, null], ['Ferenc Puskás', 1927, null], ['Lefter Küçükandonyadis', 1925, null], ['Metin Oktay', 1936, null],
     ['Neymar', 1992, 0], ['Kylian Mbappé', 1998, 0], ['Erling Haaland', 2000, 0], ['Robert Lewandowski', 1988, 0], ['Mohamed Salah', 1992, 0],
-    ['Kevin De Bruyne', 1991, 0], ['Harry Kane', 1993, 0], ['Thierry Henry', 1977, 0], ['David Beckham', 1975, 0], ['Gianluigi Buffon', 1978, 0],
+    ['Kevin De Bruyne', 1991, 0], ['Harry Kane', 1993, 1], ['Thierry Henry', 1977, 0], ['David Beckham', 1975, 0], ['Gianluigi Buffon', 1978, 0],
     ['Andrés Iniesta', 1984, 0], ['Xavi', 1980, 0], ['Andrea Pirlo', 1979, 0], ['Francesco Totti', 1976, 0], ['Paolo Maldini', 1968, 0],
     ['Zlatan Ibrahimović', 1981, 0], ['Didier Drogba', 1978, 0], ['Frank Lampard', 1978, 0], ['Steven Gerrard', 1980, 0], ['Wayne Rooney', 1985, 0],
     ['Wesley Sneijder', 1984, 0], ['Gheorghe Hagi', 1965, 0], ['Hakan Şükür', 1971, 0], ['Arda Turan', 1987, 0], ['Arda Güler', 2005, 0],
@@ -27,8 +28,23 @@
     ['Roberto Carlos', 1973, 0], ['Cafu', 1970, 0], ["Samuel Eto'o", 1981, 0], ['Ferdi Kadıoğlu', 1999, 0], ['Dries Mertens', 1987, 0],
   ].map(([name, born, bdo]) => ({ name, born, bdo }));
 
+  const BOY = Object.entries({ 'Lionel Messi': 170, 'Cristiano Ronaldo': 187, 'Neymar': 175, 'Kylian Mbappé': 178, 'Erling Haaland': 195, 'Robert Lewandowski': 185, 'Mohamed Salah': 175,
+    'Kevin De Bruyne': 181, 'Harry Kane': 188, 'Thierry Henry': 188, 'Gianluigi Buffon': 192, 'Andrés Iniesta': 171, 'Xavi': 170, 'Andrea Pirlo': 177, 'Francesco Totti': 180, 'Paolo Maldini': 186,
+    'Zlatan Ibrahimović': 195, 'Didier Drogba': 188, 'Frank Lampard': 184, 'Wayne Rooney': 176, 'Wesley Sneijder': 170, 'Hakan Şükür': 191, 'Luka Modrić': 172, 'Peter Crouch': 201, 'Thibaut Courtois': 200,
+    'Victor Osimhen': 186, 'Edin Džeko': 193, 'Virgil van Dijk': 195, 'Luis Suárez': 182, 'Sergio Agüero': 173, 'Romelu Lukaku': 191, 'Eden Hazard': 175, 'Sergio Ramos': 184, 'Carles Puyol': 178, 'Manuel Neuer': 193,
+    'Toni Kroos': 183, 'Philipp Lahm': 170, 'Diego Maradona': 165, 'Pelé': 173, 'Zinedine Zidane': 185, 'Ronaldinho': 181, 'Kaká': 186, 'Roberto Carlos': 168, 'N\'Golo Kanté': 168, 'Olivier Giroud': 193,
+    'Gianluigi Donnarumma': 196, 'Sergio Busquets': 189, 'Paul Pogba': 191, 'Xherdan Shaqiri': 169, 'Lorenzo Insigne': 163, 'Marco Verratti': 165, 'Marcelo': 174, 'Dries Mertens': 169, 'Mauro Icardi': 181,
+    'Jan Koller': 202, 'Mario Balotelli': 189, 'Jamie Vardy': 179, 'Franck Ribéry': 170, 'Arjen Robben': 180, 'Marouane Fellaini': 194 }).map(([name, val]) => ({ name, val }));
+  const KUPA = Object.entries({ 'Real Madrid': 15, 'Milan': 7, 'Liverpool': 6, 'Bayern Münih': 6, 'Barcelona': 5, 'Ajax': 4, 'Inter': 3, 'Manchester United': 3, 'Juventus': 2, 'Benfica': 2, 'Chelsea': 2,
+    'Porto': 2, 'PSG': 2, 'Borussia Dortmund': 1, 'Manchester City': 1, 'Marsilya': 1, 'Celtic': 1, 'Aston Villa': 1, 'Feyenoord': 1, 'Arsenal': 0, 'Atlético Madrid': 0, 'Tottenham': 0, 'Roma': 0, 'Napoli': 0 }).map(([name, val]) => ({ name, val }));
+  const KURULUS = Object.entries({ 'Beşiktaş': 1903, 'Galatasaray': 1905, 'Fenerbahçe': 1907, 'Trabzonspor': 1967, 'Bursaspor': 1963, 'Göztepe': 1925, 'Altay': 1914, 'Karşıyaka': 1912, 'Gençlerbirliği': 1923, 'Ankaragücü': 1910,
+    'Eskişehirspor': 1965, 'Antalyaspor': 1966, 'Başakşehir': 1990, 'Real Madrid': 1902, 'Barcelona': 1899, 'Milan': 1899, 'Juventus': 1897, 'Inter': 1908, 'Bayern Münih': 1900, 'Borussia Dortmund': 1909, 'Liverpool': 1892,
+    'Manchester United': 1878, 'Manchester City': 1880, 'Arsenal': 1886, 'Chelsea': 1905, 'Tottenham': 1882, 'PSG': 1970, 'Ajax': 1900, 'Roma': 1927, 'Napoli': 1926, 'Porto': 1893, 'Benfica': 1904, 'RB Leipzig': 2009 }).map(([name, val]) => ({ name, val }));
+
   const Q = (sv, kat, q, ...opts) => ({ sv, kat, q, opts });
   const QUIZ = [
+    Q(1, 'turnuva', '2026 Dünya Kupası\'nı hangi ülke kazandı?', 'İspanya', 'Arjantin', 'Fransa', 'İngiltere'),
+    Q(3, 'turnuva', '2026 Dünya Kupası finalinde İspanya\'nın golünü kim attı?', 'Ferran Torres', 'Lamine Yamal', 'Mikel Oyarzabal', 'Pedri'),
     Q(1, 'turnuva', '2022 Dünya Kupası\'nı hangi ülke kazandı?', 'Arjantin', 'Fransa', 'Hırvatistan', 'Brezilya'),
     Q(1, 'turnuva', '2018 Dünya Kupası\'nı hangi ülke kazandı?', 'Fransa', 'Hırvatistan', 'Belçika', 'Almanya'),
     Q(1, 'turnuva', '2010 Dünya Kupası\'nı hangi ülke kazandı?', 'İspanya', 'Hollanda', 'Almanya', 'Brezilya'),
@@ -39,12 +55,13 @@
     Q(2, 'turnuva', 'Euro 2020 (2021\'de oynandı) şampiyonu hangisi?', 'İtalya', 'İngiltere', 'İspanya', 'Danimarka'),
     Q(1, 'turnuva', 'En çok Dünya Kupası kazanan ülke hangisi?', 'Brezilya', 'Almanya', 'İtalya', 'Arjantin'),
     Q(2, 'turnuva', 'İlk Dünya Kupası (1930) hangi ülkede oynandı?', 'Uruguay', 'İtalya', 'Brezilya', 'Fransa'),
-    Q(2, 'turnuva', '2026 Dünya Kupası\'na hangisi ev sahipliği YAPMIYOR?', 'Brezilya', 'ABD', 'Kanada', 'Meksika'),
+    Q(2, 'turnuva', '2026 Dünya Kupası\'na hangisi ev sahipliği YAPMADI?', 'Brezilya', 'ABD', 'Kanada', 'Meksika'),
     Q(1, 'turnuva', 'Şampiyonlar Ligi\'ni en çok kazanan kulüp hangisi?', 'Real Madrid', 'Milan', 'Bayern Münih', 'Liverpool'),
     Q(1, 'turnuva', '2005 İstanbul finalinde Liverpool hangi takımı yendi?', 'Milan', 'Juventus', 'Chelsea', 'Barcelona'),
     Q(2, 'turnuva', '2005 Şampiyonlar Ligi finali hangi stadyumda oynandı?', 'Atatürk Olimpiyat', 'Şükrü Saracoğlu', 'Ali Sami Yen', 'İnönü'),
+    Q(2, 'turnuva', '2025-26 Şampiyonlar Ligi finalinde PSG hangi takımı yendi?', 'Arsenal', 'Inter', 'Barcelona', 'Bayern Münih'),
     Q(2, 'turnuva', '2024-25 Şampiyonlar Ligi\'ni hangi kulüp kazandı?', 'PSG', 'Inter', 'Barcelona', 'Arsenal'),
-    Q(3, 'turnuva', 'Dünya Kupası tarihinin en golcü oyuncusu kim?', 'Miroslav Klose', 'Ronaldo Nazário', 'Gerd Müller', 'Lionel Messi'),
+    Q(3, 'turnuva', 'Dünya Kupası tarihinin en golcü oyuncusu kim?', 'Kylian Mbappé', 'Lionel Messi', 'Miroslav Klose', 'Ronaldo Nazário'),
     Q(3, 'turnuva', 'Tek bir Dünya Kupası\'nda 13 gol atarak rekor kıran oyuncu kim?', 'Just Fontaine', 'Gerd Müller', 'Pelé', 'Eusébio'),
     Q(3, 'turnuva', '1950 Dünya Kupası\'nda "Maracanazo" denen maçı hangi takım kazandı?', 'Uruguay', 'Brezilya', 'İsveç', 'İspanya'),
     Q(3, 'turnuva', '1954 finalindeki "Bern Mucizesi"nde Batı Almanya hangi takımı yendi?', 'Macaristan', 'Avusturya', 'Brezilya', 'Uruguay'),
@@ -61,6 +78,7 @@
     Q(2, 'turk', '2009-10 Süper Lig şampiyonu hangi kulüp?', 'Bursaspor', 'Fenerbahçe', 'Beşiktaş', 'Trabzonspor'),
     Q(2, 'turk', '2019-20 Süper Lig şampiyonu hangi kulüp?', 'Başakşehir', 'Trabzonspor', 'Galatasaray', 'Beşiktaş'),
     Q(2, 'turk', '2021-22 Süper Lig şampiyonu hangi kulüp?', 'Trabzonspor', 'Fenerbahçe', 'Konyaspor', 'Galatasaray'),
+    Q(1, 'turk', '2025-26 Süper Lig şampiyonu hangi kulüp?', 'Galatasaray', 'Fenerbahçe', 'Beşiktaş', 'Trabzonspor'),
     Q(1, 'turk', 'Arda Güler, Real Madrid\'e hangi kulüpten transfer oldu?', 'Fenerbahçe', 'Galatasaray', 'Beşiktaş', 'Altınordu'),
     Q(1, 'turk', '"Kara Kartal" hangi kulübün lakabı?', 'Beşiktaş', 'Galatasaray', 'Fenerbahçe', 'Trabzonspor'),
     Q(1, 'turk', '"Kanarya" hangi kulübün lakabı?', 'Fenerbahçe', 'Galatasaray', 'Ankaragücü', 'Göztepe'),
@@ -86,6 +104,7 @@
     Q(1, 'dunya', 'Lionel Messi kaç kez Ballon d\'Or kazandı?', '8', '7', '6', '5'),
     Q(2, 'dunya', '2018 Ballon d\'Or ödülünü kim kazandı?', 'Luka Modrić', 'Cristiano Ronaldo', 'Lionel Messi', 'Antoine Griezmann'),
     Q(2, 'dunya', '2024 Ballon d\'Or ödülünü kim kazandı?', 'Rodri', 'Vinícius Júnior', 'Jude Bellingham', 'Harry Kane'),
+    Q(2, 'dunya', '2026 Ballon d\'Or ödülünü kim kazandı?', 'Harry Kane', 'Kylian Mbappé', 'Lamine Yamal', 'Ousmane Dembélé'),
     Q(2, 'dunya', '2025 Ballon d\'Or ödülünü kim kazandı?', 'Ousmane Dembélé', 'Lamine Yamal', 'Mohamed Salah', 'Raphinha'),
     Q(3, 'dunya', 'Bundesliga\'da bir sezonda 41 golle rekor kıran oyuncu kim?', 'Robert Lewandowski', 'Gerd Müller', 'Harry Kane', 'Erling Haaland'),
     Q(1, 'dunya', '"Oranje" hangi milli takımın lakabı?', 'Hollanda', 'Belçika', 'İrlanda', 'Fildişi Sahili'),
@@ -103,7 +122,18 @@
     ['😷 🦸 🇳🇬', 2, 'Victor Osimhen'], ['🎨 🧤 🇹🇷', 2, 'Rüştü Reçber'], ['🌀 🎯 ⚽ 🇬🇧', 2, 'David Beckham'], ['🦁 🟡🔴 🇦🇷', 2, 'Mauro Icardi'],
     ['🇷🇴 👑 🔟', 3, 'Gheorghe Hagi'], ['🗿 💛💙 🇧🇷', 3, 'Alex de Souza'], ['⏱️ 9️⃣3️⃣ 🗣️ ⚪', 3, 'Sergio Ramos'], ['🐺 👑 🇮🇹', 3, 'Francesco Totti'],
     ['🚲 😈 🔴', 3, 'Wayne Rooney'], ['🇩🇪 🇹🇷 👀 🎩', 3, 'Mesut Özil'], ['🧙 🇭🇷 🎯', 3, 'Luka Modrić'], ['🇧🇷 💥 🦵 🍌', 3, 'Roberto Carlos'],
-    ['🥶 🧤 🇺🇾 🟡🔴', 3, 'Fernando Muslera'], ['🎺 🦶 🇵🇹', 3, 'Ricardo Quaresma'],
+    ['🇧🇪 👨‍🦰 🎯', 1, 'Kevin De Bruyne'], ['🇧🇷 💃 ⚪ 7️⃣', 1, 'Vinícius Júnior'], ['🇪🇸 👶 🔵🔴 🪄', 1, 'Lamine Yamal'], ['🇬🇧 🌪️ 🍺 ⚽', 1, 'Harry Kane'],
+    ['🇹🇷 ⭐ 🦓', 1, 'Kenan Yıldız'], ['🇹🇷 🚀 🔵⚫', 1, 'Hakan Çalhanoğlu'], ['🇫🇷 👨‍🦲 🤕 🎩', 1, 'Zinedine Zidane'], ['🇦🇷 ✋ ⚽ 🔟', 1, 'Diego Maradona'],
+    ['🇧🇷 👑 🔟 🏆🏆🏆', 1, 'Pelé'], ['🇫🇷 😊 🔋 🏃', 1, 'N\'Golo Kanté'], ['🇰🇷 📸 ⚪ 7️⃣', 1, 'Heung-min Son'], ['🇳🇱 🎯 🟡🔴 🔟', 1, 'Wesley Sneijder'],
+    ['🇧🇷 😁 ✂️ 9️⃣ 🏆', 1, 'Ronaldo Nazário'], ['🇧🇪 🍔 🔵 🔟', 2, 'Eden Hazard'], ['🇬🇧 5️⃣ ⚪ 🤗', 2, 'Jude Bellingham'], ['👑 🇹🇷 1️⃣7️⃣', 2, 'Burak Yılmaz'],
+    ['🇹🇷 🧔 🔴⚪ 🔵🔴', 2, 'Arda Turan'], ['🇮🇹 🧤 🦓 👴', 2, 'Gianluigi Buffon'], ['🇸🇳 🦁 🔴 ⚡', 2, 'Sadio Mané'], ['🇫🇷 9️⃣ ⚪ 🩹', 2, 'Karim Benzema'],
+    ['🇫🇷 🕺 🎮 🔴⚪', 2, 'Antoine Griezmann'], ['🇧🇦 💎 💛💙 🔵⚫', 2, 'Edin Džeko'], ['🇳🇱 🕊️ 🤿 ⚽', 2, 'Robin van Persie'], ['🇫🇷 🔴⚪ 1️⃣4️⃣ 👑', 2, 'Thierry Henry'],
+    ['🇬🇧 🔴 8️⃣ 🏆 🇹🇷', 2, 'Steven Gerrard'], ['🇪🇸 💇‍♂️ 🧱 🔵🔴', 2, 'Carles Puyol'], ['🇪🇸 👨‍🦲 🎨 8️⃣ 🏆', 2, 'Andrés Iniesta'], ['🇪🇸 🧤 😇 ⚪', 2, 'Iker Casillas'],
+    ['🇨🇲 🦁 9️⃣ 🔵🔴', 2, 'Samuel Eto\'o'], ['🇦🇷 ⏱️ 9️⃣3️⃣ 🔵 🏆', 2, 'Sergio Agüero'], ['🇧🇪 🚂 9️⃣', 2, 'Romelu Lukaku'], ['🇪🇸 👶 🔴 9️⃣', 2, 'Fernando Torres'],
+    ['🇨🇴 🦗 🔟 💥', 2, 'James Rodríguez'], ['🇹🇷 ☕ ⚽⚽ 🇨🇿', 2, 'Nihat Kahveci'], ['🇹🇷 🐺 🧱', 2, 'Merih Demiral'], ['🇹🇷 🏔️ 🧤', 2, 'Altay Bayındır'],
+    ['🇳🇱 👨‍🦲 ⬅️ 🦶 💥', 2, 'Arjen Robben'], ['🇬🇧 🦊 🎉 🏆', 2, 'Jamie Vardy'], ['🇨🇴 🐯 9️⃣', 2, 'Radamel Falcao'], ['🇮🇹 🎆 🛁 😐', 3, 'Mario Balotelli'],
+    ['🇧🇷 🦱 ⚪ 1️⃣2️⃣', 3, 'Marcelo'], ['🇬🇦 🦸 🏎️', 3, 'Pierre-Emerick Aubameyang'], ['🇧🇪 🍕 1️⃣4️⃣ 🟡🔴', 3, 'Dries Mertens'], ['🇮🇹 🧤 🗼 🏆', 3, 'Gianluigi Donnarumma'],
+    ['🇵🇹 😡 🧱 ⚪', 3, 'Pepe'], ['🇦🇷 💎 🎭 🐺', 3, 'Paulo Dybala'], ['🥶 🧤 🇺🇾 🟡🔴', 3, 'Fernando Muslera'], ['🎺 🦶 🇵🇹', 3, 'Ricardo Quaresma'],
   ].map(([e, sv, a]) => ({ e, sv, a }));
 
   // [kulüp, enlem, boylam, bölge]
@@ -129,5 +159,5 @@
     ['Zenit', 59.973, 30.220, 'eu'], ['Kopenhag', 55.703, 12.572, 'eu'],
   ].map(([club, lat, lng, b]) => ({ club, lat, lng, b }));
 
-  G.FACTS = { PEOPLE, QUIZ, EMOJI, PLACES };
+  G.FACTS = { PEOPLE, QUIZ, EMOJI, PLACES, BOY, KUPA, KURULUS };
 })(globalThis);

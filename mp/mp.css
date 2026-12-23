@@ -18,7 +18,7 @@
 .mp-modes button{flex:1}
 .mp-join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line-s)}
 .mp-join input{text-transform:uppercase;letter-spacing:.2em;font-weight:700;text-align:center}
-.mp-center{min-height:calc(100dvh - 160px);display:grid;place-items:center;padding:20px 0}
+.mp-center{min-height:min(100dvh - 160px,100%);display:grid;place-items:center;padding:20px 0}
 .mp-card{background:var(--surf);border:1px solid var(--line-s);border-radius:var(--r-card);padding:24px;box-shadow:0 20px 50px -30px rgba(var(--elev),var(--elev-a))}
 [data-theme="tahta"] .mp-card{background:rgba(10,26,16,.55);border:1.5px solid rgba(243,240,228,.22)}
 .mp-card h2{font-family:var(--serif);font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;margin:6px 0 14px}
@@ -306,8 +306,7 @@
 .map-l{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
 .qz-a.off .map-m{cursor:default}
 .qz-a:has(.map-w){display:flex;flex-direction:column;gap:8px}
-.map-flag,.map-me{display:grid;place-items:center;font-size:20px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
-.map-flag i{width:16px;height:16px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px #fff,0 0 0 8px rgba(22,163,74,.35)}
+.map-me{display:grid;place-items:center;font-size:26px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 /* kör sıralama */
 .kr-card{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:8px 0 4px}
 .kr-card b{font-family:var(--serif);font-size:clamp(28px,3.4vw,44px);line-height:1.1}

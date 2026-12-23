@@ -1,15 +1,17 @@
-// Kör Sıralama: 5 futbolcu tek tek gelir; herkes kendi 5 basamaklı listesine, sıralamanın geri kalanını görmeden yerleştirir.
-// Konan futbolcu taşınamaz: erken gelen bir "orta" isim sonradan gelenlere yer bırakmayabilir. Risk burada.
-// Puan: doğru sıradaki ikililer (10 ikiliden her biri 100). Ölçütler sabit veri: doğum yılı, Ballon d'Or, kariyer kulüp sayısı.
+// Kör Sıralama: 5 isim (futbolcu ya da kulüp) tek tek gelir; herkes kendi 5 basamaklı listesine, sıralamanın geri kalanını görmeden yerleştirir.
+// Konan isim taşınamaz: erken gelen bir "orta" isim sonradan gelenlere yer bırakmayabilir. Risk burada.
+// Puan: doğru sıradaki ikililer (10 ikiliden her biri 100). Ölçütler sabit veri (facts.js): yaş, boy, Şampiyonlar Ligi kupası, kuruluş yılı.
+// ara: aynı turdaki iki isim arasında en az bu kadar fark olur; 1903 ile 1905 gibi yazı turaya dönen ikililer gelmez.
 (function (G) {
   const MP = G.MP, R = MP.R, F = G.FACTS, esc = MP.esc;
   const N = 5;
   const K = {
-    yas: { t: 'Yaşa göre', top: 'en yaşlı', bot: 'en genç', pool: () => F.PEOPLE.map(p => ({ name: p.name, val: p.born })), asc: true, fmt: v => v + ' doğumlu' },
-    bdo: { t: 'Ballon d\'Or sayısına göre', top: 'en çok', bot: 'en az', pool: () => F.PEOPLE.filter(p => p.bdo != null).map(p => ({ name: p.name, val: p.bdo })), fmt: v => v + ' Ballon d\'Or' },
-    kulup: { t: 'Kariyerindeki kulüp sayısına göre', top: 'en çok', bot: 'en az', pool: () => G.CAREER_DATA.map(r => ({ name: r[0], val: new Set(r[3]).size })), fmt: v => v + ' kulüp' },
+    yas: { t: 'Yaşa göre', top: 'en yaşlı', bot: 'en genç', pool: () => F.PEOPLE.map(p => ({ name: p.name, val: p.born })), asc: true, ara: 2, fmt: v => v + ' doğumlu' },
+    boy: { t: 'Boya göre', top: 'en uzun', bot: 'en kısa', pool: () => F.BOY, ara: 3, fmt: v => v + ' cm' },
+    kupa: { t: 'Şampiyonlar Ligi kupasına göre', top: 'en çok', bot: 'en az', pool: () => F.KUPA, ara: 1, fmt: v => v + ' kupa' },
+    kurulus: { t: 'Kuruluş yılına göre', top: 'en eski', bot: 'en yeni', pool: () => F.KURULUS, asc: true, ara: 3, fmt: v => String(v) },
   };
-  const KRIT = { karisik: 'Karışık', yas: 'Yaş', bdo: 'Ballon d\'Or', kulup: 'Kulüp sayısı' };
+  const KRIT = { karisik: 'Karışık', yas: 'Yaş', boy: 'Boy', kupa: 'Şampiyonlar Ligi kupası', kurulus: 'Kuruluş yılı' };
   const rank = (items, crit) => items.map((x, i) => i).sort((a, b) => (K[crit].asc ? items[a].val - items[b].val : items[b].val - items[a].val)); // basamak → eşya
   // doğru sıradaki ikili sayısı: iki eşyanın listedeki sırası gerçekteki sırasıyla aynıysa +1
   const pairs = (board, truth) => {
@@ -21,9 +23,15 @@
   MP.kor = { pairs, rank };
 
   function deal(st, ctx) {
-    const crit = ctx.cfg.kriter === 'karisik' ? MP.pickOne(Object.keys(K), ctx.rnd) : ctx.cfg.kriter;
-    const items = [], vals = new Set();
-    for (const p of MP.shuffle(K[crit].pool(), ctx.rnd)) if (!vals.has(p.val) && !st.used.includes(p.name)) { vals.add(p.val); items.push(p); if (items.length === N) break; }
+    // Karışıkta bütün ölçütler bir kez gelmeden aynısı tekrar etmez
+    st.crits = st.crits && st.crits.length < Object.keys(K).length ? st.crits : [];
+    const crit = ctx.cfg.kriter === 'karisik' ? MP.pickOne(Object.keys(K).filter(k => !st.crits.includes(k)), ctx.rnd) : ctx.cfg.kriter;
+    st.crits.push(crit);
+    let items = [];
+    const all = MP.shuffle(K[crit].pool(), ctx.rnd), fresh = all.filter(p => !st.used.includes(p.name));
+    // Önce bu maçta çıkmamış isimler; yetmezse (kupa listesi kısa) çıkanlar da katılır
+    for (const p of fresh.concat(all.filter(p => !fresh.includes(p)))) if (items.every(x => Math.abs(x.val - p.val) >= K[crit].ara)) { items.push(p); if (items.length === N) break; }
+    items = MP.shuffle(items, ctx.rnd);
     items.forEach(p => st.used.push(p.name));
     Object.assign(st, { crit, items, k: 0, stage: 'place', boards: {}, got: {} });
     ctx.players.forEach(p => { st.boards[p.id] = Array(N).fill(null); });
@@ -45,7 +53,7 @@
       rounds: { def: 3, opts: [1, 3, 5] }, time: { def: 15, opts: [10, 15, 20] }, reveal: { def: true },
     },
     rules: cfg => [
-      `Her turda bir ölçüt (yaş, Ballon d'Or, kulüp sayısı) ve <b>5 futbolcu</b>. Futbolcular <b>tek tek</b> gelir.`,
+      `Her turda bir ölçüt (yaş, boy, Şampiyonlar Ligi kupası, kuruluş yılı) ve <b>5 isim</b>. İsimler <b>tek tek</b> gelir.`,
       `Geleni 1–5 arası boş bir basamağa koy. Koyduğun <b>taşınamaz</b>; sonra kimin geleceğini bilmiyorsun. Her yerleştirme için <b>${cfg.time} sn</b>, süre dolarsa rastgele bir boşluğa düşer.`,
       `Puan: sıralaması doğru her ikili için 100 (tur başına en fazla 1000). ${cfg.rounds} tur.` + (cfg.reveal ? ' Tur sonunda gerçek sıra ve değerler gösterilir.' : ''),
     ],
@@ -60,7 +68,7 @@
       const b = st.boards[pid];
       if (!b) return { err: 'Bu oyunda oyuncu değilsin' };
       if (st.stage !== 'place') return { err: 'Tur bitti' };
-      if (b.includes(st.k)) return { err: 'Bu futbolcuyu yerleştirdin' };
+      if (b.includes(st.k)) return { err: 'Bunu yerleştirdin' };
       if (!(a.slot >= 0 && a.slot < N) || b[a.slot] != null) return { err: 'O basamak dolu' };
       b[a.slot] = st.k;
       if (placedAll(st, ctx)) advance(st, ctx);
@@ -71,7 +79,7 @@
         if (st.round >= st.n) { st.over = true; st.deadline = 0; return; }
         st.round++; deal(st, ctx); return;
       }
-      // süre doldu: yerleştirmeyenin futbolcusu rastgele boşluğa
+      // süre doldu: yerleştirmeyenin ismi rastgele boşluğa
       ctx.players.forEach(p => {
         const b = st.boards[p.id];
         if (b.includes(st.k)) return;
@@ -109,7 +117,7 @@
       const can = pid => v.g.stage === 'place' && !!pid && v.g.boards[pid] && !v.g.boards[pid].includes(v.g.k);
       $('.kr-list').addEventListener('click', e => {
         const b = e.target.closest('[data-s]'); if (!b || b.disabled || display) return;
-        const pid = me(); if (!can(pid)) return api.toast(local ? 'Önce kim yerleştiriyor seç' : 'Sıradaki futbolcuyu bekle', 'bad');
+        const pid = me(); if (!can(pid)) return api.toast(local ? 'Önce kim yerleştiriyor seç' : 'Sıradaki ismi bekle', 'bad');
         api.send(Object.assign({ t: 'place', slot: +b.dataset.s }, local ? { as: pid } : {}));
         if (local) who.clear();
       });
@@ -122,7 +130,7 @@
         const pid = rev && local ? who.cur || (v.players[0] || {}).id : me();
         const board = (pid && g.boards[pid]) || (display ? null : Array(N).fill(null));
         $('.kr-card').innerHTML = rev ? `<span class="mp-k">Tur bitti</span><b>${esc(g.t)}</b>`
-          : `<span class="mp-k">Futbolcu ${g.k + 1} / ${N}</span><b>${esc(g.names[g.k])}</b><small>${esc(g.t)}: 1 = ${esc(g.top)}, 5 = ${esc(g.bot)}</small>`;
+          : `<span class="mp-k">${g.k + 1} / ${N}</span><b>${esc(g.names[g.k])}</b><small>${esc(g.t)}: 1 = ${esc(g.top)}, 5 = ${esc(g.bot)}</small>`;
         const ok = can(me());
         $('.kr-list').innerHTML = display && !rev ? `<li class="kr-wait">${v.players.filter(p => !p.spec).map(p => `<span class="${g.boards[p.id] && g.boards[p.id].includes(g.k) ? 'ok' : ''}">${esc(p.av)} ${esc(p.name)}</span>`).join('')}</li>`
           : (board || []).map((x, i) => {

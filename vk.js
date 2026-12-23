@@ -81,7 +81,7 @@ const VK = (() => {
       b.type = 'button'; b.className = 'sbtn vk-tg'; b.onclick = () => set(!on);
       top.insertBefore(b, top.lastElementChild);
     }
-    const label = '<span aria-hidden="true">⌨</span> Klavye: ' + (on ? 'Açık' : 'Kapalı');
+    const label = '<svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" style="vertical-align:-5px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M8 14.5h8"/></svg>Klavye: ' + (on ? 'Açık' : 'Kapalı');
     // sadece değişince yaz: yazmak gözlemciyi yeniden tetikler
     document.querySelectorAll('.vk-tg').forEach(b => { if (b._l !== label) { b._l = label; b.innerHTML = label; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } });
     const show = on && any;

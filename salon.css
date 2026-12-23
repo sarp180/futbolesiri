@@ -117,11 +117,10 @@ button.cab:active{transform:translateY(2px) scale(.985)}
 /* salonun zemini: makineler bunun üstünde durur */
 .cabs::before{content:"";position:absolute;z-index:-1;left:-50vw;right:-50vw;bottom:-26px;height:64px;background:#0a1110}
 .lay-salon{overflow-x:hidden}
-.sa-last{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:clamp(16px,2vw,40px);row-gap:46px}
-.sa-last #diger{grid-column:span 2;scroll-margin-top:24px}
-.sa-last .cabs{grid-template-columns:repeat(2,minmax(0,1fr))}
-.sa-last .cabs::before{right:0}
-.sa-lb{grid-column:span 3;min-width:0;display:grid;grid-template-columns:1fr auto;align-content:start;background:var(--hall-2);border-radius:18px;padding:26px 28px}
+#diger{scroll-margin-top:24px}
+#diger .cabs{row-gap:clamp(34px,3vw,56px)}
+/* futbol dışının son iki satırında sağdaki 2×2 makinelik yer liderlerin */
+.sa-lb{grid-column:4/-1;grid-row:2/span 2;min-width:0;display:grid;grid-template-columns:1fr auto;align-content:start;background:var(--hall-2);border-radius:18px;padding:26px 28px}
 .sa-lb .lb-mini{grid-column:1/-1;grid-row:2;font-size:19px}
 .sa-lb .lb-mini li{min-height:56px;font-size:19px}
 .sa-lb .sbtn{grid-row:1;grid-column:2;min-height:46px;font-size:17px;padding:8px 18px;margin:-10px 0 14px}
@@ -139,8 +138,7 @@ button.cab:active{transform:translateY(2px) scale(.985)}
 
 @media (max-width:1100px){
   .cabs{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:34px}
-  .sa-last #diger,.sa-lb{grid-column:1/-1}
-  .sa-last .cabs::before{right:-50vw}
+  .sa-lb{grid-column:1/-1;grid-row:auto}
 }
 @media (max-width:640px){
   .home.lay-salon .nav:not(.dash-top){margin:0;border-radius:0;padding:10px 12px;top:0}
