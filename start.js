@@ -69,7 +69,7 @@ const Start = (() => {
 
     root.innerHTML = `
       <section class="a sx" data-c="${Art.group(o.icon)}">
-        <div class="top"><button class="back" type="button">← ${o.list === 'diger' ? 'Futbol dışı' : 'Oyunlar'}</button><span></span></div>
+        <div class="top"><button class="back" type="button">← ${{ diger: 'Futbol dışı', pembe: 'Kızlara özel' }[o.list] || 'Oyunlar'}</button><span></span></div>
         <div class="sx-in">
           <header class="sx-l"><div class="cab cab-xl play" data-c="${Art.group(o.icon)}">${Art.cab(o.icon, esc(o.title), '', 'h1')}</div><p>${esc(o.line)}</p>
             <button class="sbtn sx-how" type="button">Nasıl oynanır?</button></header>

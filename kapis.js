@@ -33,12 +33,12 @@ const Kapis = (() => {
       st(i, text, kind) { if (!P[i]) return; P[i].st.textContent = text || ''; P[i].st.className = 'du-st ' + (kind || ''); },
       turn(i) { P.forEach((p, k) => p.r.classList.toggle('on', k === i)); },
       stop() { alive = false; ts.forEach(clearTimeout); offs.forEach(f => f()); if (clock) clock.stop(); },
-      // Sonuç: iki kişide puanlar yan yana, tek başına büyük sayı + rekor. win: 0 | 1 | -1 (berabere)
+      // Sonuç: iki kişide puanlar yan yana, tek başına büyük sayı + rekor. win: 0 | 1 | -1 (berabere). html: oyunun kendi sonucu
       end(r) {
         ts.forEach(clearTimeout); ts.clear(); if (clock) { clock.stop(); clock = null; }
         const two = `<h2 class="mp-win">${r.win < 0 ? 'Berabere!' : esc(o.names[r.win]) + ' kazandı!'}</h2><div class="du-end">${[0, 1].map(i => `<div data-s="${i}" class="${r.win === i ? 'win' : ''}"><b>${esc(o.names[i])}</b><strong>${esc(r.scores ? r.scores[i] : '')}</strong><small>${esc((r.subs || [])[i] || '')}</small></div>`).join('')}</div>`;
         const one = `<h2 class="mp-win">${esc(r.title || 'Bitti')}</h2><div class="kp-one"><strong>${esc(r.big)}</strong><span>${esc(r.unit || '')}</span></div>${r.note ? `<p class="kp-note">${r.note}</p>` : ''}`;
-        $('.kp-b').innerHTML = `<div class="mp-center"><div class="mp-card mp-result ${o.solo ? 'kp-solo' : ''}">${o.solo ? one : two}${r.extra || ''}
+        $('.kp-b').innerHTML = `<div class="mp-center"><div class="mp-card mp-result ${o.solo ? 'kp-solo' : ''}">${r.html || (o.solo ? one : two)}${r.extra || ''}
           <div class="mp-row"><button class="big" type="button" data-again>Tekrar oyna</button><button class="big ghost" type="button" data-set>Ayarlar</button><button class="big ghost" type="button" data-home>Başka oyun seç</button></div></div></div>`;
         $('[data-again]').onclick = o.again; $('[data-set]').onclick = o.setup; $('[data-home]').onclick = o.home; o.over = true;
         $('[data-again]').focus({ preventScroll: true });
@@ -48,18 +48,25 @@ const Kapis = (() => {
     return S;
   }
 
-  /* d: { id, no, icon, title, line, modes, rules(cfg), cfg, opts(cfg), note(mod, cfg), ready?, center(solo), cls, run(S, cfg, mode) } */
+  // Dokunma: parmak değer değmez çalışır (tahtada iki kişi aynı anda basabilir), klavyeyle de seçilir. el içindeki seçiciye uyan tuşlar için.
+  function dokun(S, el, sel, fn) {
+    const hit = e => { const b = e.target.closest(sel); return b && el.contains(b) && !b.disabled ? b : null; };
+    S.on(el, 'pointerdown', e => { const b = !e.button && hit(e); if (b) { e.preventDefault(); fn(b); } });
+    S.on(el, 'click', e => { const b = !e.detail && hit(e); if (b) fn(b); });
+  }
+
+  /* d: { id, no, icon, title, line, list (dönülecek bölüm; varsayılan 'diger'), modes, rules(cfg), cfg, opts(cfg), note(mod, cfg), ready?, center(solo), cls, run(S, cfg, mode) } */
   function game(d) {
     return {
       mount(root) {
         let S = null, off = null;
         const cfg = Object.assign({}, d.cfg, ls.get('fe.k.' + d.id, {}));
         const quit = () => { if (S) S.stop(); S = null; if (off) off(); off = null; };
-        const home = () => { quit(); Home.show('diger'); };
+        const home = () => { quit(); Home.show(d.list || 'diger'); };
         const setup = () => {
           quit();
           off = Start.mount(root, {
-            icon: d.icon, no: d.no, title: d.title, line: d.line, list: 'diger', modes: d.modes, ready: d.ready && d.ready(),
+            icon: d.icon, no: d.no, title: d.title, line: d.line, list: d.list || 'diger', modes: d.modes, ready: d.ready && d.ready(),
             rules: m => d.rules(cfg, m), note: d.note && (m => d.note(m, cfg)),
             opts: d.opts(cfg).map(([key, label, vals, only]) => ({ label, vals, val: cfg[key], only, main: key === d.main, set: v => { cfg[key] = v; ls.set('fe.k.' + d.id, cfg); } })),
             go: a => play(a),
@@ -289,6 +296,6 @@ const Kapis = (() => {
     },
   });
 
-  return { game, stage, best, four, shuffle, pick, rnd, between, esc, halat, refleks, renk, dort, hafiza, _t: { sum, c4 } };
+  return { game, stage, dokun, best, four, shuffle, pick, rnd, between, esc, halat, refleks, renk, dort, hafiza, _t: { sum, c4 } };
 })();
 window.Kapis = Kapis;
