@@ -163,7 +163,7 @@
       const ps = this.active(), g = this.g;
       if (ps.length < g.min) return 'En az ' + g.min + ' oyuncu gerekli';
       const teams = g.teams === 'need' || (g.teams === 'opt' && this.cfg.teams);
-      if (!teams && ps.length > g.max) return 'Bu oyun en fazla ' + g.max + ' oyuncuyla oynanır (takım modunu aç)';
+      if (!teams && ps.length > g.max) return 'Bu oyun en fazla ' + g.max + ' oyuncuyla oynanır' + (g.teams === 'opt' ? ' (takım modunu aç)' : '');
       if (teams && [0, 1].some(t => !ps.some(p => p.team === t))) return 'İki takımda da en az bir oyuncu olmalı';
       return '';
     }

@@ -33,13 +33,13 @@
     const r = v.result, P = new Map(v.players.map(p => [p.id, p])), rows = r.rows || [];
     const nm = id => esc((P.get(id) || {}).name || '?');
     // iki kişi: her biri kendi renginde, büyük puan
-    if (rows.length === 2) return `<h2 class="mp-win">${r.winner === 'tie' ? 'Berabere!' : nm(r.winner) + ' kazandı!'}</h2><div class="du-end">${v.players.filter(p => !p.spec).map((p, i) => { const x = rows.find(q => q.id === p.id); return x ? `<div data-s="${i}" class="${r.winner === p.id ? 'win' : ''}"><b>${esc(p.name)}</b><strong>${x.pts}</strong><small>${x.ok || 0} doğru, ${x.no || 0} yanlış</small></div>` : ''; }).join('')}</div>${extra(r)}`;
+    if (rows.length === 2) return `<h2 class="mp-win">${r.winner === 'tie' ? 'Berabere!' : nm(r.winner) + ' kazandı!'}</h2><div class="du-end">${v.players.filter(p => !p.spec).map((p, i) => { const x = rows.find(q => q.id === p.id); return x ? `<div data-s="${i}" class="${r.winner === p.id ? 'win' : ''}"><b>${esc(p.name)}</b><strong>${x.pts}</strong><small>${x.alt ? esc(x.alt) : `${x.ok || 0} doğru, ${x.no || 0} yanlış`}</small></div>` : ''; }).join('')}</div>${extra(r)}`;
     const d = rows.length > 1 ? rows[0].pts - rows[1].pts : 0;
     return `<span class="mp-k">Oyun sonu</span>
       <h2 class="mp-win">${r.winner === 'tie' ? 'Berabere' : `${esc((P.get(r.winner) || {}).av || '')} ${nm(r.winner)} kazandı`}</h2>
       ${rows.length > 1 ? `<p class="mp-d">${r.winner === 'tie' ? 'İlk iki oyuncu aynı puanda.' : `İkinciyle arasında ${d} puan fark var.`}</p>` : ''}
-      <table class="mp-stats qz-rank"><thead><tr><th></th><th>Puan</th><th>Doğru</th><th>Yanlış</th><th>Süre</th></tr></thead><tbody>
-      ${rows.map((x, i) => `<tr><th>${i + 1}. ${esc((P.get(x.id) || {}).av || '')} ${nm(x.id)}</th><td><b>${x.pts}</b></td><td>${x.ok || 0}</td><td>${x.no || 0}</td><td>${x.time || 0}</td></tr>`).join('')}</tbody></table>${extra(r)}`;
+      <table class="mp-stats qz-rank"><thead><tr><th></th><th>Puan</th>${rows[0] && rows[0].alt ? '<th></th>' : '<th>Doğru</th><th>Yanlış</th><th>Süre</th>'}</tr></thead><tbody>
+      ${rows.map((x, i) => `<tr><th>${i + 1}. ${esc((P.get(x.id) || {}).av || '')} ${nm(x.id)}</th><td><b>${x.pts}</b></td>${x.alt ? `<td>${esc(x.alt)}</td>` : `<td>${x.ok || 0}</td><td>${x.no || 0}</td><td>${x.time || 0}</td>`}</tr>`).join('')}</tbody></table>${extra(r)}`;
   };
 
   // opts: { cls, q(pub, v), kind: 'choice' | 'text' | answer(el, send) → {update(v, can), clear()}, choices(pub), sol(sol, v), mode }

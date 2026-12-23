@@ -13,6 +13,9 @@ import '../mp/quiz.js';
 import '../mp/games/quiz-games.js';
 import '../mp/games/kor.js';
 import '../mp/games/altmis.js';
+import '../mp/games/goz.js';
+import '../mp/games/ciz.js';
+import '../mp/games/yorunge.js';
 
 const MP = globalThis.MP;
 const ORIGINS = ['https://futbolesiri.online', 'https://www.futbolesiri.online'];

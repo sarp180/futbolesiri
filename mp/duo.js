@@ -143,7 +143,7 @@
         F.sync(v, true, `Tur ${g.round} / ${g.n}`, '');
         F.clock.set(g.deadline, rev ? 8000 : v.cfg.time * 1000);
         F.$('.kr-card').hidden = rev;
-        F.$('.kr-card').innerHTML = rev ? '' : `<small>${esc(g.t)}</small><b>${esc(g.names[g.k])}</b><span>${g.k + 1}. futbolcu, 5 futbolcudan</span>`;
+        F.$('.kr-card').innerHTML = rev ? '' : `<small>${esc(g.t)}</small><b>${esc(g.names[g.k])}</b><span>${g.k + 1} / 5</span>`;
         F.P.forEach((x, i) => {
           const bd = g.boards[x.id] || [], done = !rev && bd.includes(g.k);
           x.b.innerHTML = bd.map((it, s) => {
@@ -191,7 +191,7 @@
     emoji: c => ['Emojiler bir futbolcuyu anlatır. Bilen <b>BİLİYORUM</b>\'a basar ve ismi yazar.', 'Yanlış yazarsan o soruda hakkın biter, sıra rakibinde.', `Hızlı bilen çok puan alır: <b>500 ile 1000</b> arası. ${c.rounds} soru.`],
     bul: c => ['Bir futbolcunun kulüpleri <b>ilkinden sonuncusuna</b> tek tek açılır.', 'Bilen <b>BİLİYORUM</b>\'a basar ve ismi yazar. Yanlışsa yeni ipucunu bekler.', `İlk ipucunda bilen <b>1000 puan</b> alır, her yeni ipucunda 150 azalır. ${c.rounds} futbolcu.`],
     altmis: c => [`Ortada bir takım, iki tarafta iki saat. Herkesin <b>${c.time} saniyesi</b> var.`, 'O formayı giymiş bir futbolcu yaz: <b>100 puan</b>, sıra ve saat rakibe geçer.', `Yanlış cevap <b>2 saniye</b> götürür. Saati biten durur, diğeri devam eder. ${c.rounds} tur.`],
-    kor: c => ['5 futbolcu <b>tek tek</b> gelir. Herkes kendi listesinde bir yere koyar.', 'Koyduğun yer <b>değişmez</b> ve sıradaki ismi bilmezsin.', `Doğru sırada duran her ikili <b>100 puan</b>. ${c.rounds} tur.`],
+    kor: c => ['5 futbolcu ya da kulüp <b>tek tek</b> gelir. Herkes kendi listesinde bir yere koyar.', 'Koyduğun yer <b>değişmez</b> ve sıradaki ismi bilmezsin.', `Doğru sırada duran her ikili <b>100 puan</b>. ${c.rounds} tur.`],
     harita: c => ['Bir kulüp çıkar. <b>Sırayla</b> stadının yerini haritada işaretlersiniz.', '15 km içinde <b>1000 puan</b>, uzaklaştıkça azalır.', `Rakibin nereyi seçtiği tur bitince görünür. ${c.rounds} kulüp.`],
   };
 })(globalThis);

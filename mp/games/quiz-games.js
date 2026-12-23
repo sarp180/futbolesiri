@@ -72,22 +72,26 @@
       return { r: n ? R.NO : R.BAD, shown: n || 'Futbolcu bulunamadı' };
     },
   });
+  // Windows bayrak emojisini çizmez, yerine iki harf yazar (FR): bayraklar resim olarak konur
+  const emo = s => esc(s).replace(/[\u{1F1E6}-\u{1F1FF}]{2}/gu, m => { const k = [...m].map(c => String.fromCharCode(c.codePointAt(0) - 0x1F1E6 + 97)).join(''); return `<img class="emo-f" src="https://flagcdn.com/w160/${k}.png" alt="${m}" draggable="false">`; });
   ui('emoji', {
     cls: 'qz-emoji', kind: 'text', mode: 'first',
     tag: g => ['', 'kolay', 'orta', 'zor'][g.pub.sv],
-    q: p => `<p class="qz-emo" aria-label="Emoji ipucu">${esc(p.e)}</p>`,
+    q: p => `<p class="qz-emo" aria-label="Emoji ipucu">${emo(p.e)}</p>`,
     sol: s => `<b>${esc(s.text)}</b>`,
   });
 
   /* ---------------- Futbolcu X mi Y mi ---------------- */
   const clubsOf = r => new Set(r[3]).size;
   const XK = {
-    yas: { t: 'Hangisi daha önce doğdu?', v: p => p.born, fmt: v => v + ' doğumlu', big: false },
-    genc: { t: 'Hangisi daha genç?', v: p => p.born, fmt: v => v + ' doğumlu', big: true },
+    // ara: iki futbolcu arasındaki en küçük fark; yakın değerler yazı turaya döner
+    yas: { t: 'Hangisi daha önce doğdu?', ara: 3, v: p => p.born, fmt: v => v + ' doğumlu', big: false },
+    genc: { t: 'Hangisi daha genç?', ara: 3, v: p => p.born, fmt: v => v + ' doğumlu', big: true },
     bdo: { t: 'Hangisi daha çok Ballon d\'Or kazandı?', v: p => p.bdo, fmt: v => v + ' Ballon d\'Or', big: true },
-    kulup: { t: 'Kariyerinde hangisi daha çok kulübün formasını giydi?', v: p => p.clubs, fmt: v => v + ' kulüp', big: true },
+    boy: { t: 'Hangisi daha uzun?', ara: 5, v: p => p.val, fmt: v => v + ' cm', big: true },
+    kulup: { t: 'Kariyerinde hangisi daha çok kulübün formasını giydi?', ara: 3, v: p => p.clubs, fmt: v => v + ' kulüp', big: true },
   };
-  const KRIT = { karisik: 'Karışık', yas: 'Yaş', bdo: 'Ballon d\'Or', kulup: 'Kulüp sayısı' };
+  const KRIT = { karisik: 'Karışık', yas: 'Yaş', boy: 'Boy', bdo: 'Ballon d\'Or', kulup: 'Kulüp sayısı' };
   MP.quiz({
     id: 'xy', title: 'Futbolcu X mi Y mi?', mode: 'all',
     settings: {
@@ -95,18 +99,18 @@
       rounds: { def: 10, opts: [10, 15, 20] }, time: { def: 10, opts: [8, 10, 15] }, reveal: { def: true },
     },
     rules: cfg => [
-      'Ekranda iki futbolcu ve bir soru var: kim daha yaşlı, kim daha çok Ballon d\'Or aldı, kim daha çok kulüp gezdi?',
+      'Ekranda iki futbolcu ve bir soru var: kim daha yaşlı, kim daha uzun, kim daha çok Ballon d\'Or aldı, kim daha çok kulüp gezdi?',
       `Doğru seçim <b>100</b> puan; üst üste her doğru <b>+50</b> seri bonusu getirir (en fazla +200). Yanlış ya da süre seriyi bozar. Süre: <b>${cfg.time} sn</b>.`,
-      `${cfg.rounds} soru.` + (cfg.reveal ? ' Tur sonunda iki futbolcunun değeri gösterilir.' : '') + ' Veri sabittir: doğum yılı, Ballon d\'Or (2025 dahil), kariyer kulüpleri (kiralıklar dahil).',
+      `${cfg.rounds} soru.` + (cfg.reveal ? ' Tur sonunda iki futbolcunun değeri gösterilir.' : '') + ' Veri sabittir: doğum yılı, boy, Ballon d\'Or (2026 dahil), kariyer kulüpleri (kiralıklar dahil).',
     ],
     pick(ctx, st) {
       const people = F.PEOPLE, car = G.CAREER_DATA.map(r => ({ name: r[0], clubs: clubsOf(r), nat: r[1] }));
       for (let t = 0; t < 500; t++) {
-        let k = ctx.cfg.kriter === 'karisik' ? MP.pickOne(['yas', 'genc', 'bdo', 'kulup'], ctx.rnd) : ctx.cfg.kriter;
+        let k = ctx.cfg.kriter === 'karisik' ? MP.pickOne(['yas', 'genc', 'boy', 'bdo', 'kulup'], ctx.rnd) : ctx.cfg.kriter;
         if (k === 'yas' && ctx.rnd() < 0.5) k = 'genc';
-        const K = XK[k], pool = k === 'kulup' ? car : people.filter(p => K.v(p) != null);
+        const K = XK[k], pool = k === 'kulup' ? car : k === 'boy' ? F.BOY : people.filter(p => K.v(p) != null);
         const a = MP.pickOne(pool, ctx.rnd), b = MP.pickOne(pool, ctx.rnd);
-        if (!a || !b || a === b || K.v(a) === K.v(b)) continue;
+        if (!a || !b || a === b || Math.abs(K.v(a) - K.v(b)) < (K.ara || 1)) continue;
         if (k === 'bdo' && !K.v(a) && !K.v(b)) continue;
         const key = [a.name, b.name].sort().join('|') + k;
         if (st.used.includes(key)) continue;
@@ -161,7 +165,7 @@
     pts: ({ clue }) => Math.max(250, 1000 - 150 * (clue - 1)),
   });
   // kulüp arması ve bayrak (FDB sayfada const; sunucuda yok)
-  const pic = c => { const src = typeof FDB !== 'undefined' ? (c.t === 'club' ? FDB.crest(c.v) : FDB.flag(c.v)) : ''; return src ? `<img src="${src}" alt="" loading="lazy" draggable="false">` : `<i>${esc(c.v.slice(0, 2))}</i>`; };
+  const pic = (c, bos) => { const src = typeof FDB !== 'undefined' ? (c.t === 'club' ? FDB.crest(c.v) : FDB.flag(c.v)) : ''; return src ? `<img src="${src}" alt="" loading="lazy" draggable="false">` : bos ? '' : `<i>${esc(c.v.slice(0, 2))}</i>`; };
   ui('bul', {
     cls: 'qz-bul', kind: 'text', mode: 'clue', unit: 'Futbolcu',
     tag: g => `İpucu ${g.clue} / ${g.nclue} · şimdi bilirsen ${Math.max(250, 1000 - 150 * (g.clue - 1))}`,
@@ -201,23 +205,25 @@
   ui('harita', {
     cls: 'qz-map', mode: 'all', unit: 'Kulüp',
     tag: g => BOLGE[g.pub.b],
-    q: p => `<div class="map-q">${pic({ t: 'club', v: p.club })}<b>${esc(p.club)}</b><span>stadı nerede?</span></div>`,
+    q: p => `<div class="map-q">${pic({ t: 'club', v: p.club }, true)}<b>${esc(p.club)}</b><span>stadı nerede?</span></div>`,
     sol: (s, v) => `<b>${esc(s.club)}</b>` + (v.me !== 'L' && v.g.ans[v.me] ? ` · senin tahminin ${esc(v.g.ans[v.me].shown)} uzakta` : ''),
     // harita bileşeni: tahtada ve telefonda aynı; tur sonunda gerçek yer + bütün tahminler
     kind(box, send) {
       box.innerHTML = '<div class="map-w"><div class="map-m"></div><p class="map-l">Harita yükleniyor…</p></div><button class="big" type="button" disabled>Tahmini gönder</button>';
       const btn = box.querySelector('button');
       let L = null, map = null, layer = null, pick = null, last = '', can = false;
+      // iğne rengi: iki kişilik oyunda oyuncunun kendi rengi (1 kırmızı, 2 mavi)
+      const color = id => ['#ff4f5e', '#3f8ff7'][cur.players.findIndex(p => p.id === id)] || '#ff4f5e';
       const BOX = { tr: [[35.8, 25.6], [42.2, 44.9]], eu: [[35, -10.5], [60.5, 31]], karisik: [[35, -10.5], [60.5, 45]] };
       const ready = typeof Geo !== 'undefined' && Geo.leaflet ? Geo.leaflet() : Promise.reject(new Error('Harita yüklenemedi'));
       ready.then(l => {
         L = l;
         map = L.map(box.querySelector('.map-m'), { zoomControl: true, attributionControl: true, worldCopyJump: true });
         // yazısız altlık: şehir adları tahmini kolaylaştırmasın
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 12, attribution: 'Tiles © Esri' }).addTo(map);
+        Harita.layer(map, { labels: false });
         layer = L.layerGroup().addTo(map);
         box.querySelector('.map-l').remove();
-        map.on('click', e => { if (!can) return; pick = [e.latlng.lat, e.latlng.lng]; layer.clearLayers(); L.circleMarker(pick, { radius: 8, color: '#fff', weight: 2, fillColor: '#3b82f6', fillOpacity: 1 }).addTo(layer); btn.disabled = false; });
+        map.on('click', e => { if (!can) return; pick = [e.latlng.lat, e.latlng.lng]; layer.clearLayers(); L.marker(pick, { icon: Harita.pin(color(cur.g.turn || cur.me)), keyboard: false }).addTo(layer); btn.disabled = false; });
         if (cur) api.update(cur, can);
       }, e => { box.querySelector('.map-l').textContent = e.message; });
       btn.onclick = () => { if (pick && can) { send(pick); pick = null; btn.disabled = true; } };
@@ -233,13 +239,13 @@
             if (g.stage === 'rev' && g.sol) {
               const P = new Map(v.players.map(p => [p.id, p]));
               const t = [g.sol.lat, g.sol.lng];
-              L.marker(t, { icon: L.divIcon({ className: 'map-flag', html: '<i></i>', iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(layer);
+              L.marker(t, { icon: Harita.flag(), keyboard: false, zIndexOffset: 500 }).addTo(layer);
               const pts = [t];
               for (const [id, a] of Object.entries(g.ans)) {
                 if (!Array.isArray(a.v)) continue;
                 pts.push(a.v);
-                L.polyline([a.v, t], { color: '#94a3b8', weight: 1.5, dashArray: '4 5' }).addTo(layer);
-                L.marker(a.v, { icon: L.divIcon({ className: 'map-me', html: esc((P.get(id) || {}).av || '•'), iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(layer);
+                L.polyline([a.v, t], { color: v.players.length > 2 ? '#ffc23d' : color(id), weight: 4, interactive: false }).addTo(layer);
+                L.marker(a.v, { icon: v.players.length > 2 ? L.divIcon({ className: 'map-me', html: esc((P.get(id) || {}).av || '•'), iconSize: [34, 34], iconAnchor: [17, 17] }) : Harita.pin(color(id)), keyboard: false }).addTo(layer);
               }
               map.fitBounds(L.latLngBounds(pts).pad(0.3), { animate: false, maxZoom: 7 });
             }

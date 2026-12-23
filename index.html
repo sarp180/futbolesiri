@@ -50,6 +50,7 @@
 <div id="app"></div>
 
 <script src="semt-data.js?v=20261222d"></script>
+<script src="harita.js?v=20261222d"></script>
 <script src="gaziemir.js?v=20261222d"></script>
 <script src="arma.js?v=20261222d"></script>
 <script src="bomba.js?v=20261222d"></script>
@@ -62,6 +63,8 @@
 <script src="art.js?v=20261222d"></script>
 <script src="start.js?v=20261222d"></script>
 <script src="layouts.js?v=20261222d"></script>
+<script src="kapis.js?v=20261222d"></script>
+<script src="logo.js?v=20261222d"></script>
 <!-- çok oyunculu altyapı: oda, telefon kumandası, ortak arama; kurallar sunucuyla ortak (worker/rooms.js) -->
 <script src="mp/pdb-data.js?v=20261222d"></script>
 <script src="mp/pdb.js?v=20261222d"></script>
@@ -79,6 +82,10 @@
 <script src="mp/games/kor.js?v=20261222d"></script>
 <script src="mp/games/altmis.js?v=20261222d"></script>
 <script src="mp/duo.js?v=20261222d"></script>
+<script src="mp/pano.js?v=20261222d"></script>
+<script src="mp/games/goz.js?v=20261222d"></script>
+<script src="mp/games/ciz.js?v=20261222d"></script>
+<script src="mp/games/yorunge.js?v=20261222d"></script>
 <script>
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -1699,6 +1706,15 @@ const GAMES = [
 const EXPLORE = [
   { no:'16', title:'Semt 360°', kisa:'İzmir sokağını haritada bul', icon:'pin', hue:'52,211,153', online:true, tag:'GeoGuessr tarzı', desc:'Gerçek bir İzmir sokağına ışınlan, haritada yerini bul.', game:Geo },
   { no:'17', title:'Lezzet Mezatı', kisa:'En iyi malzemeyi kap', icon:'food', hue:'248,113,113', online:true, tag:'Yemek Açık Artırması', desc:'Açık Artırma\'nın yemek hali: 20 ₺ ile en iyi 5 malzemeyi topla.', game:Yemek },
+  { no:'18', title:'Gerçek Logo', kisa:'Sahtelerin içinden gerçeği seç', icon:'mark', hue:'250,204,21', tag:'Logo Bilmecesi', desc:'Dört logodan biri gerçek, üçü küçük oynanmış sahte.', game:Logo.oyun() },
+  { no:'19', title:'Halat Çekme', kisa:'İşlemi çöz, halatı çek', icon:'rope', hue:'248,113,113', tag:'Matematik Kapışması', desc:'Doğru cevap halatı sana, yanlış cevap rakibine çeker.', game:Kapis.halat },
+  { no:'20', title:'Refleks', kisa:'Yeşil yanınca ilk sen bas', icon:'react', hue:'74,222,128', tag:'Hız', desc:'Işık yeşil yanınca ilk basan alır, erken basan kaybeder.', game:Kapis.refleks },
+  { no:'21', title:'Renk Avı', kisa:'Farklı tondaki kareyi bul', icon:'odd', hue:'167,139,250', tag:'Dikkat', desc:'Karelerden birinin tonu farklı. Önce bulan puanı alır.', game:Kapis.renk },
+  { no:'22', title:'Dört Taş', kisa:'Dört taşı yan yana diz', icon:'four', hue:'59,130,246', tag:'Tahta Oyunu', desc:'Taşları sırayla bırak, dördünü yan yana getiren kazanır.', game:Kapis.dort },
+  { no:'23', title:'Hafıza Kartları', kisa:'Aynı logoları eşleştir', icon:'cards', hue:'45,212,191', tag:'Hafıza', desc:'Kartları ikişer aç, aynı logoyu saklayan çiftleri bul.', game:Kapis.hafiza },
+  { no:'24', title:'Göz Kararı', kisa:'Ölç, böl, say: cetvel yok', icon:'eye', hue:'250,204,21', online:true, tag:'Tahmin', desc:'Çizgiyi böl, açıyı aç, noktaları say. En yakın olan kazanır.', game:{ mount: root => MP.open(root, 'goz', { icon:'eye', list:'diger', line:'Her turda başka bir ölçme işi. Gözüne en çok güvenen kazanır.' }) } },
+  { no:'25', title:'Hafızadan Çiz', kisa:'Gör, unutma, aynısını çiz', icon:'pen', hue:'244,114,182', online:true, tag:'Çizim', desc:'Çizim kaybolur, aklında kaldığı kadar çizersin.', game:{ mount: root => MP.open(root, 'ciz', { icon:'pen', list:'diger', line:'Çizim birkaç saniyede kaybolur. Aslına en çok benzeten kazanır.' }) } },
+  { no:'26', title:'Yörünge', kisa:'Atışı gezegenlerin arasından bük', icon:'orbit', hue:'129,140,248', online:true, tag:'Uzay Sapanı', desc:'Çek, bırak: yer çekimi atışını büker. Rakibin gezegenini vur.', game:{ mount: root => MP.open(root, 'yorunge', { icon:'orbit', list:'diger', line:'Sapanı çek, yer çekimiyle bük, rakibinin gezegenini vur.' }) } },
 ];
 
 const app = $('#app');
@@ -1724,6 +1740,15 @@ const GICON = {
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   map: '<path d="M14.1 6.3 9 3.5a2 2 0 0 0-1.8 0L3.6 5.3A1 1 0 0 0 3 6.2v13.2a1 1 0 0 0 1.4.9l3.7-1.8a2 2 0 0 1 1.8 0l5.1 2.6a2 2 0 0 0 1.8 0l3.6-1.8a1 1 0 0 0 .6-.9V5.2a1 1 0 0 0-1.4-.9l-3.7 1.8a2 2 0 0 1-1.8 0z"/><path d="M15 5.8v15M9 3.2v15"/>',
   food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
+  mark: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="m14 17 2.5 2.5L21 15"/>',
+  rope: '<path d="M2 12h20"/><path d="m6 8-4 4 4 4M18 8l4 4-4 4"/><path d="M12 8v8"/>',
+  react: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+  odd: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><circle cx="17.5" cy="17.5" r="3.5"/>',
+  four: '<circle cx="5" cy="19" r="2.5"/><circle cx="9.7" cy="14.3" r="2.5"/><circle cx="14.3" cy="9.7" r="2.5"/><circle cx="19" cy="5" r="2.5"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 1 1 3 3L7.4 18.6 3 20l1.4-4.4z"/>',
+  orbit: '<circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9A10 10 0 0 0 19.9 6.1"/><path d="M4.1 17.9a10 10 0 0 1 9.5-15.8"/>',
+  cards: '<rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>',
 };
 // Ana sayfanın yerleşimi seçili tasarım düzenine göre layouts.js'te kurulur; oyun verisi ve açma mantığı burada kalır.
 const Home = {
