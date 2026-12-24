@@ -217,6 +217,7 @@
       const BOX = { tr: [[35.8, 25.6], [42.2, 44.9]], eu: [[35, -10.5], [60.5, 31]], karisik: [[35, -10.5], [60.5, 45]] };
       const ready = typeof Geo !== 'undefined' && Geo.leaflet ? Geo.leaflet() : Promise.reject(new Error('Harita yüklenemedi'));
       ready.then(l => {
+        if (!box.isConnected) return; // harita yüklenirken oyundan çıkıldı
         L = l;
         map = L.map(box.querySelector('.map-m'), { zoomControl: true, attributionControl: true, worldCopyJump: true });
         // yazısız altlık: şehir adları tahmini kolaylaştırmasın
@@ -255,7 +256,7 @@
           box.classList.toggle('off', !ok);
           setTimeout(() => map && map.invalidateSize(), 0);
         },
-        destroy() { if (map) map.remove(); },
+        destroy() { if (map) map.remove(); map = null; },
       };
       return api;
     },

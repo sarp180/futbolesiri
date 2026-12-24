@@ -63,6 +63,21 @@
     document.head.append(s);
   }))));
 
+  /* ---------------- çevrimiçi oda: kur, katıl ---------------- */
+  // Oda kur (son kullanılan ayarlarla) → kod
+  MP.kur = (gid, cfg, phone) => MP.create(gid, cfg || MP.cfg(MP.games[gid], (() => { try { return JSON.parse(localStorage.getItem('fe.mp.' + gid)).cfg; } catch (e) { return {}; } })()), !!phone);
+  // Odaya gir. ad verilirse (odayı kuran, daveti kabul eden) isim formu sorulmadan bekleme odası açılır. → temizleme fonksiyonu
+  MP.gir = (root, code, { back, ad, display }) => {
+    let off = () => {};
+    const room = conn => { off(); off = MP.shell(root, conn, { back }); };
+    if (display) room(MP.connect(code, { role: 'display' }));
+    else if (ad) { let av = ''; try { localStorage.setItem('fe.mp.name', ad); av = localStorage.getItem('fe.mp.av') || ''; } catch (e) {} room(MP.connect(code, { name: ad, av })); }
+    else MP.join(root, code, { back, onRoom: room });
+    return () => off();
+  };
+  // Başka bir ekrandan (davet, sohbet) doğrudan odaya
+  MP.git = code => window.mountScreen(app => MP.gir(app, code, { back: () => Home.show(), ad: myName() }));
+
   /* ---------------- giriş: oyun kartından ---------------- */
   // MP.open(root, oyun, künye) → temizleme fonksiyonu (Home ekran değişince çağırır)
   MP.open = (root, gid, meta) => {
@@ -83,7 +98,7 @@
           const s = Object.assign({}, MP.SET[k], g.settings[k]), fmt = k === 'rounds' ? v => v + ' tur' : s.fmt || (MP.SET[k] && MP.SET[k].fmt) || String;
           return { label: s.label, vals: s.opts.map(v => [v, String(fmt(v))]), val: cfg[k], set: v => { cfg[k] = v; save(); }, only: k === 'teams' ? ['phone', 'online'] : null };
         }),
-        join: c => { if (!MP.isCode(c)) return 'Oda kodu 5 karakterdir, örnek: K7M2Q'; nameForm(c); },
+        join: c => { if (!MP.isCode(c)) return 'Oda kodu 5 karakterdir, örnek: K7M2Q'; gir(c, {}); },
         async go({ mode, names }) {
           if (mode === 'two') {
             await MP.need(g.need);
@@ -92,15 +107,11 @@
             c.send({ t: 'go', as: c.ids[0] }); // kurallar zaten "Nasıl oynanır?"da: tahtada ikinci bir ekran açılmaz
             return room(c);
           }
-          const code = await MP.create(gid, cfg, mode === 'phone');
-          if (mode === 'phone') room(MP.connect(code, { role: 'display' })); else nameForm(code);
+          gir(await MP.kur(gid, cfg, mode === 'phone'), mode === 'phone' ? { display: true } : { ad: myName() || names[0] });
         },
       });
     }
-    // Katılmadan önce isim ve simge
-    function nameForm(code) {
-      MP.join(root, code, { back: setup, onRoom: room });
-    }
+    const gir = (code, o) => { cleanup(); cleanup = MP.gir(root, code, Object.assign({ back: () => setup() }, o)); };
     function room(conn) { cleanup(); cleanup = MP.shell(root, conn, { back: () => setup() }); }
     setup();
     return () => cleanup();
@@ -148,6 +159,7 @@
   /* ---------------- oda kabuğu ---------------- */
   MP.shell = (root, conn, { back }) => {
     let view = null, inst = null, gid = null, clock = null, phase = '', setsOpen = false;
+    const kok = document.documentElement, pembe = kok.classList.contains('pembe'); // kızlara özel oyunun odası da pembe olur, çıkınca eski hali döner
     root.innerHTML = `<section class="a mp mp-room"><div class="top"><button class="back" type="button">← Çık</button><span class="crumb" id="mp-cr"></span><span class="mp-net" id="mp-net" hidden>Bağlantı koptu, yeniden bağlanılıyor…</span></div><div class="mp-body" id="mp-body"></div><div class="mp-toast" id="mp-toast" role="status" aria-live="polite"></div></section>`;
     const body = $('#mp-body', root);
     let tt = 0;
@@ -156,7 +168,7 @@
     const api = { send, toast, now: () => conn.now(), local: conn.local };
     const leave = () => { stop(); conn.close(true); back(); };
     $('.back', root).onclick = async () => { if (!view || view.phase !== 'play' || await Start.ask('Oyundan çıkılsın mı?', 'Puanlar silinir.', 'Çık')) leave(); };
-    function stop() { if (inst) { inst.destroy && inst.destroy(); inst = null; } if (clock) clock.stop(); }
+    function stop() { kok.classList.toggle('pembe', pembe); if (inst) { inst.destroy && inst.destroy(); inst = null; } if (clock) clock.stop(); }
     conn.on(o => {
       if (o.net) { $('#mp-net', root).hidden = o.net === 'on'; return; }
       if (o.err) { if (o.fatal) { stop(); body.innerHTML = `<div class="mp-center"><p class="mp-err">${esc(o.err)}</p><button class="big ghost" type="button" id="mp-bk">Geri dön</button></div>`; $('#mp-bk', root).onclick = leave; } else toast(o.err, 'bad'); return; }
@@ -165,7 +177,7 @@
     function render(v) {
       view = v; gid = v.game;
       const g = MP.games[v.game], host = v.local || v.host === v.me, role = v.local ? 'local' : v.me === 'D' ? 'display' : 'player';
-      $('#mp-cr', root).textContent = g.title;
+      $('#mp-cr', root).textContent = g.title; kok.classList.toggle('pembe', !!g.pembe);
       root.firstElementChild.dataset.role = role; root.firstElementChild.dataset.phase = v.phase;
       if (v.phase !== 'play' && inst) { inst.destroy && inst.destroy(); inst = null; }
       if (v.phase === 'play') {
@@ -183,13 +195,13 @@
         ${teams && (host || p.id === v.me) ? `<button type="button" class="sbtn" data-team="${p.id}" aria-label="Takım değiştir">⇄</button>` : ''}${host && p.id !== v.host && !v.local ? `<button type="button" class="sbtn" data-kick="${p.id}" aria-label="Çıkar">×</button>` : ''}</li>`;
       const list = teams ? [0, 1].map(t => `<div class="mp-team"><h3>${t ? 'Takım O' : 'Takım X'}</h3><ul class="mp-pl">${v.players.filter(p => p.team === t).map(pl).join('') || '<li class="sk">Boş</li>'}</ul></div>`).join('')
         : `<ul class="mp-pl">${v.players.map(pl).join('') || '<li class="sk">Henüz kimse yok</li>'}</ul>`;
-      body.innerHTML = `<div class="mp-lobby ${role === 'display' ? 'big-screen' : ''}">
+      body.innerHTML = `<div class="mp-lobby ${role === 'display' ? 'big-screen' : 'own'}">
         ${v.code ? `<div class="mp-card mp-code">
           <h2>Katılmak için okut</h2>
           ${MP.qr.svg(joinURL(v.code))}
           <p>Ya da <b>${esc(location.host)}</b> adresinde bu kodu yaz</p>
           <div class="mp-bigcode" aria-label="Oda kodu ${esc(v.code.split('').join(' '))}">${esc(v.code)}</div>
-          <button type="button" class="sbtn" id="mp-copy">Bağlantıyı kopyala</button>
+          <div class="mp-cb">${G.FE && FE.user && FE.user() && role === 'player' ? '<button type="button" class="big" id="mp-call">Arkadaş çağır</button>' : ''}<button type="button" class="sbtn" id="mp-copy">Bağlantıyı kopyala</button></div>
         </div>` : ''}
         <div class="mp-card mp-who">
           <div class="mp-row"><h2>Oyuncular <small>${v.players.length}/${MP.MAXP}</small></h2>${v.display ? (v.screen ? '' : '<span class="mp-pill">Ekran bağlı değil</span>') : ''}</div>
@@ -205,6 +217,7 @@
       }
       body.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => send({ t: 'kick', pid: b.dataset.kick }));
       body.querySelectorAll('[data-team]').forEach(b => b.onclick = () => { const p = v.players.find(x => x.id === b.dataset.team); send({ t: 'team', pid: p.id, team: p.team ? 0 : 1 }); });
+      const ca = $('#mp-call', body); if (ca) ca.onclick = () => cagir(g, v.code, toast);
       const cp = $('#mp-copy', body);
       if (cp) cp.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(joinURL(v.code)).then(() => toast('Bağlantı kopyalandı'), () => toast(joinURL(v.code))); };
     }
@@ -219,12 +232,24 @@
     function over(v, g, host) {
       const ui = MP.ui[v.game];
       body.innerHTML = `<div class="mp-center"><div class="mp-card mp-result">${ui.result(v)}
-        <div class="mp-row">${host ? '<button class="big" type="button" id="mp-again">Tekrar oyna</button>' : '<p class="mp-wait">Oda sahibi yeni oyunu başlatabilir.</p>'}<button class="big ghost" type="button" id="mp-out">Başka oyun seç</button></div></div></div>`;
-      const a = $('#mp-again', body); if (a) a.onclick = () => { send({ t: 'again' }); if (v.local) { send({ t: 'start' }); send({ t: 'go' }); } }; // tahtada doğrudan yeni oyun
+        <div class="mp-row">${host ? '<button class="big" type="button" id="mp-again">Tekrar oyna</button>' + (v.local ? '' : '<button class="big ghost" type="button" id="mp-oda">Odaya dön</button>') : '<p class="mp-wait">Oda sahibi yeni oyunu başlatabilir.</p>'}<button class="big ghost" type="button" id="mp-out">Başka oyun seç</button></div></div></div>`;
+      if (ui.after) ui.after(v, body);
+      const a = $('#mp-again', body); if (a) a.onclick = () => { a.disabled = true; send({ t: 'again' }); send({ t: 'start' }); send({ t: 'go' }); }; // kurallar okundu: doğrudan yeni oyun. Oyuncu eksikse bekleme odasında kalınır
+      const od = $('#mp-oda', body); if (od) od.onclick = () => send({ t: 'again' });
       $('#mp-out', body).onclick = () => { stop(); conn.close(true); Home.show(); };
     }
     return () => { stop(); conn.close(true); };
   };
+  // Bekleme odasından arkadaş çağırma: arkadaşa oda kodlu mesaj gider (firebase.js callRoom), bildirimdeki "Katıl" ile gelir
+  function cagir(g, code, toast) {
+    const ov = document.createElement('div'), l = FE.friends().sort((a, b) => b.online - a.online || a.username.localeCompare(b.username, 'tr'));
+    ov.className = 'dlg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Arkadaş çağır');
+    ov.innerHTML = `<div class="dlg-b mp-cag"><div class="dlg-t">Arkadaş çağır</div>${l.length ? `<ul>${l.map(f => `<li class="${f.online ? 'on' : ''}"><span class="sx-dot"></span><span class="sx-fn"><b>${esc(f.username)}</b><small>${f.online ? 'Çevrimiçi' : esc(f.seen || 'Çevrimdışı')}</small></span><button type="button" class="big sm" data-u="${esc(f.uid)}">Çağır</button></li>`).join('')}</ul>` : '<p>Listende arkadaş yok. Arkadaşlar panelinden kullanıcı adıyla ekleyebilirsin.</p>'}<div class="dlg-a"><button class="big ghost" type="button" data-x>Kapat</button></div></div>`;
+    const end = () => { ov.remove(); document.removeEventListener('keydown', key, true); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); end(); } };
+    document.addEventListener('keydown', key, true); ov.onclick = e => { if (e.target === ov || e.target.closest('[data-x]')) end(); };
+    ov.querySelectorAll('[data-u]').forEach(b => { b.onclick = async () => { b.disabled = true; b.textContent = 'Çağrılıyor…'; try { await FE.callRoom(b.dataset.u, g.title, code); b.textContent = 'Çağrıldı'; } catch (e) { b.disabled = false; b.textContent = 'Tekrar dene'; toast('Gönderilemedi: ' + FE.errText(e), 'bad'); } }; });
+    document.body.append(ov); ov.querySelector('[data-x]').focus();
+  }
   function canStart(v, g) {
     const ps = v.players.filter(p => !p.spec), teams = g.teams === 'need' || (g.teams === 'opt' && v.cfg.teams);
     if (ps.length < g.min) return ps.length ? `${g.min - ps.length} oyuncu daha bekleniyor` : 'Oyuncular bekleniyor';
@@ -238,11 +263,7 @@
     const c = new URLSearchParams(location.search).get('oda');
     if (!c || !MP.isCode(c.toUpperCase())) return false;
     history.replaceState(null, '', location.pathname);
-    window.mountScreen(app => {
-      let cl = () => {};
-      MP.join(app, c.toUpperCase(), { back: () => Home.show(), onRoom: conn => { cl = MP.shell(app, conn, { back: () => Home.show() }); } });
-      return () => cl();
-    });
+    window.mountScreen(app => MP.gir(app, c.toUpperCase(), { back: () => Home.show() }));
     return true;
   };
 })(globalThis);

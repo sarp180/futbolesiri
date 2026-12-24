@@ -181,8 +181,24 @@ const Podyum = (() => {
   /* ---------- oyun ---------- */
   const SOZ = { iyi: ['Bayıldım!', 'Kusursuz!', 'İşte bu!', 'Ayakta alkışlıyorum!'], orta: ['Fena değil.', 'Yaklaştın.', 'Bir şey eksik.'], kotu: ['Ben başka şey istedim.', 'Olmamış.', 'Bu ne şimdi?'] };
   const soz = n => pick(n >= 9 ? SOZ.iyi : n >= 5 ? SOZ.orta : SOZ.kotu);
+  // Defile ekranı: iki yanda mankenler, ortada jüriler. m: iki model, g: iki kombin ({ yer: parça })
+  function sahne(adlar, m, g) {
+    const el = document.createElement('div'); el.className = 'pd-show';
+    const yan = i => `<div class="pd-y" data-s="${i}"><div class="pd-yb"><b>${esc(adlar[i])}</b><strong>0</strong></div>${manken(m[i], g[i], 'yuru')}</div>`;
+    el.innerHTML = `<i class="pd-isik a"></i><i class="pd-isik b"></i>${'<i class="pd-flas"></i>'.repeat(9)}${yan(0)}<div class="pd-o">${JURI.map((x, k) => `<div class="pd-or" data-k="${k}"><b class="pd-kart" data-s="0"></b><div class="pd-of">${x.y}<small>${x.n}</small><em></em></div><b class="pd-kart" data-s="1"></b></div>`).join('')}<p class="pd-son" aria-live="polite"></p><button type="button" class="big pd-dv" hidden></button></div>${yan(1)}`;
+    el.querySelectorAll('.pd-flas').forEach((f, k) => { f.style.cssText = `left:${4 + (k * 37) % 92}%;top:${6 + (k * 23) % 56}%;--d:${(k * .27 % 1.9).toFixed(2)}s`; });
+    return el;
+  }
+  // k. jüri puanını kaldırır. sk[i][k]: i. oyuncunun k. jüriden aldığı
+  function puanAc(el, k, sk, adlar) {
+    const q = s => el.querySelector(s), [a, b] = [sk[0][k], sk[1][k]], z = soz(Math.max(a, b));
+    [0, 1].forEach(i => { const c = q(`[data-k="${k}"] .pd-kart[data-s="${i}"]`); c.textContent = sk[i][k]; c.classList.add('ac'); q(`.pd-y[data-s="${i}"] strong`).textContent = sk[i].slice(0, k + 1).reduce((x, y) => x + y, 0); });
+    q(`[data-k="${k}"] em`).textContent = a === b ? z : `${adlar[a > b ? 0 : 1]}, ${z[0].toLocaleLowerCase('tr')}${z.slice(1)}`; // söz kime, belli olsun
+    q(`[data-k="${k}"]`).classList.add('ac');
+  }
+  const gece = (svg, ad, t) => `<div class="pd-gece">${DEFS}${svg}<p><small>Gecenin kombini</small><b>${esc(ad)}</b><span>${t} / 30 puan</span></p></div>`;
   const oyun = Kapis.game({
-    id: 'podyum', no: '27', icon: 'podyum', title: 'Podyum', line: 'Jürinin isteğini çöz, mankenini giydir, defileye çıkar.', list: 'pembe', modes: ['two', 'bot'], cls: 'kp-podyum',
+    id: 'podyum', oda: { id: 'podyum' }, no: '27', icon: 'podyum', title: 'Podyum', line: 'Jürinin isteğini çöz, mankenini giydir, defileye çıkar.', list: 'pembe', modes: ['two', 'bot'], cls: 'kp-podyum',
     cfg: { tur: 3, sure: 60, level: 2 },
     opts: () => [['tur', 'Kaç defile', [[3, '3 defile'], [5, '5 defile'], [7, '7 defile']]], ['sure', 'Giyinme süresi', [[40, '40 sn'], [60, '60 sn'], [90, '90 sn']]], ['level', 'Bot', [[1, 'Kolay'], [2, 'Orta'], [3, 'Zor']], ['bot']]],
     rules: () => ['Ortadaki <b>üç jüri</b> ne görmek istediğini söyler. Üçünü birden memnun etmeye çalış.', 'Dolap <b>ortaktır</b>: aldığın parçayı rakibin giyemez. Üst, alt, ayakkabı ve aksesuar seç. Elbise üst ve alt yerine geçer. Desenli parçada <b>zemin rengi</b> sayılır.', 'Her defilede <b>bir kez</b> rakibinin üstündeki parçayı kapabilirsin. <b>Hazırım</b> diyenin kombini kilitlenir, artık kapılamaz.', 'Biri hazır olunca ötekine <b>15 saniye</b> kalır. Eksik parça her jüriden 2 puan götürür.', 'Defilede her jüri 10 üzerinden puan verir. Toplamı yüksek olan kazanır.'],
@@ -249,17 +265,8 @@ const Podyum = (() => {
       /* defile: ışıklar söner, mankenler yürür, jüriler sırayla puan kaldırır */
       function defileyeCik() {
         const l = [0, 1].map(liste), sk = [0, 1].map(i => j.map(q => puan(l[i], q, eksik(l[i])))), t = sk.map(x => x.reduce((a, b) => a + b, 0)), g = giy;
-        const el = document.createElement('div'); el.className = 'pd-show';
-        const yan = i => `<div class="pd-y" data-s="${i}"><div class="pd-yb"><b>${esc(S.names[i])}</b><strong>0</strong></div>${manken(m[i], g[i], 'yuru')}</div>`;
-        el.innerHTML = `<i class="pd-isik a"></i><i class="pd-isik b"></i>${'<i class="pd-flas"></i>'.repeat(9)}${yan(0)}<div class="pd-o">${JURI.map((x, k) => `<div class="pd-or" data-k="${k}"><b class="pd-kart" data-s="0"></b><div class="pd-of">${x.y}<small>${x.n}</small><em></em></div><b class="pd-kart" data-s="1"></b></div>`).join('')}<p class="pd-son" aria-live="polite"></p><button type="button" class="big pd-dv" hidden></button></div>${yan(1)}`;
-        el.querySelectorAll('.pd-flas').forEach((f, k) => { f.style.cssText = `left:${4 + (k * 37) % 92}%;top:${6 + (k * 23) % 56}%;--d:${(k * .27 % 1.9).toFixed(2)}s`; });
-        S.$('.kp-b').append(el);
-        const q = s => el.querySelector(s), ara = [0, 0];
-        [0, 1, 2].forEach(k => S.after(2500 + k * 1500, () => {
-          [0, 1].forEach(i => { const c = q(`[data-k="${k}"] .pd-kart[data-s="${i}"]`); c.textContent = sk[i][k]; c.classList.add('ac'); ara[i] += sk[i][k]; q(`.pd-y[data-s="${i}"] strong`).textContent = ara[i]; });
-          const [a, b] = [sk[0][k], sk[1][k]], z = soz(Math.max(a, b)); q(`[data-k="${k}"] em`).textContent = a === b ? z : `${S.names[a > b ? 0 : 1]}, ${z[0].toLocaleLowerCase('tr')}${z.slice(1)}`; // söz kime, belli olsun
-          q(`[data-k="${k}"]`).classList.add('ac');
-        }));
+        const el = sahne(S.names, m, g), q = s => el.querySelector(s); S.$('.kp-b').append(el);
+        [0, 1, 2].forEach(k => S.after(2500 + k * 1500, () => puanAc(el, k, sk, S.names)));
         S.after(7300, () => {
           const k = t[0] === t[1] ? -1 : t[0] > t[1] ? 0 : 1; [0, 1].forEach(i => { pts[i] += t[i]; S.score(i, pts[i]); if (t[i] > (eniyi ? eniyi.t : 0)) eniyi = { t: t[i], i, svg: manken(m[i], g[i]) }; });
           if (k >= 0) { al[k]++; q(`.pd-y[data-s="${k}"]`).classList.add('w'); }
@@ -267,13 +274,13 @@ const Podyum = (() => {
           const b = q('.pd-dv'); b.hidden = false; b.textContent = r < cfg.tur ? 'Sıradaki defile' : 'Sonuçları gör'; b.onclick = () => { b.disabled = true; if (r < cfg.tur) { el.remove(); kur(); } else sonuc(); }; b.focus({ preventScroll: true });
         });
       }
-      const sonuc = () => S.end({ win: pts[0] === pts[1] ? -1 : pts[0] > pts[1] ? 0 : 1, scores: pts, subs: al.map(n => n ? `${n} defile kazandı` : 'puan'), extra: eniyi ? `<div class="pd-gece">${DEFS}${eniyi.svg}<p><small>Gecenin kombini</small><b>${esc(S.names[eniyi.i])}</b><span>${eniyi.t} / 30 puan</span></p></div>` : '' });
+      const sonuc = () => S.end({ win: pts[0] === pts[1] ? -1 : pts[0] > pts[1] ? 0 : 1, scores: pts, subs: al.map(n => n ? `${n} defile kazandı` : 'puan'), extra: eniyi ? gece(eniyi.svg, S.names[eniyi.i], eniyi.t) : '' });
 
       S.P.forEach((P, i) => { if (bot && i) return; Kapis.dokun(S, P.b, '.pd-c,.pd-ok', b => b.classList.contains('pd-ok') ? hazir(i) : sec(i, +b.dataset.i)); });
       kur();
     },
   });
 
-  return { oyun, defile, dolap, kombinler, puan, toplam, eksik, KURAL, PARCA, RENK, DESEN, YER, TUR, ad, ikon, manken, model, DEFS, JURI };
+  return { oyun, sahne, puanAc, gece, elbise, defile, dolap, kombinler, puan, toplam, eksik, KURAL, PARCA, RENK, DESEN, YER, TUR, ad, ikon, manken, model, DEFS, JURI };
 })();
-window.Podyum = Podyum;
+globalThis.Podyum = Podyum;

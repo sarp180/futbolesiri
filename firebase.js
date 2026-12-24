@@ -658,7 +658,7 @@ function showChat(uid) {
     const same = (a, b) => a && b && a.from === b.from && Math.abs((a.at?.toMillis?.() || 0) - (b.at?.toMillis?.() || 0)) < 5 * 60000;
     $p.msgs.replaceChildren(...(list.length ? list.map((m, i) =>
       h('div', { class: 'fx-m' + (m.from === me.uid ? ' mine' : '') + (m.pending ? ' pending' : '') + (same(list[i - 1], m) ? ' cont' : '') },
-        h('p', {}, clean(m.text)), same(m, list[i + 1]) && !m.pending ? null : h('small', {}, m.pending ? 'Gönderiliyor…' : hhmm(m.at))))
+        h('p', {}, clean(m.text), m.from !== me.uid && odaKodu(m.text) && Date.now() - (m.at?.toMillis?.() || Date.now()) < 6 * ODA_TTL ? h('button', { type: 'button', class: 'big sm fx-kat', onclick: () => odayaGir(odaKodu(m.text)) }, 'Odaya katıl') : null), same(m, list[i + 1]) && !m.pending ? null : h('small', {}, m.pending ? 'Gönderiliyor…' : hhmm(m.at))))
       : [h('p', { class: 'fx-empty' }, 'İlk mesajı sen gönder.')]));
     if (nearBottom || !armedScroll) { $p.msgs.scrollTop = $p.msgs.scrollHeight; armedScroll = true; }
   }, e => { logErr('Mesajları dinleme', e, { sohbet: chatId(me.uid, uid) }); $p.msgs.replaceChildren(h('p', { class: 'fx-empty' }, errText(e))); });
@@ -671,17 +671,20 @@ function closeChat() {
   if (was) showTab(curTab);
 }
 
-async function sendMsg() {
-  const text = clean($p.sendIn.value.trim());
-  if (!text || !openChat) return;
-  const other = openChat;
-  $p.sendIn.value = ''; $p.sendErr.textContent = '';
+function sendTo(other, text) {
   const b = writeBatch(db);
   const preview = text.length > 80 ? text.slice(0, 80) + '…' : text;
   b.set(doc(collection(db, 'chats', chatId(me.uid, other), 'messages')), { from: me.uid, text, at: serverTimestamp() });
   b.update(doc(db, 'users', other, 'friends', me.uid), { last: preview, lastAt: serverTimestamp(), unread: increment(1) });
   b.update(doc(db, 'users', me.uid, 'friends', other), { last: preview, lastAt: serverTimestamp() });
-  b.commit().catch(e => { logErr('Mesaj gönderme', e, { alıcı: other }); $p.sendErr.textContent = errText(e); if (!$p.sendIn.value) $p.sendIn.value = text; });
+  return b.commit();
+}
+async function sendMsg() {
+  const text = clean($p.sendIn.value.trim());
+  if (!text || !openChat) return;
+  const other = openChat;
+  $p.sendIn.value = ''; $p.sendErr.textContent = '';
+  sendTo(other, text).catch(e => { logErr('Mesaj gönderme', e, { alıcı: other }); $p.sendErr.textContent = errText(e); if (!$p.sendIn.value) $p.sendIn.value = text; });
 }
 
 /* ---------------- oyun verisi eşitleme ----------------
@@ -822,6 +825,7 @@ function notifyChat(who, text, open) {
 function startLive(uid) {
   subs.push(onSnapshot(collection(db, 'users', uid, 'friends'), s => {
     friends = new Map(s.docs.map(d => [d.id, d.data({ serverTimestamps: 'estimate' })]));
+    showCalls();
     renderLists();
   }, e => logErr('Arkadaş listesini dinleme', e)));
   subs.push(onSnapshot(query(collection(db, 'friendRequests'), where('to', '==', uid)), s => {
@@ -876,20 +880,55 @@ const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düel
 // Grup oyunları: davet edince oda sahibinin bekleme alanı açılır, katılanlar orada toplanır, sahip 2+ kişiyle başlatır
 const GROUP = new Set(['bomba', 'geo', 'takim5']);
 const INVITE_TTL = 2 * 60 * 1000;
+// Oda kodlu oyunlar (mp/ klasörü): davet, arkadaşa giden "Dört Taş oynayalım! Oda kodu: K7M2Q" mesajıdır.
+// Alan taraf bildirimdeki ya da sohbetteki "Katıl" ile odaya girer; ayrı bir davet belgesi tutulmaz.
+const ODA_RE = /Oda kodu: ([A-HJ-NP-Z2-9]{5})$/, ODA_TTL = 10 * 60 * 1000;
+const odaKodu = t => (String(t || '').match(ODA_RE) || [])[1];
+const odayaGir = code => { document.querySelectorAll('.inv-toast[data-oda="' + code + '"]').forEach(t => t.remove()); togglePanel(false); window.MP.git(code); };
+const calls = new Set(); // bildirimi gösterilmiş ya da benim gönderdiğim çağrılar: 'uid|kod'
+const callRoom = (uid, title, code) => { calls.add(uid + '|' + code); return sendTo(uid, title + ' oynayalım! Oda kodu: ' + code); };
+function showCalls() {
+  friends.forEach((f, uid) => {
+    const code = f.unread && odaKodu(f.last), k = uid + '|' + code;
+    if (!code || calls.has(k) || Date.now() - (f.lastAt?.toMillis?.() || Date.now()) > ODA_TTL) return;
+    calls.add(k);
+    const t = toast('', 'invite');
+    t.dataset.oda = code;
+    t.replaceChildren(
+      h('p', {}, h('b', {}, '@' + f.username), ' seni ', h('b', {}, String(f.last).split(' oynayalım!')[0].slice(0, 30)), ' için çağırıyor.'),
+      h('div', { class: 'inv-acts' },
+        h('button', { class: 'big sm', onclick: () => odayaGir(code) }, 'Katıl'),
+        h('button', { class: 'big ghost sm', onclick: () => t.remove() }, 'Şimdi değil')));
+    setTimeout(() => t.remove(), INVITE_TTL);
+  });
+}
+const DIS = new Set(['geo', 'yemek', 'goz', 'ciz', 'yorunge', 'logo', 'halat', 'refleks', 'renk', 'dort', 'hafiza']);
+let invOff = null;
 function inviteMenu(anchor, uid, username) {
-  document.querySelector('.inv-menu')?.remove();
-  const m = h('div', { class: 'inv-menu', role: 'menu' },
-    h('p', {}, '@' + username + ' kullanıcısını davet et'),
-    ...Object.entries(GAMES).map(([g, t]) => h('button', { role: 'menuitem', onclick: async () => {
-      m.remove();
-      try { await FE.invite(uid, g); toast('Davet gönderildi: @' + username + ' · ' + t, 'info', 4000); }
-      catch (e) { toast('Davet gönderilemedi: ' + errText(e), 'bad', 5000); }
-    } }, t)),
-    h('button', { class: 'inv-x', onclick: () => m.remove() }, 'Vazgeç'));
+  if (invOff) invOff();
+  const close = () => { m.remove(); document.removeEventListener('pointerdown', out, true); invOff = null; };
+  const out = e => { if (!m.contains(e.target)) close(); };
+  const item = (t, fn) => h('button', { type: 'button', role: 'menuitem', onclick: async () => {
+    close();
+    try { await fn(); toast('Davet gönderildi: @' + username + ' · ' + t, 'info', 4000); }
+    catch (e) { toast('Davet gönderilemedi: ' + errText(e), 'bad', 5000); }
+  } }, t);
+  const mp = Object.values(window.MP?.games || {});
+  const all = [...Object.entries(GAMES).map(([g, t]) => ({ g, el: item(t, () => FE.invite(uid, g)) })),
+    ...mp.map(x => ({ g: x.id, pembe: x.pembe, el: item(x.title, async () => { const code = await window.MP.kur(x.id); togglePanel(false); window.MP.git(code); await callRoom(uid, x.title, code); }) }))];
+  const part = (t, f) => { const l = all.filter(f); return l.length ? [h('h5', {}, t), ...l.map(x => x.el)] : []; };
+  const m = h('div', { class: 'inv-menu', role: 'menu', 'aria-label': 'Hangi oyuna davet edilsin' },
+    h('p', {}, '@' + username + ' hangi oyuna gelsin?'),
+    h('div', { class: 'inv-l' }, ...part('Futbol', x => !x.pembe && !DIS.has(x.g)), ...part('Futbol dışı', x => DIS.has(x.g)), ...part('Kızlara özel', x => x.pembe)),
+    h('button', { type: 'button', class: 'inv-x', onclick: close }, 'Vazgeç'));
+  m.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); anchor.focus(); } });
   isolateKeys(m);
   panel.append(m);
+  // düğmenin altında açılır; panele sığmıyorsa yukarı kayar, uzun liste kendi içinde kayar
   const r = anchor.getBoundingClientRect(), pr = panel.getBoundingClientRect();
-  m.style.top = Math.min(r.bottom - pr.top + 6, pr.height - 200) + 'px';
+  m.style.top = Math.max(8, Math.min(r.bottom - pr.top + 6, panel.clientHeight - m.offsetHeight - 8)) + 'px';
+  document.addEventListener('pointerdown', out, true);
+  invOff = close;
 }
 function toast(text, kind, ms) {
   const t = h('div', { class: 'inv-toast ' + (kind || ''), role: 'status' }, h('p', {}, text));
@@ -1023,6 +1062,7 @@ window.FE = {
   openPanel: t => togglePanel(true, t),
   closePanel: () => togglePanel(false),
   dm: uid => showChat(uid),
+  callRoom, // oda kodlu oyuna çağır: (uid, oyunun adı, kod)
   notifyChat,
   notifyGame: game => tgNotify('game', game),
   rename: renameUser, renameEvery: RENAME_MS, errText,
@@ -1167,19 +1207,21 @@ window.FE = {
   // Oyun odası: { sub(cb), update(patch), send(text), onMsgs(cb) }
   room(rid) {
     const ref = doc(db, 'rooms', rid);
+    const H = Hamle({ clone: safeRoom, write: karar => runTransaction(db, async t => {
+      const s = await t.get(ref);
+      if (!s.exists()) return null;
+      const patch = karar(safeRoom(s.data()));
+      if (patch) t.update(ref, patch);
+      return patch;
+    }) });
     return {
       id: rid,
-      sub: cb => onSnapshot(ref, s => cb(s.exists() ? safeRoom(s.data({ serverTimestamps: 'estimate' })) : null), e => { logErr('Oda dinleme', e, { oda: rid }); cb(null, e); }),
+      sub: cb => (H.sub(cb), onSnapshot(ref, s => H.server(s.exists() ? safeRoom(s.data({ serverTimestamps: 'estimate' })) : null), e => { logErr('Oda dinleme', e, { oda: rid }); cb(null, e); })),
       update: patch => updateDoc(ref, patch).catch(e => { logErr('Oda güncelleme', e, { oda: rid }); throw e; }),
       // Atomik hamle: fn(güncel oda) bir yama döndürürse yazılır, null dönerse hiçbir şey yapılmaz.
       // İki oyuncu aynı anda basınca biri diğerinin hamlesini ezmesin diye (sıra, teklif, ilk doğru cevap).
-      tx: fn => runTransaction(db, async t => {
-        const s = await t.get(ref);
-        if (!s.exists()) return null;
-        const patch = fn(safeRoom(s.data()));
-        if (patch) t.update(ref, patch);
-        return patch;
-      }).catch(e => { logErr('Oda hamlesi', e, { oda: rid }); throw e; }),
+      // Hamle kendi ekranında beklemeden görünür, sunucu kabul etmezse geri alınır (hamle.js).
+      tx: fn => H.tx(fn).catch(e => { logErr('Oda hamlesi', e, { oda: rid }); throw e; }),
       union: (field, ...vals) => updateDoc(ref, { [field]: arrayUnion(...vals) }).catch(e => logErr('Oda güncelleme', e)),
       send: text => { const t = clean(String(text).trim()).slice(0, 300); if (!t || !me) return; return addDoc(collection(db, 'rooms', rid, 'messages'), { from: me.uid, name: me.username, text: t, at: serverTimestamp() }).catch(e => logErr('Oda mesajı', e)); },
       onMsgs: cb => onSnapshot(query(collection(db, 'rooms', rid, 'messages'), orderBy('at', 'desc'), limit(60)),

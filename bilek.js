@@ -139,9 +139,17 @@ const Bilek = (() => {
     a.href = URL.createObjectURL(b); a.download = 'kanka-bilekligi.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
+  // Sonuç: bileklik, uyum yüzdesi, kim kaç bildi (tek ekran ve çevrimiçi oyunda ortak)
+  const yuzde = l => Math.round(l.filter(b => !b.dugum).length / l.length * 100);
+  function bitis(iki, l, bildi, sordu) {
+    const N = l.length, n = l.filter(b => !b.dugum).length, y = yuzde(l);
+    return `<div class="bl-bit"><div class="bl-hk">${halka(iki, l)}<div class="bl-yz"><strong>%${y}</strong><span>${unvan(y)}</span></div></div><div class="bl-bs"><h2 class="mp-win">${esc(iki[0])} ve ${esc(iki[1])}</h2><p class="bl-oz">${N} sorunun ${n} tanesinde aynı şeyi düşündünüz.</p><div class="bl-ks">${[0, 1].map(i => `<div data-s="${i}"><b>${esc(iki[i])}</b><span>arkadaşını ${bildi[i]} / ${sordu[i]} bildi</span></div>`).join('')}</div><button type="button" class="big ghost" data-png>Bilekliği resim olarak kaydet</button></div></div>`;
+  }
+  const kaydetTusu = (b, iki, l) => { b.onclick = async () => { b.disabled = true; try { await kaydet(iki, l, yuzde(l)); b.textContent = 'Kaydedildi'; } catch (e) { b.textContent = 'Kaydedilemedi, tekrar dene'; } b.disabled = false; }; };
+
   /* ---------- oyun ---------- */
   const oyun = Kapis.game({
-    id: 'bilek', no: '28', icon: 'bilek', title: 'Kanka Bilekliği', line: 'Birbirinizi ne kadar tanıyorsunuz? Aynı anda basın, bilekliğinizi dizin.', list: 'pembe', modes: ['two'], cls: 'kp-bilek',
+    id: 'bilek', oda: { id: 'bilek' }, no: '28', icon: 'bilek', title: 'Kanka Bilekliği', line: 'Birbirinizi ne kadar tanıyorsunuz? Aynı anda basın, bilekliğinizi dizin.', list: 'pembe', modes: ['two'], cls: 'kp-bilek',
     cfg: { n: 12, dusun: 6 },
     opts: () => [['n', 'Kaç boncuk', [[8, '8 boncuk'], [12, '12 boncuk'], [16, '16 boncuk']]], ['dusun', 'Düşünme süresi', [[4, '4 sn'], [6, '6 sn'], [9, '9 sn']]]],
     rules: () => ['Bu oyunda <b>rakip yok, takımsınız</b>. Her soru sırayla birinizi anlatır.', 'Soru kiminse o <b>kendi cevabını</b> seçer, arkadaşı <b>onun ne diyeceğini</b> tahmin eder.', '<b>3, 2, 1, BAS!</b> İkiniz aynı anda basın. Biri basınca ötekinin bir buçuk saniyesi kalır, kopya çekmek yok.', 'Cevaplar aynıysa tahmin eden bir <b>boncuk</b> seçer. Farklıysa ipe düğüm atılır. Üst üste üç tutturunca <b>altın boncuk</b> gelir.', 'İp dolunca adlarınızı taşıyan bileklik hazır olur, resmini kaydedebilirsiniz.'],
@@ -187,15 +195,13 @@ const Bilek = (() => {
       }
       function diz(i) { if (!sec) return; S.cancel(sure); l.push(sec[i]); sec = null; S.P.forEach(P => { P.b.innerHTML = ''; }); tel(); go(''); S.after(1300, yeni); }
       function sonuc() {
-        const n = l.filter(b => !b.dugum).length, y = Math.round(n / N * 100), iki = [0, 1].map(isim);
-        S.end({ html: `<div class="bl-bit"><div class="bl-hk">${halka(iki, l)}<div class="bl-yz"><strong>%${y}</strong><span>${unvan(y)}</span></div></div><div class="bl-bs"><h2 class="mp-win">${esc(iki[0])} ve ${esc(iki[1])}</h2><p class="bl-oz">${N} sorunun ${n} tanesinde aynı şeyi düşündünüz.</p><div class="bl-ks">${[0, 1].map(i => `<div data-s="${i}"><b>${esc(iki[i])}</b><span>arkadaşını ${bildi[i]} / ${sordu[i]} bildi</span></div>`).join('')}</div><button type="button" class="big ghost" data-png>Bilekliği resim olarak kaydet</button></div></div>` });
-        const b = S.$('[data-png]'); b.onclick = async () => { b.disabled = true; try { await kaydet(iki, l, y); b.textContent = 'Kaydedildi'; } catch (e) { b.textContent = 'Kaydedilemedi, tekrar dene'; } b.disabled = false; };
+        const iki = [0, 1].map(isim); S.end({ html: bitis(iki, l, bildi, sordu) }); kaydetTusu(S.$('[data-png]'), iki, l);
       }
       S.P.forEach((P, i) => Kapis.dokun(S, P.b, 'button', b => sectir(i, b)));
       tel(); yeni();
     },
   });
 
-  return { oyun, SORU, sorular, boncuk, uclu, ip, halka, unvan, kaydet };
+  return { oyun, bitis, kaydetTusu, AD, SORU, sorular, boncuk, uclu, ip, halka, unvan, kaydet };
 })();
-window.Bilek = Bilek;
+globalThis.Bilek = Bilek;

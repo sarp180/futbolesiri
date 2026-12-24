@@ -14,7 +14,7 @@ assert.strictEqual(out.state.chain[0].n, "N'Golo Kanté");
 assert.strictEqual(out.state.chain[1], null);
 assert.strictEqual(out.createdAt, ts);
 // oda belgesi süzülmeden ekrana verilmez
-assert(/cb\(s\.exists\(\) \? safeRoom\(/.test(src) && /fn\(safeRoom\(s\.data\(\)\)\)/.test(src));
+assert(/H\.server\(s\.exists\(\) \? safeRoom\(/.test(src) && /karar\(safeRoom\(s\.data\(\)\)\)/.test(src));
 
 // 2) Depoda gizli anahtar yok (Firebase web anahtarı gizli değildir, sadece firebase.js içinde durur)
 const files = execSync('git ls-files -co --exclude-standard', { cwd: root }).toString().trim().split('\n').filter(f => /\.(js|mjs|html|json|toml|md|css|rules|webmanifest)$/.test(f) && fs.existsSync(path.join(root, f)));

@@ -23,39 +23,49 @@
   MP.connect = (code, hello) => {
     const KEY = 'fe.mp.' + code;
     let token = (() => { try { return sessionStorage.getItem(KEY) || ''; } catch (e) { return ''; } })();
-    let ws = null, cb = () => {}, n = 0, closed = false, tries = 0, timer = 0, off = 0, last = null;
+    let ws = null, cb = () => {}, n = 0, closed = false, tries = 0, timer = 0, off = 0, last = null, best = Infinity, heard = 0, asked = [], dead = 0;
     const emit = o => cb(o);
+    // Nabız: sunucu saatini gidiş-dönüş süresinin yarısıyla düzeltir (geri sayımlar iki cihazda aynı anda biter),
+    // cevap gelmezse kopuk bağlantı beklenmeden yenilenir (telefon ağ değiştirince soket sessizce ölür)
+    const ping = () => {
+      if (!ws || ws.readyState !== 1) return;
+      const w = ws, t = performance.now(); asked.push(t); w.send('{"t":"ping"}');
+      clearTimeout(dead); dead = setTimeout(() => { if (ws === w && heard < t && !closed) { w.onclose = w.onmessage = null; try { w.close(); } catch (e) {} emit({ net: 'off' }); tries = 0; open(); } }, 4000);
+    };
+    const beat = setInterval(() => { if (!document.hidden) ping(); }, 15000);
     function open() {
       if (closed) return;
       ws = new WebSocket(`${WS}/room/${code}/ws`);
-      ws.onopen = () => { tries = 0; ws.send(JSON.stringify({ t: 'hello', ...hello, token })); };
+      ws.onopen = () => { tries = 0; best = Infinity; asked = []; ws.send(JSON.stringify({ t: 'hello', ...hello, token })); [0, 250, 700].forEach(ms => setTimeout(ping, ms)); };
       ws.onmessage = e => {
+        heard = performance.now();
         let m; try { m = JSON.parse(e.data); } catch (x) { return; }
         if (m.t === 'you') { token = m.token; try { sessionStorage.setItem(KEY, token); } catch (x) {} emit({ net: 'on' }); }
-        else if (m.t === 'view') { off = m.now - Date.now(); last = m; emit({ view: m }); }
+        else if (m.t === 'pong') { const rtt = heard - asked.shift(); if (rtt <= best) { best = rtt; off = m.now + rtt / 2 - Date.now(); } else best += 5; } // en temiz ölçüm sayılır; cihaz saati kayarsa zamanla yenilenir
+        else if (m.t === 'view') { if (best === Infinity) off = m.now - Date.now(); last = m; emit({ view: m }); }
         else if (m.t === 'err') { emit({ err: m.msg, fatal: m.fatal }); if (m.fatal) closed = true; }
       };
       ws.onclose = () => {
         if (closed) return;
         emit({ net: 'off' });
-        // 0,5 sn'den 8 sn'ye kadar artan aralıkla yeniden dene
-        timer = setTimeout(open, Math.min(8000, 500 * 2 ** tries++));
+        // 0,2 sn'den 8 sn'ye kadar artan aralıkla yeniden dene
+        timer = setTimeout(open, Math.min(8000, 200 * 2 ** tries++));
       };
     }
     // sekme uykudan / çevrimdışından dönünce hemen dene
-    const wake = () => { if (!closed && ws && ws.readyState > 1) { clearTimeout(timer); tries = 0; open(); } };
+    const wake = () => { if (closed || document.hidden || !ws) return; if (ws.readyState > 1) { clearTimeout(timer); tries = 0; open(); } else ping(); };
     addEventListener('online', wake); document.addEventListener('visibilitychange', wake);
     open();
     return {
       local: false, code,
       on(f) { cb = f; if (last) f({ view: last }); },
       send(m) {
-        if (!ws || ws.readyState !== 1) return emit({ err: 'Bağlantı yok, yeniden bağlanılıyor…' });
+        if (!ws || ws.readyState !== 1) { emit({ err: 'Bağlantı yok, yeniden bağlanılıyor…' }); return false; } // false: gitmedi, ekrandaki işaret geri alınır
         ws.send(JSON.stringify({ ...m, n: ++n }));
       },
       now: () => Date.now() + off,
       close(leave) {
-        closed = true; clearTimeout(timer);
+        closed = true; clearTimeout(timer); clearTimeout(dead); clearInterval(beat);
         removeEventListener('online', wake); document.removeEventListener('visibilitychange', wake);
         try { if (leave && ws.readyState === 1) ws.send(JSON.stringify({ t: 'leave' })); ws.close(); } catch (e) {}
         try { sessionStorage.removeItem(KEY); } catch (e) {}
