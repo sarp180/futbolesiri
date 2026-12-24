@@ -1,0 +1,59 @@
+/* Kim Daha Yakın (mp/games/yakin.js): iki yanda rakam tuşları, ortada soru. İskelet mp/pano.js (.duo.pano), play.css ve dar.css'ten sonra yüklenir. */
+.pn-yak .du-b{container-type:inline-size;justify-content:flex-end}
+.yk-v{flex:none;display:grid;justify-items:center;gap:4px;padding:clamp(6px,1.4vh,16px) 6px;border-radius:16px;background:rgba(0,0,0,.24)}
+.yk-v b{font-family:var(--serif);font-weight:900;font-size:clamp(26px,15cqw,84px);line-height:1;font-variant-numeric:tabular-nums;color:rgb(var(--pc));white-space:nowrap}
+.yk-v b.bos{opacity:.4}
+.yk-v small{font-size:clamp(14px,1.1vw,22px);font-weight:650;color:var(--ink)}
+.yk-k{flex:1 1 auto;min-height:0;max-height:540px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(30px,1fr);gap:clamp(5px,1vh,12px)}
+:root[data-layout] .yk-t.yk-t{display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:0;border-radius:14px;background:rgba(var(--pc),.18);box-shadow:inset 0 0 0 3px rgba(var(--pc),.4);color:var(--ink);font-family:var(--serif);font-weight:850;font-size:clamp(20px,2.2vw,46px);line-height:1;touch-action:manipulation}
+:root[data-layout] .yk-t.yk-t:active:not(:disabled){background:rgba(var(--pc),.5)}
+.yk-t:disabled{opacity:.35}
+.yk-t svg{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pano:not([data-role="local"]) .yk-t[data-k="0"]{grid-column:span 2}
+.pn-yak .pn-ok{flex:none}
+/* tur sonu: tuşlar gider, tahmin büyür */
+.pn-yak .du-p.rev .du-b{justify-content:center}
+:root[data-layout][data-font] .pn-yak .du-p.rev :is(.yk-k,.pn-ok.pn-ok.pn-ok){display:none}
+.yk-r{display:grid;gap:6px;justify-items:center;padding:clamp(10px,2vh,26px) clamp(12px,1.4vw,28px);border-radius:18px;background:var(--cream,#fff0cc);color:#10201d;animation:duRev .3s cubic-bezier(.22,1,.36,1)}
+.yk-r[hidden],.yk-q span[hidden]{display:none}
+.yk-r small{font-size:clamp(15px,1.1vw,22px);font-weight:650;color:#4a5a52}
+.yk-r strong{font-family:var(--serif);font-weight:900;font-size:clamp(28px,3.2vw,66px);line-height:1;font-variant-numeric:tabular-nums}
+.yk-cz{position:relative;width:100%;height:34px;margin-top:6px}
+.yk-cz::before{content:"";position:absolute;inset:15px 0;border-radius:2px;background:rgba(16,32,29,.25)}
+.yk-cz i{position:absolute;top:5px;width:24px;height:24px;margin-left:-12px;border-radius:50%;border:3px solid #10201d;background:rgb(var(--p1))}
+.yk-cz i[data-s="0"]{transform:translateY(-4px)}.yk-cz i[data-s="1"]{transform:translateY(4px);background:rgb(var(--p2))}
+.yk-cz i.d{top:0;width:8px;height:34px;margin-left:-4px;border:0;border-radius:4px;background:#1c7a45}
+/* ekran (telefonlar kumanda): soru, cevap ve puanlar tek sütun */
+.duo.pano.pn-yak[data-role="display"] .du-m{display:flex;width:min(1300px,100%);margin:0 auto}
+.duo.pano.pn-yak[data-role="display"] .qz-sb{align-self:stretch}
+.pn-yak[data-role="display"] .yk-q b{font-size:clamp(34px,4.4vw,88px)}
+@media (min-width:761px){.duo.duo.duo.pano.pn-yak[data-role="local"]{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)}
+  .duo.duo.duo.pano.pn-yak[data-role="player"]{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}
+/* dik ekran: soru üstte; aynı ekranda iki alan yan yana */
+@media (max-aspect-ratio:1/1){
+  .duo.duo.duo.pano.pn-yak[data-role]{height:100%;min-height:0;align-content:stretch}
+  .duo.duo.duo.pano.pn-yak[data-role="local"]{grid-template:auto minmax(0,1fr)/repeat(2,minmax(0,1fr))}
+  .duo.duo.duo.pano.pn-yak[data-role="player"]{display:flex;flex-direction:column}
+  .duo.duo.pano.pn-yak[data-role="player"] .du-m{display:contents}
+  .duo.duo.pano.pn-yak[data-role="player"] :is(.du-hud,.pn-ask,.yk-r){order:1;flex:none}
+  .duo.duo.pano.pn-yak[data-role="player"] .du-p{order:2;flex:1 1 0;min-height:0}.duo.pano.pn-yak[data-role="player"] .qz-sb{order:3;flex:none}
+  .duo.duo.pano.pn-yak.pn-yak.pn-yak[data-role="local"] .du-p{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+  .duo.duo.pano.pn-yak.pn-yak.pn-yak[data-role="local"] .du-b{display:flex}
+  .duo.duo.pano.pn-yak.pn-yak.pn-yak[data-role="local"] .du-p header{display:flex;text-align:left}
+  .duo.duo.pano.pn-yak.pn-yak.pn-yak[data-role="local"] .du-st{display:block;min-height:1.2em}
+  .pn-yak .yk-q b{font-size:clamp(22px,4.4vw,46px)}.pn-yak .yk-t.yk-t.yk-t{font-size:clamp(20px,4vw,40px)}
+}
+/* yatık telefon */
+@media (max-height:500px) and (min-aspect-ratio:1/1){
+  .yk-v{grid-auto-flow:column;align-items:baseline;justify-content:center;gap:8px;padding:3px 6px;border-radius:10px}.pn-yak .yk-v b{font-size:clamp(20px,11cqw,30px)}
+  .yk-k{grid-auto-rows:minmax(26px,1fr);gap:4px}:root[data-layout] .yk-t.yk-t{border-radius:9px;font-size:19px}
+  .yk-r{padding:6px 12px}.yk-r small{font-size:13px}.yk-r strong{font-size:26px}.yk-cz{height:26px;margin-top:0}.yk-cz::before{inset:11px 0}.yk-cz i{top:3px;width:20px;height:20px;margin-left:-10px}.yk-cz i.d{height:26px}
+  :root[data-layout][data-font] .pn-yak .pn-ok.pn-ok.pn-ok{min-height:32px}
+}
+@media (prefers-reduced-motion:reduce){.yk-r{animation:none}}
+/* telefonda çevrimiçi: yer tuşlara kalsın */
+@media (max-width:600px) and (max-aspect-ratio:1/1){
+  .pn-yak[data-role="player"] .yk-v{padding:6px;gap:0}.pn-yak[data-role="player"] .yk-v b{font-size:36px}
+  .duo.duo.pano.pn-yak[data-role="player"] .du-p{gap:6px;padding:8px}
+  :root[data-layout][data-font] .pn-yak .pn-ok.pn-ok.pn-ok{min-height:48px;padding-block:4px}
+}
