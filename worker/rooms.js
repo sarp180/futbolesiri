@@ -16,6 +16,12 @@ import '../mp/games/altmis.js';
 import '../mp/games/goz.js';
 import '../mp/games/ciz.js';
 import '../mp/games/yorunge.js';
+import '../kapis.js';
+import '../logo.js';
+import '../podyum.js';
+import '../bilek.js';
+import '../mp/games/kapis-oda.js';
+import '../mp/games/pembe-oda.js';
 
 const MP = globalThis.MP;
 const ORIGINS = ['https://futbolesiri.online', 'https://www.futbolesiri.online'];
@@ -101,8 +107,8 @@ export class RoomDO {
       if (r.err) ws.send(JSON.stringify({ t: 'err', msg: r.err, n: m.n }));
       if (r.err || r.dup) return; // durum değişmedi
     }
+    this.broadcast(); // önce haber ver: depoya yazma beklenirse her hamle birkaç ms geç gider
     await this.persist();
-    this.broadcast();
   }
   async webSocketClose(ws) {
     const { pid } = ws.deserializeAttachment() || {};
@@ -121,8 +127,8 @@ export class RoomDO {
     if (!moved && !this.room.deadline() && !this.ctx.getWebSockets().length && now - (this.room.at || 0) > IDLE) {
       this.room = null; await this.ctx.storage.deleteAll(); return;
     }
-    await this.persist();
     if (moved) this.broadcast();
+    await this.persist();
   }
   async persist() {
     this.room.at = Date.now();

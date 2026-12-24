@@ -134,11 +134,16 @@ const Logo = (() => {
     return real.length ? real : out;
   }
   const options = l => { const [a, b] = Kapis.pick(pairs(l)); return [{}, a, b, merge(a, b)]; };
+  // Çevrimiçi oda: sunucu logo-data.js'i yüklemez, logoları sırasıyla (numarasıyla) seçer. Her logoya bir harf: konusunun baş harfi (d: diğer),
+  // büyükse şekli kareye yakındır (Hafıza Kartları'na uygun). logo-data.js değişince güncellenir, test/oda.test.js denetler.
+  const SIRA = 'aAaaaAaAAaAAAaaaAaAAAAAAAAAAAAAAAAAAAAAAAAaaaGgGGGGggGGGGgGgggGggggGggggggYyYYyYyYyYYyyyYyYyyyyTtTTTtttTTtTTTttTtttTTTtttttttTTTTTUUUUUUUUUUUUUUUUUUUUUUUuUUUUUuUUUUUUUOOOoOOOOOOoOOOOOOoOoooOoODDDDDddddDdDDDDDdDDD';
+  // Sunucudan gelen sayıdan (tohum) iki cihazda da aynı dört şık çıkar; 0. şık gerçektir
+  const secenek = (l, tohum) => { const p = pairs(l), [a, b] = p[tohum % p.length]; return [{}, a, b, merge(a, b)]; };
   const sample = n => Kapis.shuffle(window.LOGOS.filter(l => l.w / l.h < 2.4 && l.h / l.w < 2)).slice(0, n);
 
   /* ---------- oyun ---------- */
   const oyun = () => Kapis.game({
-    id: 'logo', no: '18', icon: 'mark', title: 'Gerçek Logo', line: 'Dört logodan sadece biri gerçek. Hangisi?', modes: ['two', 'solo'], cls: 'kp-logo', main: 'konu', ready: load,
+    id: 'logo', oda: { id: 'logo', cfg: c => ({ konu: c.konu, rounds: c.tur, time: c.sure }) }, no: '18', icon: 'mark', title: 'Gerçek Logo', line: 'Dört logodan sadece biri gerçek. Hangisi?', modes: ['two', 'solo'], cls: 'kp-logo', main: 'konu', ready: load,
     cfg: { konu: 'hepsi', tur: 10, sure: 15 },
     opts: () => [['konu', 'Hangi logolar?', KONU], ['tur', 'Kaç logo', [[5, '5 logo'], [10, '10 logo'], [20, '20 logo']]], ['sure', 'Süre', [[10, '10 sn'], [15, '15 sn'], [25, '25 sn']]]],
     rules: (c, m) => ['Markanın adı yazar, altında <b>dört logo</b> çıkar.', 'Biri gerçek. Diğerlerinin <b>rengi ya da şekli</b> biraz değiştirilmiştir.', m === 'solo' ? 'Süre dolmadan gerçeğine dokun.' : 'İkiniz aynı anda seçersiniz. Doğru bilen <b>1 puan</b>, doğruyu ilk bilen <b>2 puan</b> alır.'],
@@ -186,6 +191,6 @@ const Logo = (() => {
     },
   });
 
-  return { svg, compat, merge, pairs, options, load, sample, oyun, KONU, parse, apply, str, box, _layers: layers, _piece: piece };
+  return { svg, compat, merge, pairs, options, secenek, SIRA, load, sample, oyun, KONU, parse, apply, str, box, _layers: layers, _piece: piece };
 })();
-window.Logo = Logo;
+globalThis.Logo = Logo;

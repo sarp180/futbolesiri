@@ -73,7 +73,8 @@
         if (box) {
           if (opts.kind === 'choice') {
             box.innerHTML = '<div class="qz-ch"></div>';
-            box.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b && !b.disabled) send(+b.dataset.ch); });
+            // seçilen şık cevap beklenmeden işaretlenir; sunucu kabul etmezse sonraki görünüm düzeltir
+            box.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b || b.disabled) return; send(+b.dataset.ch); if (local) return; box.querySelectorAll('[data-ch]').forEach(x => { x.disabled = true; }); b.classList.add('pick'); });
             ans = {
               update(v2, ok, mine) {
                 const labels = opts.choices(v2.g.pub), k = JSON.stringify(labels);
@@ -111,7 +112,7 @@
           const g = v.g, rev = g.stage === 'rev';
           $('.qz-no').textContent = `${opts.unit || 'Soru'} ${g.i + 1} / ${g.n}`;
           $('.qz-tag').textContent = opts.tag ? opts.tag(g, v) : '';
-          clock.set(g.deadline, rev ? 5000 : opts.mode === 'clue' && g.clue < g.nclue ? Math.ceil(v.cfg.time * 1000 / g.nclue) : v.cfg.time * 1000);
+          clock.set(g.deadline, rev ? MP.games[v.game].revMs || MP.REV : opts.mode === 'clue' && g.clue < g.nclue ? Math.ceil(v.cfg.time * 1000 / g.nclue) : v.cfg.time * 1000);
           const k = g.i + '|' + g.stage + '|' + (g.clue || 0);
           if (k !== key) { key = k; $('.qz-q').innerHTML = opts.q(g.pub, v); }
           const rv = $('.qz-rev');

@@ -55,23 +55,26 @@ const Kapis = (() => {
     S.on(el, 'click', e => { const b = !e.detail && hit(e); if (b) fn(b); });
   }
 
-  /* d: { id, no, icon, title, line, list (dönülecek bölüm; varsayılan 'diger'), modes, rules(cfg), cfg, opts(cfg), note(mod, cfg), ready?, center(solo), cls, run(S, cfg, mode) } */
+  /* Çevrimiçi: d.oda = { id: MP oyunu, cfg(cfg) } varsa başlangıç ekranına "Çevrimiçi" eklenir; kuralları ve ekranı mp/games/kapis-oda.js, pembe-oda.js.
+     d: { id, no, icon, title, line, list (dönülecek bölüm; varsayılan 'diger'), modes, rules(cfg), cfg, opts(cfg), note(mod, cfg), ready?, center(solo), cls, run(S, cfg, mode) } */
   function game(d) {
     return {
       mount(root) {
-        let S = null, off = null;
+        let S = null, off = null; const oda = d.oda && globalThis.MP && MP.games[d.oda.id], pembe = d.list === 'pembe';
         const cfg = Object.assign({}, d.cfg, ls.get('fe.k.' + d.id, {}));
         const quit = () => { if (S) S.stop(); S = null; if (off) off(); off = null; };
         const home = () => { quit(); Home.show(d.list || 'diger'); };
-        const setup = () => {
-          quit();
+        const gir = (code, o) => { quit(); off = MP.gir(root, code, Object.assign({ back: setup }, o)); };
+        function setup() {
+          quit(); document.documentElement.classList.toggle('pembe', pembe); // başka oyunun odasından dönülmüş olabilir
           off = Start.mount(root, {
-            icon: d.icon, no: d.no, title: d.title, line: d.line, list: d.list || 'diger', modes: d.modes, ready: d.ready && d.ready(),
-            rules: m => d.rules(cfg, m), note: d.note && (m => d.note(m, cfg)),
-            opts: d.opts(cfg).map(([key, label, vals, only]) => ({ label, vals, val: cfg[key], only, main: key === d.main, set: v => { cfg[key] = v; ls.set('fe.k.' + d.id, cfg); } })),
-            go: a => play(a),
+            icon: d.icon, no: d.no, title: d.title, line: d.line, list: d.list || 'diger', modes: oda ? [...d.modes, 'online'] : d.modes, ready: d.ready && d.ready(),
+            rules: m => (m === 'online' ? oda.rules(MP.cfg(oda, d.oda.cfg ? d.oda.cfg(cfg) : cfg)) : d.rules(cfg, m)), note: d.note && (m => d.note(m, cfg)),
+            opts: d.opts(cfg).map(([key, label, vals, only]) => ({ label, vals, val: cfg[key], only: only && oda && key in oda.settings ? [...only, 'online'] : only, main: key === d.main, set: v => { cfg[key] = v; ls.set('fe.k.' + d.id, cfg); } })),
+            join: oda && (c => { if (!MP.isCode(c)) return 'Oda kodu 5 karakterdir, örnek: K7M2Q'; gir(c, {}); }),
+            go: async a => { if (a.mode !== 'online') return play(a); const code = await MP.kur(oda.id, MP.cfg(oda, d.oda.cfg ? d.oda.cfg(cfg) : cfg)); gir(code, { ad: (window.FE && FE.user && FE.user() || {}).username || a.names[0] }); },
           });
-        };
+        }
         const play = ({ mode, names }) => {
           quit();
           const solo = mode === 'solo';
@@ -101,7 +104,7 @@ const Kapis = (() => {
   const puller = (x, c, dir) => `<g transform="translate(${x} 0) scale(${dir} 1)"><g class="kp-pull"><path d="M0 178 24 138 44 178" fill="none" stroke="#33454a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 138 6 92" stroke="${c}" stroke-width="28" stroke-linecap="round"/><path d="M8 98 50 112" stroke="#f3c9a0" stroke-width="10" stroke-linecap="round"/><circle cx="-2" cy="58" r="19" fill="#f3c9a0"/><path d="M-22 56Q-22 36-2 37T18 54Q4 54-4 46-12 56-22 56Z" fill="#10201d"/></g></g>`;
   const ROPE = `<svg class="kp-rope" viewBox="0 0 640 210" role="img" aria-label="Halat"><rect x="0" y="178" width="640" height="32" rx="10" fill="#1e302d"/><path d="M320 118v72" stroke="#fff0cc" stroke-width="5" stroke-dasharray="9 8"/><path d="M176 160v44M464 160v44" stroke-width="7" stroke-linecap="round" stroke="#5b726c"/><g class="kp-move"><path d="M96 112H544" stroke="#e0b070" stroke-width="10" stroke-linecap="round"/><path d="M320 112v-3l0 40-15-12z" fill="#ffc23d"/><rect x="314" y="98" width="12" height="28" rx="4" fill="#ffc23d"/>${puller(120, '#ff5664', 1)}${puller(196, '#ff5664', 1)}${puller(520, '#4a98ff', -1)}${puller(444, '#4a98ff', -1)}</g></svg>`;
   const halat = game({
-    id: 'halat', no: '19', icon: 'rope', title: 'Halat Çekme', line: 'İşlemi çöz, halatı kendi tarafına çek.', modes: ['two', 'bot'], cls: 'kp-halat',
+    id: 'halat', oda: { id: 'halat' }, no: '19', icon: 'rope', title: 'Halat Çekme', line: 'İşlemi çöz, halatı kendi tarafına çek.', modes: ['two', 'bot'], cls: 'kp-halat',
     cfg: { op: 'karisik', level: 1, time: 90 },
     opts: () => [['op', 'İşlemler', [['karisik', 'Karışık'], ['topla', 'Toplama, çıkarma'], ['carp', 'Çarpma, bölme']]], LEVEL, ['time', 'Süre', [[60, '60 sn'], [90, '90 sn'], [120, '120 sn']]]],
     rules: c => ['Herkesin <b>kendi işlemi</b> var, ikiniz aynı anda çözersiniz.', 'Doğru cevap halatı <b>bir adım</b> sana çeker. Yanlış cevap rakibine çektirir.', `Halatı çizgiyi geçirecek kadar çeken kazanır. ${c.time} saniye dolarsa halat kimin tarafındaysa o kazanır.`],
@@ -128,7 +131,7 @@ const Kapis = (() => {
   /* ---------- Refleks: sadece yeşilde bas ---------- */
   const TRAP = [['#ff8a1f', 'Turuncu'], ['#8b5cf6', 'Mor'], ['#2f7fe8', 'Mavi'], ['#e8c61f', 'Sarı'], ['#e8589f', 'Pembe']];
   const refleks = game({
-    id: 'refleks', no: '20', icon: 'react', title: 'Refleks', line: 'Işık yeşil yanınca ilk basan alır. Erken basma!', modes: ['two', 'solo'], cls: 'kp-ref',
+    id: 'refleks', oda: { id: 'refleks' }, no: '20', icon: 'react', title: 'Refleks', line: 'Işık yeşil yanınca ilk basan alır. Erken basma!', modes: ['two', 'solo'], cls: 'kp-ref',
     cfg: { win: 5, trap: true },
     opts: () => [['win', 'Kaç puanda biter', [[3, '3 puan'], [5, '5 puan'], [10, '10 puan']], ['two']], ['trap', 'Tuzak renkler', [[true, 'Var'], [false, 'Yok']]]],
     rules: (c, m) => ['Ortadaki ışık kırmızı yanar. Ne zaman yeşile döneceği belli değildir.', m === 'solo' ? 'Yeşil yanınca ekrana bas. <b>5 deneme</b>, ortalaman puanındır.' : 'Yeşil yanınca <b>ilk basan</b> puanı alır.', (c.trap ? 'Arada <b>tuzak renkler</b> yanar, onlara basma. ' : '') + (m === 'solo' ? 'Erken basarsan o deneme 1000 ms sayılır.' : 'Erken basarsan puan rakibine gider.')],
@@ -173,8 +176,15 @@ const Kapis = (() => {
   });
 
   /* ---------- Renk Avı: tonu farklı kareyi bul ---------- */
+  // Tahta: turlar ilerledikçe kareler çoğalır, ton farkı azalır. odd: farklı karenin numarası
+  const tahta = (round, level) => {
+    const n = Math.min(7, 3 + Math.floor((round - 1) / 3) + (level > 2 ? 1 : 0)), diff = Math.max([7, 5, 3.4][level - 1], [22, 16, 11][level - 1] - round * [.8, .8, .7][level - 1]);
+    const h = rnd(360), s = between(45, 75), l = between(42, 62), up = Math.random() < .5 ? 1 : -1;
+    return { n, odd: rnd(n * n), c: `hsl(${h} ${s}% ${l}%)`, o: `hsl(${h} ${s}% ${(l + up * diff).toFixed(1)}%)` };
+  };
+  const kareler = t => `<div class="rk" style="--n:${t.n};--c:${t.c};--o:${t.o}">${Array.from({ length: t.n * t.n }, (_, k) => `<button type="button" data-k="${k}" class="${k === t.odd ? 'o' : ''}" aria-label="${k + 1}. kare"></button>`).join('')}</div>`;
   const renk = game({
-    id: 'renk', no: '21', icon: 'odd', title: 'Renk Avı', line: 'Karelerden biri farklı tonda. Önce bulan alır.', modes: ['two', 'solo'], cls: 'kp-renk',
+    id: 'renk', oda: { id: 'renk' }, no: '21', icon: 'odd', title: 'Renk Avı', line: 'Karelerden biri farklı tonda. Önce bulan alır.', modes: ['two', 'solo'], cls: 'kp-renk',
     cfg: { win: 10, level: 2 },
     opts: () => [['win', 'Kaç puanda biter', [[5, '5 puan'], [10, '10 puan'], [15, '15 puan']], ['two']], LEVEL],
     rules: (c, m) => ['Karelerin hepsi aynı renk, <b>biri biraz farklı</b>.', m === 'solo' ? '<b>60 saniyen</b> var. Bulduğun her kare 1 puan, yanlış kare <b>3 saniye</b> götürür.' : 'İkinizde de aynı tahta var. Farklı kareye <b>önce dokunan</b> puanı alır, yanlışa dokunan 1,5 saniye bekler.', 'Turlar ilerledikçe kareler çoğalır, fark azalır.'],
@@ -185,9 +195,8 @@ const Kapis = (() => {
       const boxes = solo ? [S.$('.rk-solo')] : S.P.map(p => p.b);
       const go = () => {
         round++; busy = false; lock = [false, false];
-        const n = Math.min(7, 3 + Math.floor((round - 1) / 3) + (cfg.level > 2 ? 1 : 0)), diff = Math.max([7, 5, 3.4][cfg.level - 1], [22, 16, 11][cfg.level - 1] - round * [.8, .8, .7][cfg.level - 1]);
-        const h = rnd(360), s = between(45, 75), l = between(42, 62), up = Math.random() < .5 ? 1 : -1; odd = rnd(n * n);
-        boxes.forEach((b, i) => { b.innerHTML = `<div class="rk" style="--n:${n};--c:hsl(${h} ${s}% ${l}%);--o:hsl(${h} ${s}% ${(l + up * diff).toFixed(1)}%)">${Array.from({ length: n * n }, (_, k) => `<button type="button" data-k="${k}" class="${k === odd ? 'o' : ''}" aria-label="${k + 1}. kare"></button>`).join('')}</div>`; S.st(i, ''); });
+        const t = tahta(round, cfg.level); odd = t.odd;
+        boxes.forEach((b, i) => { b.innerHTML = kareler(t); S.st(i, ''); });
         S.hud(solo ? `${pts[0]} puan` : `Tur ${round}`, solo ? 'Farklı kareye dokun' : '');
       };
       const goal = () => { const g = S.$('.rk-goal'); if (g) g.innerHTML = `<b>${cfg.win}</b><span>puana ulaşan kazanır</span>`; };
@@ -240,12 +249,13 @@ const Kapis = (() => {
       return [bs, bc];
     },
   };
+  const C4 = `<div class="c4" role="grid" aria-label="Dört Taş tahtası">${Array.from({ length: COLS }, (_, c) => `<button type="button" class="c4-c" data-c="${c}" aria-label="${c + 1}. sütun">${'<i></i>'.repeat(ROWS)}</button>`).join('')}</div>`;
   const dort = game({
-    id: 'dort', no: '22', icon: 'four', title: 'Dört Taş', line: 'Taşları sırayla bırak, dördünü yan yana diz.', modes: ['two', 'bot'], cls: 'kp-dort',
+    id: 'dort', oda: { id: 'dort' }, no: '22', icon: 'four', title: 'Dört Taş', line: 'Taşları sırayla bırak, dördünü yan yana diz.', modes: ['two', 'bot'], cls: 'kp-dort',
     cfg: { win: 2, level: 2 },
     opts: () => [['win', 'Kaç kazanan alır', [[1, 'Tek oyun'], [2, '2 galibiyet'], [3, '3 galibiyet']]], [...LEVEL, ['bot']]],
     rules: c => ['Sırası gelen bir sütuna dokunur, taşı en alta düşer.', 'Dört taşını <b>yatay, dikey ya da çapraz</b> yan yana getiren oyunu alır.', c.win > 1 ? `${c.win} oyun kazanan maçı alır. Her oyuna sırayla başlanır.` : 'Tahta dolarsa berabere biter.'],
-    center: () => `<div class="c4" role="grid" aria-label="Dört Taş tahtası">${Array.from({ length: COLS }, (_, c) => `<button type="button" class="c4-c" data-c="${c}" aria-label="${c + 1}. sütun">${'<i></i>'.repeat(ROWS)}</button>`).join('')}</div>`,
+    center: () => C4,
     run(S, cfg, mode) {
       const wins = [0, 0]; let b, turn = 0, start = 0, busy = true, n = 0;
       const cell = i => S.$(`[data-c="${i % COLS}"]`).children[Math.floor(i / COLS)];
@@ -267,7 +277,7 @@ const Kapis = (() => {
 
   /* ---------- Hafıza Kartları: kartların yüzünde logolar (logo-data.js) ---------- */
   const hafiza = game({
-    id: 'hafiza', no: '23', icon: 'cards', title: 'Hafıza Kartları', line: 'Aynı logoyu saklayan iki kartı bul.', modes: ['two', 'solo'], cls: 'kp-haf', main: 'n',
+    id: 'hafiza', oda: { id: 'hafiza' }, no: '23', icon: 'cards', title: 'Hafıza Kartları', line: 'Aynı logoyu saklayan iki kartı bul.', modes: ['two', 'solo'], cls: 'kp-haf', main: 'n',
     cfg: { n: 20 }, ready: () => Logo.load(),
     opts: () => [['n', 'Kaç kart', [[12, '12 kart'], [20, '20 kart'], [30, '30 kart']]]],
     rules: (c, m) => ['Kartlar kapalı durur. Her seferinde <b>iki kart</b> açarsın.', m === 'solo' ? 'Eşi bulunan kartlar açık kalır. Bütün çiftleri <b>en az denemede</b> bul.' : 'Eşini bulan <b>1 puan</b> alır ve bir daha oynar. Bulamazsa sıra rakibe geçer.', m === 'solo' ? '' : 'En çok çifti bulan kazanır.'].filter(Boolean),
@@ -296,6 +306,6 @@ const Kapis = (() => {
     },
   });
 
-  return { game, stage, dokun, best, four, shuffle, pick, rnd, between, esc, halat, refleks, renk, dort, hafiza, _t: { sum, c4 } };
+  return { game, stage, dokun, best, four, shuffle, pick, rnd, between, esc, halat, refleks, renk, dort, hafiza, _t: { sum, c4, tahta, kareler, TRAP, ROPE, C4 } };
 })();
-window.Kapis = Kapis;
+globalThis.Kapis = Kapis; // oda sunucusu da (worker/rooms.js) bu dosyadaki üretimleri kullanır

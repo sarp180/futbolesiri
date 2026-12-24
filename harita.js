@@ -71,7 +71,20 @@ const Harita = (() => {
     const seen = new Promise(ok => map.whenReady(ok)); // görünüm (merkez, yakınlık) verilmeden vektör katman kurulamaz
     Promise.all([load(), seen]).then(() => {
       if (gone) return;
-      gl = L.maplibreGL({ style: style(labels), interactive: false, attributionControl: false }).addTo(map);
+      gl = L.maplibreGL({ style: style(labels), interactive: false, attributionControl: false });
+      // Eklentinin kendi _transitionEnd'i, harita o kare içinde kapatılırsa hata verir; aynı iş, kapanma kontrolüyle
+      gl._transitionEnd = function () {
+        L.Util.requestAnimFrame(function () {
+          const m = this._map, g = this._glMap;
+          if (!m || !g) return;
+          const zoom = m.getZoom(), center = m.getCenter(), offset = m.latLngToContainerPoint(m.getBounds().getNorthWest());
+          this._resizeContainer();
+          L.DomUtil.setTransform(g._actualCanvas, offset, 1);
+          g.once('moveend', () => this._zoomEnd());
+          g.jumpTo({ center, zoom: zoom - 1 });
+        }, this);
+      };
+      gl.addTo(map);
       const m = gl.getMaplibreMap(), late = setTimeout(raster, 20000);
       m.once('load', () => clearTimeout(late));
       map.on('unload', () => clearTimeout(late));

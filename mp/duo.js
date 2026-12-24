@@ -29,7 +29,7 @@
       on(i, on) { P[i].r.classList.toggle('on', !!on); },
     };
   }
-  const span = (g, v, o) => (g.stage === 'rev' ? 5000 : o.mode === 'clue' && g.clue < g.nclue ? Math.ceil(v.cfg.time * 1000 / g.nclue) : v.cfg.time * 1000);
+  const span = (g, v, o) => (g.stage === 'rev' ? MP.games[v.game].revMs || MP.REV : o.mode === 'clue' && g.clue < g.nclue ? Math.ceil(v.cfg.time * 1000 / g.nclue) : v.cfg.time * 1000);
   const verdict = (F, i, a) => F.st(i, a ? LBL[a.r] + (a.pts ? ' +' + a.pts : '') : LBL[R.TIME], a && a.r === R.OK ? 'ok' : 'no');
 
   /* ---------- şıklı oyunlar ---------- */

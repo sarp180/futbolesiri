@@ -8,7 +8,7 @@
 // Gizlilik: doğru cevap (sol) ve başkalarının cevabı tur bitmeden istemciye gitmez; ayar kapalıysa cevap hiç gitmez.
 (function (G) {
   const MP = G.MP, R = MP.R;
-  const REV = 5000; // tur sonu ekranı
+  const REV = MP.REV = 3500; // tur sonu ekranı
 
   MP.shuffle = (a, rnd) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   MP.pickOne = (a, rnd) => (a.length ? a[Math.floor(rnd() * a.length)] : null);
