@@ -22,6 +22,8 @@ import '../podyum.js';
 import '../bilek.js';
 import '../mp/games/kapis-oda.js';
 import '../mp/games/pembe-oda.js';
+import '../mp/yakin-data.js';
+import '../mp/games/yakin.js';
 
 const MP = globalThis.MP;
 const ORIGINS = ['https://futbolesiri.online', 'https://www.futbolesiri.online'];
