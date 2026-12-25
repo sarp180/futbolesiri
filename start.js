@@ -4,7 +4,7 @@
 //   o.icon, o.no, o.title, o.line     oyunun makinesi (art.js), ad, tek cümlelik anlatım
 //   o.rules                           "Nasıl oynanır?" maddeleri (HTML; dizi ya da dizi döndüren işlev)
 //   o.modes                           ['two','bot','solo','phone','online'] içinden oyunun destekledikleri
-//   o.max                             aynı ekranda en çok kaç oyuncu (varsayılan 2)
+//   o.min, o.max                      aynı ekranda en az ve en çok kaç oyuncu (varsayılan 2)
 //   o.opts                            [{ label, vals: [[değer, yazı]], val, set(v), only?: [mod], main? }]; main: ayarlara gizlenmez, hep açık durur
 //   o.invite                          çevrimiçi düello kimliği (firebase.js GAMES): arkadaş listesi ekranın içinde açılır
 //   o.online({ err, busy })           invite yoksa: "Oda kur" tuşu; o.join(kod): kodla katılma
@@ -55,12 +55,12 @@ const Start = (() => {
   }
 
   function mount(root, o) {
-    const KEY = 'fe.start.' + o.icon, saved = ls.get(KEY, {}), max = o.max || 2;
+    const KEY = 'fe.start.' + o.icon, saved = ls.get(KEY, {}), max = o.max || 2, min = o.min || 2;
     let mode = o.modes.includes(saved.mode) ? saved.mode : o.modes[0];
-    let n = Math.max(2, Math.min(max, saved.n || 2)), open = false, off = null, busy = false, ready = !o.ready;
+    let n = Math.max(min, Math.min(max, saved.n || 2)), open = false, off = null, busy = false, ready = !o.ready;
     const names = ls.get('fe.names', []);
     if (!names[0] && user()) names[0] = user().username;
-    const save = () => { ls.set(KEY, { mode, n }); ls.set('fe.names', names.slice(0, 6)); };
+    const save = () => { ls.set(KEY, { mode, n }); ls.set('fe.names', names.slice(0, 8)); };
     const allOpts = () => (o.opts || []).filter(x => !x.only || x.only.includes(mode));
     const opts = () => allOpts().filter(x => !x.main), mains = () => allOpts().filter(x => x.main); // main: ayar değil, asıl seçim (semt, lig); hep açık durur
     const val = x => (x.vals.find(v => v[0] === x.val) || x.vals[0])[1];
@@ -81,11 +81,11 @@ const Start = (() => {
     const body = $1('.sx-body', root), mds = $1('.sx-modes', root);
 
     function modes() {
-      mds.innerHTML = o.modes.map(k => `<button type="button" role="radio" data-m="${k}" aria-checked="${k === mode}" class="${k === mode ? 'on' : ''}">${ic(MODES[k].i)}<b>${k === 'two' && max > 2 ? 'Aynı ekranda' : MODES[k].t}</b><small>${k === 'two' && max > 2 ? '2–' + max + ' kişi' : MODES[k].d}</small></button>`).join('');
+      mds.innerHTML = o.modes.map(k => `<button type="button" role="radio" data-m="${k}" aria-checked="${k === mode}" class="${k === mode ? 'on' : ''}">${ic(MODES[k].i)}<b>${k === 'two' && max > 2 ? 'Aynı ekranda' : MODES[k].t}</b><small>${k === 'two' && max > 2 ? min + '–' + max + ' kişi' : MODES[k].d}</small></button>`).join('');
       $$('[data-m]', mds).forEach(b => b.onclick = () => { mode = b.dataset.m; save(); modes(); draw(); });
     }
 
-    const nameBox = i => `<label class="sx-n sx-n${i}">${Art.who(i + 1)}<input data-i="${i}" maxlength="14" placeholder="Oyuncu ${i + 1}" aria-label="${i + 1}. oyuncunun adı" autocomplete="off" spellcheck="false" value="${esc(names[i] || '')}">${i > 1 && i === n - 1 ? '<button type="button" class="sx-del" aria-label="Oyuncuyu çıkar">×</button>' : ''}</label>`;
+    const nameBox = i => `<label class="sx-n sx-n${i}">${Art.who(i + 1)}<input data-i="${i}" maxlength="14" placeholder="Oyuncu ${i + 1}" aria-label="${i + 1}. oyuncunun adı" autocomplete="off" spellcheck="false" value="${esc(names[i] || '')}">${i >= min && i === n - 1 ? '<button type="button" class="sx-del" aria-label="Oyuncuyu çıkar">×</button>' : ''}</label>`;
     const optHTML = () => {
       const l = opts(); if (!l.length) return '';
       return `<div class="sx-opts"><button type="button" class="sx-ob" aria-expanded="${open}"><b>Ayarlar</b><span>${l.filter(x => typeof x.val !== 'boolean').map(x => esc(val(x))).join(' · ')}</span><i aria-hidden="true"></i></button>
