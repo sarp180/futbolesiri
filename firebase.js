@@ -902,7 +902,7 @@ function showCalls() {
     setTimeout(() => t.remove(), INVITE_TTL);
   });
 }
-const DIS = new Set(['geo', 'yemek', 'goz', 'ciz', 'yorunge', 'yakin', 'logo', 'halat', 'refleks', 'renk', 'dort', 'hafiza']);
+const DIS = new Set(['geo', 'yemek', 'goz', 'ciz', 'yorunge', 'yakin', 'cakmak', 'logo', 'halat', 'refleks', 'renk', 'dort', 'hafiza']);
 let invOff = null;
 function inviteMenu(anchor, uid, username) {
   if (invOff) invOff();

@@ -92,7 +92,7 @@
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ cfg })); } catch (e) {} };
       cleanup = Start.mount(root, {
         icon: meta.icon, title: g.title, line: meta.line, list: meta.list, err: typeof msg === 'string' ? msg : '',
-        modes: ['two', 'phone', 'online'], max: g.yerel || g.max, // yerel: aynı ekrana sığan oyuncu
+        modes: ['two', 'phone', 'online'], min: Math.max(2, g.min), max: g.yerel || g.max, // yerel: aynı ekrana sığan oyuncu
         rules: m => (m === 'two' && MP.duoRules && MP.duoRules[gid] ? MP.duoRules[gid] : g.rules)(cfg),
         opts: Object.keys(g.settings).map(k => {
           const s = Object.assign({}, MP.SET[k], g.settings[k]), fmt = k === 'rounds' ? v => v + ' tur' : s.fmt || (MP.SET[k] && MP.SET[k].fmt) || String;
