@@ -246,7 +246,7 @@
                 if (!Array.isArray(a.v)) continue;
                 pts.push(a.v);
                 L.polyline([a.v, t], { color: v.players.length > 2 ? '#ffc23d' : color(id), weight: 4, interactive: false }).addTo(layer);
-                L.marker(a.v, { icon: v.players.length > 2 ? L.divIcon({ className: 'map-me', html: esc((P.get(id) || {}).av || '•'), iconSize: [34, 34], iconAnchor: [17, 17] }) : Harita.pin(color(id)), keyboard: false }).addTo(layer);
+                L.marker(a.v, { icon: v.players.length > 2 ? L.divIcon({ className: 'map-me', html: MP.av((P.get(id) || {}).av) || '•', iconSize: [34, 34], iconAnchor: [17, 17] }) : Harita.pin(color(id)), keyboard: false }).addTo(layer);
               }
               map.fitBounds(L.latLngBounds(pts).pad(0.3), { animate: false, maxZoom: 7 });
             }

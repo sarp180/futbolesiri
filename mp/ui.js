@@ -43,16 +43,25 @@
 
   // Geri sayım: son an (sunucu saati) ve şimdiki sunucu saati → kalan sn; çubuk ve yazı her karede güncellenir
   MP.clock = (el, now) => {
-    let dl = 0, total = 1, raf = 0;
+    let dl = 0, total = 1, raf = 0, gz = false;
+    // gizle(true): süre tutmaca oyunlarında saat kopya vermesin. Rakam bulanık ve sabit (saniyede bir değişmez), halka döner ama düzgün hızda değil.
+    const egri = u => u + .045 * Math.sin(u * 6 * Math.PI);
     const loop = () => {
-      const left = Math.max(0, dl - now());
-      el.style.setProperty('--p', dl ? (left / total).toFixed(3) : 0);
-      const s = el.querySelector('b'); if (s) s.textContent = dl ? Math.ceil(left / 1000) : '–';
-      el.classList.toggle('low', dl && left < 5000);
+      const left = Math.max(0, dl - now()), u = left / total;
+      el.style.setProperty('--p', dl ? (gz ? egri(u) : u).toFixed(3) : 0);
+      const s = el.querySelector('b'), t = !dl ? '–' : gz ? '00' : String(Math.ceil(left / 1000)); if (s && s.textContent !== t) s.textContent = t;
+      el.classList.toggle('low', !!dl && !gz && left < 5000);
       raf = requestAnimationFrame(loop);
     };
     loop();
-    return { set(d, span) { if (d !== dl) { dl = d; total = span || Math.max(1000, d - now()); } }, stop() { cancelAnimationFrame(raf); } };
+    return { set(d, span) { if (d !== dl) { dl = d; total = span || Math.max(1000, d - now()); } }, gizle(on) { gz = !!on; el.classList.toggle('gizli', gz); }, stop() { cancelAnimationFrame(raf); } };
+  };
+
+  // Tek başına oynanan oyunların rekoru bu cihazda durur. Anahtar: oyun + (varsa) zorluk/süre gibi ayar (g.rk)
+  MP.rekor = {
+    ad: (gid, cfg) => 'fe.rekor.' + gid + (MP.games[gid].rk ? '.' + MP.games[gid].rk(cfg) : ''),
+    al(k) { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } },
+    koy(k, n) { try { localStorage.setItem(k, n); } catch (e) {} },
   };
 
   // Oyunun büyük veri dosyası (ör. Zincir için bomba-data.js) sadece o oyun açılınca yüklenir
@@ -92,15 +101,16 @@
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ cfg })); } catch (e) {} };
       cleanup = Start.mount(root, {
         icon: meta.icon, title: g.title, line: meta.line, list: meta.list, err: typeof msg === 'string' ? msg : '',
-        modes: ['two', 'phone', 'online'], min: Math.max(2, g.min), max: g.yerel || g.max, // yerel: aynı ekrana sığan oyuncu
+        modes: g.tek ? ['two', 'solo', 'phone', 'online'] : ['two', 'phone', 'online'], min: Math.max(2, g.min), max: g.yerel || g.max, // yerel: aynı ekrana sığan oyuncu
         rules: m => (m === 'two' && MP.duoRules && MP.duoRules[gid] ? MP.duoRules[gid] : g.rules)(cfg),
         opts: Object.keys(g.settings).map(k => {
           const s = Object.assign({}, MP.SET[k], g.settings[k]), fmt = k === 'rounds' ? v => v + ' tur' : s.fmt || (MP.SET[k] && MP.SET[k].fmt) || String;
           return { label: s.label, vals: s.opts.map(v => [v, String(fmt(v))]), val: cfg[k], set: v => { cfg[k] = v; save(); }, only: k === 'teams' ? ['phone', 'online'] : null };
         }),
+        note: m => { const r = m === 'solo' && MP.rekor.al(MP.rekor.ad(gid, cfg)); return r ? `Rekorun: <b>${r.toLocaleString('tr-TR')}</b>` : ''; },
         join: c => { if (!MP.isCode(c)) return 'Oda kodu 5 karakterdir, örnek: K7M2Q'; gir(c, {}); },
         async go({ mode, names }) {
-          if (mode === 'two') {
+          if (mode === 'two' || mode === 'solo') {
             await MP.need(g.need);
             const c = MP.local(gid, cfg, names);
             c.send({ t: 'start', as: c.ids[0] });
@@ -143,8 +153,8 @@
         <label for="mp-nm">Adın</label>
         <input id="mp-nm" maxlength="16" placeholder="Oyuncu adı" autocomplete="nickname" spellcheck="false" value="${esc(myName())}" required>
         <label>Simgen</label>
-        <div class="mp-avs">${MP.AV.map(a => `<button type="button" data-av="${a}" class="${a === av ? 'on' : ''}" aria-label="${a}">${a}</button>`).join('')}</div>
-        <button class="big" type="submit">Katıl</button>
+        <div class="mp-avs">${MP.AV.map(a => `<button type="button" data-av="${a}" class="${a === av ? 'on' : ''}" aria-label="${MP.avAd(a)}">${MP.av(a)}</button>`).join('')}</div>
+        <button class="big" type="submit" data-tam>Katıl</button>
         ${info.phase !== 'lobby' ? '<p class="mp-d">Oyun başlamış: bu turu izleyerek katılırsın, yeni oyunda oynarsın.</p>' : ''}
       </form>`;
     root.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { av = b.dataset.av; root.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === b)); });
@@ -160,7 +170,7 @@
   MP.shell = (root, conn, { back }) => {
     let view = null, inst = null, gid = null, clock = null, phase = '', setsOpen = false;
     const kok = document.documentElement, pembe = kok.classList.contains('pembe'); // kızlara özel oyunun odası da pembe olur, çıkınca eski hali döner
-    root.innerHTML = `<section class="a mp mp-room"><div class="top"><button class="back" type="button">← Çık</button><span class="crumb" id="mp-cr"></span><span class="mp-net" id="mp-net" hidden>Bağlantı koptu, yeniden bağlanılıyor…</span></div><div class="mp-body" id="mp-body"></div><div class="mp-toast" id="mp-toast" role="status" aria-live="polite"></div></section>`;
+    root.innerHTML = `<section class="a mp mp-room"><div class="top"><button class="back" type="button">← Çık</button><span class="crumb" id="mp-cr"></span><span class="mp-net" id="mp-net" hidden>Bağlantı koptu, yeniden bağlanılıyor…</span>${Tam.dugme}</div><div class="mp-body" id="mp-body"></div><div class="mp-toast" id="mp-toast" role="status" aria-live="polite"></div></section>`;
     const body = $('#mp-body', root);
     let tt = 0;
     const toast = (m, kind) => { const t = $('#mp-toast', root); t.textContent = m; t.className = 'mp-toast on ' + (kind || ''); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); };
@@ -168,7 +178,7 @@
     const api = { send, toast, now: () => conn.now(), local: conn.local };
     const leave = () => { stop(); conn.close(true); back(); };
     $('.back', root).onclick = async () => { if (!view || view.phase !== 'play' || await Start.ask('Oyundan çıkılsın mı?', 'Puanlar silinir.', 'Çık')) leave(); };
-    function stop() { kok.classList.toggle('pembe', pembe); if (inst) { inst.destroy && inst.destroy(); inst = null; } if (clock) clock.stop(); }
+    function stop() { kok.classList.toggle('pembe', pembe); Tam.uyanik(false); if (inst) { inst.destroy && inst.destroy(); inst = null; } if (clock) clock.stop(); }
     conn.on(o => {
       if (o.net) { $('#mp-net', root).hidden = o.net === 'on'; return; }
       if (o.err) { if (o.fatal) { stop(); body.innerHTML = `<div class="mp-center"><p class="mp-err">${esc(o.err)}</p><button class="big ghost" type="button" id="mp-bk">Geri dön</button></div>`; $('#mp-bk', root).onclick = leave; } else toast(o.err, 'bad'); return; }
@@ -176,7 +186,7 @@
     });
     function render(v) {
       view = v; gid = v.game;
-      const g = MP.games[v.game], host = v.local || v.host === v.me, role = v.local ? 'local' : v.me === 'D' ? 'display' : 'player';
+      const g = MP.games[v.game], host = v.local || v.host === v.me, role = v.me === 'L' ? 'local' : v.me === 'D' ? 'display' : 'player'; // tek başına: kendi alanı olan tek oyuncu
       $('#mp-cr', root).textContent = g.title; kok.classList.toggle('pembe', !!g.pembe);
       root.firstElementChild.dataset.role = role; root.firstElementChild.dataset.phase = v.phase;
       if (v.phase !== 'play' && inst) { inst.destroy && inst.destroy(); inst = null; }
@@ -186,12 +196,12 @@
       } else if (v.phase === 'lobby') lobby(v, g, host, role);
       else if (v.phase === 'rules') rules(v, g, host);
       else if (v.phase === 'over') over(v, g, host);
-      phase = v.phase;
+      phase = v.phase; Tam.uyanik(v.phase === 'play');
     }
     function lobby(v, g, host, role) {
       const teams = g.teams === 'need' || (g.teams === 'opt' && v.cfg.teams);
       const err = host ? canStart(v, g) : '';
-      const pl = p => `<li class="${p.on ? '' : 'off'}"><span class="mp-av">${esc(p.av)}</span><b>${esc(p.name)}</b>${p.id === v.host ? '<em>Oda sahibi</em>' : ''}${p.id === v.me ? '<em>Sen</em>' : ''}${!p.on ? '<em>Bağlantı yok</em>' : ''}
+      const pl = p => `<li class="${p.on ? '' : 'off'}"><span class="mp-av">${MP.av(p.av)}</span><b>${esc(p.name)}</b>${p.id === v.host ? '<em>Oda sahibi</em>' : ''}${p.id === v.me ? '<em>Sen</em>' : ''}${!p.on ? '<em>Bağlantı yok</em>' : ''}
         ${teams && (host || p.id === v.me) ? `<button type="button" class="sbtn" data-team="${p.id}" aria-label="Takım değiştir">⇄</button>` : ''}${host && p.id !== v.host && !v.local ? `<button type="button" class="sbtn" data-kick="${p.id}" aria-label="Çıkar">×</button>` : ''}</li>`;
       const list = teams ? [0, 1].map(t => `<div class="mp-team"><h3>${t ? 'Takım O' : 'Takım X'}</h3><ul class="mp-pl">${v.players.filter(p => p.team === t).map(pl).join('') || '<li class="sk">Boş</li>'}</ul></div>`).join('')
         : `<ul class="mp-pl">${v.players.map(pl).join('') || '<li class="sk">Henüz kimse yok</li>'}</ul>`;
@@ -207,7 +217,7 @@
           <div class="mp-row"><h2>Oyuncular <small>${v.players.length}/${MP.MAXP}</small></h2>${v.display ? (v.screen ? '' : '<span class="mp-pill">Ekran bağlı değil</span>') : ''}</div>
           ${list}
           ${host ? `<details class="mp-more" ${setsOpen ? 'open' : ''}><summary>Ayarlar</summary><div class="mp-sets">${Object.keys(g.settings).filter(k => !(k === 'teams' && v.local)).map(k => setRow(g, k, v.cfg[k])).join('')}</div></details>
-            <button class="big" type="button" id="mp-start" ${err ? 'disabled' : ''}>${err || 'Oyunu başlat'}</button>`
+            <button class="big" type="button" id="mp-start" data-tam ${err ? 'disabled' : ''}>${err || 'Oyunu başlat'}</button>`
           : `<p class="mp-wait">Oda sahibi oyunu başlatınca ekranın kendiliğinden açılır.</p>`}
         </div></div>`;
       const more = $('.mp-more', body); if (more) more.ontoggle = () => { setsOpen = more.open; };
@@ -223,9 +233,9 @@
     }
     function rules(v, g, host) {
       body.innerHTML = `<div class="mp-center"><div class="mp-card mp-rulecard">
-        <span class="mp-k">Kurallar</span><h2>${esc(g.title)}</h2>
-        <ol class="mp-rules">${g.rules(v.cfg).map(r => `<li>${r}</li>`).join('')}</ol>
-        ${host ? '<button class="big" type="button" id="mp-gogo">Anladık, başla</button>' : '<p class="mp-wait">Oda sahibi başlatınca oyun açılır.</p>'}
+        <span class="mp-k">Nasıl oynanır?</span><h2>${esc(g.title)}</h2>
+        ${G.Rehber && Rehber.var(v.game) ? `${Rehber.html(v.game)}<details class="rh-d"><summary>Bütün kurallar</summary><ol class="mp-rules">${g.rules(v.cfg).map(r => `<li>${r}</li>`).join('')}</ol></details>` : `<ol class="mp-rules">${g.rules(v.cfg).map(r => `<li>${r}</li>`).join('')}</ol>`}
+        ${host ? '<button class="big" type="button" id="mp-gogo" data-tam>Anladık, başla</button>' : '<p class="mp-wait">Oda sahibi başlatınca oyun açılır.</p>'}
       </div></div>`;
       const b = $('#mp-gogo', body); if (b) { b.onclick = () => send({ t: 'go' }); b.focus(); }
     }
@@ -244,10 +254,10 @@
   function cagir(g, code, toast) {
     const ov = document.createElement('div'), l = FE.friends().sort((a, b) => b.online - a.online || a.username.localeCompare(b.username, 'tr'));
     ov.className = 'dlg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Arkadaş çağır');
-    ov.innerHTML = `<div class="dlg-b mp-cag"><div class="dlg-t">Arkadaş çağır</div>${l.length ? `<ul>${l.map(f => `<li class="${f.online ? 'on' : ''}"><span class="sx-dot"></span><span class="sx-fn"><b>${esc(f.username)}</b><small>${f.online ? 'Çevrimiçi' : esc(f.seen || 'Çevrimdışı')}</small></span><button type="button" class="big sm" data-u="${esc(f.uid)}">Çağır</button></li>`).join('')}</ul>` : '<p>Listende arkadaş yok. Arkadaşlar panelinden kullanıcı adıyla ekleyebilirsin.</p>'}<div class="dlg-a"><button class="big ghost" type="button" data-x>Kapat</button></div></div>`;
+    ov.innerHTML = `<div class="dlg-b mp-cag"><div class="dlg-t">Arkadaş çağır</div>${l.length ? `<ul>${l.map(f => `<li class="${f.online ? 'on' : ''}"><span class="sx-dot"></span><span class="sx-fn"><b>${esc(f.username)}</b><small>${f.online ? 'Çevrimiçi' : esc(f.seen || 'Çevrimdışı')}</small></span><button type="button" class="big sm" data-u="${esc(f.uid)}" ${FE.davetli(f.uid) ? 'disabled>Davet edildi' : '>Davet et'}</button></li>`).join('')}</ul>` : '<p>Listende arkadaş yok. Arkadaşlar panelinden kullanıcı adıyla ekleyebilirsin.</p>'}<div class="dlg-a"><button class="big ghost" type="button" data-x>Kapat</button></div></div>`;
     const end = () => { ov.remove(); document.removeEventListener('keydown', key, true); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); end(); } };
     document.addEventListener('keydown', key, true); ov.onclick = e => { if (e.target === ov || e.target.closest('[data-x]')) end(); };
-    ov.querySelectorAll('[data-u]').forEach(b => { b.onclick = async () => { b.disabled = true; b.textContent = 'Çağrılıyor…'; try { await FE.callRoom(b.dataset.u, g.title, code); b.textContent = 'Çağrıldı'; } catch (e) { b.disabled = false; b.textContent = 'Tekrar dene'; toast('Gönderilemedi: ' + FE.errText(e), 'bad'); } }; });
+    ov.querySelectorAll('[data-u]').forEach(b => { b.onclick = async () => { b.disabled = true; b.textContent = 'Gönderiliyor…'; try { await FE.callRoom(b.dataset.u, g.title, code); b.textContent = 'Davet edildi'; } catch (e) { b.disabled = false; b.textContent = 'Tekrar dene'; toast('Gönderilemedi: ' + FE.errText(e), 'bad'); } }; });
     document.body.append(ov); ov.querySelector('[data-x]').focus();
   }
   function canStart(v, g) {

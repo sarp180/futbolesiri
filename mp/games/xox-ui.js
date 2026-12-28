@@ -78,7 +78,7 @@
         for (const s of ['X', 'O']) {
           const box = el.querySelector(`.xo-side[data-s="${s}"]`), on = hiz ? st.bz.who === s : st.turn === s;
           box.className = `xo-side ${on && st.stage === 'play' ? 'on' : ''} ${hiz && st.bz.out.includes(s) ? 'out' : ''} ${st.side === s ? 'me' : ''}`;
-          box.innerHTML = `<span class="xo-mk">${s}</span><span class="xo-nm">${st.sides[s].map(id => { const p = P.get(id); return p ? `<b class="${p.on ? '' : 'off'}">${esc(p.av)} ${esc(p.name)}</b>` : ''; }).join('')}</span>
+          box.innerHTML = `<span class="xo-mk">${s}</span><span class="xo-nm">${st.sides[s].map(id => { const p = P.get(id); return p ? `<b class="${p.on ? '' : 'off'}">${MP.av(p.av)} ${esc(p.name)}</b>` : ''; }).join('')}</span>
             <span class="xo-w" aria-label="${st.wins[s]} tahta">${Array.from({ length: Math.floor(cfg.rounds / 2) + 1 }, (_, i) => `<i class="${i < st.wins[s] ? 'f' : ''}"></i>`).join('')}</span>`;
         }
         $('.xo-bd').textContent = `Tahta ${st.board} / ${cfg.rounds}`;

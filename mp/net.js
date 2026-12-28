@@ -78,7 +78,8 @@
     const room = new MP.Room({ code: '', game, cfg, local: true });
     const ids = names.map(nm => room.join({ name: nm }, Date.now()).pid);
     let cb = () => {}, t = 0, dead = false;
-    const push = () => { if (!dead) cb({ view: room.view('L', Date.now()) }); };
+    const ben = ids.length === 1 ? ids[0] : 'L'; // tek başına oynayan kendi görünümünü alır
+    const push = () => { if (!dead) cb({ view: room.view(ben, Date.now()) }); };
     const arm = () => {
       clearTimeout(t);
       const dl = room.deadline();

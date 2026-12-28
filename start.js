@@ -26,16 +26,18 @@ const Start = (() => {
   };
   const user = () => window.FE && FE.user && FE.user();
 
-  function rules(o, mode) {
+  // son: ilk oyundan önce açıldıysa "Anladım, başla" oyunu başlatır
+  function rules(o, mode, son) {
     const list = typeof o.rules === 'function' ? o.rules(mode) : o.rules;
     const ov = document.createElement('div');
     ov.className = 'dlg sx-dlg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Nasıl oynanır');
-    ov.innerHTML = `<div class="dlg-b"><h2 class="dlg-t">Nasıl oynanır?</h2><ol class="sx-rules">${list.map(r => `<li>${r}</li>`).join('')}</ol><button class="big" type="button">Anladım</button></div>`;
-    const close = () => { ov.remove(); document.removeEventListener('keydown', key, true); };
+    const adim = Rehber.html(o.icon), kural = `<ol class="sx-rules">${list.map(r => `<li>${r}</li>`).join('')}</ol>`;
+    ov.innerHTML = `<div class="dlg-b"><h2 class="dlg-t">${son ? esc(o.title) : 'Nasıl oynanır?'}</h2>${adim ? `${adim}<details class="rh-d"><summary>Bütün kurallar</summary>${kural}</details>` : kural}${Tam.ipucu()}<button class="big" type="button" ${son ? 'data-tam' : ''}>${son ? 'Anladım, başla' : 'Anladım'}</button></div>`;
+    const close = tamam => { ov.remove(); document.removeEventListener('keydown', key, true); if (son && tamam === true) son(); };
     const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     document.addEventListener('keydown', key, true);
     ov.onclick = e => { if (e.target === ov) close(); };
-    $1('button', ov).onclick = close;
+    $1('button', ov).onclick = () => close(true);
     document.body.append(ov); $1('button', ov).focus();
   }
 
@@ -74,6 +76,7 @@ const Start = (() => {
           <header class="sx-l"><div class="cab cab-xl play" data-c="${Art.group(o.icon)}">${Art.cab(o.icon, esc(o.title), '', 'h1')}</div><p>${esc(o.line)}</p>
             <button class="sbtn sx-how" type="button">Nasıl oynanır?</button></header>
           <div class="sx-r"><div class="sx-modes" role="radiogroup" aria-label="Nasıl oynayacaksın?" style="--m:${o.modes.length}"></div><div class="sx-body"></div></div>
+          ${Rehber.html(o.icon)}
         </div>
       </section>`;
     $1('.back', root).onclick = back;
@@ -101,7 +104,7 @@ const Start = (() => {
         + (invite ? '<div class="sx-fr"></div>' : '')
         + (invite ? '' : mains().map((x, i) => `<div class="sx-main"><h2>${esc(x.label)}</h2><div class="seg">${x.vals.map((v, j) => `<button type="button" data-q="${i}" data-j="${j}" class="${v[0] === x.val ? 'on' : ''}">${esc(v[1])}</button>`).join('')}</div></div>`).join(''))
         + (note ? `<p class="sx-note">${note}</p>` : '')
-        + (invite ? '' : `<button class="big sx-go" type="button">${mode === 'online' ? 'Oda kur' : mode === 'phone' ? 'QR kodunu aç' : 'BAŞLA'}</button>`)
+        + (invite ? '' : `<button class="big sx-go" type="button" data-tam>${mode === 'online' ? 'Oda kur' : mode === 'phone' ? 'QR kodunu aç' : 'BAŞLA'}</button>`)
         + (mode === 'online' && o.join ? '<form class="sx-join"><span>Kodun mu var?</span><input maxlength="5" placeholder="K7M2Q" aria-label="Oda kodu" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="big ghost" type="submit">Katıl</button></form>' : '')
         + '<p class="sx-err" role="alert"></p>' + (invite ? '' : optHTML());
       $$('.sx-names input', body).forEach(i => { i.oninput = () => { names[+i.dataset.i] = i.value; save(); }; i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { const nx = $1(`.sx-names input[data-i="${+i.dataset.i + 1}"]`, body); nx ? nx.focus() : i.blur(); } }; });
@@ -113,9 +116,11 @@ const Start = (() => {
       const join = $1('.sx-join', body);
       if (join) join.onsubmit = e => { e.preventDefault(); const m = o.join(join.querySelector('input').value.trim().toUpperCase()); if (m) err(m); };
       const go = $1('.sx-go', body);
-      if (go) { go.onclick = run; if (!ready) { go.disabled = true; go.textContent = 'Yükleniyor…'; } }
+      if (go) { go.onclick = () => (gordu() ? run() : rules(o, mode, () => { ls.set(GK, 1); run(); })); if (!ready) { go.disabled = true; go.textContent = 'Yükleniyor…'; } }
       if (invite) { const p = () => friends($1('.sx-fr', body)); p(); const f = window.FE && FE.onFriends && FE.onFriends(p); window.addEventListener('fe-auth', p); window.addEventListener('fe-invite', p); off = () => { if (f) f(); window.removeEventListener('fe-auth', p); window.removeEventListener('fe-invite', p); }; }
     }
+    // Adımlar ekrana sığmayan cihazda (telefon) her oyunun ilk açılışında bir kez pencerede gösterilir
+    const GK = 'fe.rehber.' + o.icon, gordu = () => !Rehber.var(o.icon) || !!ls.get(GK, 0) || $1('.sx-in>.rh', root).offsetParent !== null;
     const err = m => { const e = $1('.sx-err', body); if (e) e.textContent = m || ''; };
     async function run() {
       if (busy) return;
@@ -141,10 +146,10 @@ const Start = (() => {
       }
       const st = u => (FE.inviteState ? FE.inviteState(u, o.invite) : '');
       el.innerHTML = `<h2>Kimi çağırıyorsun?</h2><ul>${list.map(f => { const s = st(f.uid); return `<li class="${f.online ? 'on' : ''}"><span class="sx-dot"></span><span class="sx-fn"><b>${esc(f.username)}</b><small>${s === 'pending' ? 'Davet gönderildi, cevap bekleniyor' : s === 'declined' ? 'Bu daveti reddetti' : s === 'expired' ? 'Cevap vermedi' : f.online ? 'Çevrimiçi' : esc(f.seen || 'Çevrimdışı')}</small></span>
-        <button type="button" class="big sm ${s === 'pending' ? 'ghost' : ''}" data-u="${esc(f.uid)}" data-s="${s}">${s === 'pending' ? 'Vazgeç' : s ? 'Tekrar çağır' : 'Davet et'}</button></li>`; }).join('')}</ul>`;
+        <button type="button" class="big sm" data-u="${esc(f.uid)}" ${FE.davetli(f.uid) ? 'disabled>Davet edildi' : s ? '>Tekrar davet et' : '>Davet et'}</button></li>`; }).join('')}</ul>`;
       $$('[data-u]', el).forEach(b => b.onclick = async () => {
         b.disabled = true; err('');
-        try { if (b.dataset.s === 'pending') await FE.cancelInvite(b.dataset.u, o.invite); else await FE.invite(b.dataset.u, o.invite); }
+        try { await FE.invite(b.dataset.u, o.invite); }
         catch (e) { err('Davet gönderilemedi: ' + (FE.errText ? FE.errText(e) : e.message)); }
         friends(el);
       });

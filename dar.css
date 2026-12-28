@@ -228,7 +228,7 @@
   .duo.duo.pn-yor[data-role="local"]{grid-template-columns:minmax(110px,.3fr) minmax(0,1.8fr) minmax(110px,.3fr)}
   .pn-yor .du-b{gap:6px}.pn-yor .yr-g{min-height:30px;width:26px}.pn-yor .du-st{min-height:0}
   .duo.duo.pano[data-role="player"]:not(.od){grid-template-columns:minmax(0,1.7fr) minmax(210px,.8fr)}.pano[data-role="player"]:not(.od) .du-p.du-p{grid-area:1/1}.pano[data-role="player"]:not(.od) .du-m{grid-area:1/2}
-  .duo.duo.pn-yor[data-role="player"]{grid-template-columns:minmax(170px,.3fr) minmax(0,1.7fr)}.pn-yor[data-role="player"] .du-m.du-m{grid-area:1/2}
+  .duo.duo.pano.pn-yor[data-role="player"]:not(.od){grid-template-columns:minmax(124px,.2fr) minmax(0,1.7fr)}.pn-yor[data-role="player"] .du-m.du-m{grid-area:1/2}
   .pano:not(.od) .qz-sb.qz-sb{padding:4px;font-size:14px}.pano:not(.od) .qz-sb li.li,.pano:not(.od) .qz-sb.qz-sb li{padding:3px 6px;font-size:14px}
 
   /* soru oyunları, kendi telefonundan: solda soru ve cevap, sağda süre ve puanlar */

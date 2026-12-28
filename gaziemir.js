@@ -4,6 +4,7 @@
 // index.html içindeki $, Store ve Home'u kullanır (oyun açıldığında hepsi tanımlı olur).
 const Geo = (() => {
   const ROUNDS = 5, MAXSEEN = 5000, PASSES = 3; // PASSES: oyun başına elle "başka sokak" hakkı
+  const BOS = 3, BOSMS = 6000;
   const BAD_KEY = 'fe.geoBad';
 
   // Sonuç ekranında "hangi mahalle" bilgisi için mahalle merkezleri (OSM)
@@ -27,7 +28,7 @@ const Geo = (() => {
     { id: 'buca', name: 'Buca', c: [38.3868, 27.1772] },
     { id: 'esrefpasa', name: 'Eşrefpaşa', c: [38.4088, 27.132] },
     { id: 'ucyol', name: 'Üçyol', c: [38.4012, 27.119] },
-    { id: 'goztepe', name: 'Göztepe', c: [38.395, 27.0905] },
+    { id: 'goztepe', name: 'Göztepe', c: [38.3953, 27.0795] }, // batısı Fahrettin Altay Meydanı'nı da içine alır
     { id: 'balcova', name: 'Balçova', c: [38.3903, 27.0534] },
     { id: 'menderes', name: 'Menderes', c: [38.2551, 27.1344] }, // ilçe merkezi (Cumaovası)
     { id: 'bornova', name: 'Bornova', c: [38.466, 27.2167] },
@@ -188,8 +189,10 @@ const Geo = (() => {
     const touch = matchMedia('(hover: none)').matches;
     const mobile = matchMedia('(max-aspect-ratio: 1/1)');
     let alive = true, map = null, L = null, layer = null, zone = null, pick = null, done = false;
-    let round = 0, total = 0, cur = null, log = [], used = [], who = 0, picks = [null, null], tots = [0, 0], wins = [0, 0], cdT = null, busy = false, watchdog = null, passes = PASSES;
-    const drawSkip = () => { const b = q('#skip'); b.textContent = passes ? `Başka sokak (${passes})` : 'Pas hakkın bitti'; b.disabled = !passes; };
+    let round = 0, total = 0, cur = null, log = [], used = [], who = 0, picks = [null, null], tots = [0, 0], wins = [0, 0], cdT = null, busy = false, watchdog = null, passes = PASSES, bos = BOS, acildi = 0, bosT = null;
+    // Siyah ekran çıkarsa hak gitmez: sokak açılınca ilk BOSMS içinde geçilen, oyun başına BOS kez bedavadır
+    const bedava = () => bos > 0 && Date.now() - acildi < BOSMS;
+    const drawSkip = () => { const b = q('#skip'); b.textContent = passes ? `Başka sokak (${passes})` : bedava() ? 'Görüntü yoksa geç' : 'Pas hakkın bitti'; b.disabled = !passes && !bedava(); };
     drawSkip();
 
     // Geri dönüşler ana sayfanın en üstüne değil, Diğer Oyunlar listesine
@@ -271,7 +274,7 @@ const Geo = (() => {
       load.hidden = false;
       clearTimeout(watchdog);
       watchdog = setTimeout(() => { if (alive && !load.hidden) autoSkip('Görüntü gelmedi, başka sokağa geçiliyor…'); }, 8000);
-      sv.onload = () => { if (!alive) return; clearTimeout(watchdog); load.hidden = true; };
+      sv.onload = () => { if (!alive) return; clearTimeout(watchdog); load.hidden = true; acildi = Date.now(); clearTimeout(bosT); bosT = setTimeout(drawSkip, BOSMS + 50); drawSkip(); };
       sv.onerror = () => { if (alive) autoSkip('Görüntü açılamadı, başka sokağa geçiliyor…'); };
       sv.src = svUrl(p);
       resetMap();
@@ -361,7 +364,7 @@ const Geo = (() => {
             <div class="a-btns"><button class="big" id="again">Tekrar oyna</button><button class="big ghost" id="pick">Semt değiştir</button><button class="big ghost" id="home">Diğer oyunlar</button></div>
           </div>`;
         res.hidden = false;
-        q('#again').onclick = () => { round = 0; tots = [0, 0]; wins = [0, 0]; passes = PASSES; drawSkip(); geo.querySelectorAll('.g2 b').forEach(b => { b.textContent = '0'; }); next(); };
+        q('#again').onclick = () => { round = 0; tots = [0, 0]; wins = [0, 0]; passes = PASSES; bos = BOS; drawSkip(); geo.querySelectorAll('.g2 b').forEach(b => { b.textContent = '0'; }); next(); };
         q('#pick').onclick = repick; q('#home').onclick = toList;
         return;
       }
@@ -380,7 +383,7 @@ const Geo = (() => {
           <div class="a-btns"><button class="big" id="again">Tekrar oyna</button><button class="big ghost" id="pick">Semt değiştir</button><button class="big ghost" id="home">Diğer Oyunlar</button></div>
         </div>`;
       res.hidden = false;
-      q('#again').onclick = () => { round = 0; total = 0; log = []; used = []; passes = PASSES; drawSkip(); q('#tot').textContent = '0'; next(); };
+      q('#again').onclick = () => { round = 0; total = 0; log = []; used = []; passes = PASSES; bos = BOS; drawSkip(); q('#tot').textContent = '0'; next(); };
       q('#pick').onclick = repick;
       q('#home').onclick = toList;
     }
@@ -388,8 +391,9 @@ const Geo = (() => {
     // Elle "başka sokak": oyun başına PASSES hak; bitince bu sokakta tahmin edilir. Geçilen yer bir daha seçilmez.
     // Otomatik geçişler (görüntü gelmedi / doğrulamada görüntüsüz çıktı) haktan düşmez.
     q('#skip').onclick = () => {
-      if (!passes || busy || !cur || done || !res.hidden || picks.some(Boolean)) return; // iki kişide ilk işaret konduysa sokak değişmez
-      passes--; drawSkip();
+      if (busy || !cur || done || !res.hidden || picks.some(Boolean)) return; // iki kişide ilk işaret konduysa sokak değişmez
+      if (bedava()) bos--; else if (passes) passes--; else return;
+      acildi = 0; drawSkip();
       autoSkip('Başka bir sokağa geçiliyor…');
     };
     guessB.onclick = guess;
@@ -429,7 +433,7 @@ const Geo = (() => {
       }
     })();
 
-    return () => { alive = false; clearTimeout(watchdog); clearInterval(cdT); ro.disconnect(); document.removeEventListener('keydown', onKey); if (map) map.remove(); };
+    return () => { alive = false; clearTimeout(watchdog); clearTimeout(bosT); clearInterval(cdT); ro.disconnect(); document.removeEventListener('keydown', onKey); if (map) map.remove(); };
   }
 
   return {

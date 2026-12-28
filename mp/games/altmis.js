@@ -112,7 +112,7 @@
           input.placeholder = !play ? 'Süre bitti' : ok ? 'Futbolcu yaz, Enter' : 'Önce kim yazıyor seç';
           if (ok && !was) setTimeout(() => input.focus(), 0);
         }
-        $('.s60-found').innerHTML = g.found.slice().reverse().map(x => `<li><span class="mp-av">${esc((P.get(x.pid) || {}).av || '')}</span>${esc(x.name)}</li>`).join('');
+        $('.s60-found').innerHTML = g.found.slice().reverse().map(x => `<li><span class="mp-av">${MP.av((P.get(x.pid) || {}).av)}</span>${esc(x.name)}</li>`).join('');
         const rv = $('.qz-rev'); rv.hidden = play;
         if (!play) rv.innerHTML = `<div class="qz-sol"><span class="mp-k">Süre bitti</span><b>${g.found.length} futbolcu bulundu</b>${g.missed && g.missed.length ? `<p class="s60-miss">Kimsenin yazmadığı: ${g.missed.map(esc).join(', ')}</p>` : ''}</div>`;
         $('.qz-sb').innerHTML = MP.scoreboard(v, p => `<i class="sb-p">${g.got[p.id] || 0}</i>`);

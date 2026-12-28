@@ -133,5 +133,6 @@
   .ck.secim{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto minmax(0,1fr);column-gap:16px}.ck.secim .ck-ust{grid-column:1/-1}
   .ck.secim .ck-halka{padding-top:4px;min-height:0;overflow-y:auto;display:grid;align-content:safe center}.ck.secim .ucan{display:none}
 }
+@media (max-width:600px) and (max-aspect-ratio:1/1){.mp-room .ck.ck .ck-ust{padding-inline:46px;min-height:44px}}
 @media (prefers-reduced-motion:reduce){.ck *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}.ucan.var{transition:none}}
 [data-anim="off"] .ck *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}[data-anim="off"] .ucan.var{transition:none}

@@ -262,7 +262,7 @@
         const g = v.g, sec = g.stage === 'ver' && benim(g.ver), n = v.players.filter(p => !p.spec).length;
         ks.innerHTML = v.players.filter(p => !p.spec).map(p => {
           const ok = sec && g.aday.includes(p.id), rol = p.id === g.soy ? 'Fısıldayan' : p.id === g.ver ? 'Veren' : p.id === g.al ? 'Alan' : '';
-          return `<${ok ? 'button type="button" data-b="ver"' : 'div'} class="ck-k${ok ? ' sec' : ''}${rol ? ' rol' : ''}${p.id === g.ver ? ' ver' : ''}${p.id === g.al ? ' al' : ''}${p.on ? '' : ' off'}" data-k="${p.id}"><span class="mp-av">${esc(p.av)}</span><span class="ck-ad"><b>${esc(p.name)}</b>${rol ? `<small>${rol}</small>` : ''}</span></${ok ? 'button' : 'div'}>`;
+          return `<${ok ? 'button type="button" data-b="ver"' : 'div'} class="ck-k${ok ? ' sec' : ''}${rol ? ' rol' : ''}${p.id === g.ver ? ' ver' : ''}${p.id === g.al ? ' al' : ''}${p.on ? '' : ' off'}" data-k="${p.id}"><span class="mp-av">${MP.av(p.av)}</span><span class="ck-ad"><b>${esc(p.name)}</b>${rol ? `<small>${rol}</small>` : ''}</span></${ok ? 'button' : 'div'}>`;
         }).join('');
         kok.classList.toggle('secim', sec); kok.classList.toggle('n5', n > 4); kok.classList.toggle('n7', n > 6); // küçük ekranda kalabalık oda: sadece o turda işi olanlar görünür (cakmak.css)
         uc();

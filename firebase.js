@@ -65,6 +65,7 @@ const ERR = {
   taken: 'Bu kullanıcı adı alınmış ya da daha önce kullanılmış.',
   same: 'Zaten bu adı kullanıyorsun.',
   cooldown: 'Kullanıcı adını 7 günde bir değiştirebilirsin.',
+  davetli: 'Bu arkadaşını az önce davet ettin. Cevap gelmezse 2 dakika sonra tekrar çağırabilirsin.',
   badname: 'Kullanıcı adı 3–20 karakter olmalı: küçük harf, rakam, _ ve .'
 };
 const errText = e => ERR[e?.code] || ERR[e?.message]
@@ -586,7 +587,7 @@ function renderLists() {
         (a => (a.append(h('em', { class: 'pres' + (isOnline(uid) ? ' on' : ''), title: seenText(uid) })), a))(avEl(uid, f.username)),
         h('span', { class: 'fx-n' }, nameEl(uid, f.username), h('small', {}, isOnline(uid) ? 'Çevrimiçi' : (f.last || seenText(uid)))),
         h('span', { class: 'fx-meta' }, h('small', {}, hhmm(f.lastAt)), f.unread ? h('i', {}, String(f.unread)) : null)),
-      h('button', { class: 'fx-inv', title: 'Oyuna davet et', onclick: e => { e.stopPropagation(); inviteMenu(e.currentTarget, uid, f.username); } }, 'Davet et')))
+      h('button', { class: 'fx-inv', title: davetli(uid) ? 'Davet gönderildi, cevap bekleniyor' : 'Oyuna davet et', ...(davetli(uid) ? { disabled: '' } : {}), onclick: e => { e.stopPropagation(); inviteMenu(e.currentTarget, uid, f.username); } }, davetli(uid) ? 'Davet edildi' : 'Davet et')))
     : [h('p', { class: 'fx-empty' }, 'Henüz arkadaşın yok. Yukarıdan kullanıcı adıyla ekleyebilirsin.')]));
   watchPresence();
   friendWatchers.forEach(cb => { try { cb(); } catch (e) {} });
@@ -886,7 +887,22 @@ const ODA_RE = /Oda kodu: ([A-HJ-NP-Z2-9]{5})$/, ODA_TTL = 10 * 60 * 1000;
 const odaKodu = t => (String(t || '').match(ODA_RE) || [])[1];
 const odayaGir = code => { document.querySelectorAll('.inv-toast[data-oda="' + code + '"]').forEach(t => t.remove()); togglePanel(false); window.MP.git(code); };
 const calls = new Set(); // bildirimi gösterilmiş ya da benim gönderdiğim çağrılar: 'uid|kod'
-const callRoom = (uid, title, code) => { calls.add(uid + '|' + code); return sendTo(uid, title + ' oynayalım! Oda kodu: ' + code); };
+const callRoom = (uid, title, code) => tekDavet(uid, () => { calls.add(uid + '|' + code); return sendTo(uid, title + ' oynayalım! Oda kodu: ' + code); });
+// Bir arkadaşa tek davet: gönderilince bütün davet tuşları o arkadaş için INVITE_TTL boyunca gri kalır, ikincisi gitmez.
+// Daveti kabul ederse hemen açılır. Bu cihazda saklanır (sayfa yenilenince de geçerli); anahtar: gönderen|alan → gönderme anı
+const DAVET = 'fe.davet', davetler = () => { try { return JSON.parse(localStorage.getItem(DAVET)) || {}; } catch (e) { return {}; } };
+const davetli = uid => !!me && Date.now() - (davetler()[me.uid + '|' + uid] || 0) < INVITE_TTL;
+function davetYaz(uid, at) {
+  const l = davetler(), k = me.uid + '|' + uid; Object.keys(l).forEach(x => { if (Date.now() - l[x] >= INVITE_TTL) delete l[x]; });
+  if (at) l[k] = at; else delete l[k];
+  try { localStorage.setItem(DAVET, JSON.stringify(l)); } catch (e) {}
+  sentChanged(); if (at) setTimeout(sentChanged, INVITE_TTL + 100);
+}
+async function tekDavet(uid, gonder) {
+  if (davetli(uid)) throw new Error('davetli');
+  davetYaz(uid, Date.now());
+  try { return await gonder(); } catch (e) { davetYaz(uid, 0); throw e; } // gitmediyse tuş geri açılır
+}
 function showCalls() {
   friends.forEach((f, uid) => {
     const code = f.unread && odaKodu(f.last), k = uid + '|' + code;
@@ -902,7 +918,8 @@ function showCalls() {
     setTimeout(() => t.remove(), INVITE_TTL);
   });
 }
-const DIS = new Set(['geo', 'yemek', 'goz', 'ciz', 'yorunge', 'yakin', 'cakmak', 'logo', 'halat', 'refleks', 'renk', 'dort', 'hafiza']);
+const DIS = new Set(['geo', 'yemek', 'goz', 'ciz', 'yorunge', 'yakin', 'cakmak', 'blok', 'kule', 'kasa', 'ters', 'boya', 'kedi', 'aci', 'penguen', 'klon', 'logo', 'halat', 'refleks', 'renk', 'dort', 'hafiza']);
+window.addEventListener('fe-invite', () => { if (me) renderLists(); }); // davet tuşları griye dönsün / açılsın
 let invOff = null;
 function inviteMenu(anchor, uid, username) {
   if (invOff) invOff();
@@ -973,7 +990,7 @@ function listenInvites(uid) {
         if (left > 0) { sent.set(key, { s: 'pending', id: ch.doc.id, at }); setTimeout(sentChanged, left + 100); }
         else deleteDoc(ch.doc.ref).catch(() => {}); // süresi dolmuş davet ortada kalmasın
       } else if (v.status === 'declined') sent.set(key, { s: 'declined', id: ch.doc.id, at: Date.now() });
-      else sent.delete(key);
+      else { sent.delete(key); if (ch.type === 'modified') davetYaz(v.to, 0); }
       if (v.status === 'accepted' && v.room) {
         deleteDoc(ch.doc.ref).catch(() => {});
         // Sadece şu an bekliyorken kabul edildiyse odaya geç ('modified'). Giriş yapınca ilk okumada gelen eski kabuller
@@ -1056,8 +1073,9 @@ window.FE = {
   seen: uid => seenText(uid),
   friends: () => [...friends.entries()].map(([uid, f]) => ({ uid, username: f.username, online: isOnline(uid), seen: seenText(uid) })),
   onFriends(cb) { friendWatchers.add(cb); return () => friendWatchers.delete(cb); },
-  inviteState(uid, game) { const x = sent.get(uid + '|' + game); return !x ? '' : x.s === 'pending' && Date.now() - x.at > INVITE_TTL ? 'expired' : x.s; },
-  async cancelInvite(uid, game) { const x = sent.get(uid + '|' + game); if (!x) return; await deleteDoc(doc(db, 'invites', x.id)); sent.delete(uid + '|' + game); },
+  davetli, // az önce davet edildi mi: tuşu gri kalır
+  // '' | pending (cevap bekleniyor) | declined | expired
+  inviteState(uid, game) { const x = sent.get(uid + '|' + game); return x && x.s === 'declined' ? 'declined' : davetli(uid) ? 'pending' : x ? 'expired' : ''; },
   openAuth: mode => openAuth(mode || 'in'),
   openPanel: t => togglePanel(true, t),
   closePanel: () => togglePanel(false),
@@ -1190,18 +1208,20 @@ window.FE = {
   },
   async invite(to, game) {
     if (!me) throw new Error('Giriş yapmalısın');
-    const f = friends.get(to), inv = { from: me.uid, fromName: me.username, to, toName: f ? f.username : '', game, status: 'pending', at: serverTimestamp() };
-    if (!GROUP.has(game)) return addDoc(collection(db, 'invites'), { ...inv, room: null });
-    // Açık bekleme alanım (aynı oyun, sahibi benim) varsa ona davet; yoksa yeni bekleme alanı aç ve oraya geç
-    let rid = window.Online?.lobbyFor?.(game);
-    const b = writeBatch(db), fresh = !rid;
-    if (fresh) {
-      const ref = doc(collection(db, 'rooms')); rid = ref.id;
-      b.set(ref, { game, players: [me.uid], names: { [me.uid]: me.username }, state: {}, status: 'wait', createdAt: serverTimestamp(), host: me.uid, invited: [to] });
-    } else b.update(doc(db, 'rooms', rid), { invited: arrayUnion(to) });
-    b.set(doc(collection(db, 'invites')), { ...inv, room: rid });
-    await b.commit();
-    if (fresh && window.Online) { togglePanel(false); window.Online.open(rid); }
+    return tekDavet(to, async () => {
+      const f = friends.get(to), inv = { from: me.uid, fromName: me.username, to, toName: f ? f.username : '', game, status: 'pending', at: serverTimestamp() };
+      if (!GROUP.has(game)) return addDoc(collection(db, 'invites'), { ...inv, room: null });
+      // Açık bekleme alanım (aynı oyun, sahibi benim) varsa ona davet; yoksa yeni bekleme alanı aç ve oraya geç
+      let rid = window.Online?.lobbyFor?.(game);
+      const b = writeBatch(db), fresh = !rid;
+      if (fresh) {
+        const ref = doc(collection(db, 'rooms')); rid = ref.id;
+        b.set(ref, { game, players: [me.uid], names: { [me.uid]: me.username }, state: {}, status: 'wait', createdAt: serverTimestamp(), host: me.uid, invited: [to] });
+      } else b.update(doc(db, 'rooms', rid), { invited: arrayUnion(to) });
+      b.set(doc(collection(db, 'invites')), { ...inv, room: rid });
+      await b.commit();
+      if (fresh && window.Online) { togglePanel(false); window.Online.open(rid); }
+    });
   },
 
   // Oyun odası: { sub(cb), update(patch), send(text), onMsgs(cb) }

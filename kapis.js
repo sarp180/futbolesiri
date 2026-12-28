@@ -16,8 +16,8 @@ const Kapis = (() => {
   function stage(root, o) {
     let alive = true, clock = null; const ts = new Set(), offs = [];
     const side = i => o.solo ? '' : `<section class="du-p" data-s="${i}"><header>${Art.who(i + 1)}<b class="du-n">${esc(o.names[i])}</b><strong class="du-s">0</strong></header><div class="du-b"></div><p class="du-st" aria-live="polite"></p></section>`;
-    root.innerHTML = `<section class="kp ${o.cls || ''}">
-      <div class="top"><button class="back" type="button">← Çık</button><span class="crumb">${esc(o.title)}</span><span></span></div>
+    root.innerHTML = `<section class="kp tam-o ${o.cls || ''}">
+      <div class="top"><button class="back" type="button">← Çık</button><span class="crumb">${esc(o.title)}</span>${Tam.dugme || '<span></span>'}</div>
       <div class="kp-b"><div class="duo${o.solo ? ' one' : ''}">${side(0)}<div class="du-m"><div class="du-hud"><span class="du-no"></span><div class="mp-clock"><b>–</b></div><span class="du-tag"></span></div>${o.center || ''}</div>${side(1)}</div></div></section>`;
     const $ = s => root.querySelector(s);
     const P = o.solo ? [] : [0, 1].map(i => { const r = root.querySelector(`.du-p[data-s="${i}"]`); return { r, b: r.querySelector('.du-b'), sc: r.querySelector('.du-s'), st: r.querySelector('.du-st') }; });

@@ -83,3 +83,30 @@
 .sx-main h2{font-family:var(--serif);font-size:clamp(26px,2vw,38px);line-height:1;margin-bottom:12px}
 .sx-main .seg{flex-wrap:wrap;gap:10px}
 .sx-main .seg button{flex:1 1 150px;min-height:58px;font-size:19px;padding:10px 14px}
+
+/* ---------------- resimli üç adım (rehber.js) ---------------- */
+.rh{list-style:none;margin:0;padding:0;counter-reset:rh;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.2vw,24px);width:100%}
+.rh li{counter-increment:rh;position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);align-items:center;gap:clamp(10px,1vw,20px);padding:clamp(10px,1vw,20px);border-radius:16px;background:var(--hall-2,rgba(var(--b1),.1));text-align:left}
+.rh li::before{content:counter(rh);position:absolute;left:-6px;top:-8px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--sun,#ffc23d);color:#10201d;font-family:var(--serif);font-weight:900;font-size:21px;line-height:1}
+.rh svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--serif)}
+.rh span{font-size:clamp(17px,1.25vw,25px);line-height:1.25;font-weight:550;color:var(--ink);text-wrap:balance}.rh b{font-weight:850;color:var(--cream,var(--ink))}
+.sx-in>.rh{grid-column:1/-1}
+.rh-vur{animation:rhVur 1.6s ease-in-out infinite}@keyframes rhVur{0%,55%,100%{transform:none}30%{transform:translateY(-7px)}40%{transform:translateY(1px)}}
+.rh-kay{animation:rhKay 2.2s ease-in-out infinite}@keyframes rhKay{0%,100%{transform:translateX(-16px)}50%{transform:translateX(5px)}}
+.rh-git{animation:rhGit 2.4s ease-in-out infinite}@keyframes rhGit{0%,100%{transform:translateX(-26px)}50%{transform:translateX(26px)}}
+.rh-hal{animation:rhHal 1.6s ease-out infinite;transform-origin:60px 36px}@keyframes rhHal{0%,35%{transform:scale(.6);opacity:0}45%{opacity:1}100%{transform:scale(1.35);opacity:0}}
+.rh-dol{animation:rhDol 2.4s linear infinite}@keyframes rhDol{0%{stroke-dashoffset:151}80%,100%{stroke-dashoffset:0}}
+.rh-yan{animation:rhYan 1s steps(2,jump-none) infinite}@keyframes rhYan{to{opacity:.35}}
+.rh-sil{animation:rhSil 1.8s ease-in infinite}@keyframes rhSil{0%,40%{opacity:1}75%,100%{opacity:.12}}
+.rh-d{margin:16px 0 20px;text-align:left}.rh-d summary{display:inline-block;min-height:44px;padding:10px 4px;font-size:17px;font-weight:700;color:var(--mute);cursor:pointer}.rh-d[open] summary{color:var(--ink)}
+.sx-dlg .dlg-b:has(.rh){max-width:1080px}.sx-dlg .rh{margin-top:22px}
+.mp-rulecard.mp-rulecard:has(.rh){width:min(1080px,100%);max-width:1080px}.mp-rulecard .rh{margin:18px 0 0}
+@media (prefers-reduced-motion:reduce){.rh [class^="rh-"]{animation:none}}[data-anim="off"] .rh [class^="rh-"]{animation:none}
+/* dar pencere ve dik ekran: adımlar alt alta, resim solda */
+@media (max-width:860px),(max-aspect-ratio:1/1){.rh{grid-template-columns:minmax(0,1fr);gap:12px}.rh li{grid-template-columns:minmax(0,104px) minmax(0,1fr);padding:10px 14px}.rh span{font-size:clamp(17px,2.6vw,22px)}.rh li::before{width:28px;height:28px;font-size:17px}}
+@media (min-width:701px) and (max-aspect-ratio:1/1){.sx-in>.rh{order:-1}.sx-in:has(>.rh) .sx-l{order:-2;display:grid;grid-template:1fr auto auto 1fr/250px minmax(0,1fr);gap:12px 28px;justify-items:start;text-align:left}.sx-in:has(>.rh) .sx-l .cab-xl{grid-area:1/1/5/2}.sx-in:has(>.rh) .sx-l p{grid-area:2/2;margin:0;max-width:none}.sx-in:has(>.rh) .sx-how{grid-area:3/2;margin:0}}
+/* telefonda adımlar başlangıç ekranına sığmaz: ilk açılışta pencerede çıkar */
+@media (max-width:700px),(max-height:620px){.sx-in>.rh{display:none}}
+@media (max-height:620px) and (min-aspect-ratio:1/1){.rh{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rh li{grid-template-columns:minmax(0,1fr);gap:4px;padding:8px;text-align:center}.rh svg{height:min(20vh,84px)}.rh span{font-size:15px}.sx-dlg .rh{margin-top:12px}.rh-d{margin:0 0 4px}.rh-d summary{min-height:32px;padding:6px 4px;font-size:15px}.sx-dlg .dlg-b{padding-block:12px}.sx-dlg .big{min-height:46px}}
+/* geniş ekranda adımlar varken makine biraz küçülür, hepsi tek bakışta görünür */
+@media (min-width:861px) and (min-aspect-ratio:1/1){.sx-in:has(>.rh){row-gap:clamp(18px,3.4vh,44px)}.sx-in:has(>.rh) .cab-xl{width:min(100%,clamp(220px,min(20vw,34vh),400px))}.sx-in:has(>.rh) .cab-xl .cab-s{height:clamp(66px,min(6vw,10vh),116px)}.sx-in:has(>.rh) .cab-xl .cab-s span{font-size:clamp(30px,2.9vw,56px)}.sx-in:has(>.rh) .sx-l p{margin-top:16px}.sx-in:has(>.rh) .sx-how{margin-top:0;min-height:46px;font-size:17px}}

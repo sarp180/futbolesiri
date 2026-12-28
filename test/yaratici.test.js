@@ -39,7 +39,14 @@ const reload = r => MP.Room.load(JSON.parse(JSON.stringify(r.save())), rnd); // 
     assert.strictEqual(r.state.stage, 'rev'); assert.strictEqual(score(r, a) - before, 100); assert.strictEqual(r.view(b, now).g.sol, r.state.q.sol);
     r.tick(r.deadline());
   }
-  assert.strictEqual(seen.size, 10, 'on iş de bir kez gelir'); assert.strictEqual(r.phase, 'over'); assert.strictEqual(r.result.winner, a);
+  assert.strictEqual(seen.size, 10, 'oyun içinde aynı iş iki kez gelmez'); assert.strictEqual(r.phase, 'over'); assert.strictEqual(r.result.winner, a);
+  // art arda oynanan iki oyunda aynı işler dönmez
+  assert.ok(Object.keys(K).length >= 22); const once = new Set(seen); r = reload(r); ['again', 'start', 'go'].forEach(t => assert.ok(!r.cmd(a, { t }, 0).err)); const ikinci = [];
+  while (r.phase === 'play') { if (r.state.stage === 'rev') ikinci.push(r.state.kind); r.tick(r.deadline()); }
+  assert.strictEqual(new Set(ikinci).size, 10); assert.ok(!ikinci.some(k => once.has(k)), 'ikinci oyunda hepsi yeni iş');
+  // neyin sorulduğu ve cevap zamanından önce gitmez
+  { const { r: q, ids } = mk('goz', { rounds: 5 }); q.state.kind = 'yer'; const m = K.yer.make(rnd); q.state.q = { p: m.p, s: m.s, sol: m.sol, r: null, a: m.a }; q.state.stage = 'show'; assert.ok(!('a' in q.view(ids[0], 0).g)); q.state.stage = 'play'; const g = q.view(ids[0], 0).g; assert.ok(g.a === m.a && !g.s && !('sol' in g)); }
+  assert.strictEqual(K.balon.say(K.balon.d(60000, { p: { k: 40 }, sol: 2000 })), 'Patladı!');
 }
 
 /* ---- Hafızadan Çiz ---- */
@@ -80,12 +87,18 @@ const reload = r => MP.Room.load(JSON.parse(JSON.stringify(r.save())), rnd); // 
     const m = make(all.slice(0, n), lv, rnd), [a, b] = m.homes;
     assert.ok(a.x + b.x === W && a.y + b.y === H, 'iki taraf simetrik');
     m.bodies.forEach(q => assert.ok(m.bodies.some(z => z.x === W - q.x && z.y === H - q.y && z.r === q.r), 'cisimler simetrik'));
+    assert.ok(m.hr >= 4.5 && m.hr <= HR); assert.strictEqual(m.ay.length, lv === 'kolay' ? 0 : 2, 'uydular');
+    if (m.ay.length) { const [p, q] = m.ay, R = Math.hypot(p.x - 80, p.y - 45); assert.ok(Math.abs(p.x + q.x - W) < 1e-9 && Math.abs(p.y + q.y - H) < 1e-9, 'uydular simetrik'); m.homes.forEach(h => assert.ok(Math.abs(Math.hypot(h.x - 80, h.y - 45) - R) > m.hr + q.r)); m.bodies.forEach(b => { const d = Math.hypot(b.x - 80, b.y - 45); assert.ok(Math.abs(d - R) > b.r + q.r, 'uydu gezegene çarpmaz'); }); }
     m.homes.forEach(h => { assert.ok(h.x > HR && h.x < W - HR && h.y > HR && h.y < H - HR); m.bodies.forEach(q => assert.ok(Math.hypot(q.x - h.x, q.y - h.y) > q.r + HR)); });
     if (n === 2) for (const id of ['p1', 'p2']) assert.ok(hitting(m, id), `${lv}: ${id} vurabilir`);
     const x = fly(m, 'p1', 700, 300), y = fly(JSON.parse(JSON.stringify(m)), 'p1', 700, 300);
     assert.strictEqual(JSON.stringify(x), JSON.stringify(y), 'aynı atış aynı yol'); assert.ok(x.t <= 9 && x.xy.length < 900);
     if (n === 2) { const z = fly(m, 'p2', -700, -300); assert.ok(Math.abs(z.t - x.t) < .02, 'karşı tarafın aynı atışı eş sonuç verir'); }
   }
+  // orta ve zorda rastgele atış kolaydan daha az tutar; her haritada gezegenler küçülür
+  const pay = lv => { let ok = 0, all = 0; for (let i = 0; i < 25; i++) { const m = make(['p1', 'p2'], lv, rnd); for (let j = 0; j < 90; j++) { const g = rnd() * 2 * Math.PI, p = 600 + rnd() * 390; all++; if (fly(m, 'p1', Math.round(Math.cos(g) * p), Math.round(Math.sin(g) * p), 1 / 60).hit === 'p2') ok++; } } return ok / all; };
+  const P = ['kolay', 'orta', 'zor'].map(pay); assert.ok(P[0] > P[1] && P[0] > P[2] && Math.min(...P) > .001, 'zorluk sırası: ' + P.map(x => x.toFixed(3)));
+  assert.ok(make(['p1', 'p2'], 'orta', rnd, 9).hr < make(['p1', 'p2'], 'orta', rnd, 1).hr);
   let { r, ids: [a, b] } = mk('yorunge', { hedef: 2, level: 'zor', time: 20 });
   assert.ok(r.cmd(a, { t: 'at', dx: 5000, dy: 0 }, 0).err); assert.ok(r.cmd(a, { t: 'at', dx: .5, dy: 300 }, 0).err); assert.ok(r.cmd(a, { t: 'at', dx: 5, dy: 5 }, 0).err, 'çok zayıf atış');
   for (let i = 0; i < 2; i++) {

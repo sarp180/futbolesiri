@@ -132,7 +132,7 @@
         $('.kr-card').innerHTML = rev ? `<span class="mp-k">Tur bitti</span><b>${esc(g.t)}</b>`
           : `<span class="mp-k">${g.k + 1} / ${N}</span><b>${esc(g.names[g.k])}</b><small>${esc(g.t)}: 1 = ${esc(g.top)}, 5 = ${esc(g.bot)}</small>`;
         const ok = can(me());
-        $('.kr-list').innerHTML = display && !rev ? `<li class="kr-wait">${v.players.filter(p => !p.spec).map(p => `<span class="${g.boards[p.id] && g.boards[p.id].includes(g.k) ? 'ok' : ''}">${esc(p.av)} ${esc(p.name)}</span>`).join('')}</li>`
+        $('.kr-list').innerHTML = display && !rev ? `<li class="kr-wait">${v.players.filter(p => !p.spec).map(p => `<span class="${g.boards[p.id] && g.boards[p.id].includes(g.k) ? 'ok' : ''}">${MP.av(p.av)} ${esc(p.name)}</span>`).join('')}</li>`
           : (board || []).map((x, i) => {
             const t = rev && g.truth ? g.truth.indexOf(x) === i : null;
             return `<li><button type="button" data-s="${i}" class="kr-s ${x != null ? 'full' : ''} ${t === true ? 'hit' : t === false ? 'miss' : ''}" ${x != null || !ok ? 'disabled' : ''}>

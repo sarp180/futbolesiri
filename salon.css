@@ -28,6 +28,9 @@
 :root[data-layout="salon"][data-font] :is(.seg button.on,.fx-tabs button.on){background:var(--cream);color:#10201d;box-shadow:0 4px 0 #bfae83;font-weight:700}
 :root[data-layout="salon"][data-font] :is(.big,.rb,.p .pm button,.back,.sbtn,.seg button,.tools button):active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #080f0e}
 :root[data-layout="salon"][data-font] :is(.big,.rb):disabled{background:var(--hall-3);color:var(--mute);box-shadow:none;opacity:1}
+/* gönderilmiş davet: gri ve basılmaz */
+:root[data-layout="salon"][data-font] :is(.fx-inv,.fx-inv:hover):disabled{background:#39433f;color:#a3aea8;box-shadow:none;cursor:default;transform:none;filter:none}
+:root[data-layout="salon"][data-font] :is(.sx-fr,.mp-cag) .big.sm:disabled{background:#39433f;color:#a3aea8;box-shadow:none;cursor:default}
 
 /* ---------------- atari makinesi ---------------- */
 .cab{--c:#8a2a5c;--c2:#6b1d46;--v:#e2609e;position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0;text-align:center;color:var(--ink);background:none;isolation:isolate;-webkit-tap-highlight-color:transparent;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .25s}

@@ -25,6 +25,15 @@ import '../mp/games/pembe-oda.js';
 import '../mp/yakin-data.js';
 import '../mp/games/yakin.js';
 import '../mp/games/cakmak.js';
+import '../mp/games/blok.js';
+import '../mp/games/kule.js';
+import '../mp/games/kasa.js';
+import '../mp/games/ters.js';
+import '../mp/games/boya.js';
+import '../mp/games/kedi.js';
+import '../mp/games/aci.js';
+import '../mp/games/penguen.js';
+import '../mp/games/klon.js';
 
 const MP = globalThis.MP;
 const ORIGINS = ['https://futbolesiri.online', 'https://www.futbolesiri.online'];
@@ -111,7 +120,7 @@ export class RoomDO {
       if (r.err || r.dup) return; // durum değişmedi
     }
     this.broadcast(); // önce haber ver: depoya yazma beklenirse her hamle birkaç ms geç gider
-    await this.persist();
+    await this.persist(m.t !== 'hello' && m.t !== 'leave' && MP.games[room.game].sik);
   }
   async webSocketClose(ws) {
     const { pid } = ws.deserializeAttachment() || {};
@@ -133,10 +142,13 @@ export class RoomDO {
     if (moved) this.broadcast();
     await this.persist();
   }
-  async persist() {
+  // seyrek: saniyede çok hamle gelen oyunlarda (Boya Savaşı) durum en çok 2 saniyede bir yazılır; süre değiştiyse beklemeden
+  async persist(seyrek) {
+    const dl = this.room.deadline();
+    if (seyrek && dl === this.dl) { if (!this.yaz) this.yaz = setTimeout(() => { this.yaz = 0; if (this.room) this.persist(); }, 2000); return; }
+    clearTimeout(this.yaz); this.yaz = 0; this.dl = dl;
     this.room.at = Date.now();
     await this.ctx.storage.put('room', this.room.save());
-    const dl = this.room.deadline();
     await this.ctx.storage.setAlarm(dl || Date.now() + IDLE);
   }
   broadcast() {

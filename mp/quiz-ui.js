@@ -11,7 +11,7 @@
   // Ortak skor tablosu: puana göre; durum işareti (cevapladı / kilitli / turda aldığı puan)
   MP.scoreboard = (v, mark = () => '') => {
     const ps = v.players.filter(p => !p.spec).slice().sort((a, b) => b.score - a.score);
-    return ps.map((p, i) => `<li class="${p.id === v.me ? 'me' : ''} ${p.on ? '' : 'off'}"><span class="sb-r">${i + 1}</span><span class="mp-av">${esc(p.av)}</span><b>${esc(p.name)}</b>${mark(p)}<em>${p.score}</em></li>`).join('');
+    return ps.map((p, i) => `<li class="${p.id === v.me ? 'me' : ''} ${p.on ? '' : 'off'}"><span class="sb-r">${i + 1}</span><span class="mp-av">${MP.av(p.av)}</span><b>${esc(p.name)}</b>${mark(p)}<em>${p.score}</em></li>`).join('');
   };
   // Tek ekranda oyuncu seçici: sadece cevap hakkı olanlar
   MP.whoPick = (el, onPick) => {
@@ -23,23 +23,30 @@
         const ok = v.players.filter(p => !p.spec && can(p.id));
         if (cur && !ok.some(p => p.id === cur)) cur = null;
         if (!cur && ok.length === 1) cur = ok[0].id;
-        el.innerHTML = `<span class="qz-who-l">${ok.length ? 'Kim cevaplıyor?' : 'Herkes cevapladı'}</span>` + v.players.filter(p => !p.spec).map(p => `<button type="button" data-who="${p.id}" class="${p.id === cur ? 'on' : ''}" ${ok.includes(p) ? '' : 'disabled'}>${esc(p.av)} ${esc(p.name)}</button>`).join('');
+        el.innerHTML = `<span class="qz-who-l">${ok.length ? 'Kim cevaplıyor?' : 'Herkes cevapladı'}</span>` + v.players.filter(p => !p.spec).map(p => `<button type="button" data-who="${p.id}" class="${p.id === cur ? 'on' : ''}" ${ok.includes(p) ? '' : 'disabled'}>${MP.av(p.av)} ${esc(p.name)}</button>`).join('');
         return cur;
       },
       clear() { cur = null; },
     };
   };
+  let tek = null;
   MP.resultHTML = (v, extra = () => '') => {
     const r = v.result, P = new Map(v.players.map(p => [p.id, p])), rows = r.rows || [];
     const nm = id => esc((P.get(id) || {}).name || '?');
+    // tek başına: büyük puan ve bu cihazdaki rekor. Ekran aynı sonuçla yeniden çizilirse rekor ikinci kez karşılaştırılmaz
+    if (rows.length === 1) {
+      const x = rows[0], k = MP.rekor.ad(v.game, v.cfg), im = k + '|' + v.v; if (!tek || tek.im !== im) { tek = { im, eski: MP.rekor.al(k) }; if (x.pts > tek.eski) MP.rekor.koy(k, x.pts); }
+      const y = x.pts > tek.eski, f = n => n.toLocaleString('tr-TR');
+      return `<h2 class="mp-win yn-tek">${y ? 'Yeni rekor!' : 'Oyun bitti'}</h2><div class="yn-puan"><strong>${f(x.pts)}</strong><span>${y ? (tek.eski ? `Eski rekorun ${f(tek.eski)}` : 'İlk rekorun') : `Rekorun ${f(tek.eski)}`}</span>${x.alt ? `<small>${esc(x.alt)}</small>` : ''}</div>${extra(r)}`;
+    }
     // iki kişi: her biri kendi renginde, büyük puan
     if (rows.length === 2) return `<h2 class="mp-win">${r.winner === 'tie' ? 'Berabere!' : nm(r.winner) + ' kazandı!'}</h2><div class="du-end">${v.players.filter(p => !p.spec).map((p, i) => { const x = rows.find(q => q.id === p.id); return x ? `<div data-s="${i}" class="${r.winner === p.id ? 'win' : ''}"><b>${esc(p.name)}</b><strong>${x.pts}</strong><small>${x.alt ? esc(x.alt) : `${x.ok || 0} doğru, ${x.no || 0} yanlış`}</small></div>` : ''; }).join('')}</div>${extra(r)}`;
     const d = rows.length > 1 ? rows[0].pts - rows[1].pts : 0;
     return `<span class="mp-k">Oyun sonu</span>
-      <h2 class="mp-win">${r.winner === 'tie' ? 'Berabere' : `${esc((P.get(r.winner) || {}).av || '')} ${nm(r.winner)} kazandı`}</h2>
+      <h2 class="mp-win">${r.winner === 'tie' ? 'Berabere' : `${MP.av((P.get(r.winner) || {}).av)} ${nm(r.winner)} kazandı`}</h2>
       ${rows.length > 1 ? `<p class="mp-d">${r.winner === 'tie' ? 'İlk iki oyuncu aynı puanda.' : `İkinciyle arasında ${d} puan fark var.`}</p>` : ''}
       <table class="mp-stats qz-rank"><thead><tr><th></th><th>Puan</th>${rows[0] && rows[0].alt ? '<th></th>' : '<th>Doğru</th><th>Yanlış</th><th>Süre</th>'}</tr></thead><tbody>
-      ${rows.map((x, i) => `<tr><th>${i + 1}. ${esc((P.get(x.id) || {}).av || '')} ${nm(x.id)}</th><td><b>${x.pts}</b></td>${x.alt ? `<td>${esc(x.alt)}</td>` : `<td>${x.ok || 0}</td><td>${x.no || 0}</td><td>${x.time || 0}</td>`}</tr>`).join('')}</tbody></table>${extra(r)}`;
+      ${rows.map((x, i) => `<tr><th>${i + 1}. ${MP.av((P.get(x.id) || {}).av)} ${nm(x.id)}</th><td><b>${x.pts}</b></td>${x.alt ? `<td>${esc(x.alt)}</td>` : `<td>${x.ok || 0}</td><td>${x.no || 0}</td><td>${x.time || 0}</td>`}</tr>`).join('')}</tbody></table>${extra(r)}`;
   };
 
   // opts: { cls, q(pub, v), kind: 'choice' | 'text' | answer(el, send) → {update(v, can), clear()}, choices(pub), sol(sol, v), mode }
@@ -121,7 +128,7 @@
             const P = new Map(v.players.map(p => [p.id, p]));
             const mine = !local && g.ans[v.me];
             rv.innerHTML = (g.sol ? `<div class="qz-sol"><span class="mp-k">Doğru cevap</span>${opts.sol(g.sol, v)}</div>` : '<div class="qz-sol"><span class="mp-k">Tur bitti</span><b>Cevap bu oyunda gösterilmiyor</b></div>')
-              + (opts.mode === 'first' ? `<p class="qz-res">${g.win ? `${esc(P.get(g.win).av)} <b>${esc(P.get(g.win).name)}</b> ilk bilen oldu` : 'Kimse bilemedi'}</p>`
+              + (opts.mode === 'first' ? `<p class="qz-res">${g.win ? `${MP.av(P.get(g.win).av)} <b>${esc(P.get(g.win).name)}</b> ilk bilen oldu` : 'Kimse bilemedi'}</p>`
                 : mine ? `<p class="qz-res ${mine.r === R.OK ? 'ok' : 'no'}">${MP.resLabel(mine.r)}${mine.pts ? ` · +${mine.pts}` : ''}${mine.shown ? ` · ${esc(mine.shown)}` : ''}</p>` : '');
           }
           if (who) who.set(v, can);
