@@ -48,8 +48,9 @@
     loop();
     return { set(d) { dl = d; }, stop() { cancelAnimationFrame(raf); e.remove(); } };
   };
-  // Parmakla sürükleme: her alanın kendi parmağı olur, iki kişi aynı anda dokunabilir. f: { down(p), move(p), up(p) }; p = { x, y } (0–w, 0–h). w bir fonksiyonsa [w, h] döner (ekran dönünce değişen alanlar)
+  // Parmakla sürükleme: her alanın kendi parmağı olur, iki kişi aynı anda dokunabilir. f: { down(p), move(p), up(p) }; p = { x, y } (0–w, 0–h). Ölçü ekran dönünce değişiyorsa: surukle(node, () => [w, h], f)
   MP.surukle = (node, w, h, f) => {
+    if (typeof w === 'function') f = h;
     let id = null; const olcu = typeof w === 'function' ? w : null;
     const at = e => { if (olcu) [w, h] = olcu(); const r = node.getBoundingClientRect(), k = Math.min(r.width / w, r.height / h); return { x: (e.clientX - r.left - (r.width - w * k) / 2) / k, y: (e.clientY - r.top - (r.height - h * k) / 2) / k, e }; };
     node.style.touchAction = 'none';

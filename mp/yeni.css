@@ -35,6 +35,8 @@
 /* ---------------- Blok Savaşı ---------------- */
 .bk-a{position:relative;flex:1;min-height:0;display:flex}
 .bk-a>svg{flex:1;min-width:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+/* parmak hep svg'nin kendisine değer: tepsi yeniden çizilince dokunulan parça silinir, bazı telefonlar o zaman sürüklemeyi kesebilir */
+.bk-a>svg *{pointer-events:none}
 .bk-sil{animation:bkSil .42s ease-out var(--d,0ms) both;transform-box:fill-box;transform-origin:center}
 @keyframes bkSil{0%{opacity:0}15%{opacity:1;transform:scale(1.12)}to{opacity:0;transform:scale(.2)}}
 .pn-blok .du-p.bitti .bk-a>svg{opacity:.55}
