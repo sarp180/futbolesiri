@@ -3,13 +3,13 @@
 .yk-s{flex:1 1 auto;min-height:0;width:100%;max-height:640px;margin:auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);gap:clamp(6px,1.3vh,16px)}
 /* Şıklar bilerek tepkisizdir: basılan, üstüne gelinen ya da seçilen şık ötekilerden ayırt edilmez (rakip bakıp kopyalamasın) */
 :root[data-layout] .yk-t.yk-t{display:grid;place-items:center;min-width:0;min-height:0;padding:0 4px;border:0;border-radius:16px;outline:0;background:rgba(var(--pc),.18);box-shadow:inset 0 0 0 3px rgba(var(--pc),.4);color:var(--ink);font-family:var(--serif);font-weight:850;font-size:clamp(19px,8.6cqw,52px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;touch-action:manipulation;transform:none;-webkit-tap-highlight-color:transparent}
-:root[data-layout] .pn-yak:not([data-role="local"]) .yk-t.yk-t:focus-visible:not(:disabled){box-shadow:inset 0 0 0 3px var(--cream)}
+:root[data-layout] .pn-yak:not([data-role="local"]) .yk-t.yk-t:focus-visible:not(:disabled){box-shadow:inset 0 0 0 3px var(--vurgu)}
 .pn-yak .du-p.done .yk-t{opacity:.3}
 /* tur sonu: doğru şık yeşil, kendi seçimin çerçeveli */
 :root[data-layout] .yk-t.yk-t.sonuk{opacity:.32}
 :root[data-layout] .yk-t.yk-t.benim{opacity:1;background:rgba(var(--pc),.42);box-shadow:inset 0 0 0 5px rgb(var(--pc))}
-:root[data-layout] .yk-t.yk-t.dogru{opacity:1;background:#1c7a45;box-shadow:inset 0 0 0 3px #6fe39b;color:#fff}
-:root[data-layout] .yk-t.yk-t.dogru.benim{box-shadow:inset 0 0 0 5px rgb(var(--pc)),inset 0 0 0 8px #0c1413}
+:root[data-layout] .yk-t.yk-t.dogru{opacity:1;background:var(--iyi);box-shadow:inset 0 0 0 3px var(--iyi-c);color:#fff}
+:root[data-layout] .yk-t.yk-t.dogru.benim{box-shadow:inset 0 0 0 5px rgb(var(--pc)),inset 0 0 0 8px var(--pcy)}
 .yk-r{display:grid;gap:6px;justify-items:center;padding:clamp(10px,2vh,26px) clamp(12px,1.4vw,28px);border-radius:18px;background:var(--cream,#fff0cc);color:#10201d;animation:duRev .3s cubic-bezier(.22,1,.36,1)}
 .yk-r[hidden],.yk-q span[hidden]{display:none}
 .yk-r small{font-size:clamp(15px,1.1vw,22px);font-weight:650;color:#4a5a52}
@@ -18,7 +18,7 @@
 .yk-cz::before{content:"";position:absolute;inset:15px 0;border-radius:2px;background:rgba(16,32,29,.25)}
 .yk-cz i{position:absolute;top:5px;width:24px;height:24px;margin-left:-12px;border-radius:50%;border:3px solid #10201d;background:rgb(var(--p1))}
 .yk-cz i[data-s="0"]{transform:translateY(-4px)}.yk-cz i[data-s="1"]{transform:translateY(4px);background:rgb(var(--p2))}
-.yk-cz i.d{top:0;width:8px;height:34px;margin-left:-4px;border:0;border-radius:4px;background:#1c7a45}
+.yk-cz i.d{top:0;width:8px;height:34px;margin-left:-4px;border:0;border-radius:4px;background:var(--iyi);color:var(--iyi-y)}
 /* ekran (telefonlar kumanda): soru, cevap ve puanlar tek sütun */
 .duo.pano.pn-yak[data-role="display"] .du-m{display:flex;width:min(1300px,100%);margin:0 auto}
 .duo.pano.pn-yak[data-role="display"] .qz-sb{align-self:stretch}

@@ -8,7 +8,7 @@
 .sh-p{font-family:var(--serif);font-weight:900;font-size:clamp(30px,3.2vw,68px);line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}.sh-p.bump{animation:shBump .35s cubic-bezier(.22,1,.36,1)}@keyframes shBump{40%{transform:scale(1.16)}}
 .sh-o.ben{box-shadow:inset 0 0 0 4px rgb(var(--pc))}
 /* boya deposu */
-.sh-d{grid-column:1/-1;height:clamp(9px,1.4vh,16px);border-radius:99px;background:rgba(253,246,230,.14);overflow:hidden}.sh-d[hidden]{display:none}
+.sh-d{grid-column:1/-1;height:clamp(9px,1.4vh,16px);border-radius:99px;background:rgba(var(--svy),.14);overflow:hidden}.sh-d[hidden]{display:none}
 .sh-d::before{content:"";display:block;height:100%;border-radius:99px;background:rgb(var(--pc));transform-origin:0 50%;transform:scaleX(var(--u,1))}.sh-d.az::before{background:var(--cream,#fff0cc);animation:shAz .5s steps(2,jump-none) infinite}@keyframes shAz{to{opacity:.3}}
 .sh-m{display:grid;justify-items:center;gap:4px;text-align:center;width:clamp(170px,24vw,460px)}
 .sh-m .mp-clock.mp-clock{width:clamp(56px,8vh,104px);height:clamp(56px,8vh,104px)}.sh-m .mp-clock.mp-clock b{font-size:clamp(24px,3.6vh,46px)}
@@ -40,7 +40,7 @@
 .kd-s[data-k="kipir"] .kd-z,.kd-s[data-k="uyan"] .kd-z{display:none}.kd-s[data-k="kipir"] .kd-b{animation:none}
 .kd-s[data-k="kipir"] .kd-kr{animation:kdKulak .24s ease-in-out infinite}.kd-s[data-k="kipir"] .kd-kl{animation:kdKulak .24s .12s ease-in-out infinite reverse}.kd-s[data-k="kipir"] .kd-kuy{animation:kdKulak .3s ease-in-out infinite}@keyframes kdKulak{50%{transform:rotate(16deg)}}
 .kd-s[data-k="uyan"] .kd-ac{display:block}.kd-s[data-k="uyan"] .kd-kap{display:none}.kd-s[data-k="uyan"] .kd-b{animation:kdKalk .28s cubic-bezier(.22,1,.36,1) both}@keyframes kdKalk{from{transform:none}to{transform:translateY(-14px) scale(1.07)}}
-.pn-kedi[data-kedi="kipir"] .kd-q b{color:var(--sun,#ffc23d)}.pn-kedi[data-kedi="uyan"] .kd-q b{color:#ff9d8f}
+.pn-kedi[data-kedi="kipir"] .kd-q b{color:var(--sun,#ffc23d)}.pn-kedi[data-kedi="uyan"] .kd-q b{color:var(--no)}
 :root[data-layout] .kd-a.kd-a{position:relative;flex:1;min-height:0;width:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:end;gap:4px;padding:clamp(6px,2cqh,20px);border:0;border-radius:18px;background:rgba(var(--pc),.16);box-shadow:inset 0 0 0 4px rgba(var(--pc),.5);color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
 :root[data-layout] .kd-a.kd-a.tut{background:rgba(var(--pc),.42);box-shadow:inset 0 0 0 7px rgb(var(--pc))}
 .kd-n{font-family:var(--serif);font-weight:900;font-size:min(26cqh,40cqw);line-height:.95;font-variant-numeric:tabular-nums}.kd-a:not(.tut) .kd-n{opacity:.25}

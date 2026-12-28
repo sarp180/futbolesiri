@@ -73,7 +73,7 @@ const Start = (() => {
       <section class="a sx" data-c="${Art.group(o.icon)}">
         <div class="top"><button class="back" type="button">← ${{ diger: 'Futbol dışı', pembe: 'Kızlara özel' }[o.list] || 'Oyunlar'}</button><span></span></div>
         <div class="sx-in">
-          <header class="sx-l"><div class="cab cab-xl play" data-c="${Art.group(o.icon)}">${Art.cab(o.icon, esc(o.title), '', 'h1')}</div><p>${esc(o.line)}</p>
+          <header class="sx-l">${Sahne.acik() ? Sahne.vitrin(o) : `<div class="cab cab-xl play" data-c="${Art.group(o.icon)}">${Art.cab(o.icon, esc(o.title), '', 'h1')}</div>`}<p>${esc(o.line)}</p>
             <button class="sbtn sx-how" type="button">Nasıl oynanır?</button></header>
           <div class="sx-r"><div class="sx-modes" role="radiogroup" aria-label="Nasıl oynayacaksın?" style="--m:${o.modes.length}"></div><div class="sx-body"></div></div>
           ${Rehber.html(o.icon)}
@@ -155,7 +155,7 @@ const Start = (() => {
       });
     }
 
-    modes(); draw();
+    modes(); draw(); if (Sahne.acik()) Sahne.vitrinKur(root, o);
     if (o.ready) o.ready.then(() => { ready = true; if (body.isConnected) draw(); }, () => { if (body.isConnected) err('Oyun verisi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.'); });
     if (o.err) err(o.err);
     return stop;

@@ -4,11 +4,11 @@
    yatay telefonda ikisi de solda dar bir sütuna gelir. Oyun kalan bütün yeri kaplar.
    Bölüm: .mp-room[data-phase="play"] (oda) ya da .tam-o (kendi ekranını kuran oyunlar)
    ===================================================================== */
-.tam-b{flex:none;display:grid;place-items:center;width:46px;height:46px;margin-left:auto;padding:0;border:0;border-radius:14px;background:rgba(253,246,230,.1);color:var(--cream,#fff0cc);cursor:pointer;touch-action:manipulation}
+.tam-b{flex:none;display:grid;place-items:center;width:46px;height:46px;margin-left:auto;padding:0;border:0;border-radius:14px;background:rgba(var(--svy),.1);color:var(--vurgu);cursor:pointer;touch-action:manipulation}
 .tam-b svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}.tam-b .tb-k,.tam-b.acik .tb-a{display:none}.tam-b.acik .tb-k{display:inline}
 .mp-room>.top{justify-content:flex-start}.mp-room>.top .mp-net:not([hidden])+.tam-b{margin-left:12px}
-.geo.tam-s>.top .tam-b,.geo>.top .tam-b{background:rgba(13,22,21,.88)}
-.tam-i{margin:0 0 12px;padding:8px 12px;border-radius:12px;background:rgba(253,246,230,.09);font-size:15px;line-height:1.35}
+.geo.tam-s>.top .tam-b,.geo>.top .tam-b{background:var(--ustu)}
+.tam-i{margin:0 0 12px;padding:8px 12px;border-radius:12px;background:rgba(var(--svy),.09);font-size:15px;line-height:1.35}
 /* telefonun kendi klavyesi açıkken oyun kalan yere sığar (tam.js) */
 .tel-kb #app{translate:0 var(--vvt,0px)}
 /* parmak kayarken sayfa kaymasın, yazı seçilmesin, çift dokunuş yakınlaştırmasın */
@@ -19,17 +19,17 @@
   :root[data-layout][data-font] :is(.mp-room[data-phase="play"],.tam-o)>.top{position:absolute;z-index:40;display:flex;flex-wrap:nowrap;padding:0;margin:0;min-height:0;background:none;pointer-events:none}
   :is(.mp-room[data-phase="play"],.tam-o)>.top>*{pointer-events:auto}
   :is(.mp-room[data-phase="play"],.tam-o)>.top :is(.crumb,.vk-tg){display:none}
-  :root[data-layout][data-font] :is(.mp-room[data-phase="play"],.tam-o,.tam-s)>.top .back.back{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;min-width:0;min-height:0;padding:0;border:0;border-radius:12px;background:rgba(253,246,230,.12);box-shadow:none;font-size:0;line-height:0;color:var(--cream,#fff0cc)}
+  :root[data-layout][data-font] :is(.mp-room[data-phase="play"],.tam-o,.tam-s)>.top .back.back{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;min-width:0;min-height:0;padding:0;border:0;border-radius:12px;background:rgba(var(--svy),.12);box-shadow:none;font-size:0;line-height:0;color:var(--vurgu)}
   :is(.mp-room[data-phase="play"],.tam-o,.tam-s)>.top .back.back.back::before{content:"";display:block!important;position:absolute;inset:0;margin:auto;z-index:auto;width:20px;height:20px;padding:0;border-radius:0;background:currentColor;-webkit-mask:none;mask:none;clip-path:polygon(14% 0,50% 36%,86% 0,100% 14%,64% 50%,100% 86%,86% 100%,50% 64%,14% 100%,0 86%,36% 50%,0 14%)}
   :is(.mp-room[data-phase="play"],.tam-o,.tam-s)>.top .back>*{display:none}
-  :is(.mp-room[data-phase="play"],.tam-o,.tam-s)>.top .tam-b{width:40px;height:40px;border-radius:12px;background:rgba(253,246,230,.12)}
+  :is(.mp-room[data-phase="play"],.tam-o,.tam-s)>.top .tam-b{width:40px;height:40px;border-radius:12px;background:rgba(var(--svy),.12)}
   .tam-s>.top .tam-b{order:20}
   /* kendi ekranını kuran oyunlar: şerit tek ince satır kalır (puan ve ipucu düğmesi orada) */
   :root[data-layout][data-font] .tam-s>.top{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:40px;padding:0;margin:0}
   .tam-s>.top>.crumb:not([id]){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:15px;color:var(--mute)}.tam-s>.top>span:empty:not([id]),.tam-s>.top .vk-tg{display:none}
   :root[data-layout][data-font] .tam-s>.top .sbtn{min-height:40px;padding:4px 12px;font-size:15px}
   .tam-s>.top .cr-hud,.tam-s>.top .bm-hud{gap:10px;font-size:15px;white-space:nowrap}
-  :is(.mp-room[data-phase="play"],.tam-o)>.top .mp-net:not([hidden]){position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:50;padding:6px 14px;border-radius:99px;background:#7d2a22;color:#fff;font-size:14px;white-space:nowrap}
+  :is(.mp-room[data-phase="play"],.tam-o)>.top .mp-net:not([hidden]){position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:50;padding:6px 14px;border-radius:99px;background:var(--kotu);color:#fff;font-size:14px;white-space:nowrap}
 }
 /* ---------------- dik telefon ---------------- */
 @media (max-width:600px) and (max-aspect-ratio:1/1){
@@ -80,7 +80,7 @@
 /* Semt 360°: görüntünün üstündeki düğmeler okunaklı zeminde */
 @media (max-width:600px) and (max-aspect-ratio:1/1),(max-height:500px) and (min-aspect-ratio:1/1){
   :root[data-layout][data-font] .geo.tam-s>.top{position:absolute;gap:6px}:root[data-layout][data-font] .geo.tam-s>.top>.crumb{display:none}
-  :root[data-layout][data-font] .geo.tam-s>.top :is(.back.back,.tam-b){background:rgba(13,22,21,.88);align-self:flex-start}
+  :root[data-layout][data-font] .geo.tam-s>.top :is(.back.back,.tam-b){background:var(--ustu);align-self:flex-start}
   :root[data-layout][data-font] .geo.tam-s>.top .geo-hud{flex:1 1 0;margin:0}
   /* Futbolcu XOX: telefon klavyesi açıkken yer tahtaya ve yazı kutusuna kalır */
   .tel-kb .xo.xo .xo-hud{display:none}

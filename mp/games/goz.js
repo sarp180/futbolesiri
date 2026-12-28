@@ -185,7 +185,7 @@
      draw(q, v, o) → svg içi; q = { p, s, a, sol, r }; v = oyuncunun değeri (null: dokunmadı); o = { stage, t: 0–1 aşama ilerlemesi, hold, ms: kaç ms'dir basılı }
      hold: basılı tutulan süre cevaptır; canli: basılıyken her karede çizilir; bitti(q, ms): basış kendiliğinden biter; gizli: saatin rakamı bulanık
      move({x,y}, q, d) → yeni değer; d = { x0, y0, v0 } sürüklemenin başı */
-  const ME = 'rgb(var(--pc))', OK = '#6fe39b', INK = 'var(--ink)', DIM = 'rgba(253,246,230,.28)';
+  const ME = 'rgb(var(--pc))', OK = 'var(--dogru,#6fe39b)', INK = 'var(--ink)', DIM = 'var(--soluk,rgba(253,246,230,.28))';
   const cl = (x, a, b) => Math.max(a, Math.min(b, x)), rad = a => a * Math.PI / 180;
   const line = (x1, y1, x2, y2, c, w = 8, more = '') => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none" ${more}/>`;
   const text = (x, y, s, t, c = INK, more = '') => `<text x="${x}" y="${y}" font-size="${s}" font-weight="800" text-anchor="middle" fill="${c}" ${more}>${t}</text>`;
@@ -225,7 +225,7 @@
         const dots = q.s ? q.s.xy.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${q.s.r}" fill="${o.stage === 'rev' ? DIM : INK}"/>`).join('') : '';
         if (o.stage === 'show') return dots;
         const n = v == null ? 100 : v, x = 30 + n * 1.7, rev = o.stage === 'rev';
-        return `${dots}${text(200, 190, 120, v == null ? '?' : v, v == null ? DIM : ME, o.stage === 'rev' ? 'stroke="#10201d" stroke-width="12" paint-order="stroke"' : '')}${o.stage === 'rev' ? text(200, 262, 46, `Doğrusu ${q.sol}`, OK, 'stroke="#10201d" stroke-width="12" paint-order="stroke"') : ''}${rev ? '' : `${line(30, 320, 370, 320, DIM, 14)}${line(30, 320, x, 320, ME, 14)}<circle cx="${x}" cy="320" r="24" fill="${ME}"/>`}`;
+        return `${dots}${text(200, 190, 120, v == null ? '?' : v, v == null ? DIM : ME, o.stage === 'rev' ? 'stroke="var(--kon,#10201d)" stroke-width="12" paint-order="stroke"' : '')}${o.stage === 'rev' ? text(200, 262, 46, `Doğrusu ${q.sol}`, OK, 'stroke="var(--kon,#10201d)" stroke-width="12" paint-order="stroke"') : ''}${rev ? '' : `${line(30, 320, 370, 320, DIM, 14)}${line(30, 320, x, 320, ME, 14)}<circle cx="${x}" cy="320" r="24" fill="${ME}"/>`}`;
       },
     },
     renk: {
@@ -288,7 +288,7 @@
   const at2 = (m, a = 0, b = 400) => enc(cl(m.x, a, b), cl(m.y, a, b));
   const halka = (v, c) => { const [x, y] = dec(v); return `<circle cx="${x}" cy="${y}" r="25" fill="none" stroke="${c}" stroke-width="7"/><circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`; };
   const ikisi = (q, v) => (q.sol != null && v != null ? `<path d="M${dec(v).join(' ')}L${dec(q.sol).join(' ')}" stroke="${INK}" stroke-width="4" stroke-dasharray="3 11" stroke-linecap="round"/>` : '') + (v != null ? halka(v, ME) : '') + (q.sol != null ? halka(q.sol, OK) : '');
-  const cubuk = (v, n, yaz, dogru) => { const x = 30 + v / n * 340, ko = 'stroke="#10201d" stroke-width="12" paint-order="stroke"'; return dogru ? text(200, 190, 110, yaz, ME, ko) + text(200, 262, 46, dogru, OK, ko) : text(200, 190, 120, yaz, yaz === '?' ? DIM : ME) + line(30, 320, 370, 320, DIM, 14) + line(30, 320, x, 320, ME, 14) + `<circle cx="${x}" cy="320" r="24" fill="${ME}"/>`; };
+  const cubuk = (v, n, yaz, dogru) => { const x = 30 + v / n * 340, ko = 'stroke="var(--kon,#10201d)" stroke-width="12" paint-order="stroke"'; return dogru ? text(200, 190, 110, yaz, ME, ko) + text(200, 262, 46, dogru, OK, ko) : text(200, 190, 120, yaz, yaz === '?' ? DIM : ME) + line(30, 320, 370, 320, DIM, 14) + line(30, 320, x, 320, ME, 14) + `<circle cx="${x}" cy="320" r="24" fill="${ME}"/>`; };
   const SEK = [['Yıldız', (x, y, c) => `<path transform="translate(${x} ${y})" d="M0-34l10 21 23 3-17 16 4 23L0 18l-20 11 4-23-17-16 23-3z" fill="${c}"/>`], ['Kare', (x, y, c) => `<rect x="${x - 25}" y="${y - 25}" width="50" height="50" rx="5" fill="${c}"/>`], ['Üçgen', (x, y, c) => `<path d="M${x} ${y - 30}l32 54h-64z" fill="${c}"/>`], ['Daire', (x, y, c) => `<circle cx="${x}" cy="${y}" r="28" fill="${c}"/>`]];
   const SRK = ['#ffc23d', '#6fe3d2', '#ff8f6b', '#c4a2ff'];
   const araba = (x, c, o = 1) => `<g transform="translate(${x} 262)" opacity="${o}"><path d="M-34 0v-16l12-3 9-15h24l12 15 12 4v15z" fill="${c}"/><circle cx="-17" cy="1" r="9" fill="#10201d" stroke="${INK}" stroke-width="4"/><circle cx="18" cy="1" r="9" fill="#10201d" stroke="${INK}" stroke-width="4"/></g>`;
@@ -330,14 +330,14 @@
       ask: (p, s) => (s === 'show' ? ['Ne kadarı dolu?', 'Boyalı yerin yüzdesini tahmin et'] : ['Yüzde kaçı doluydu?', 'Yüzdeyi çubukta ayarla']),
       move: m => Math.round(cl((m.x - 30) / 340, 0, 1) * 100),
       draw(q, v, o) {
-        const rev = o.stage === 'rev', kare = q.s ? `<rect x="20" y="20" width="360" height="360" rx="10" fill="rgba(253,246,230,.12)"/>${q.s.c.map(i => `<rect x="${20 + i % 12 * 30}" y="${20 + Math.floor(i / 12) * 30}" width="30.5" height="30.5" fill="${rev ? 'rgba(92,184,255,.35)' : '#5cb8ff'}"/>`).join('')}` : '';
+        const rev = o.stage === 'rev', kare = q.s ? `<rect x="20" y="20" width="360" height="360" rx="10" fill="var(--saat,rgba(253,246,230,.12))"/>${q.s.c.map(i => `<rect x="${20 + i % 12 * 30}" y="${20 + Math.floor(i / 12) * 30}" width="30.5" height="30.5" fill="${rev ? 'rgba(92,184,255,.35)' : '#5cb8ff'}"/>`).join('')}` : '';
         return o.stage === 'show' ? kare : kare + cubuk(v == null ? 50 : v, 100, v == null ? '?' : '%' + v, rev ? `Doğrusu %${q.sol}` : '');
       },
     },
     saat: {
       ask: p => ['Tek kollu saat', `Akrebi tam ${String(p.h).padStart(2, '0')}.${String(p.t % 60).padStart(2, '0')} yerine getir`],
       move: m => Math.round((Math.atan2(m.x - 200, 200 - m.y) / (2 * Math.PI) * 720 + 720) % 720) % 720,
-      draw(q, v) { const kol = (t, c, w, more = '') => `<g transform="rotate(${t / 2} 200 200)">${line(200, 200, 200, 84, c, w, more)}</g>`; return `<circle cx="200" cy="200" r="176" fill="rgba(253,246,230,.08)" stroke="${INK}" stroke-width="9"/>${text(200, 66, 34, '12')}${v == null ? kol(0, DIM, 15) : kol(v, ME, 17)}${q.sol != null ? kol(q.sol, OK, 7, 'stroke-dasharray="4 13"') : ''}<circle cx="200" cy="200" r="13" fill="${INK}"/>`; },
+      draw(q, v) { const kol = (t, c, w, more = '') => `<g transform="rotate(${t / 2} 200 200)">${line(200, 200, 200, 84, c, w, more)}</g>`; return `<circle cx="200" cy="200" r="176" fill="var(--saat,rgba(253,246,230,.08))" stroke="${INK}" stroke-width="9"/>${text(200, 66, 34, '12')}${v == null ? kol(0, DIM, 15) : kol(v, ME, 17)}${q.sol != null ? kol(q.sol, OK, 7, 'stroke-dasharray="4 13"') : ''}<circle cx="200" cy="200" r="13" fill="${INK}"/>`; },
     },
     bant: {
       ask: () => ['Banttan sekecek', 'Top üst banda çarpıp aşağı iner. Alt çizgide nereye gelir?'],
@@ -363,7 +363,7 @@
       draw(q, v, o) {
         const { T, k, n } = q.p, rev = q.sol != null, i = o.hold ? Math.floor(o.ms / T) : 0, yan = o.hold && i >= 1 && i <= k && o.ms - i * T < 190, X = j => 200 + (j - (n + 1) / 2) * 44;
         const son = rev ? n : Math.min(i, k), top = Array.from({ length: n }, (_, j) => `<circle cx="${X(j + 1)}" cy="320" r="${j + 1 === n ? 16 : 12}" fill="${!rev && j < son ? ME : j + 1 === n ? (rev ? OK : 'none') : DIM}" stroke="${j + 1 === n ? (rev ? OK : 'var(--sun)') : 'none'}" stroke-width="6"/>`).join('');
-        return `<circle cx="200" cy="150" r="${yan ? 112 : 100}" fill="${yan ? ME : 'rgba(253,246,230,.12)'}" stroke="${ME}" stroke-width="8"/>${rev ? text(200, 168, 54, v == null ? '–' : (v / T).toFixed(1).replace('.', ','), ME) : o.hold ? text(200, 176, 80, yan ? i : i > k ? '?' : '', '#10201d', i > k ? `style="fill:${INK}"` : '') : text(200, 162, 32, 'BASILI TUT')}${top}${rev && v != null ? `<path d="M${X(cl(v / T, .4, n + .7))} 346l-12 24h24z" fill="${ME}"/>` : ''}`;
+        return `<circle cx="200" cy="150" r="${yan ? 112 : 100}" fill="${yan ? ME : 'var(--saat,rgba(253,246,230,.12))'}" stroke="${ME}" stroke-width="8"/>${rev ? text(200, 168, 54, v == null ? '–' : (v / T).toFixed(1).replace('.', ','), ME) : o.hold ? text(200, 176, 80, yan ? i : i > k ? '?' : '', '#10201d', i > k ? `style="fill:${INK}"` : '') : text(200, 162, 32, 'BASILI TUT')}${top}${rev && v != null ? `<path d="M${X(cl(v / T, .4, n + .7))} 346l-12 24h24z" fill="${ME}"/>` : ''}`;
       },
     },
     balon: {

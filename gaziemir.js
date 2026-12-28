@@ -411,9 +411,10 @@ const Geo = (() => {
         Harita.layer(map);
         // Semt = parlak daire: dışı salonun rengiyle kararır, sınır tek düz çizgi
         const ring = circle(R.c, RAD), far = [[-85, -179], [-85, 179], [85, 179], [85, -179]];
-        L.polygon([far, ring], { stroke: false, fillColor: '#0d1615', fillOpacity: .72, interactive: false }).addTo(map);
-        L.polygon(ring, { color: '#0d1615', weight: 9, opacity: .5, fill: false, interactive: false }).addTo(map);
-        L.polygon(ring, { color: '#fff0cc', weight: 4, fill: false, interactive: false }).addTo(map);
+        const ak = Harita.acik(); // açık haritada dışarısı mor lacivert, halka beyaz üstüne mürekkep
+        L.polygon([far, ring], { stroke: false, fillColor: ak ? '#17122e' : '#0d1615', fillOpacity: ak ? .5 : .72, interactive: false }).addTo(map);
+        L.polygon(ring, { color: ak ? '#fff' : '#0d1615', weight: 9, opacity: ak ? 1 : .5, fill: false, interactive: false }).addTo(map);
+        L.polygon(ring, { color: ak ? '#17122e' : '#fff0cc', weight: 4, fill: false, interactive: false }).addTo(map);
         layer = L.layerGroup().addTo(map);
         map.on('click', e => {
           if (done || !cur || !isOpen()) return; // kapalıyken "Haritayı aç" örtüsü tıklamayı alır

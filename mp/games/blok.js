@@ -109,7 +109,7 @@
   /* ---------------- ekran: 80×112 alan; üstte tahta (kare 10), altta tepsi ---------------- */
   const RENK = ['', '#ffc23d', '#ff7a5c', '#6fe39b', '#5cb8ff', '#c4a2ff', '#ff8fc4', '#4fd6c4', '', '#7b8794'];
   const kare = (x, y, c, k = 10, more = '') => `<g ${more}><rect x="${(x + k * .04).toFixed(2)}" y="${(y + k * .04).toFixed(2)}" width="${k * .92}" height="${k * .92}" rx="${k * .16}" fill="${RENK[c]}"/><path d="M${(x + k * .2).toFixed(2)} ${(y + k * .2).toFixed(2)}h${k * .6}" stroke="#fff" stroke-opacity="${c === 9 ? .12 : .5}" stroke-width="${k * .1}" stroke-linecap="round"/>${c === 9 ? `<path d="M${x + k * .32} ${y + k * .4}l${k * .36} ${k * .36}m0-${k * .36}l-${k * .36} ${k * .36}" stroke="#4a545e" stroke-width="${k * .1}" stroke-linecap="round"/>` : ''}</g>`;
-  const ZEMIN = Array.from({ length: N * N }, (_, i) => `<rect x="${i % N * 10 + .4}" y="${Math.floor(i / N) * 10 + .4}" width="9.200" height="9.200" rx="1.600" fill="rgba(253,246,230,.07)"/>`).join('');
+  const ZEMIN = Array.from({ length: N * N }, (_, i) => `<rect x="${i % N * 10 + .4}" y="${Math.floor(i / N) * 10 + .4}" width="9.200" height="9.200" rx="1.600" fill="var(--huc,rgba(253,246,230,.07))"/>`).join('');
   const parca = (s, x, y, k, more) => SEK[s].k.map(([i, j]) => kare(x + i * k, y + j * k, SEK[s].renk, k, more)).join('');
   const tahta = b => b.map((c, i) => (c ? kare(i % N * 10, Math.floor(i / N) * 10, c) : '')).join('');
   const SLOT = 80 / 3, TK = 4.6;
@@ -119,13 +119,13 @@
       const F = MP.pano(el, api, { cls: 'yn pn-blok', center: `<div class="pn-ask bk-q"><b></b><span></span></div>${api.role === 'local' ? '' : '<div class="bk-m"></div>'}` });
       const say = MP.sayac(el.firstElementChild, api.now); let v = null;
       F.P.forEach(x => {
-        x.b.innerHTML = `<div class="bk-a"><svg role="img" aria-label="Blok tahtası">${ZEMIN}<g class="t"></g><g class="e"></g><rect class="tp" rx="4" fill="rgba(0,0,0,.28)"/><g class="p"></g><g class="d"></g></svg><div class="bk-yaz" aria-live="polite"></div></div>`;
+        x.b.innerHTML = `<div class="bk-a"><svg role="img" aria-label="Blok tahtası">${ZEMIN}<g class="t"></g><g class="e"></g><rect class="tp" rx="4" fill="var(--tep,rgba(0,0,0,.28))"/><g class="p"></g><g class="d"></g></svg><div class="bk-yaz" aria-live="polite"></div></div>`;
         const q = s => x.b.querySelector(s); Object.assign(x, { svg: q('svg'), T: q('.t'), E: q('.e'), B: q('.p'), D: q('.d'), Y: q('.bk-yaz'), p: null, el: null, evs: 0, gels: 0, pats: 0 });
         const free = () => v && v.g.stage === 'play' && x.id && x.p;
         const hedef = m => { const s = SEK[x.p.t[x.el.i]], px = m.x - 1 - s.w * 5, py = m.y - 1 - s.h * 10 - 9; return { px, py, gx: Math.round(px / 10), gy: Math.round(py / 10) }; };
         const ciz = m => {
           const s = x.p.t[x.el.i], h = hedef(m), ok = sigar(x.p.b, s, h.gx, h.gy); x.el.h = ok ? h : null; let g = '';
-          if (ok) { const r = koy(x.p.b, s, h.gx, h.gy); g = r.sil.map(c => `<rect x="${c % N * 10}" y="${Math.floor(c / N) * 10}" width="10" height="10" fill="#fff0cc" opacity=".55"/>`).join('') + parca(s, h.gx * 10, h.gy * 10, 10, 'opacity=".45"'); }
+          if (ok) { const r = koy(x.p.b, s, h.gx, h.gy); g = r.sil.map(c => `<rect x="${c % N * 10}" y="${Math.floor(c / N) * 10}" width="10" height="10" fill="var(--isik,#fff0cc)" opacity=".55"/>`).join('') + parca(s, h.gx * 10, h.gy * 10, 10, 'opacity=".45"'); }
           x.D.innerHTML = g + parca(s, h.px, h.py, 10);
         };
         MP.surukle(x.svg, () => (yan ? [114, 82] : [82, 114]), {
@@ -149,7 +149,7 @@
       const yaz = (x, t, c) => { x.Y.innerHTML = `<b class="${c || ''}">${t}</b>`; };
       function boya(x) {
         const p = x.p; x.T.innerHTML = tahta(p.b); tepsiCiz(x);
-        if (p.ev && p.ev.id !== x.evs) { x.evs = p.ev.id; if (p.ev.sira) { x.E.innerHTML = p.ev.sil.map(c => `<rect class="bk-sil" style="--d:${((c % N + Math.floor(c / N)) * 18)}ms" x="${c % N * 10}" y="${Math.floor(c / N) * 10}" width="10" height="10" rx="2" fill="#fff0cc"/>`).join(''); yaz(x, `+${p.ev.al}${p.ev.kom > 1 ? ` <i>Kombo ×${Math.min(5, p.ev.kom)}</i>` : ''}`); } }
+        if (p.ev && p.ev.id !== x.evs) { x.evs = p.ev.id; if (p.ev.sira) { x.E.innerHTML = p.ev.sil.map(c => `<rect class="bk-sil" style="--d:${((c % N + Math.floor(c / N)) * 18)}ms" x="${c % N * 10}" y="${Math.floor(c / N) * 10}" width="10" height="10" rx="2" fill="var(--isik,#fff0cc)"/>`).join(''); yaz(x, `+${p.ev.al}${p.ev.kom > 1 ? ` <i>Kombo ×${Math.min(5, p.ev.kom)}</i>` : ''}`); } }
         if (p.pat && p.pat.id !== x.pats) { x.pats = p.pat.id; x.r.classList.remove('sars'); void x.r.offsetWidth; x.r.classList.add('sars'); yaz(x, `Yer kalmadı! −${p.pat.kayip}`, 'kotu'); }
         else if (p.gel && p.gel.id !== x.gels) { x.r.classList.remove('sars'); void x.r.offsetWidth; x.r.classList.add('sars'); yaz(x, `${p.gel.n} moloz geldi`, 'kotu'); }
         x.gels = p.gel ? p.gel.id : 0;

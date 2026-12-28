@@ -7,7 +7,7 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, setDoc, deleteDoc, updateDoc, collection, query, where, orderBy, limit,
-  onSnapshot, writeBatch, runTransaction, serverTimestamp, increment, getDocs, addDoc, arrayUnion
+  onSnapshot, writeBatch, runTransaction, serverTimestamp, increment, getDocs, addDoc, arrayUnion, arrayRemove
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 // Bu değerler gizli değildir: tarayıcı Firebase'e bunlarla bağlanır, saklanamazlar. Veriyi firestore.rules korur.
@@ -126,42 +126,86 @@ const GOD = 'semt-allahi';
 const NEED = {
   logins: n => 'Siteye ' + n + ' farklı gün giriş yap', streak: n => n + ' gün üst üste giriş yap',
   games: n => 'Toplam ' + n + ' oyun oyna', wins: n => 'Düellolarda ' + n + ' galibiyet al',
-  top10: () => "Bir haftayı genel sıralamada ilk 10'da bitir", top3: () => "Bir haftayı genel sıralamada ilk 3'te bitir",
+  top10: n => (n > 1 ? n + ' farklı haftayı' : 'Bir haftayı') + " genel sıralamada ilk 10'da bitir", top3: n => (n > 1 ? n + ' farklı haftayı' : 'Bir haftayı') + " genel sıralamada ilk 3'te bitir",
   first: n => (n > 1 ? n + ' farklı haftayı' : 'Bir haftayı') + ' genel sıralamada 1. bitir',
 };
 const R = (k, n) => ({ req: { k, n }, need: NEED[k](n) });
 // Çizimler cerceve.js'te (aynı kimlikle). anim: ışık halkanın üstünde döner. Kimlikler kullanıcı belgesinde saklanır, değiştirilmez.
 const FRAMES = [
   { id: '', name: 'Çerçevesiz' },
-  // Giriş ödülleri
+  // Giriş serisi ödülleri: üst üste gün arttıkça büyür, hepsi hareketli (cerceve.js K)
+  { id: 'atesbocegi', cat: 'seri', name: 'Ateşböceği', ...R('streak', 2) },
+  { id: 'kivilcim', cat: 'seri', name: 'Kıvılcım', ...R('streak', 3) },
+  { id: 'neon', cat: 'seri', name: 'Neon Tabela', ...R('streak', 5) },
+  { id: 'hayalet', cat: 'seri', name: 'Hayalet', ...R('streak', 7) },
+  { id: 'firtina', cat: 'seri', name: 'Fırtına', ...R('streak', 10) },
+  { id: 'lav', cat: 'seri', name: 'Lav', ...R('streak', 14) },
+  { id: 'karadelik', cat: 'seri', name: 'Kara Delik', ...R('streak', 21) },
+  { id: 'anka', cat: 'seri', name: 'Anka', ...R('streak', 30) },
+  { id: 'kraken', cat: 'seri', name: 'Kraken', ...R('streak', 45) },
+  { id: 'zaman', cat: 'seri', name: 'Zaman Makinesi', ...R('streak', 60) },
+  { id: 'sonsuz', cat: 'seri', name: 'Sonsuz Ejder', ...R('streak', 100) },
+  { id: 'kozmos', cat: 'seri', name: 'Kozmos', ...R('streak', 180) },
+  { id: 'olumsuz', cat: 'seri', name: 'Ölümsüz', ...R('streak', 365) },
+  // Giriş ödülleri (toplam farklı gün)
   { id: 'cam', cat: 'giris', name: 'Cam', ...R('logins', 2) },
   { id: 'kurbaga', cat: 'giris', name: 'Kurbağa Gölü', ...R('logins', 3) },
+  { id: 'ucak', cat: 'giris', name: 'Kağıt Uçak', ...R('logins', 5) },
   { id: 'cicek', cat: 'giris', name: 'Bahar Çiçeği', ...R('logins', 7) },
-  { id: 'hayalet', cat: 'giris', name: 'Hayalet', ...R('streak', 7) },
   { id: 'gumus', cat: 'giris', name: 'Gümüş', ...R('logins', 10) },
+  { id: 'yaprak', cat: 'giris', name: 'Sonbahar', ...R('logins', 12) },
   { id: 'ninja', cat: 'giris', name: 'Gölge Ninja', ...R('logins', 15) },
+  { id: 'akvaryum', cat: 'giris', name: 'Akvaryum', ...R('logins', 20) },
+  { id: 'kar', cat: 'giris', name: 'Kar Taneleri', ...R('logins', 25) },
   { id: 'ejderha', cat: 'giris', name: 'Ejderha', ...R('logins', 30) },
+  { id: 'ari', cat: 'giris', name: 'Arı Kovanı', ...R('logins', 40) },
   { id: 'kurt', cat: 'giris', name: 'Buzul Kurdu', ...R('logins', 50) },
+  { id: 'kalp', cat: 'giris', name: 'Kalp Atışı', ...R('logins', 60) },
+  { id: 'holo', cat: 'giris', name: 'Holografik', ...R('logins', 100) },
   // Oyun ödülleri
   { id: 'mavi', cat: 'oyun', name: 'Gece mavisi', ...R('games', 5) },
+  { id: 'stadyum', cat: 'oyun', name: 'Işıklar Altında', ...R('games', 10) },
+  { id: 'konfeti', cat: 'oyun', name: 'Konfeti', ...R('games', 15) },
   { id: 'ates', cat: 'oyun', name: 'Ateş Topu', ...R('games', 25) },
+  { id: 'dalga', cat: 'oyun', name: 'Meksika Dalgası', ...R('games', 35) },
   { id: 'buz', cat: 'oyun', name: 'Buz Kristali', ...R('games', 50) },
+  { id: 'disko', cat: 'oyun', name: 'Disko Topu', ...R('games', 75) },
   { id: 'yildirim', cat: 'oyun', name: 'Yıldırım', ...R('games', 100) },
+  { id: 'atari', cat: 'oyun', name: 'Atari', ...R('games', 125) },
+  { id: 'matris', cat: 'oyun', name: 'Kod Yağmuru', ...R('games', 150) },
   { id: 'siber', cat: 'oyun', name: 'Siberpunk', ...R('games', 200) },
+  { id: 'atom', cat: 'oyun', name: 'Atom', ...R('games', 250) },
+  { id: 'roket', cat: 'oyun', name: 'Roket', ...R('games', 300) },
+  { id: 'elmas', cat: 'oyun', name: 'Elmas', ...R('games', 500) },
   { id: 'sovalye', cat: 'oyun', name: 'Çelik Şövalye', ...R('wins', 5) },
+  { id: 'samuray', cat: 'oyun', name: 'Samuray', ...R('wins', 10) },
   { id: 'kartal', cat: 'oyun', name: 'Altın Kartal', ...R('wins', 15) },
+  { id: 'nisanci', cat: 'oyun', name: 'Keskin Nişancı', ...R('wins', 20) },
   { id: 'kopekbaligi', cat: 'oyun', name: 'Köpekbalığı', ...R('wins', 30) },
+  { id: 'nakavt', cat: 'oyun', name: 'Nakavt', ...R('wins', 40) },
+  { id: 'zehir', cat: 'oyun', name: 'Zehir', ...R('wins', 50) },
   { id: 'buyucu', cat: 'oyun', name: 'Büyücü', ...R('wins', 60) },
+  { id: 'korsan', cat: 'oyun', name: 'Korsan', ...R('wins', 80) },
   // Haftalık liderlik ödülleri (efsanevi)
   { id: 'galaksi', cat: 'hafta', name: 'Galaksi', anim: true, ...R('top10', 1) },
+  { id: 'melek', cat: 'hafta', name: 'Melek', anim: true, ...R('top10', 2) },
+  { id: 'seytan', cat: 'hafta', name: 'Şeytan', anim: true, ...R('top10', 3) },
   { id: 'ucl', cat: 'hafta', name: 'Şampiyonlar Ligi Yıldızı', anim: true, ...R('top3', 1) },
+  { id: 'havai', cat: 'hafta', name: 'Havai Fişek', anim: true, ...R('top3', 2) },
+  { id: 'tutulma', cat: 'hafta', name: 'Güneş Tutulması', anim: true, ...R('top3', 3) },
   { id: 'altintop', cat: 'hafta', name: 'Altın Top', anim: true, ...R('first', 1) },
   { id: 'tac', cat: 'hafta', name: 'Kral Tacı', anim: true, ...R('first', 2) },
+  { id: 'efsane', cat: 'hafta', name: 'Efsane', anim: true, ...R('first', 3) },
   { id: 'mezat', cat: 'sampiyon', name: 'Mezat Kralı', need: 'Açık Artırma düellolarında haftanın 1.si ol', anim: true },
   { id: 'fitil', cat: 'sampiyon', name: 'Fitil', need: 'Futbolcu Bombası düellolarında haftanın 1.si ol', anim: true },
   { id: 'arma', cat: 'sampiyon', name: 'Arma Ustası', need: 'Arma Bulmaca düellolarında haftanın 1.si ol', anim: true },
   ...REGIONS.map(r => ({ id: 'semt-' + r.id, cat: 'sampiyon', name: r.name + ' Şampiyonu', need: 'Semt 360°: ' + r.name + ' haftalık 1.si ol', anim: true, region: r.id })),
   // Ünvanlı çerçeve: aynı haftada TÜM semtlerde 1. olana. Sahibinin adı her yerde parlayarak yazılır.
+  // Kazanılmaz: yönetici panelden elle verir
+  { id: 'kurucu', cat: 'ozel', name: 'Kurucu', need: 'Yalnız yönetici verebilir', anim: true },
+  { id: 'vip', cat: 'ozel', name: 'VIP', need: 'Yalnız yönetici verebilir', anim: true },
+  { id: 'turnuva', cat: 'ozel', name: 'Turnuva Şampiyonu', need: 'Yalnız yönetici verebilir', anim: true },
+  { id: 'golkrali', cat: 'ozel', name: 'Gol Kralı', need: 'Yalnız yönetici verebilir', anim: true },
   { id: GOD, cat: 'sampiyon', name: 'Semt Allahı', title: 'Semt Allahı', need: 'Semt 360°: aynı hafta tüm semtlerde 1. ol', anim: true },
 ];
 const FRAME = Object.fromEntries(FRAMES.map(f => [f.id, f]));
@@ -205,13 +249,13 @@ const safeRoom = o => typeof o === 'string' ? o.replace(/[<>"]/g, '')
 /* ---------------- giriş serisi ve çerçeve kilitleri ----------------
    users/{uid}.logins (farklı gün giriş), streak (üst üste gün), loginAt. Gün UTC'ye göre sayılır; kurallar da aynı
    hesapla doğrular (günde bir kez +1, seri ancak dünden devam ediyorsa artar), yani sayaç elle şişirilemez. */
-let myStats = null;
+let myStats = null, yeniGun = 0; // yeniGun: bugünkü ilk girişte serinin kaçıncı günü
 async function countLogin(uid, d) {
   const day = t => t.toISOString().slice(0, 10), last = d.loginAt?.toDate?.();
   if (last && day(last) === day(new Date())) return;
   const streak = last && day(last) === day(new Date(Date.now() - 864e5)) ? (d.streak || 0) + 1 : 1;
   await updateDoc(doc(db, 'users', uid), { logins: (d.logins || 0) + 1, streak, loginAt: serverTimestamp() })
-    .then(() => { if (me) { me.logins = (d.logins || 0) + 1; me.streak = streak; } })
+    .then(() => { if (me) { me.logins = (d.logins || 0) + 1; me.streak = yeniGun = streak; } })
     .catch(e => logErr('Giriş sayacı', e));
 }
 // Kilitler günde bir kez (cihaz başına) otomatik kontrol edilir; açılan çerçeve için bildirim çıkar.
@@ -226,6 +270,10 @@ async function autoUnlock() {
   const list = await window.FE.checkUnlocks().catch(() => null);
   const fresh = (list || []).filter(id => !before.has(id) && FRAME[id]);
   if (fresh.length) toast('Yeni çerçeve açıldı: ' + fresh.map(id => FRAME[id].name).join(', ') + '. Profilinden takabilirsin.', 'info', 7000);
+  else if (yeniGun) {
+    const f = FRAMES.find(x => x.req && x.req.k === 'streak' && x.req.n > yeniGun);
+    if (f) toast('Serin ' + yeniGun + '. günde. ' + (f.req.n - yeniGun) + ' gün daha gelirsen ' + f.name + ' çerçevesi açılır.', 'info', 6000);
+  }
 }
 
 /* ---------------- yönetim ----------------
@@ -530,7 +578,6 @@ function togglePanel(open, t) {
   document.querySelector('.inv-menu')?.remove();
   panel.classList.toggle('open', open); scrim.classList.toggle('on', open);
   panel.inert = !open; // kapalıyken klavye/ekran okuyucu içine girmesin
-  document.body.classList.toggle('fx-open', open);
   // Genel sohbet dinlemesi kapanış animasyonu bitince bırakılır (mesajlar kayarken kaybolmasın)
   if (!open && lobbyOff) setTimeout(() => { if (!isOpen() && lobbyOff) { lobbyOff(); lobbyOff = null; $p.lobby.replaceChildren(); } }, 450);
   if (open) showTab(t || curTab);
@@ -782,7 +829,7 @@ onAuthStateChanged(auth, async user => {
       return;
     }
     const first = !me, d = s.data();
-    me = { uid: user.uid, username: d.username, photo: d.photo || '', frame: d.frame || '', unlocked: d.unlocked || [], logins: d.logins || 0, streak: d.streak || 0, weeks: d.weeks || [], nameAt: d.nameAt?.toMillis?.() || 0,
+    me = { uid: user.uid, username: d.username, photo: d.photo || '', frame: d.frame || '', unlocked: d.unlocked || [], alinan: d.alinan || [], logins: d.logins || 0, streak: d.streak || 0, weeks: d.weeks || [], nameAt: d.nameAt?.toMillis?.() || 0,
       bio: d.bio || '', noZoom: !!d.noZoom };
     paint(); // kendi avatarların (ana sayfa, sohbet, liderlik) yeni fotoğraf/çerçeveyle
     document.querySelector('.auth')?.remove();
@@ -1090,8 +1137,8 @@ window.FE = {
   // Yönetim (kurallar sadece yönetici hesabına izin verir)
   admin: {
     async users() { const s = await getDocs(collection(db, 'users')); return s.docs.map(d => ({ uid: d.id, ...d.data() })); },
-    // en yeni 20 bin kayıt
-    async scores() { const s = await getDocs(query(collection(db, 'scores'), orderBy('at', 'desc'), limit(20000))); return s.docs.map(d => d.data()); },
+    // en yeni 10 bin kayıt: Firestore tek sorguda bundan fazlasını reddeder (invalid-argument)
+    async scores() { const s = await getDocs(query(collection(db, 'scores'), orderBy('at', 'desc'), limit(10000))); return s.docs.map(d => d.data()); },
     async bans() { const s = await getDocs(collection(db, 'bans')); return new Map(s.docs.map(d => [d.id, d.data()])); },
     ban: (uid, username, reason) => setDoc(doc(db, 'bans', uid), { at: serverTimestamp(), reason: String(reason || '').slice(0, 200), username: username || '' }),
     unban: uid => deleteDoc(doc(db, 'bans', uid)),
@@ -1116,8 +1163,30 @@ window.FE = {
     },
     announce: text => setDoc(doc(db, 'config', 'announce'), { text: String(text).slice(0, 280), on: !!String(text).trim(), at: serverTimestamp() }),
     current: () => annNow,
-    // Kullanıcıya elle çerçeve aç (kurallar: sadece yönetici, sadece unlocked alanı)
-    grant: (uid, fid) => updateDoc(doc(db, 'users', uid), { unlocked: arrayUnion(fid) }),
+    // Kullanıcıya elle çerçeve aç (kurallar: sadece yönetici)
+    // Canlıdaki kurallar "alinan" alanını henüz tanımıyorsa yalnız unlocked yazılır (o durumda alınmış çerçeve de olamaz)
+    grant: (uid, fid) => updateDoc(doc(db, 'users', uid), { unlocked: arrayUnion(fid), alinan: arrayRemove(fid) })
+      .catch(e => { if (e.code !== 'permission-denied') throw e; return updateDoc(doc(db, 'users', uid), { unlocked: arrayUnion(fid) }); }),
+    // Kullanıcıdan (kendin dahil) çerçeve ve ünvan, istenirse fotoğraf ve hakkında yazısını al. Alınan çerçeve "alinan" listesine
+    // girer: koşulu sağlansa bile kendiliğinden geri açılmaz, ancak yönetici yeniden verirse açılır.
+    take: (uid, { frames = [], photo, bio } = {}) => runTransaction(db, async t => {
+      const ref = doc(db, 'users', uid), d = (await t.get(ref)).data();
+      if (!d) throw new Error('Kullanıcı bulunamadı');
+      const patch = {};
+      if (frames.length) {
+        patch.unlocked = (d.unlocked || []).filter(id => !frames.includes(id));
+        patch.alinan = [...new Set([...(d.alinan || []), ...frames])];
+        if (frames.includes(d.frame)) patch.frame = '';
+      }
+      if (photo) patch.photo = '';
+      if (bio) patch.bio = '';
+      t.update(ref, patch);
+      return patch;
+    }).then(patch => {
+      profs.delete(uid);
+      paint();
+      return patch;
+    }),
   },
   // Başkasının profili (açılır pencere): taze belge, skorlar, arkadaşlık durumu, istek gönderme
   async loadUser(uid) {
@@ -1162,7 +1231,7 @@ window.FE = {
   // Çerçeve kilitleri: bu hafta ya da geçen hafta ilgili tabloda 1. olan açar. Açılan çerçeve kalıcıdır.
   async checkUnlocks() {
     if (!me) return [];
-    const got = new Set(me.unlocked || []), now = Date.now(), lastWk = weekKey(new Date(now - 7 * 864e5));
+    const got = new Set(me.unlocked || []), alinan = new Set(me.alinan || []), now = Date.now(), lastWk = weekKey(new Date(now - 7 * 864e5));
     const weeks = (me.weeks || []).slice();
     // shortcut: kilit açma kontrolü istemcide yapılır, kurallar bunu doğrulayamaz; okul ölçeğinde yeterli, hile çıkarsa Cloud Function'a taşı.
     for (const wk of [weekKey(new Date(now)), weekKey(new Date(now - 7 * 864e5))]) {
@@ -1189,8 +1258,8 @@ window.FE = {
     myStats = { logins: me.logins || 0, streak: me.streak || 0, games: mine.length, wins: mine.filter(r => r.mode === 'duel' && r.win).length,
       top10: rk.length, top3: rk.filter(x => x <= 3).length, first: rk.filter(x => x === 1).length };
     for (const f of FRAMES) if (f.req && myStats[f.req.k] >= f.req.n) got.add(f.id);
-    const list = [...got].slice(-60), patch = {};
-    if (list.length !== (me.unlocked || []).length) patch.unlocked = list;
+    const list = [...got].filter(id => !alinan.has(id)).slice(-150), patch = {}, eski = new Set(me.unlocked || []);
+    if (list.length !== eski.size || list.some(id => !eski.has(id))) patch.unlocked = list;
     if (weeks.length !== (me.weeks || []).length) patch.weeks = weeks.slice(-60);
     if (Object.keys(patch).length) await this.saveProfile(patch).catch(() => {});
     return list;

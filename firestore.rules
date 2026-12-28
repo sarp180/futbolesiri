@@ -51,9 +51,12 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid();
       // Ya çevrimiçi sinyali ya da profil (fotoğraf, çerçeve, açılan çerçeveler) güncellenir.
-      // Yönetici kullanıcıya çerçeve açabilir / çerçevesini çıkarabilir
-      allow update: if (isAdmin() && d().diff(resource.data).affectedKeys().hasOnly(['unlocked', 'frame'])
-          && d().unlocked is list && d().unlocked.size() <= 60)
+      // Yönetici çerçeve ve ünvan verir ya da alır (alınanlar "alinan" listesinde), fotoğrafı ve hakkında yazısını yalnız silebilir
+      allow update: if (isAdmin() && d().diff(resource.data).affectedKeys().hasOnly(['unlocked', 'frame', 'alinan', 'photo', 'bio'])
+          && (!('unlocked' in d()) || (d().unlocked is list && d().unlocked.size() <= 150))
+          && (!('alinan' in d()) || (d().alinan is list && d().alinan.size() <= 150))
+          && (!('photo' in d()) || d().photo == '' || d().photo == resource.data.get('photo', ''))
+          && (!('bio' in d()) || d().bio == '' || d().bio == resource.data.get('bio', '')))
         || (signedIn() && userId == uid() && (
         (d().diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'state'])
           && d().lastSeen == request.time
@@ -71,7 +74,9 @@ service cloud.firestore {
           && (!('noZoom' in d()) || d().noZoom is bool)
           && (!('photo' in d()) || (d().photo is string && d().photo.size() <= 240000
               && (d().photo == '' || d().photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))))
-          && (!('unlocked' in d()) || (d().unlocked is list && d().unlocked.size() <= 60))
+          && (!('unlocked' in d()) || (d().unlocked is list && d().unlocked.size() <= 150
+              // yöneticinin geri aldığı çerçeve kullanıcı tarafından yeniden açılamaz
+              && !d().unlocked.hasAny(d().get('alinan', []))))
           // sadece "Çerçevesiz" herkese açık; diğerleri açılmış olmalı
           && (!('frame' in d()) || d().frame == '' || ('unlocked' in d() && d().frame in d().unlocked)))
         // Ad değiştirme: yeni ad bu işlemde ilk kez ayrılıyor olmalı (eski/kilitli bir ada dönülemez), 7 günde bir.

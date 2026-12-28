@@ -4,7 +4,12 @@
    Renk görevleri: amber = basılacak ana tuş, krem = seçili / ışıklı tabela, kırmızı = 1. oyuncu, mavi = 2. oyuncu (bütün oyunlarda).
    Makinenin gövdesi oyunun grubundan renk alır (data-c). Cam, parıltılı yazı ve mor neon yok.
    ========================================================= */
-:root{--p1:255,86,100;--p2:74,152,255}
+:root{--p1:255,86,100;--p2:74,152,255;
+  /* ortak renk sözlüğü: burada koyu düzenlerin değerleri, sahne.css'te ana tasarımınkiler */
+  --pb0:#33191d;--pb1:#142741;--pcy:#0c1413;--iyi:#1c7a45;--iyi-y:var(--ink);--iyi-c:#6fe39b;--kotu:#7d2a22;--kotu-y:var(--ink);--kotu-c:#ff8f7f;--no:#ffb0a6;
+  --gol:#080f0e;--ust:#2a413d;--svy:253,246,230;--vurgu:var(--cream,var(--ink));--sun-y:#1b1503;--sun-h:#ffd069;--sec:var(--cream,#fff0cc);--sec-y:#10201d;--sec-g:#bfae83;--kg:#bfae83;
+  --kutu:#0a1211;--perde:rgba(4,8,8,.78);--kapali:#39433f;--kapali-y:#a3aea8;--ustu:rgba(13,22,21,.88)}
+:root:not([data-layout="salon"]){--gol:rgba(0,0,0,.45)}
 :root[data-layout="salon"]{
   --r-btn:12px;--r-card:16px;--r-panel:16px;
   --hall:#0d1615;--hall-2:#152220;--hall-3:#1e302d;--sun:#ffc23d;--sun-lo:#c07c06;--cream:#fff0cc;
@@ -13,24 +18,24 @@
   --tint-fill:var(--sun);--tint-shadow:0 5px 0 var(--sun-lo);--tint-shadow-hi:0 7px 0 var(--sun-lo);
   --clear-fill:var(--hall-3);--clear-shadow:0 4px 0 #0a1211;
 }
-:root[data-layout="salon"]{scrollbar-color:rgba(253,246,230,.26) transparent}
+:root[data-layout="salon"]{scrollbar-color:rgba(var(--svy),.26) transparent}
 :root[data-layout="salon"] body{background:var(--hall)}
-[data-layout="salon"] ::selection{background:var(--sun);color:#10201d}
-[data-layout="salon"] :focus-visible{outline:4px solid var(--cream)!important;outline-offset:3px}
+[data-layout="salon"] ::selection{background:var(--sun);color:var(--sun-y)}
+[data-layout="salon"] :focus-visible{outline:4px solid var(--vurgu)!important;outline-offset:3px}
 [data-layout="salon"] :is(.hero-t,.a-big,.a-win,.dlg-t,.gp-head h1,.auth h3){font-family:var(--serif);font-weight:850;letter-spacing:0;word-spacing:0;text-wrap:balance}
 
 /* ---------------- tuşlar: makine düğmesi gibi, basınca içeri girer ---------------- */
 :root[data-layout="salon"][data-font] :is(.big,.rb,.p .pm button,.back,.sbtn,.seg button,.tools button){transition:transform .09s,box-shadow .09s,background-color .15s,color .15s;transform:none}
-:root[data-layout="salon"][data-font] :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl){background:var(--sun);color:#1b1503;box-shadow:0 5px 0 var(--sun-lo);font-weight:750}
-:root[data-layout="salon"][data-font] :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl):hover:not(:disabled){background:#ffd069}
-:root[data-layout="salon"][data-font] :is(.big.ghost,.back,.sbtn,.seg button:not(.on),.tools button,.p .pm .m,.rb.pas,.fx-inv,.rm-ct){background:var(--hall-3);color:var(--ink);box-shadow:0 4px 0 #080f0e}
-:root[data-layout="salon"][data-font] :is(.big.ghost,.back,.sbtn,.seg button:not(.on),.tools button,.p .pm .m,.rb.pas,.fx-inv,.rm-ct):hover:not(:disabled){background:#2a413d;box-shadow:0 4px 0 #080f0e}
-:root[data-layout="salon"][data-font] :is(.seg button.on,.fx-tabs button.on){background:var(--cream);color:#10201d;box-shadow:0 4px 0 #bfae83;font-weight:700}
-:root[data-layout="salon"][data-font] :is(.big,.rb,.p .pm button,.back,.sbtn,.seg button,.tools button):active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #080f0e}
+:root[data-layout="salon"][data-font] :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl){background:var(--sun);color:var(--sun-y);box-shadow:0 5px 0 var(--sun-lo);font-weight:750}
+:root[data-layout="salon"][data-font] :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl):hover:not(:disabled){background:var(--sun-h)}
+:root[data-layout="salon"][data-font] :is(.big.ghost,.back,.sbtn,.seg button:not(.on),.tools button,.p .pm .m,.rb.pas,.fx-inv,.rm-ct){background:var(--hall-3);color:var(--ink);box-shadow:0 4px 0 var(--gol)}
+:root[data-layout="salon"][data-font] :is(.big.ghost,.back,.sbtn,.seg button:not(.on),.tools button,.p .pm .m,.rb.pas,.fx-inv,.rm-ct):hover:not(:disabled){background:var(--ust);box-shadow:0 4px 0 var(--gol)}
+:root[data-layout="salon"][data-font] :is(.seg button.on,.fx-tabs button.on){background:var(--sec);color:var(--sec-y);box-shadow:0 4px 0 var(--sec-g);font-weight:700}
+:root[data-layout="salon"][data-font] :is(.big,.rb,.p .pm button,.back,.sbtn,.seg button,.tools button):active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--gol)}
 :root[data-layout="salon"][data-font] :is(.big,.rb):disabled{background:var(--hall-3);color:var(--mute);box-shadow:none;opacity:1}
 /* gönderilmiş davet: gri ve basılmaz */
-:root[data-layout="salon"][data-font] :is(.fx-inv,.fx-inv:hover):disabled{background:#39433f;color:#a3aea8;box-shadow:none;cursor:default;transform:none;filter:none}
-:root[data-layout="salon"][data-font] :is(.sx-fr,.mp-cag) .big.sm:disabled{background:#39433f;color:#a3aea8;box-shadow:none;cursor:default}
+:root[data-layout="salon"][data-font] :is(.fx-inv,.fx-inv:hover):disabled{background:var(--kapali);color:var(--kapali-y);box-shadow:none;cursor:default;transform:none;filter:none}
+:root[data-layout="salon"][data-font] :is(.sx-fr,.mp-cag) .big.sm:disabled{background:var(--kapali);color:var(--kapali-y);box-shadow:none;cursor:default}
 
 /* ---------------- atari makinesi ---------------- */
 .cab{--c:#8a2a5c;--c2:#6b1d46;--v:#e2609e;position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0;text-align:center;color:var(--ink);background:none;isolation:isolate;-webkit-tap-highlight-color:transparent;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .25s}
@@ -93,7 +98,7 @@ button.cab:active{transform:translateY(2px) scale(.985)}
 @keyframes an-turn{to{transform:rotate(360deg)}}
 
 /* oyuncu rozeti: makinedeki kolun topu */
-.pno{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;font:850 25px/1 var(--disp);font-style:normal;color:#0c1413;background:#8fa39c;box-shadow:inset -4px -5px 0 rgba(0,0,0,.18)}
+.pno{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;font:850 25px/1 var(--disp);font-style:normal;color:var(--pcy);background:#8fa39c;box-shadow:inset -4px -5px 0 rgba(0,0,0,.18)}
 .pno1{background:rgb(var(--p1))}.pno2{background:rgb(var(--p2))}
 
 /* ---------------- ana sayfa ---------------- */
@@ -105,11 +110,11 @@ button.cab:active{transform:translateY(2px) scale(.985)}
 .lay-salon .links button:hover,.lay-salon .links button[aria-current]{color:var(--ink)}
 .lay-salon .nav-r .nav-cta{display:none}
 .lay-salon .nav-r :is(.theme-btn,.chat-btn){width:48px;height:48px;background:var(--hall-3);box-shadow:none;color:var(--ink)}
-.lay-salon .nav-r :is(.theme-btn,.chat-btn):hover{background:#2a413d!important;box-shadow:none!important}
+.lay-salon .nav-r :is(.theme-btn,.chat-btn):hover{background:var(--ust)!important;box-shadow:none!important}
 .lay-salon .nav-r .acct .big.sm{min-height:48px;padding:10px 24px;font-size:clamp(17px,1.15vw,23px)}
 .lay-salon .acct-pill{background:var(--hall-3);box-shadow:none;min-height:48px}
 .sa-hero{max-width:1760px;margin:0 auto;padding:clamp(4px,1.4vh,20px) clamp(16px,2.4vw,44px) clamp(20px,3.2vh,40px);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-:root[data-layout="salon"] .lay-salon .hero-t{color:var(--cream);font-size:clamp(60px,6.6vw,128px);line-height:.84;margin:0;padding:0;font-weight:900;text-align:left}
+:root[data-layout="salon"] .lay-salon .hero-t{color:var(--vurgu);font-size:clamp(60px,6.6vw,128px);line-height:.84;margin:0;padding:0;font-weight:900;text-align:left}
 :root[data-layout="salon"] .lay-salon .hero-t em{color:var(--sun);font-style:normal}
 .sa-hero .big{font-size:clamp(21px,1.6vw,30px)!important;font-weight:850!important;min-height:80px;padding:14px 36px;border-radius:18px!important;box-shadow:0 8px 0 var(--sun-lo)!important;display:inline-flex;align-items:center;gap:14px}
 .sa-hero .big:active{transform:translateY(7px)!important;box-shadow:0 1px 0 var(--sun-lo)!important}
@@ -137,7 +142,7 @@ button.cab:active{transform:translateY(2px) scale(.985)}
 :root[data-layout="salon"][data-font] .top .chat-btn{width:48px;height:48px}
 [data-layout="salon"] .a-big{font-size:clamp(48px,6vw,112px)!important;line-height:.88;color:var(--ink);text-shadow:none!important}
 [data-layout="salon"] .seg button{font-size:clamp(16px,1vw,19px);min-height:52px}
-[data-layout="salon"] :is(.q-form input,.auth-f input,.fx input,.mp-name input,.w-t){background:#0a1211;border:2px solid var(--line2);color:var(--ink);font-size:18px;min-height:54px}
+[data-layout="salon"] :is(.q-form input,.auth-f input,.fx input,.mp-name input,.w-t){background:var(--kutu);border:2px solid var(--line2);color:var(--ink);font-size:18px;min-height:54px}
 [data-layout="salon"] :is(.mp-result .big,.a-btns .big){min-height:60px;font-size:20px;padding-inline:28px}
 
 @media (max-width:1100px){
@@ -200,7 +205,7 @@ button.cab:active{transform:translateY(2px) scale(.985)}
 /* ---------------- giriş, arkadaşlar, sohbet ---------------- */
 :root[data-layout="salon"][data-font] :is(.dlg-b,.fx,.inv-toast,.inv-menu){background:var(--hall-2);border:0;box-shadow:0 24px 60px rgba(0,0,0,.55);-webkit-backdrop-filter:none;backdrop-filter:none}
 :root[data-layout="salon"][data-font] :is(.dlg-b,.fx,.inv-toast,.inv-menu,.auth-tabs):is(::before,::after){display:none}
-[data-layout="salon"] .dlg{background:rgba(4,8,8,.78);-webkit-backdrop-filter:none;backdrop-filter:none}
+[data-layout="salon"] .dlg{background:var(--perde);-webkit-backdrop-filter:none;backdrop-filter:none}
 [data-layout="salon"] .dlg-b{border-radius:22px;padding:clamp(22px,2vw,36px)}
 [data-layout="salon"] .dlg-b>p{font-size:19px;line-height:1.45;color:var(--mute)}
 [data-layout="salon"] .dlg-t{font-size:clamp(32px,2.6vw,50px);line-height:1}
@@ -216,8 +221,8 @@ button.cab:active{transform:translateY(2px) scale(.985)}
 [data-layout="salon"] .auth-keep{font-size:18px;column-gap:14px;min-height:48px}
 [data-layout="salon"] .auth-keep input{width:28px;height:28px;accent-color:var(--sun)}
 [data-layout="salon"] .auth-form .big{min-height:64px;font-size:22px}
-[data-layout="salon"] .auth-link{font-size:17px;color:var(--cream);min-height:44px;padding:8px 14px;text-decoration:underline;text-underline-offset:4px}
-[data-layout="salon"] .auth-err{font-size:17px;font-weight:600;color:#ffb0a6}[data-layout="salon"] .auth-err.ok{color:#6fe39b}
+[data-layout="salon"] .auth-link{font-size:17px;color:var(--vurgu);min-height:44px;padding:8px 14px;text-decoration:underline;text-underline-offset:4px}
+[data-layout="salon"] .auth-err{font-size:17px;font-weight:600;color:var(--no)}[data-layout="salon"] .auth-err.ok{color:var(--iyi-c)}
 [data-layout="salon"] :is(.auth-x,.fx-x,.fx-back){width:48px;height:48px;font-size:26px;border-radius:12px;background:var(--hall-3);color:var(--ink)}
 .auth-pw{position:relative}
 .auth-pw input{padding-right:96px!important;width:100%}
@@ -231,7 +236,7 @@ button.cab:active{transform:translateY(2px) scale(.985)}
 [data-layout="salon"] .fx-sec h4{font-size:16px;font-weight:650;color:var(--ink)}
 [data-layout="salon"] .fx-n{font-size:19px}[data-layout="salon"] .fx-n small{font-size:16px}
 [data-layout="salon"] .fx-row .av{width:46px;height:46px;font-size:19px}
-[data-layout="salon"] .fx-friend.on .fx-n small{color:#6fe39b}
+[data-layout="salon"] .fx-friend.on .fx-n small{color:var(--iyi-c)}
 [data-layout="salon"] :is(.fx-inv,.fx-row .big.sm){min-height:48px;padding:8px 16px;font-size:16px;border:0;border-radius:11px}
 [data-layout="salon"] :is(.fx-empty,.cb-empty){font-size:18px;line-height:1.45}
 [data-layout="salon"] .fx-note{font-size:16px}
@@ -239,13 +244,13 @@ button.cab:active{transform:translateY(2px) scale(.985)}
 [data-layout="salon"] .fx-f small{font-size:16px}
 [data-layout="salon"] :is(.fx-lo,.fx-rm){min-height:48px;font-size:16px;padding:8px 14px;border-radius:11px}
 :root[data-layout="salon"][data-font] :is(.fx-m,.cb-m) p{border:0;border-radius:14px;background:var(--hall-3);color:var(--ink);font-size:18px;box-shadow:none}
-:root[data-layout="salon"][data-font] :is(.fx-m,.cb-m).mine p{background:var(--cream);color:#10201d}
+:root[data-layout="salon"][data-font] :is(.fx-m,.cb-m).mine p{background:var(--sec);color:var(--sec-y)}
 [data-layout="salon"] :is(.fx-m,.cb-m) small{font-size:14px}[data-layout="salon"] .cb-n{font-size:16px}
 .cb-m.cont{margin-top:-3px}.cb-m.cont :is(.cb-n,.av){display:none}.fx-m.cont{margin-top:-2px}
 [data-layout="salon"] .inv-host{width:min(460px,calc(100vw - 24px))}
 [data-layout="salon"] .inv-toast{font-size:19px;padding:20px;border-radius:18px;color:var(--ink)}
 :root[data-layout="salon"][data-font] .inv-toast.invite{border:4px solid var(--sun)}
-[data-layout="salon"] .inv-toast b{color:var(--cream)}
+[data-layout="salon"] .inv-toast b{color:var(--vurgu)}
 [data-layout="salon"] .inv-acts .big{min-height:58px;font-size:19px}
 [data-layout="salon"] .inv-menu{width:310px;background:var(--hall-3)!important}
 [data-layout="salon"] .inv-menu p{font-size:16px}[data-layout="salon"] .inv-menu button{min-height:48px;font-size:17px}

@@ -97,7 +97,7 @@
       function ciz() {
         raf = requestAnimationFrame(ciz); if (!v || !z) return; const { w, h, k } = MP.tuval(cv), now = performance.now(), g = v.g; if (!w || !h) return;
         const dik = h > w, a = dik ? H : W, b = dik ? W : H, cs = Math.min(w / a, h / b); D = { cs, dik, ox: (w - cs * a) / 2, oy: (h - cs * b) / 2 };
-        c.clearRect(0, 0, w, h); c.save(); c.beginPath(); c.roundRect(D.ox, D.oy, cs * a, cs * b, 16 * k); c.fillStyle = '#f6edd6'; c.fill(); c.clip();
+        c.clearRect(0, 0, w, h); c.save(); c.beginPath(); c.roundRect(D.ox, D.oy, cs * a, cs * b, 16 * k); c.fillStyle = window.Sahne && Sahne.acik() ? '#fff' : '#f6edd6'; c.fill(); c.clip();
         c.fillStyle = 'rgba(16,32,29,.09)'; for (let y = 1; y < b; y++) for (let x = 1; x < a; x++) c.fillRect(D.ox + x * cs - k, D.oy + y * cs - k, 2 * k, 2 * k);
         yer.forEach(s => { c.save(); c.translate(0, cs * .16); c.fillStyle = KOYU[s]; leke(s, now); c.fill(); c.restore(); c.fillStyle = RENK[s]; leke(s, now); c.fill(); });
         kova(0); kova(1);

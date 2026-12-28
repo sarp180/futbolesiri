@@ -7,7 +7,7 @@
 (() => {
   const PREVIEW = /[?&]preview\b/.test(location.search);
   const LAYOUTS = {
-    salon:     { name: 'Oyun Salonu', desc: 'Sitenin ana tasarımı. Her oyun kendi ekranı ve kolları olan bir atari makinesi. Hep koyu; büyük yazı sınıf tahtasında uzaktan okunur.', dark: true, nh: 172, ns: 26, bg: 'minimal', card: 'solid', font: 'salon' },
+    salon:     { name: 'Sahne', desc: 'Sitenin ana tasarımı. Her oyunun kendi rengi ve üç boyutlu nesnesi var; bütün oyunlar tek ekranda durur.', sahne: true, nh: 255, ns: 26, bg: 'minimal', card: 'solid', font: 'salon' },
     midnight:  { name: 'Midnight Gaming', desc: 'Derin gece mavisi, katmanlı yüzeyler, ortada büyük giriş ve ayrı istatistik şeridi.', bg: 'atmos', card: 'glass', font: 'modern' },
     arctic:    { name: 'Arctic Minimal', desc: 'Açık ve ferah. Sola hizalı giriş, ince çizgiler, liste düzeninde oyunlar.', light: true, nh: 212, ns: 22, bg: 'minimal', card: 'outlined', font: 'minimal' },
     arena:     { name: 'Football Arena', desc: 'Stadyum havası: skor tabelası, maç kartları, öne çıkan günün oyuncusu ve liderlik.', nh: 150, ns: 42, bg: 'pitch', card: 'solid', font: 'sport' },
@@ -94,7 +94,7 @@
   function resolve(s) {
     const L = LAYOUTS[s.layout], P = PALETTES[s.palette];
     if (L.tahta) return { layout: 'tahta', mode: 'tahta' };
-    const light = !L.dark && (s.bright === 'light' || (s.bright === 'system' && !!(mql && mql.matches)) || (s.bright === 'auto' && !!(L.light || P.light)));
+    const light = L.sahne || (s.bright === 'light' || (s.bright === 'system' && !!(mql && mql.matches)) || (s.bright === 'auto' && !!(L.light || P.light)));
     return { layout: s.layout, mode: light ? 'light' : 'dark', bg: s.bg === 'auto' ? L.bg : s.bg, card: s.card === 'auto' ? L.card : s.card, font: s.font === 'auto' ? L.font : s.font };
   }
   const VARS = ['--b1', '--b2', '--b3', '--b4', '--b5', '--b6', '--b7', '--b8', '--n1', '--n2', '--n3', '--bg', '--bg2'];
@@ -109,7 +109,7 @@
       for (const k of ['bg', 'card', 'font']) delete r.dataset[k];
     } else {
       const hex = s.accent || P.hex;
-      (s.accent ? ramp(s.accent) : s.palette === 'blue' ? BLUE : s.palette === 'amber' ? AMBER : ramp(P.hex)).forEach((c, i) => st.setProperty('--b' + (i + 1), c));
+      (s.accent ? ramp(s.accent) : L.sahne ? ramp('#5b3fd6') : s.palette === 'blue' ? BLUE : s.palette === 'amber' ? AMBER : ramp(P.hex)).forEach((c, i) => st.setProperty('--b' + (i + 1), c));
       // zemin: düzenin kendi tonu (Arena yeşil, Dashboard grafit…), yoksa paletin tonu
       const h = L.nh != null ? L.nh : hexHsl(hex)[0], ns = L.ns != null ? L.ns : s.accent ? 30 : P.ns;
       st.setProperty('--n1', hsl(h, ns * .8, 8)); st.setProperty('--n2', hsl(h, ns, 9.5)); st.setProperty('--n3', hsl(h, ns * 1.2, 3.5));
@@ -127,7 +127,7 @@
     r.dataset.anim = s.anim ? 'on' : 'off';
     r.dataset.hover = s.hover ? 'on' : 'off';
     r.dataset.bgmove = s.bgmove ? 'on' : 'off';
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = bg;
+    const m = document.querySelector('meta[name=theme-color]'); if (m && !L.sahne) m.content = bg; // ana tasarımda rengi sahne.js oyuna göre kurar
   }
   function save() {
     try {

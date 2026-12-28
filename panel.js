@@ -81,7 +81,7 @@ Social.leaderboard = function () {
       if (DUEL.includes(st.game)) st.mode = 'duel';
       const tg = $('#tg', root), left = tg.scrollLeft;
       tg.innerHTML = GAMES.map(([id, t, k]) => `<button type="button" data-v="${id}" data-c="${k ? Art.group(k) : 'all'}" class="${st.game === id ? 'on' : ''}" aria-pressed="${st.game === id}">
-        <i>${k ? Art.pic(k) : '<svg viewBox="0 0 240 150"><path d="M85 40h70v110H85z" fill="#ffc23d"/><path d="M15 80h66v70H15z" fill="#d5dedb"/><path d="M159 98h66v52h-66z" fill="#d08a52"/></svg>'}</i><span>${t}</span></button>`).join('');
+        <i>${k && window.Sahne && Sahne.acik() ? `<img src="nesne/i-${k}.webp" alt="" loading="lazy">` : k ? Art.pic(k) : '<svg viewBox="0 0 240 150"><path d="M85 40h70v110H85z" fill="#ffc23d"/><path d="M15 80h66v70H15z" fill="#d5dedb"/><path d="M159 98h66v52h-66z" fill="#d08a52"/></svg>'}</i><span>${t}</span></button>`).join('');
       tg.scrollLeft = left;
       tg.querySelectorAll('button').forEach(b => b.onclick = () => pick('game')(b.dataset.v));
       const on = tg.querySelector('.on');
@@ -235,7 +235,7 @@ Social.profile = function () {
     function frames(el, me, ph, st) {
       const all = fe.FRAMES, worn = me.frame || '', open = new Set(unlocked || me.unlocked || []);
       const has = f => !f.need || open.has(f.id);
-      const CATS = [['giris', 'Giriş ödülleri'], ['oyun', 'Oyun ve galibiyet'], ['hafta', 'Haftanın en iyileri'], ['sampiyon', 'Oyun şampiyonları'], ['semt', 'Semt şampiyonları']];
+      const CATS = [['seri', 'Giriş serisi'], ['giris', 'Giriş ödülleri'], ['oyun', 'Oyun ve galibiyet'], ['hafta', 'Haftanın en iyileri'], ['sampiyon', 'Oyun şampiyonları'], ['semt', 'Semt şampiyonları'], ['ozel', 'Özel ödüller']];
       const cat = f => (f.region ? 'semt' : f.cat || 'giris');
       const card = f => {
         const got = st && f.req && st[f.req.k] !== undefined ? Math.min(st[f.req.k], f.req.n) : null;
@@ -245,7 +245,13 @@ Social.profile = function () {
           ${has(f) ? `<button class="big ${worn === f.id ? '' : 'ghost'}" type="button" data-f="${f.id}" ${worn === f.id ? 'disabled' : ''}>${worn === f.id ? ic('check') + 'Takılı' : 'Tak'}</button>`
             : `<p>${ic('lock')}${esc(f.need)}</p>${got === null ? '' : `<span class="pg" role="img" aria-label="${got} / ${f.req.n}"><i style="width:${got / f.req.n * 100}%"></i></span><small>${n(got)} / ${n(f.req.n)}</small>`}`}</li>`;
       };
-      el.innerHTML = `<p class="pr-ct"><b>${all.filter(has).length}</b> / ${all.length} çerçeve açık. Açtığın çerçeve hep sende kalır; sohbette ve liderlikte görünür.</p>`
+      // Seri kartı: üst üste kaç gün, sıradaki çerçeve ve ona kalan gün
+      const gun = (st || me).streak || 0, sira = all.find(f => f.req && f.req.k === 'streak' && f.req.n > gun && !has(f));
+      const kart = `<section class="sk-k">${sira ? `<i class="av xl" data-f="${sira.id}" data-r="${Cerceve.renk(me.uid)}">${ph ? '' : esc(me.username[0].toUpperCase())}</i>` : ''}
+        <div><h2>${gun > 1 ? gun + ' gündür üst üste buradasın' : 'Giriş serin başladı'}</h2>
+        <p>${sira ? `${sira.req.n - gun} gün daha gel, <b>${esc(sira.name)}</b> çerçevesi senin olsun. Bir gün atlarsan seri baştan başlar.` : 'Seri çerçevelerinin hepsi senin.'}</p>
+        ${sira ? `<span class="pg" role="img" aria-label="${gun} / ${sira.req.n} gün"><i style="width:${gun / sira.req.n * 100}%"></i></span><small>${gun} / ${sira.req.n} gün</small>` : ''}</div></section>`;
+      el.innerHTML = kart + `<p class="pr-ct"><b>${all.filter(has).length}</b> / ${all.length} çerçeve açık. Takılı çerçeve sohbette ve liderlikte görünür.</p>`
         + CATS.map(([c, t]) => `<h2>${t}</h2><ul class="pr-f">${all.filter(f => cat(f) === c).map(card).join('')}</ul>`).join('');
       el.querySelectorAll('.av[data-f]').forEach(i => Cerceve.giy(i, { photo: ph, frame: i.dataset.f }));
       el.querySelectorAll('button[data-f]').forEach(b => b.onclick = async () => {
@@ -441,7 +447,7 @@ Social.admin = function () {
         <dl class="yn-st">
           <div><dt>Kullanıcı</dt><dd>${n(users.length)}</dd></div><div><dt>Şu an çevrimiçi</dt><dd>${n(users.filter(online).length)}</dd></div>
           <div><dt>Son 24 saatte aktif</dt><dd>${n(users.filter(u => ms(u.lastSeen) > Date.now() - DAY).length)}</dd></div>
-          <div><dt>Bugün oynanan</dt><dd>${n(list[13].n)}</dd></div><div><dt>Toplam oyun</dt><dd>${n(scores.length)}${scores.length >= 20000 ? '+' : ''}</dd></div><div><dt>Düello</dt><dd>${n(scores.filter(r => r.mode === 'duel').length)}</dd></div>
+          <div><dt>Bugün oynanan</dt><dd>${n(list[13].n)}</dd></div><div><dt>Toplam oyun</dt><dd>${n(scores.length)}${scores.length >= 10000 ? '+' : ''}</dd></div><div><dt>Düello</dt><dd>${n(scores.filter(r => r.mode === 'duel').length)}</dd></div>
         </dl>
         <section class="yn-c"><h2>Son 14 günde oynanan oyun</h2>${chart(list)}</section>
         <section class="yn-an"><h2>Duyuru</h2><p>Sitenin üstünde herkese görünür. Kapatan kişiye aynı duyuru bir daha çıkmaz.</p>
@@ -499,7 +505,7 @@ Social.admin = function () {
           <div class="uk-h">${fe.avHTML(u.uid, u.username, 'xl')}<div><h2>@${esc(u.username || '?')}</h2><p>${online(u) ? '<em class="pres on"></em>Çevrimiçi' : 'Son görülme: ' + ago(ms(u.lastSeen)).toLocaleLowerCase('tr')}</p></div></div>
           ${ban ? `<p class="yn-er">Bu hesap engelli${ban.reason ? '. Sebep: ' + esc(ban.reason) : '.'}</p>` : ''}
           ${u.bio ? `<p class="uk-b">${esc(u.bio)}</p>` : ''}
-          <div class="yn-ac"><button class="big ghost" data-a="view" type="button">${ic('user')}Profili gör</button><button class="big ghost" data-a="grant" type="button">${ic('ring')}Çerçeve ver</button>
+          <div class="yn-ac"><button class="big ghost" data-a="view" type="button">${ic('user')}Profili gör</button><button class="big ghost" data-a="grant" type="button">${ic('ring')}Çerçeve ver</button><button class="big ghost" data-a="take" type="button">${ic('x')}Kaldır</button>
             ${self ? '' : `<button class="big ghost" data-a="ban" type="button">${ic('ban')}${ban ? 'Engeli kaldır' : 'Engelle'}</button><button class="big ghost del" data-a="wipe" type="button">${ic('trash')}Sil</button>`}</div>
           <div id="ya"></div>
           <dl class="pr-st yn-in"><div><dt>Oyun</dt><dd>${n(s.n)}</dd></div><div><dt>Düello galibiyeti</dt><dd>${n(s.w)} / ${n(s.d)}</dd></div><div><dt>Oynadığı gün</dt><dd>${n(new Set(rows.map(r => r.day)).size)}</dd></div>
@@ -540,10 +546,29 @@ Social.admin = function () {
           const ph = fe.okPhoto(u.photo) ? u.photo : '';
           const fo = ask(`<fieldset><legend>Hangi çerçeve verilsin?</legend><div class="yn-gr">${opts.map((f, i) => `<label><input type="radio" name="f" value="${f.id}" ${i ? '' : 'checked'}><i class="av lg" data-f="${f.id}" data-r="${Cerceve.renk(u.uid)}"></i><span>${esc(f.name)}</span></label>`).join('')}</div></fieldset>`, 'Çerçeveyi ver', async f => {
             const id = new FormData(f).get('f');
-            await fe.admin.grant(u.uid, id); u.unlocked = [...own, id];
+            await fe.admin.grant(u.uid, id); u.unlocked = [...own, id]; u.alinan = (u.alinan || []).filter(x => x !== id);
             paint(fe.FRAMES.find(x => x.id === id).name + ' çerçevesi verildi.');
           });
           fo.querySelectorAll('.av').forEach(i => Cerceve.giy(i, { photo: ph, frame: i.dataset.f }));
+        },
+        // Çerçeve, ünvan, fotoğraf ve hakkında yazısını geri al; kendi hesabında da çalışır
+        take() {
+          const own = new Set(u.unlocked || []), list = fe.FRAMES.filter(f => f.id && own.has(f.id)).sort((a, b) => (b.title ? 1 : 0) - (a.title ? 1 : 0));
+          const ph = fe.okPhoto(u.photo) ? u.photo : '', ek = [[ph, 'photo', 'Profil fotoğrafı'], [u.bio, 'bio', 'Hakkında yazısı']].filter(x => x[0]);
+          if (!list.length && !ek.length) return say('Kaldırılacak bir şey yok.');
+          const fo = ask(`${list.length ? `<fieldset><legend>Hangileri kaldırılsın?</legend><div class="yn-gr">${list.map(f => `<label><input type="checkbox" name="f" value="${f.id}"><i class="av lg" data-f="${f.id}" data-r="${Cerceve.renk(u.uid)}"></i><span>${esc(f.name)}${f.title ? '<small>Ünvan</small>' : f.id === u.frame ? '<small>Takılı</small>' : ''}</span></label>`).join('')}</div></fieldset>
+              <button class="yn-hp" type="button" data-hep>Hepsini seç</button>` : ''}
+            ${ek.map(([, k, t]) => `<label class="yn-ek"><input type="checkbox" name="${k}"><span>${t}</span></label>`).join('')}
+            <p>Kaldırılan çerçeve kendiliğinden geri gelmez; istersen "Çerçeve ver" ile yeniden verirsin.${ek.length ? ' Silinen fotoğraf ve yazı geri alınamaz.' : ''}</p>`, 'Seçilenleri kaldır', async f => {
+            const d = new FormData(f), frames = d.getAll('f'), photo = d.has('photo'), bio = d.has('bio'), k = frames.length + photo + bio;
+            if (!k) throw new Error('önce kaldırılacakları seç');
+            Object.assign(u, await fe.admin.take(u.uid, { frames, photo, bio }));
+            table(); paint(k === 1 && frames.length ? fe.FRAMES.find(x => x.id === frames[0]).name + ' kaldırıldı.' : k + ' öğe kaldırıldı.');
+          }, true);
+          fo.querySelectorAll('.av').forEach(i => Cerceve.giy(i, { photo: ph, frame: i.dataset.f }));
+          const hep = fo.querySelector('[data-hep]'), kutu = [...fo.querySelectorAll('[name="f"]')];
+          const yaz = () => { hep.textContent = kutu.every(x => x.checked) ? 'Seçimi temizle' : 'Hepsini seç'; };
+          if (hep) { hep.onclick = () => { const v = !kutu.every(x => x.checked); kutu.forEach(x => { x.checked = v; }); yaz(); }; kutu.forEach(x => { x.onchange = yaz; }); }
         },
         ban() {
           if (bans.has(u.uid)) return ask(`<p>@${esc(u.username)} siteyi yeniden kullanabilsin mi?</p>`, 'Engeli kaldır', async () => { await fe.admin.unban(u.uid); bans.delete(u.uid); table(); paint('Engel kaldırıldı.'); });

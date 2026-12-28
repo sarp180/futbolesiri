@@ -7,7 +7,10 @@ const Harita = (() => {
   // [adres, bütünlük özeti]: dosya değiştirilirse tarayıcı çalıştırmaz
   const SRC = [['https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', 'sha256-vpYzxNhw4m+zfxz+XFp3GBZnEUAD6hYgeseFDY2ordE='],
     ['https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js', 'sha256-Hmz4yz61/ZCYeaob82o4P7UGyaWy27+rq85lopTdH8s=']];
-  const C = { land: '#22363a', soft: '#294146', green: '#24523f', water: '#143a57', build: '#2c474c', minor: '#5d7a7d', mid: '#93a7a0', main: '#d9a441', rail: '#3f585c', text: '#fdf6e6', dim: '#c6d3cd', halo: '#14211f' };
+  const KOYU = { land: '#22363a', soft: '#294146', green: '#24523f', water: '#143a57', build: '#2c474c', minor: '#5d7a7d', mid: '#93a7a0', main: '#d9a441', rail: '#3f585c', text: '#fdf6e6', dim: '#c6d3cd', halo: '#14211f', yer: '#8fd3a8', durak: '#9ccbff' };
+  // Sahne düzeni açık renkli: harita da açık. Palet her harita kurulurken seçilir, düzen değişince yenisi doğru gelir.
+  const ACIK = { land: '#ebe6f4', soft: '#e0d9ee', green: '#bfe5ba', water: '#9fd0f7', build: '#d8cfe8', minor: '#ffffff', mid: '#ffffff', main: '#ffc94a', rail: '#c9bfdc', text: '#17122e', dim: '#5a5278', halo: '#ffffff', yer: '#0f6b3f', durak: '#1c53a8' };
+  const acik = () => !!(window.Sahne && Sahne.acik());
 
   let libs = null;
   const css = () => { if (document.getElementById('ml-css')) return; const l = document.createElement('link'); l.id = 'ml-css'; l.rel = 'stylesheet'; l.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; l.integrity = 'sha256-V2sIX92Uh6ZaGSFTKMHghsB85b9toJtmazgG09AI2uk='; l.crossOrigin = 'anonymous'; document.head.append(l); };
@@ -18,6 +21,7 @@ const Harita = (() => {
   const webgl = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } };
 
   function style(labels) {
+    const C = acik() ? ACIK : KOYU;
     const w = (...p) => ['interpolate', ['exponential', 1.5], ['zoom'], ...p];
     const cls = (...c) => ['in', ['get', 'class'], ['literal', c]];
     const fill = (id, src, color, filter, o) => Object.assign({ id, type: 'fill', source: 'm', 'source-layer': src, paint: { 'fill-color': color } }, filter ? { filter } : {}, o || {});
@@ -49,9 +53,9 @@ const Harita = (() => {
     layers.push(
       text('t-minor', 'transportation_name', w(15, 11, 18, 17), C.text, cls('minor'), { min: 15, layout: { 'symbol-placement': 'line' } }),
       text('t-road', 'transportation_name', w(12, 11.5, 18, 19), C.text, cls(...MAIN, ...MID), { min: 12, layout: { 'symbol-placement': 'line' } }),
-      text('t-poi', 'poi', w(15, 11.5, 18, 15), '#8fd3a8', ['all', ['has', 'name'], ['<=', ['get', 'rank'], 25], cls('park', 'school', 'college', 'hospital', 'place_of_worship', 'stadium', 'cemetery', 'library', 'town_hall', 'police', 'grocery')], { min: 15.5 }),
-      text('t-stop', 'poi', w(13, 12, 18, 17), '#9ccbff', cls('railway'), { min: 13.5, bold: true }),
-      text('t-water', 'water_name', 15, '#9ccbff', ['has', 'name']),
+      text('t-poi', 'poi', w(15, 11.5, 18, 15), C.yer, ['all', ['has', 'name'], ['<=', ['get', 'rank'], 25], cls('park', 'school', 'college', 'hospital', 'place_of_worship', 'stadium', 'cemetery', 'library', 'town_hall', 'police', 'grocery')], { min: 15.5 }),
+      text('t-stop', 'poi', w(13, 12, 18, 17), C.durak, cls('railway'), { min: 13.5, bold: true }),
+      text('t-water', 'water_name', 15, C.durak, ['has', 'name']),
       text('t-place', 'place', w(12, 13, 16, 20), C.text, cls('suburb', 'quarter', 'neighbourhood', 'village', 'town'), { bold: true }));
     return base(layers);
   }
@@ -96,5 +100,5 @@ const Harita = (() => {
   const pin = (color = '#ff4f5e') => mark(color, '<circle cx="20" cy="19" r="6" fill="#fff"/>');
   const flag = () => mark('#1f9d57', '<path d="m12.5 19.5 5 5 10-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', 'geo-true-mk');
   // warm: çiziciyi oyun ekranı açılmadan indirir, harita beklemeden gelir
-  return { layer, pin, flag, warm: () => { if (webgl()) load().catch(() => {}); } };
+  return { layer, pin, flag, acik, warm: () => { if (webgl()) load().catch(() => {}); } };
 })();

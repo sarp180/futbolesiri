@@ -187,7 +187,7 @@
     function render(v) {
       view = v; gid = v.game;
       const g = MP.games[v.game], host = v.local || v.host === v.me, role = v.me === 'L' ? 'local' : v.me === 'D' ? 'display' : 'player'; // tek başına: kendi alanı olan tek oyuncu
-      $('#mp-cr', root).textContent = g.title; kok.classList.toggle('pembe', !!g.pembe);
+      $('#mp-cr', root).textContent = g.title; kok.classList.toggle('pembe', !!g.pembe); if (window.Sahne) Sahne.oda(v.game);
       root.firstElementChild.dataset.role = role; root.firstElementChild.dataset.phase = v.phase;
       if (v.phase !== 'play' && inst) { inst.destroy && inst.destroy(); inst = null; }
       if (v.phase === 'play') {

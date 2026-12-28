@@ -5,6 +5,11 @@
 // Sekmede bir kez (sessionStorage): yenileyince ya da site içinde dolaşınca tekrar oynamaz.
 // <body>'nin başında çalışır ki site bir an görünüp kaybolmasın. Sadece transform/opacity canlanır (tahtada ve telefonda akıcı).
 (() => {
+  if (document.documentElement.dataset.layout === 'salon') {
+    // Ana tasarımın açılışı sahne.js'te. Burada yalnızca bekleme ekranının rengi seçilir: açılış oynayacaksa onun koyu zemini (sahne.css, .ilk)
+    try { if (!sessionStorage.getItem('introShown') && document.documentElement.dataset.anim !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('ilk'); } catch (e) {}
+    return;
+  }
   try { if (sessionStorage.getItem('introShown')) return; sessionStorage.setItem('introShown', '1'); } catch (e) { return; }
   // Tasarım Stüdyosu'nda animasyonlar kapalıysa açılış da oynamaz
   if (document.documentElement.dataset.anim === 'off' || (window.Studio && Studio.preview)) return;
