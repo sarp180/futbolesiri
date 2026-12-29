@@ -16,7 +16,7 @@ const Akis = (() => {
   /* ---------------- motor ---------------- */
   let G = null, soz = null;
   const agir = () => { try { return sessionStorage.getItem('fe.uc') === '0'; } catch (e) { return false; } }; // bu makine üç boyutluyu kaldırmadı
-  function motor() { return soz = soz || (agir() ? Promise.reject() : import('./uc/cizim.js?v=20261229a').then(m => m.ac())).catch(() => resimle()).then(g => { G = g; return g; }); }
+  function motor() { return soz = soz || (agir() ? Promise.reject() : import('./uc/cizim.js?v=20261229b').then(m => m.ac())).catch(() => resimle()).then(g => { G = g; return g; }); }
   // WebGL yoksa ya da ekran kartı yetmiyorsa: aynı arayüz, hazır resimlerle
   function resimle() {
     const k = document.createElement('div'), h = [], im = {}, al = ad => im[ad] || (im[ad] = Object.assign(new Image(), { src: `nesne/i-${ad}.webp` }));

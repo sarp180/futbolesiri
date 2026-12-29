@@ -457,7 +457,7 @@ function bombDuel(ctx) {
   }
   function render() {
     const st = S.state;
-    setHTML(q('#pl'), orderOf(st).map(u => `<div class="bm-p ${st.turn === u ? 'on' : ''} ${st.lives[u] <= 0 ? 'out' : ''}">${avx(u, names[u])}<span>${u === me ? 'Sen' : '@' + Soc.esc(names[u] || 'rakip')}</span><em>${'♥'.repeat(Math.max(0, st.lives[u]))}<s>${'♥'.repeat(Math.max(0, 3 - st.lives[u]))}</s></em></div>`).join(''));
+    setHTML(q('#pl'), orderOf(st).map(u => `<div class="bm-p ${st.turn === u ? 'on' : ''} ${st.lives[u] <= 0 ? 'out' : ''}">${avx(u, names[u])}<span>${u === me ? 'Sen' : '@' + Soc.esc(names[u] || 'rakip')}</span>${canlar(st.lives[u], 3)}</div>`).join(''));
     const lastN = st.chain[st.chain.length - 1];
     const L = st.letter, d = lastN.n; let pos = -1;
     for (let k = d.length - 1; k >= 0; k--) if (B.norm(d[k]) === L) { pos = k; break; }
@@ -730,7 +730,7 @@ function cropPhoto(src) {
       else if (e.key === 'Enter' && document.activeElement !== ov.querySelector('[data-x]')) save();
     };
     ov.addEventListener('keydown', key);
-    const finish = v => { ov.remove(); window.removeEventListener('resize', size); img.close && img.close(); resolve(v); };
+    const finish = v => { Pencere.kaldir(ov); window.removeEventListener('resize', size); img.close && img.close(); resolve(v); };
     const save = () => {
       const N = 640, out = document.createElement('canvas'), k = N / S, sc = cover() * z * k, w = img.width * sc, h = img.height * sc;
       out.width = out.height = N;

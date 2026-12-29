@@ -33,7 +33,7 @@ const Start = (() => {
     ov.className = 'dlg sx-dlg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Nasıl oynanır');
     const adim = Rehber.html(o.icon), kural = `<ol class="sx-rules">${list.map(r => `<li>${r}</li>`).join('')}</ol>`;
     ov.innerHTML = `<div class="dlg-b"><h2 class="dlg-t">${son ? esc(o.title) : 'Nasıl oynanır?'}</h2>${adim ? `${adim}<details class="rh-d"><summary>Bütün kurallar</summary>${kural}</details>` : kural}${Tam.ipucu()}<button class="big" type="button" ${son ? 'data-tam' : ''}>${son ? 'Anladım, başla' : 'Anladım'}</button></div>`;
-    const close = tamam => { ov.remove(); document.removeEventListener('keydown', key, true); if (son && tamam === true) son(); };
+    const close = tamam => { if (!ov.isConnected || ov.inert) return; Pencere.kaldir(ov); document.removeEventListener('keydown', key, true); if (son && tamam === true) son(); };
     const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     document.addEventListener('keydown', key, true);
     ov.onclick = e => { if (e.target === ov) close(); };
@@ -47,7 +47,7 @@ const Start = (() => {
       const ov = document.createElement('div');
       ov.className = 'dlg'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', title);
       ov.innerHTML = `<div class="dlg-b"><div class="dlg-t">${esc(title)}</div><p>${esc(text)}</p><div class="dlg-a"><button class="big ghost" type="button">Vazgeç</button><button class="big" type="button">${esc(yes)}</button></div></div>`;
-      const end = v => { ov.remove(); document.removeEventListener('keydown', key, true); done(v); };
+      const end = v => { Pencere.kaldir(ov); document.removeEventListener('keydown', key, true); done(v); };
       const key = e => { if (e.key === 'Escape') { e.stopPropagation(); end(false); } };
       document.addEventListener('keydown', key, true);
       const [no, ok] = ov.querySelectorAll('button');
@@ -100,7 +100,7 @@ const Start = (() => {
       const note = o.note ? o.note(mode) : '';
       const invite = mode === 'online' && o.invite;
       body.innerHTML =
-        (mode === 'two' ? `<div class="sx-names">${Array.from({ length: n }, (_, i) => nameBox(i)).join('')}</div>${n < max ? '<button type="button" class="sbtn sx-add">+ Oyuncu ekle</button>' : ''}` : '')
+        (mode === 'two' ? `<div class="sx-names">${Array.from({ length: n }, (_, i) => nameBox(i)).join('')}${n < max ? '<button type="button" class="sbtn sx-add">+ Oyuncu ekle</button>' : ''}</div>` : '')
         + (invite ? '<div class="sx-fr"></div>' : '')
         + (invite ? '' : mains().map((x, i) => `<div class="sx-main"><h2>${esc(x.label)}</h2><div class="seg">${x.vals.map((v, j) => `<button type="button" data-q="${i}" data-j="${j}" class="${v[0] === x.val ? 'on' : ''}">${esc(v[1])}</button>`).join('')}</div></div>`).join(''))
         + (note ? `<p class="sx-note">${note}</p>` : '')

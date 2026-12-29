@@ -1,6 +1,8 @@
 // Futbolcu Bombası — son harften yeni futbolcu türet, bomba elinde patlamasın
 // İsim havuzu (bomba-data.js, ~31 bin futbolcu) yalnızca oyun açıldığında yüklenir.
 // index.html içindeki $, Store, Home ve FB'yi; firebase.js'in window.FE (liderlik tablosu) arayüzünü kullanır.
+// Can göstergesi (çevrimiçi bomba da kullanır): kalan canlar dolu kalp, gidenler çizgi kalp
+window.canlar = (n, t) => { n = Math.max(0, n); return `<em role="img" aria-label="${n} can">${Array.from({ length: Math.max(n, t) }, (_, i) => `<svg viewBox="0 0 24 24"${i < n ? '' : ' class="bos"'}><path d="M12 20.5 3.9 12.6a5.1 5.1 0 0 1 0-7.3 5.2 5.2 0 0 1 7.3 0l.8.8.8-.8a5.2 5.2 0 0 1 7.3 0 5.1 5.1 0 0 1 0 7.3z"/></svg>`).join('')}</em>`; };
 const Bomb = (() => {
   const TYPE_MAX = 4000;          // yazmaya başlayınca süre en fazla bu kadar donar (ms)
   const MIN_START = 5;            // bir harfle başlayan bu kadardan az isim varsa bir önceki harfe geçilir
@@ -246,7 +248,7 @@ const Bomb = (() => {
 
       function drawPlayers() {
         $('#pl', root).innerHTML = G.players.map((p, i) => {
-          const hearts = p.lives === Infinity ? '' : '<em>' + '♥'.repeat(Math.max(0, p.lives)) + '<s>' + '♥'.repeat(Math.max(0, (G.solo ? 1 : cfg.lives) - Math.max(0, p.lives))) + '</s></em>';
+          const hearts = p.lives === Infinity ? '' : canlar(p.lives, G.solo ? 1 : cfg.lives);
           return `<div class="bm-p ${i === G.turn ? 'on' : ''} ${p.lives <= 0 ? 'out' : ''}"><span>${esc(p.name)}</span>${hearts}</div>`;
         }).join('');
         $('#ch', root).textContent = G.solo ? G.score : G.chain.filter(c => !c.seed).length; // açılış isimleri sayılmaz

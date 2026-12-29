@@ -29,10 +29,10 @@ const Pn = (() => {
     ov.innerHTML = html;
     const box = ov.firstElementChild;
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', label); box.tabIndex = -1;
-    const close = () => { ov.remove(); document.removeEventListener('keydown', esc, true); if (from && from.isConnected) from.focus({ preventScroll: true }); };
+    const close = () => { if (ov.inert) return; Pencere.kaldir(ov); document.removeEventListener('keydown', esc, true); if (from && from.isConnected) from.focus({ preventScroll: true }); };
     const esc = e => {
       if (!ov.isConnected) return document.removeEventListener('keydown', esc, true);
-      if (e.key === 'Escape' && [...document.querySelectorAll('.dlg,.yn-ov,.zoom')].pop() === ov) { e.stopPropagation(); close(); }
+      if (e.key === 'Escape' && [...document.querySelectorAll('.dlg,.yn-ov,.zoom')].filter(p => !p.inert).pop() === ov) { e.stopPropagation(); close(); }
     };
     ov.addEventListener('keydown', e => e.stopPropagation());
     ov.onclick = e => { if (e.target === ov) close(); };

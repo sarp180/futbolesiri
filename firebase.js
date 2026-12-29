@@ -303,7 +303,7 @@ function showBanned(reason) {
       h('p', { class: 'geo-k' }, 'Hesap askıya alındı'),
       h('div', { class: 'dlg-t' }, 'Bu hesap yönetici tarafından engellendi'),
       h('p', {}, reason ? 'Sebep: ' + reason : 'Bir yanlışlık olduğunu düşünüyorsan site yöneticisiyle konuş.'),
-      h('div', { class: 'dlg-a' }, h('button', { class: 'big', onclick: () => { ov.remove(); doSignOut(); } }, 'Çıkış yap'))));
+      h('div', { class: 'dlg-a' }, h('button', { class: 'big', onclick: () => { Pencere.kaldir(ov); doSignOut(); } }, 'Çıkış yap'))));
   document.body.append(ov);
 }
 function watchBan(uid) {
@@ -353,7 +353,7 @@ function openAuth(mode) {
   document.querySelector('.auth')?.remove();
   const ov = h('div', { class: 'dlg auth', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Giriş' });
   isolateKeys(ov);
-  const close = () => ov.remove();
+  const close = () => Pencere.kaldir(ov);
   ov.onclick = e => { if (e.target === ov && mode !== 'name') close(); };
   ov.addEventListener('keydown', e => { if (e.key === 'Escape' && mode !== 'name') close(); });
 
@@ -551,6 +551,7 @@ let lobbyOff = null;
     h('button', { class: 'fx-lo', onclick: () => { togglePanel(false); doSignOut(); } }, 'Çıkış yap')); // tahtada hesabı açık bırakmamak için el altında
   panel.append($p.head, $p.lobby, $p.home, $p.chat, $p.foot);
   document.body.append(scrim, panel);
+  Pencere.surukle(panel, $p.head, { acik: isOpen, kapat: () => togglePanel(false), perde: scrim });
 }
 
 function showTab(t) {
@@ -832,7 +833,7 @@ onAuthStateChanged(auth, async user => {
     me = { uid: user.uid, username: d.username, photo: d.photo || '', frame: d.frame || '', unlocked: d.unlocked || [], alinan: d.alinan || [], logins: d.logins || 0, streak: d.streak || 0, weeks: d.weeks || [], nameAt: d.nameAt?.toMillis?.() || 0,
       bio: d.bio || '', noZoom: !!d.noZoom };
     paint(); // kendi avatarların (ana sayfa, sohbet, liderlik) yeni fotoğraf/çerçeveyle
-    document.querySelector('.auth')?.remove();
+    Pencere.kaldir(document.querySelector('.auth'));
     if (first) { countLogin(user.uid, d); autoUnlock(); tgNotify('login'); }
     if (first) { startLive(user.uid); startPresence(user.uid); listenInvites(user.uid); startLobbyWatch(user.uid); window.dispatchEvent(new Event('fe-auth')); }
     renderLists();
@@ -860,14 +861,14 @@ function startLobbyWatch(uid) {
 // Kısa sohbet bildirimi (oda sohbeti de kullanır): dokununca ilgili sohbet açılır
 function notifyChat(who, text, open) {
   const body = clean(String(text || '')).slice(0, 90);
-  if (chatToast && chatToast.isConnected) { chatToast.querySelector('b').textContent = who; chatToast.querySelector('span').textContent = body; clearTimeout(chatToast._t); }
+  if (chatToast && chatToast.isConnected && !chatToast.inert) { chatToast.querySelector('b').textContent = who; chatToast.querySelector('span').textContent = body; clearTimeout(chatToast._t); }
   else {
     chatToast = toast('', 'chatmsg');
     chatToast.replaceChildren(h('b', {}, who), h('span', {}, body));
     chatToast.setAttribute('role', 'button'); chatToast.tabIndex = 0;
   }
-  chatToast.onclick = () => { chatToast.remove(); open && open(); };
-  chatToast._t = setTimeout(() => chatToast && chatToast.remove(), 4200);
+  chatToast.onclick = () => { Pencere.kaldir(chatToast); open && open(); };
+  chatToast._t = setTimeout(() => Pencere.kaldir(chatToast), 4200);
 }
 
 function startLive(uid) {
@@ -932,7 +933,7 @@ const INVITE_TTL = 2 * 60 * 1000;
 // Alan taraf bildirimdeki ya da sohbetteki "Katıl" ile odaya girer; ayrı bir davet belgesi tutulmaz.
 const ODA_RE = /Oda kodu: ([A-HJ-NP-Z2-9]{5})$/, ODA_TTL = 10 * 60 * 1000;
 const odaKodu = t => (String(t || '').match(ODA_RE) || [])[1];
-const odayaGir = code => { document.querySelectorAll('.inv-toast[data-oda="' + code + '"]').forEach(t => t.remove()); togglePanel(false); window.MP.git(code); };
+const odayaGir = code => { document.querySelectorAll('.inv-toast[data-oda="' + code + '"]').forEach(Pencere.kaldir); togglePanel(false); window.MP.git(code); };
 const calls = new Set(); // bildirimi gösterilmiş ya da benim gönderdiğim çağrılar: 'uid|kod'
 const callRoom = (uid, title, code) => tekDavet(uid, () => { calls.add(uid + '|' + code); return sendTo(uid, title + ' oynayalım! Oda kodu: ' + code); });
 // Bir arkadaşa tek davet: gönderilince bütün davet tuşları o arkadaş için INVITE_TTL boyunca gri kalır, ikincisi gitmez.
@@ -961,8 +962,8 @@ function showCalls() {
       h('p', {}, h('b', {}, '@' + f.username), ' seni ', h('b', {}, String(f.last).split(' oynayalım!')[0].slice(0, 30)), ' için çağırıyor.'),
       h('div', { class: 'inv-acts' },
         h('button', { class: 'big sm', onclick: () => odayaGir(code) }, 'Katıl'),
-        h('button', { class: 'big ghost sm', onclick: () => t.remove() }, 'Şimdi değil')));
-    setTimeout(() => t.remove(), INVITE_TTL);
+        h('button', { class: 'big ghost sm', onclick: () => Pencere.kaldir(t) }, 'Şimdi değil')));
+    setTimeout(() => Pencere.kaldir(t), INVITE_TTL);
   });
 }
 const DIS = new Set(['geo', 'yemek', 'goz', 'ciz', 'yorunge', 'yakin', 'cakmak', 'blok', 'kule', 'kasa', 'ters', 'boya', 'kedi', 'aci', 'penguen', 'klon', 'logo', 'halat', 'refleks', 'renk', 'dort', 'hafiza']);
@@ -970,7 +971,7 @@ window.addEventListener('fe-invite', () => { if (me) renderLists(); }); // davet
 let invOff = null;
 function inviteMenu(anchor, uid, username) {
   if (invOff) invOff();
-  const close = () => { m.remove(); document.removeEventListener('pointerdown', out, true); invOff = null; };
+  const close = () => { Pencere.kaldir(m); document.removeEventListener('pointerdown', out, true); invOff = null; };
   const out = e => { if (!m.contains(e.target)) close(); };
   const item = (t, fn) => h('button', { type: 'button', role: 'menuitem', onclick: async () => {
     close();
@@ -997,7 +998,7 @@ function inviteMenu(anchor, uid, username) {
 function toast(text, kind, ms) {
   const t = h('div', { class: 'inv-toast ' + (kind || ''), role: 'status' }, h('p', {}, text));
   toastHost().append(t);
-  if (ms) setTimeout(() => t.remove(), ms);
+  if (ms) setTimeout(() => Pencere.kaldir(t), ms);
   return t;
 }
 const toastHost = () => document.querySelector('.inv-host') || document.body.appendChild(h('div', { class: 'inv-host', 'aria-live': 'polite' }));
@@ -1021,11 +1022,11 @@ function listenInvites(uid) {
       t.replaceChildren(
         h('p', {}, h('b', {}, '@' + v.fromName), ' seni ', h('b', {}, GAMES[v.game] || v.game), ' için davet ediyor.'),
         h('div', { class: 'inv-acts' },
-          h('button', { class: 'big sm', onclick: async () => { t.remove(); await acceptInvite(d.id, v); } }, 'Kabul et'),
-          h('button', { class: 'big ghost sm', onclick: () => { t.remove(); updateDoc(doc(db, 'invites', d.id), { status: 'declined' }).catch(e => logErr('Daveti reddetme', e)); } }, 'Reddet')));
-      setTimeout(() => t.remove(), INVITE_TTL);
+          h('button', { class: 'big sm', onclick: async () => { Pencere.kaldir(t); await acceptInvite(d.id, v); } }, 'Kabul et'),
+          h('button', { class: 'big ghost sm', onclick: () => { Pencere.kaldir(t); updateDoc(doc(db, 'invites', d.id), { status: 'declined' }).catch(e => logErr('Daveti reddetme', e)); } }, 'Reddet')));
+      setTimeout(() => Pencere.kaldir(t), INVITE_TTL);
     });
-    document.querySelectorAll('.inv-toast.invite').forEach(t => { if (!live.has(t.dataset.id)) t.remove(); }); // geri alındıysa kapat
+    document.querySelectorAll('.inv-toast.invite').forEach(t => { if (!live.has(t.dataset.id)) Pencere.kaldir(t); }); // geri alındıysa kapat
   }, e => logErr('Davetleri dinleme', e)));
   // gönderdiğim davetler → kabul edilince odaya geç, reddedilince haber ver
   subs.push(onSnapshot(query(collection(db, 'invites'), where('from', '==', uid)), s => {
@@ -1063,7 +1064,7 @@ async function acceptInvite(id, v) {
       state, status: 'live', createdAt: serverTimestamp(),
     });
     await updateDoc(doc(db, 'invites', id), { status: 'accepted', room: ref.id });
-    t.remove();
+    Pencere.kaldir(t);
     window.Online.open(ref.id);
   } catch (e) { logErr('Daveti kabul etme', e, { davet: id }); toast('Oda kurulamadı: ' + errText(e), 'bad', 6000); }
 }
