@@ -33,8 +33,8 @@
   .home .nav:not(.dash-top){margin:8px 0 0;top:calc(8px + env(safe-area-inset-top,0px));padding:6px 6px 6px 12px;gap:8px;border-radius:16px;min-height:52px}
   .home .brand{font-size:16px;font-weight:700;gap:9px;letter-spacing:-.02em}
   .home .brand .logo{width:24px;height:24px}
-  /* sekme çubuğunda olanlar üstte tekrar etmez */
-  .home .nav-r :is(#theme,.lb-ico,.menu-btn,.nav-cta){display:none!important}
+  /* sekme çubuğunda olanlar üstte tekrar etmez (Sahne ve Akış'ta sekme çubuğu yok, tema tuşu üstte kalır) */
+  .home:not(.lay-sahne,.lay-akis) .nav-r :is(#theme,.lb-ico,.menu-btn,.nav-cta){display:none!important}
   .home .nav-r{gap:6px}
   .home .nav-r :is(.chat-btn,.theme-btn){width:40px;height:40px}
   .home .acct-pill{padding:3px}

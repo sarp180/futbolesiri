@@ -1,6 +1,6 @@
 // 39 oyunun ve topun modelleri. Her model yaklaşık 1,25 yarıçaplı bir küreye sığar, önü +z'ye bakar. Aletler: alet.js
-import * as T from './three.js?v=20261229b';
-import { Yap, M, D, cok, daire, delik, dort, yildiz, yuv, kalp, kalkan, isaret } from './alet.js?v=20261229b';
+import * as T from './three.js?v=20261229c';
+import { Yap, M, D, cok, daire, delik, dort, yildiz, yuv, kalp, kalkan, isaret } from './alet.js?v=20261229c';
 
 const { sin, cos, PI, abs, max, min, hypot, floor } = Math, IKI = PI * 2;
 const don = (n, f) => { for (let i = 0; i < n; i++) f(i, i / n * IKI); };
