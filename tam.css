@@ -22,6 +22,7 @@
   :root[data-layout][data-font] :is(.mp-room[data-phase="play"],.tam-o,.tam-s)>.top .back.back{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;min-width:0;min-height:0;padding:0;border:0;border-radius:12px;background:rgba(var(--svy),.12);box-shadow:none;font-size:0;line-height:0;color:var(--vurgu)}
   :is(.mp-room[data-phase="play"],.tam-o,.tam-s)>.top .back.back.back::before{content:"";display:block!important;position:absolute;inset:0;margin:auto;z-index:auto;width:20px;height:20px;padding:0;border-radius:0;background:currentColor;-webkit-mask:none;mask:none;clip-path:polygon(14% 0,50% 36%,86% 0,100% 14%,64% 50%,100% 86%,86% 100%,50% 64%,14% 100%,0 86%,36% 50%,0 14%)}
   :is(.mp-room[data-phase="play"],.tam-o,.tam-s)>.top .back>*{display:none}
+  :is(.mp-room[data-phase="play"],.tam-o,.tam-s)>.top .back.back.back::after{content:"";display:block!important;position:absolute;inset:-5px;border:0;background:none!important;box-shadow:none!important}
   :is(.mp-room[data-phase="play"],.tam-o,.tam-s)>.top .tam-b{width:40px;height:40px;border-radius:12px;background:rgba(var(--svy),.12)}
   .tam-s>.top .tam-b{order:20}
   /* kendi ekranını kuran oyunlar: şerit tek ince satır kalır (puan ve ipucu düğmesi orada) */

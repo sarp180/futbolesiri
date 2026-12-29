@@ -20,7 +20,7 @@
   .m-tabs button[aria-current]{color:rgb(var(--b4))}
   [data-theme="light"] .m-tabs button[aria-current]{color:rgb(var(--b3))}
   [data-theme="tahta"] .m-tabs button[aria-current]{color:var(--v)}
-  .m-tabs button:active{background:rgba(var(--edge),.06)}
+  .m-tabs button:is(:active,.basili){background:rgba(var(--edge),.06)}
   /* içerik çubuğun altında kalmasın */
   .home{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   .home .foot{padding-bottom:16px}

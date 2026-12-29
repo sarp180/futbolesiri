@@ -20,6 +20,7 @@ const Sahne = (() => {
   const acik = () => kok.dataset.layout === 'salon';
   const durgun = () => kok.dataset.anim === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches;
   const kucuk = i => `nesne/i-${i}.webp`;
+  const sade = () => kok.dataset.sahne === 'akis'; // Akış tasarımı: aynı ekranlar, daha açık renk ve daha sakin başlık (akis.js, akis.css)
 
   /* ---------------- renk ---------------- */
   const on = h => [1, 3, 5].map(n => parseInt(h.slice(n, n + 2), 16));
@@ -27,10 +28,10 @@ const Sahne = (() => {
   let simdi = null;
   function renk(i) {
     if (!acik()) return;
-    const c = RENK[i] || GENEL, s = kok.style; simdi = RENK[i] ? i : null;
+    const c = sade() ? kar(RENK[i] || '#e3e7ee', '#f3f5f8', .68) : RENK[i] || GENEL, s = kok.style; simdi = RENK[i] ? i : null;
     s.setProperty('--c', c); s.setProperty('--ca', kar(c, '#ffffff', .42)); s.setProperty('--ck', kar(c, '#2a0f5e', .08));
     s.setProperty('--hall-2', kar(c, '#ffffff', .93)); s.setProperty('--hall-3', kar(c, '#ffffff', .7)); s.setProperty('--ust', kar(c, '#ffffff', .48));
-    s.setProperty('--nesne', simdi ? `url(${kucuk(i)})` : 'none'); kok.classList.toggle('s-var', !!simdi);
+    s.setProperty('--nesne', simdi ? `url(${sade() && window.Akis && Akis.resim(i) || kucuk(i)})` : 'none'); kok.classList.toggle('s-var', !!simdi);
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c;
   }
   const oda = id => renk(ODA[id] || (RENK[id] ? id : null));
@@ -49,6 +50,7 @@ const Sahne = (() => {
   const kucukResim = i => { let k = kucukler.get(i); if (!k) { k = new Image(); k.src = kucuk(i); kucukler.set(i, k); } return k; };
   // Tuvalde nesneyi verilen açıya çevirir (-0,7 … 0,7 radyan); iki kare arasını yumuşatır. Kareler inene kadar küçük resim durur
   function tabla(cv) {
+    const uc = sade() && window.Akis && Akis.tabla(cv); if (uc) return uc;
     const x = cv.getContext('2d'); cv.width = cv.height = KP; let son = -1, im = null;
     return {
       sec(i) { im = i; son = -1; yukle(i); kucukResim(i); },
@@ -120,7 +122,7 @@ const Sahne = (() => {
     const hep = new Map(c.games.concat(c.explore).map(g => [g.icon, g]));
     const OYUN = Object.keys(RENK).filter(i => hep.has(i)).map(i => { const g = hep.get(i); return { i, g, t: g.title, d: g.desc, k: g.kisa || g.desc, on: g.online, b: Art.group(i), c: RENK[i] }; });
     const M = new Map(OYUN.map(o => [o.i, o]));
-    let sec = null, bol = 'hep', L = {}, mesgul = false, son = performance.now();
+    let sec = null, bol = 'hep', L = {}, mesgul = false, cark = 0, son = performance.now();
     const cv = cevir(ob, () => L.os, () => oyna());
 
     /* raf */
@@ -198,12 +200,12 @@ const Sahne = (() => {
     const zipla = o => { const i = o.im; i.classList.remove('hop'); void i.offsetWidth; i.style.setProperty('--r', (Math.random() * 24 - 12) + 'deg'); i.classList.add('hop'); };
     // Ne oynasak: ışık rafta gezer, gittikçe yavaşlar, birinde durur
     async function neOynasak() {
-      if (mesgul) return; mesgul = true; son = performance.now();
+      if (mesgul) return; mesgul = true; son = performance.now(); const ben = ++cark;
       const l = olanlar().filter(o => o !== sec), o = l[Math.random() * l.length | 0];
       if (!AZ) {
         ri.classList.add('secim'); let once = null;
-        for (let k = 0; k < 17 && canli(); k++) { const h = k === 16 ? o : l[Math.random() * l.length | 0]; once && once.el.classList.remove('is'); h.el.classList.add('is'); zipla(h); once = h; await bekle(45 + k * k * .95); }
-        await bekle(260); ri.classList.remove('secim'); once && once.el.classList.remove('is');
+        for (let k = 0; k < 17 && canli(); k++) { const h = k === 16 ? o : l[Math.random() * l.length | 0]; once && once.el.classList.remove('is'); h.el.classList.add('is'); zipla(h); once = h; await bekle(45 + k * k * .95); if (ben !== cark) return; }
+        await bekle(260); if (ben !== cark) return; ri.classList.remove('secim'); once && once.el.classList.remove('is');
       }
       mesgul = false; if (!canli()) return;
       if (L.sut) rf.scrollTop = Math.max(0, o.y - rf.clientHeight / 2 + o.im_ / 2);
@@ -221,7 +223,10 @@ const Sahne = (() => {
     $('.s-go button').onclick = oyna;
     $('.s-lg').onclick = () => { bol = 'hep'; rf.scrollTop = 0; diz(); if (!AZ) $('.s-lg img').animate([{ transform: 'none' }, { offset: .4, transform: 'translateY(-60%) rotate(200deg)' }, { offset: .8, transform: 'translateY(8%) scale(1.15,.85) rotate(360deg)' }, { transform: 'rotate(360deg)' }], { duration: 620, easing: 'ease-in-out' }); };
     ob.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); oyna(); } };
-    root.addEventListener('pointerdown', () => { son = performance.now(); }, true);
+    root.addEventListener('pointerdown', () => {
+      son = performance.now() + 46000; // biri seçim yaptıysa sahne bir dakika kendi kendine değişmez
+      if (ri.classList.contains('secim')) { cark++; mesgul = false; ri.classList.remove('secim'); ri.querySelectorAll('.is').forEach(e => e.classList.remove('is')); } // ışık gezerken dokunan beklemez
+    }, true);
 
     const don = t => {
       if (!canli()) return; requestAnimationFrame(don);
@@ -303,7 +308,7 @@ const Sahne = (() => {
     const i = RENK[o.icon] ? o.icon : 'kasa', $ = s => root.querySelector(s), ob = $('.s-ob'), h = $('.s-va'), AZ = durgun(), T = tabla($('.s-ob canvas')), once = gecis; gecis = null; sonOyun = i;
     renk(i); T.sec(i);
     const cv = cevir(ob, () => ob.clientWidth || 300, () => { if (!AZ) $('.s-oy').animate([{ transform: 'none' }, { offset: .25, transform: 'scale(1.12,.84) translateY(6%)' }, { offset: .55, transform: 'translateY(-14%) scale(.96,1.05) rotate(6deg)' }, { offset: .82, transform: 'translateY(2%) scale(1.06,.94)' }, { transform: 'none' }], { duration: 620 }); });
-    const olc = () => { if (!h.isConnected) { vit = null; return; } const s = getComputedStyle(h), W = h.clientWidth; h.innerHTML = baslik(o.title, W, h.clientHeight || 120, W < 700); };
+    const olc = () => { if (!h.isConnected) { vit = null; return; } if (sade()) { h.textContent = o.title; return; } const s = getComputedStyle(h), W = h.clientWidth; h.innerHTML = baslik(o.title, W, h.clientHeight || 120, W < 700); };
     vit = olc; olc(); document.fonts.load('860 100px Anybody', 'İŞĞ').then(olc, () => {});
     (function don(t) { if (!ob.isConnected) return; requestAnimationFrame(don); if (document.hidden) return; kay(); cv.adim(t, AZ); T.ciz(cv.yaw); if (!AZ) ob.style.transform = `translateY(${Math.sin(t / 900) * 5}px)`; })(performance.now());
     if (AZ) return;
@@ -311,6 +316,6 @@ const Sahne = (() => {
     if (once && b) $('.s-oy').animate([{ transform: `translate(${once.x - b.x}px,${once.y - b.y}px) scale(${once.s / b.s})` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.4,.1,.2,1)' });
     else $('.s-oy').animate([{ transform: 'translateY(30%) scale(.4) rotate(-20deg)', opacity: 0 }, { offset: .6, transform: 'translateY(-8%) scale(1.08) rotate(4deg)', opacity: 1 }, { transform: 'none' }], { duration: 640, easing: 'ease-out' });
   }
-  return { acik, renk, oda, home, vitrin, vitrinKur, RENK, kucuk, durgun };
+  return { acik, renk, oda, home, vitrin, vitrinKur, RENK, BASLIK, KUPA, kucuk, durgun, birak: k => { gecis = k; } };
 })();
 window.Sahne = Sahne;

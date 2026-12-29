@@ -309,3 +309,11 @@
   .mp-card.mp-result.mp-result{padding-block:8px}.pd-gece .pd-doll.pd-doll.pd-doll{height:40px}
   .pano.pn-ciz.pn-ciz[data-role="player"] .cz-all svg{max-height:74px}
 }
+
+/* dar telefonda oyuncu adı kesilmesin */
+@media (max-width:560px) and (orientation:portrait){
+  .pano.pano[data-role="local"]:not(.pn-yor):not(.od):not(.yn):not(.pn-yak) .du-p header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 6px;align-items:center}
+  .pano.pano[data-role="local"]:not(.pn-yor):not(.od):not(.yn):not(.pn-yak) .du-p header .du-n{grid-column:1/-1;grid-row:2;width:100%;font-size:17px}
+  .pano.pano[data-role="local"]:not(.pn-yor):not(.od):not(.yn):not(.pn-yak) .du-p header .du-s{justify-self:end}
+  .q.tam-s .q-pl .who{display:none}
+}

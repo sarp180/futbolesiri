@@ -8,6 +8,7 @@
   const PREVIEW = /[?&]preview\b/.test(location.search);
   const LAYOUTS = {
     salon:     { name: 'Sahne', desc: 'Sitenin ana tasarımı. Her oyunun kendi rengi ve üç boyutlu nesnesi var; bütün oyunlar tek ekranda durur.', sahne: true, nh: 255, ns: 26, bg: 'minimal', card: 'solid', font: 'salon' },
+    akis:      { name: 'Akış', desc: 'Sade ve ferah. Girişte oyunların üç boyutlu modelleri akar, topu kaleye kaydırınca oyunlar yerlerine dağılır.', sahne: true, tur: 'akis', nh: 220, ns: 14, bg: 'minimal', card: 'solid', font: 'salon' },
     midnight:  { name: 'Midnight Gaming', desc: 'Derin gece mavisi, katmanlı yüzeyler, ortada büyük giriş ve ayrı istatistik şeridi.', bg: 'atmos', card: 'glass', font: 'modern' },
     arctic:    { name: 'Arctic Minimal', desc: 'Açık ve ferah. Sola hizalı giriş, ince çizgiler, liste düzeninde oyunlar.', light: true, nh: 212, ns: 22, bg: 'minimal', card: 'outlined', font: 'minimal' },
     arena:     { name: 'Football Arena', desc: 'Stadyum havası: skor tabelası, maç kartları, öne çıkan günün oyuncusu ve liderlik.', nh: 150, ns: 42, bg: 'pitch', card: 'solid', font: 'sport' },
@@ -95,12 +96,12 @@
     const L = LAYOUTS[s.layout], P = PALETTES[s.palette];
     if (L.tahta) return { layout: 'tahta', mode: 'tahta' };
     const light = L.sahne || (s.bright === 'light' || (s.bright === 'system' && !!(mql && mql.matches)) || (s.bright === 'auto' && !!(L.light || P.light)));
-    return { layout: s.layout, mode: light ? 'light' : 'dark', bg: s.bg === 'auto' ? L.bg : s.bg, card: s.card === 'auto' ? L.card : s.card, font: s.font === 'auto' ? L.font : s.font };
+    return { layout: L.tur ? 'salon' : s.layout, tur: L.tur || '', mode: light ? 'light' : 'dark', bg: s.bg === 'auto' ? L.bg : s.bg, card: s.card === 'auto' ? L.card : s.card, font: s.font === 'auto' ? L.font : s.font };
   }
   const VARS = ['--b1', '--b2', '--b3', '--b4', '--b5', '--b6', '--b7', '--b8', '--n1', '--n2', '--n3', '--bg', '--bg2'];
   function apply(s = S) {
     const r = document.documentElement, st = r.style, R = resolve(s), L = LAYOUTS[s.layout], P = PALETTES[s.palette];
-    r.dataset.layout = R.layout;
+    r.dataset.layout = R.layout; if (R.tur) r.dataset.sahne = R.tur; else delete r.dataset.sahne; // Akış, Sahne'nin sade türüdür: iç ekranlar ortak
     if (R.mode === 'dark') delete r.dataset.theme; else r.dataset.theme = R.mode;
     let bg = '#17331f';
     if (R.mode === 'tahta') {
@@ -140,12 +141,13 @@
   }
   // Ana sayfanın yerleşimi düzene göre JS ile kurulur: düzen değişince açıksa yeniden çiz
   const rehome = () => { if (window.Home && document.querySelector('#app > .home')) window.Home.show(); };
+  const yuz = () => { const R = resolve(S); return R.layout + (R.tur || ''); };
   function commit(next) {
-    const before = resolve(S).layout, r = document.documentElement;
+    const before = yuz(), r = document.documentElement;
     S = clean(next);
     r.classList.add('theme-anim'); setTimeout(() => r.classList.remove('theme-anim'), 450);
     apply(); save();
-    if (resolve(S).layout !== before) rehome();
+    if (yuz() !== before) rehome();
   }
   apply();
   if (mql) mql.addEventListener('change', () => { if (S.bright === 'system') apply(); });
@@ -154,15 +156,15 @@
     // Önizleme çerçevesi: taslağı stüdyodan alır, hiçbir şey kaydetmez
     window.addEventListener('message', e => {
       if (e.origin !== location.origin || !e.data || e.data.type !== 'fe-studio') return;
-      const before = resolve(S).layout;
+      const before = yuz();
       S = clean(e.data.s); apply();
-      if (resolve(S).layout !== before) rehome();
+      if (yuz() !== before) rehome();
     });
     window.Studio = { open() {}, close() {}, get: () => Object.assign({}, S), resolve: () => resolve(S), LAYOUTS, PALETTES, preview: true };
     return;
   }
   // başka sekmede uygulanırsa burada da
-  window.addEventListener('storage', e => { if (e.key && e.key.startsWith('fe.') && ['fe.layout', 'fe.color', 'fe.studio'].includes(e.key)) { const b = resolve(S).layout; S = load(); apply(); if (resolve(S).layout !== b) rehome(); } });
+  window.addEventListener('storage', e => { if (e.key && e.key.startsWith('fe.') && ['fe.layout', 'fe.color', 'fe.studio'].includes(e.key)) { const b = yuz(); S = load(); apply(); if (yuz() !== b) rehome(); } });
 
   /* ------------------------------ panel ------------------------------ */
   const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;

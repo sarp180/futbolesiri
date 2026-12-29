@@ -46,7 +46,7 @@ input{font:inherit;color:inherit}
   transition:transform .15s ease,box-shadow .2s ease,filter .2s ease;
 }
 .big:hover:not(:disabled),.rb:hover:not(:disabled),.p .pm .pl:hover{transform:translateY(-1px);box-shadow:var(--glow-hi);filter:brightness(1.08)}
-.big:active:not(:disabled),.rb:active:not(:disabled),.p .pm .pl:active{transform:translateY(1px);box-shadow:var(--glow)}
+.big:is(:active,.basili):not(:disabled),.rb:is(:active,.basili):not(:disabled),.p .pm .pl:is(:active,.basili){transform:translateY(1px);box-shadow:var(--glow)}
 /* ikincil: cam */
 .big.ghost,.back,.sbtn,.tools button,.seg button,.p .pm .m,.rb.pas,.w-k{
   background:rgba(255,255,255,.04);color:var(--ink);border:1px solid var(--line2);border-radius:10px;
@@ -59,8 +59,8 @@ input{font:inherit;color:inherit}
   background-color:rgba(var(--b1),.08);border-color:rgba(var(--b2),.5);
   box-shadow:0 0 0 1px rgba(var(--b1),.25),0 0 24px -4px rgba(var(--b1),.55);transform:none;filter:none;
 }
-.big.ghost:active:not(:disabled),.back:active,.sbtn:active:not(:disabled),.tools button:active,.seg button:active,
-.p .pm .m:active,.w-k:active:not(:disabled){transform:translateY(1px)}
+.big.ghost:is(:active,.basili):not(:disabled),.back:is(:active,.basili),.sbtn:is(:active,.basili):not(:disabled),.tools button:is(:active,.basili),.seg button:is(:active,.basili),
+.p .pm .m:is(:active,.basili),.w-k:is(:active,.basili):not(:disabled){transform:translateY(1px)}
 .seg button.on{
   background:linear-gradient(180deg,rgb(var(--b4)),var(--vd));color:#fff;border-color:rgba(var(--b2),.55);box-shadow:var(--glow)
 }
@@ -752,7 +752,7 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:border-color .15s,box-shadow .2s,background-color .2s,transform .1s,opacity .2s}
 .cr-opt i{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--mute);border:1px solid var(--line2)}
 .cr-opt:hover:not(:disabled){border-color:rgba(var(--b2),.55);box-shadow:0 0 0 1px rgba(var(--b1),.25),0 0 28px -6px rgba(var(--b1),.7)}
-.cr-opt:active:not(:disabled){transform:scale(.98)}
+.cr-opt:is(:active,.basili):not(:disabled){transform:scale(.98)}
 .cr-opt:disabled{cursor:default}
 .cr-opt.ok{background:rgba(34,197,94,.16);border-color:rgba(74,222,128,.7);box-shadow:0 0 30px -8px rgba(34,197,94,.9)}
 .cr-opt.ok i{background:#16a34a;border-color:#16a34a;color:#fff}
@@ -1230,7 +1230,7 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .gcard:not(.off),.how li,.soc-card,.cr-opt,.bm-p,.rm-pl{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .25s}
 .gcard:not(.off):hover,.how li:hover,.soc-card:hover,.cr-opt:hover:not(:disabled),.rm-pl:hover{transform:translateY(-3px);box-shadow:var(--glass-shadow-hi);border-color:rgba(255,255,255,.2)}
 .big.ghost:hover:not(:disabled),.back:hover,.sbtn:hover:not(:disabled),.tools button:hover,.seg button:not(.on):hover,.theme-btn:hover{transform:translateY(-1px)}
-.big:active:not(:disabled),.back:active,.sbtn:active:not(:disabled),.seg button:active,.cr-opt:active:not(:disabled),.gcard:not(.off):active{transform:translateY(0) scale(.985)}
+.big:is(:active,.basili):not(:disabled),.back:is(:active,.basili),.sbtn:is(:active,.basili):not(:disabled),.seg button:is(:active,.basili),.cr-opt:is(:active,.basili):not(:disabled),.gcard:not(.off):is(:active,.basili){transform:translateY(0) scale(.985)}
 @media (prefers-reduced-motion:reduce){ .gcard:not(.off):hover,.how li:hover,.soc-card:hover,.cr-opt:hover,.rm-pl:hover{transform:none} }
 
 /* açık tema: beyaz buzlu cam (.65) */
@@ -1535,8 +1535,8 @@ body{
   box-shadow:inset 0 1px 1px rgba(255,255,255,.3),inset 0 -6px 14px -10px rgba(var(--b2),.45),0 2px 4px rgba(0,0,0,.2),0 14px 28px -14px rgba(var(--b1),.5)
 }
 /* basınca camın esnemesi */
-.big:active:not(:disabled),.rb:active:not(:disabled),.back:active,.sbtn:active:not(:disabled),.seg button:active,.tools button:active,.chat-btn:active,.acct-pill:active,.theme-btn:active,
-.gp-r:active,.cr-opt:active:not(:disabled),.gcard:not(.off):active,.fx-inv:active,.p .pm button:active{transform:scale(.965);transition-duration:.14s;filter:brightness(1.12)}
+.big:is(:active,.basili):not(:disabled),.rb:is(:active,.basili):not(:disabled),.back:is(:active,.basili),.sbtn:is(:active,.basili):not(:disabled),.seg button:is(:active,.basili),.tools button:is(:active,.basili),.chat-btn:is(:active,.basili),.acct-pill:is(:active,.basili),.theme-btn:is(:active,.basili),
+.gp-r:is(:active,.basili),.cr-opt:is(:active,.basili):not(:disabled),.gcard:not(.off):is(:active,.basili),.fx-inv:is(:active,.basili),.p .pm button:is(:active,.basili){transform:scale(.965);transition-duration:.14s;filter:brightness(1.12)}
 .gcard:not(.off):hover,.soc-card:hover,.how li:hover,.gp-r:hover,.cr-opt:hover:not(:disabled),.rm-pl:hover{
   transform:translateY(-3px);box-shadow:inset 0 1px 1px rgba(255,255,255,.22),inset 0 0 28px -12px rgba(255,255,255,.28),inset 0 -14px 24px -20px rgba(var(--b2),.55),0 4px 10px -4px rgba(0,0,0,.4),0 30px 60px -28px rgba(var(--b3),.55)
 }
@@ -1639,7 +1639,7 @@ body{
   transition:transform .3s var(--spring),background .3s var(--ease)}
 .gm-x svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
 .gm-x:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06))}
-.gm-x:active{transform:scale(.92)}
+.gm-x:is(:active,.basili){transform:scale(.92)}
 .geo-map:not(.open) .gm-x,.geo-map:not(.open) .gm-sub{display:none}
 .geo-map:not(.open) .gm-head{min-height:38px;padding:6px 14px}
 
@@ -1650,7 +1650,7 @@ body{
   background:var(--tint-fill);box-shadow:var(--tint-shadow);transition:transform .35s var(--spring),box-shadow .35s var(--ease)}
 .gm-cover span svg{width:16px;height:16px;fill:currentColor}
 .gm-cover:hover span{transform:translateY(-2px);box-shadow:var(--tint-shadow-hi)}
-.gm-cover:active span{transform:scale(.95)}
+.gm-cover:is(:active,.basili) span{transform:scale(.95)}
 .geo-map.open .gm-cover{display:none}
 
 /* alt şeritler */
@@ -1816,7 +1816,7 @@ p{line-height:1.55}
   background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));box-shadow:inset 0 1px 1px rgba(255,255,255,.24),0 6px 14px -10px rgba(0,0,0,.6);
   transition:transform .3s var(--spring),background .3s var(--ease)}
 .fx-x:hover{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07));transform:rotate(90deg)}
-.fx-x:active{transform:scale(.9)}
+.fx-x:is(:active,.basili){transform:scale(.9)}
 [data-theme="light"] .fx-x{background:linear-gradient(180deg,#fff,rgba(255,255,255,.7));box-shadow:inset 0 1px 1px #fff,0 6px 14px -10px rgba(var(--b6),.4)}
 /* üst menüdeki sohbet balonu: tema düğmesiyle aynı boyda, yuvarlak */
 .nav-r .chat-btn,.nav-r .theme-btn{width:40px;height:40px;border-radius:50%}
@@ -2008,7 +2008,7 @@ p{line-height:1.55}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 14px -10px rgba(0,0,0,.6);
   transition:transform .3s var(--spring),background .3s var(--ease),box-shadow .3s var(--ease)}
 .w-k:hover:not(:disabled){background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(var(--n1),.4);transform:translateY(-1px)}
-.w-k:active:not(:disabled){transform:scale(.94)}
+.w-k:is(:active,.basili):not(:disabled){transform:scale(.94)}
 .w-k.ok{background:linear-gradient(180deg,#22c55e,#16a34a);border-color:rgba(134,239,172,.5)}
 .w-k.pos{background:linear-gradient(180deg,#eab308,#ca8a04);border-color:rgba(253,224,71,.5)}
 .w-k.no{background:rgba(8,12,24,.7);border-color:rgba(255,255,255,.05);color:#475569;box-shadow:none}
@@ -2510,7 +2510,7 @@ p{line-height:1.55}
 .sz-opt em{grid-area:e;font-style:normal;font-size:12.5px;font-weight:700;color:var(--mute)}
 .sz-opt small{grid-area:s;font-size:12.5px;color:var(--mute)}
 button.sz-opt:not(:disabled):hover{transform:translateY(-2px);border-color:rgba(var(--b5),.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 18px 36px -20px rgba(var(--b1),.6)}
-button.sz-opt:not(:disabled):active{transform:scale(.98)}
+button.sz-opt:not(:disabled):is(:active,.basili){transform:scale(.98)}
 .sz-opt:disabled{cursor:default}
 .sz-opt:disabled:not(.on){opacity:.6}
 .sz-opt.on{border-color:rgba(var(--b5),.6);background:linear-gradient(180deg,rgba(var(--b7),.24),rgba(var(--b1),.1)),var(--lg-fill);opacity:1}
@@ -2891,3 +2891,15 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
 /* Lezzet Mezatı: yemeğin hazır gelen temeli */
 .ym-base{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-size:max(14px,1vw);color:var(--mute)}
 .ym-base b{padding:3px 10px;border-radius:999px;font-weight:600;color:var(--ink);background:rgba(34,197,94,.16);box-shadow:inset 0 0 0 1px rgba(34,197,94,.45)}
+
+/* basılınca tepki vermeyen tuşlar: ötekilerle aynı küçülme (basma.js) */
+:where(.tam-b,.xo-c,.bm-snd,button.rm,.geo-fab,.c4-c,.hf-c,.kr-s,.tk-b,.kd-a,.rk button,.leaflet-bar a,.ak-b button,.ak-lt){transition:scale .16s}
+:is(.tam-b,.xo-c,.bm-snd,button.rm,.geo-fab,.hf-c,.kr-s,.tk-b,.kd-a,.rk button,.leaflet-bar a,.ak-b button,.ak-lt).basili:not(:disabled){scale:.95;transition:scale .06s}
+.c4-c.basili:not(:disabled){background-color:rgba(255,255,255,.22)}
+
+/* küçük kalan yazı ve dokunma alanları */
+.q-l b{font-size:max(13px,.6em)}
+.a-p .mo small{font-size:max(15px,.26em)}
+:is(.tam-b,.p .rm)::after{content:"";position:absolute;inset:-5px}
+.tam-b{position:relative}
+.p .rm::after{inset:-11px}

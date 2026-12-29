@@ -31,7 +31,7 @@
 :root[data-layout="salon"][data-font] :is(.big.ghost,.back,.sbtn,.seg button:not(.on),.tools button,.p .pm .m,.rb.pas,.fx-inv,.rm-ct){background:var(--hall-3);color:var(--ink);box-shadow:0 4px 0 var(--gol)}
 :root[data-layout="salon"][data-font] :is(.big.ghost,.back,.sbtn,.seg button:not(.on),.tools button,.p .pm .m,.rb.pas,.fx-inv,.rm-ct):hover:not(:disabled){background:var(--ust);box-shadow:0 4px 0 var(--gol)}
 :root[data-layout="salon"][data-font] :is(.seg button.on,.fx-tabs button.on){background:var(--sec);color:var(--sec-y);box-shadow:0 4px 0 var(--sec-g);font-weight:700}
-:root[data-layout="salon"][data-font] :is(.big,.rb,.p .pm button,.back,.sbtn,.seg button,.tools button):active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--gol)}
+:root[data-layout="salon"][data-font] :is(.big,.rb,.p .pm button,.back,.sbtn,.seg button,.tools button):is(:active,.basili):not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--gol)}
 :root[data-layout="salon"][data-font] :is(.big,.rb):disabled{background:var(--hall-3);color:var(--mute);box-shadow:none;opacity:1}
 /* gönderilmiş davet: gri ve basılmaz */
 :root[data-layout="salon"][data-font] :is(.fx-inv,.fx-inv:hover):disabled{background:var(--kapali);color:var(--kapali-y);box-shadow:none;cursor:default;transform:none;filter:none}
@@ -67,7 +67,7 @@ button.cab:hover,button.cab.play{transform:translateY(-6px)}
 button.cab:hover::after,.cab.play::after,.cab.lit::after{opacity:.55}
 button.cab:hover .joy{animation:joy .5s ease-in-out 2 alternate}
 @keyframes joy{30%{transform:translate(-5px,-4px)}70%{transform:translate(5px,-4px)}}
-button.cab:active{transform:translateY(2px) scale(.985)}
+button.cab:is(:active,.basili){transform:translateY(2px) scale(.985)}
 /* rastgele oyun: ışık gezerken diğerleri kararır */
 .rolling .cab{opacity:.32;transition-duration:.12s}
 .rolling .cab.lit{opacity:1;transform:translateY(-8px)}
@@ -117,7 +117,7 @@ button.cab:active{transform:translateY(2px) scale(.985)}
 :root[data-layout="salon"] .lay-salon .hero-t{color:var(--vurgu);font-size:clamp(60px,6.6vw,128px);line-height:.84;margin:0;padding:0;font-weight:900;text-align:left}
 :root[data-layout="salon"] .lay-salon .hero-t em{color:var(--sun);font-style:normal}
 .sa-hero .big{font-size:clamp(21px,1.6vw,30px)!important;font-weight:850!important;min-height:80px;padding:14px 36px;border-radius:18px!important;box-shadow:0 8px 0 var(--sun-lo)!important;display:inline-flex;align-items:center;gap:14px}
-.sa-hero .big:active{transform:translateY(7px)!important;box-shadow:0 1px 0 var(--sun-lo)!important}
+.sa-hero .big:is(:active,.basili){transform:translateY(7px)!important;box-shadow:0 1px 0 var(--sun-lo)!important}
 .sa-hero .big svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .rolling .sa-hero .big svg{animation:an-turn .6s linear infinite}
 .sa-main{max-width:1760px;margin:0 auto;padding:6px clamp(16px,2.4vw,44px) 40px;display:flex;flex-direction:column;gap:46px}

@@ -17,7 +17,7 @@
 .sx-modes b{font-size:clamp(18px,1.5vw,29px);line-height:1.15;font-weight:750}
 .sx-modes small{font-size:clamp(14px,1.02vw,20px);line-height:1.25;color:var(--mute)}
 .sx-modes button:hover:not(.on){background:var(--ust)}
-.sx-modes button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--gol)}
+.sx-modes button:is(:active,.basili){transform:translateY(4px);box-shadow:0 1px 0 var(--gol)}
 .sx-modes .on{background:var(--sec);box-shadow:0 5px 0 var(--sec-g);color:var(--sec-y)}
 .sx-modes .on small{color:#4d5a4f}
 .sx-body{display:flex;flex-direction:column;gap:18px}
@@ -33,7 +33,7 @@
 .sx-add{align-self:flex-start;min-height:48px;font-size:17px;padding:10px 18px}
 .sx-go{width:100%;min-height:92px;font-size:clamp(32px,2.5vw,48px)!important;font-weight:900!important;font-family:var(--serif);letter-spacing:.02em;border-radius:20px!important}
 :root[data-layout="salon"] .sx-go:not(:disabled){box-shadow:0 9px 0 var(--sun-lo)}
-:root[data-layout="salon"] .sx-go:active:not(:disabled){transform:translateY(8px);box-shadow:0 1px 0 var(--sun-lo)}
+:root[data-layout="salon"] .sx-go:is(:active,.basili):not(:disabled){transform:translateY(8px);box-shadow:0 1px 0 var(--sun-lo)}
 .sx-note{color:var(--mute);font-size:18px}
 .sx-err{color:var(--no);font-size:17px;font-weight:600}.sx-err:empty{display:none}
 [data-theme="light"] .sx-err{color:#c01f33}
