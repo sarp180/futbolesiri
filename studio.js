@@ -7,14 +7,14 @@
 (() => {
   const PREVIEW = /[?&]preview\b/.test(location.search);
   const LAYOUTS = {
-    salon:     { name: 'Sahne', desc: 'Sitenin ana tasarımı. Her oyunun kendi rengi ve üç boyutlu nesnesi var; bütün oyunlar tek ekranda durur.', sahne: true, nh: 255, ns: 26, bg: 'minimal', card: 'solid', font: 'salon' },
-    akis:      { name: 'Akış', desc: 'Sade ve ferah. Girişte oyunların üç boyutlu modelleri akar, topu kaleye kaydırınca oyunlar yerlerine dağılır.', sahne: true, tur: 'akis', light: true, nh: 220, ns: 14, bg: 'minimal', card: 'solid', font: 'salon' },
-    petek:     { name: 'Petek', desc: 'Gece maçı havasında. Oyunlar bir topun altıgen parçaları: top dönerek gelir, açılır; dokunduğun parça kendi rengiyle yanıp başlangıç ekranına büyür.', sahne: true, tur: 'petek', nh: 240, ns: 8, bg: 'minimal', card: 'solid', font: 'salon' },
-    midnight:  { name: 'Midnight Gaming', desc: 'Derin gece mavisi, katmanlı yüzeyler, ortada büyük giriş ve ayrı istatistik şeridi.', bg: 'atmos', card: 'glass', font: 'modern' },
-    arctic:    { name: 'Arctic Minimal', desc: 'Açık ve ferah. Sola hizalı giriş, ince çizgiler, liste düzeninde oyunlar.', light: true, nh: 212, ns: 22, bg: 'minimal', card: 'outlined', font: 'minimal' },
-    arena:     { name: 'Football Arena', desc: 'Stadyum havası: skor tabelası, maç kartları, öne çıkan günün oyuncusu ve liderlik.', nh: 150, ns: 42, bg: 'pitch', card: 'solid', font: 'sport' },
-    dashboard: { name: 'Esports Dashboard', desc: 'Yan menü, kompakt oyun merkezi, sağda profil, arkadaşlar ve haftalık liderlik.', nh: 222, ns: 10, bg: 'grid', card: 'solid', font: 'geo' },
-    tahta:     { name: 'Okul Tahtası', desc: 'Akıllı tahta için yeşil tebeşir tahtası. Kendi renkleri ve yazısı var.', tahta: true },
+    salon:     { name: 'Sahne', sahne: true, nh: 255, ns: 26, bg: 'minimal', card: 'solid', font: 'salon' },
+    akis:      { name: 'Akış', sahne: true, tur: 'akis', light: true, nh: 220, ns: 14, bg: 'minimal', card: 'solid', font: 'salon' },
+    petek:     { name: 'Petek', sahne: true, tur: 'petek', nh: 240, ns: 8, bg: 'minimal', card: 'solid', font: 'salon' },
+    midnight:  { name: 'Midnight Gaming', bg: 'atmos', card: 'glass', font: 'modern' },
+    arctic:    { name: 'Arctic Minimal', light: true, nh: 212, ns: 22, bg: 'minimal', card: 'outlined', font: 'minimal' },
+    arena:     { name: 'Football Arena', nh: 150, ns: 42, bg: 'pitch', card: 'solid', font: 'sport' },
+    dashboard: { name: 'Esports Dashboard', nh: 222, ns: 10, bg: 'grid', card: 'solid', font: 'geo' },
+    tahta:     { name: 'Okul Tahtası', tahta: true },
   };
   // ns: koyu zeminin doygunluğu (düzenin kendi zemin rengi yoksa paletinki kullanılır)
   const PALETTES = {
@@ -203,27 +203,27 @@
   const thumb = k => `<span class="lt lt-${k}" aria-hidden="true"><i class="lt-nav"></i><i class="lt-hero"><b></b><b></b><b></b></i><i class="lt-stats"></i><i class="lt-cards"><b></b><b></b><b></b><b></b></i><i class="lt-side"></i><i class="lt-rail"></i></span>`;
   const autoNote = (k, what) => `<button type="button" class="st-opt st-auto" role="radio" data-k="${k}" data-v="auto"><span>Tasarıma göre</span><small data-auto="${what}"></small></button>`;
   const PANES = {
-    layout: `<h3>Tasarım düzeni</h3><p class="st-d">Sayfanın mimarisi: menü, giriş alanı, oyun kartları ve oyun ekranlarının biçimi. Renk temasından bağımsızdır.</p>
+    layout: `<h3>Tasarım düzeni</h3>
       <div class="st-lays">${Object.entries(LAYOUTS).map(([k, L]) => `<div class="st-lay" data-lay="${k}">${thumb(k)}
-        <div class="st-lay-t"><b>${L.name}</b><small>${L.desc}</small></div>
+        <div class="st-lay-t"><b>${L.name}</b></div>
         <div class="st-lay-a"><button type="button" class="sbtn" data-k="layout" data-v="${k}">Önizle</button><button type="button" class="big sm" data-use="${k}">Uygula</button><em class="st-cur">Kullanılıyor</em></div></div>`).join('')}</div>`,
-    color: `<h3>Renk teması</h3><p class="st-d">Vurgu rengi butonlara, seçili alanlara ve ışıklara uygulanır. Her düzenle birlikte kullanılabilir.</p>${LOCK}
+    color: `<h3>Renk teması</h3>${LOCK}
       <div class="st-grid st-g3">${Object.entries(PALETTES).map(([k, p]) => opt('palette', k, p.name, `<i class="st-sw" style="--sw:${p.hex}"></i>`)).join('')}</div>
       <div class="st-row"><label class="st-custom"><input type="color" data-accent><span><b>Özel vurgu rengi</b><small data-accent-t></small></span></label>
       <button type="button" class="sbtn st-clear" data-accent-clear>Paletin rengine dön</button></div>
       <h4>Parlaklık</h4><div class="st-grid st-g4">${Object.entries(BRIGHT).map(([k, t]) => opt('bright', k, t)).join('')}</div>`,
-    bg: `<h3>Arka plan</h3><p class="st-d">Bütün sayfaların zemini.</p>${LOCK}
+    bg: `<h3>Arka plan</h3>${LOCK}
       <div class="st-grid st-g3">${autoNote('bg', 'bg')}${Object.entries(BGS).map(([k, t]) => opt('bg', k, t, `<i class="st-bgp st-bgp-${k}"></i>`)).join('')}</div>
       ${range('bgi', 'Yoğunluk')}`,
-    card: `<h3>Kart tasarımı</h3><p class="st-d">Oyun kartları, oyuncu kutuları ve paneller. Düzenin karakteri korunur.</p>${LOCK}
+    card: `<h3>Kart tasarımı</h3>${LOCK}
       <div class="st-grid st-g3">${autoNote('card', 'card')}${Object.entries(CARDS).map(([k, t]) => opt('card', k, t, `<i class="st-cp st-cp-${k}"></i>`)).join('')}</div>
       ${range('border', 'Kenarlık')}${range('shadow', 'Gölge')}`,
-    fx: `<h3>Efektler</h3><p class="st-d">Cihazında "hareketi azalt" açıksa hareketler zaten sakin oynar.</p>
+    fx: `<h3>Efektler</h3>
       ${toggle('anim', 'Animasyonlar', 'Ekran geçişleri, açılan pencereler, açılış')}
       ${toggle('hover', 'Üzerine gelme efektleri', 'Kartların yükselmesi, ışık izi')}
       ${toggle('bgmove', 'Arka plan hareketi', 'Zeminde ve girişte yavaş kayan ışıklar')}
       ${range('glow', 'Parlama (glow) yoğunluğu')}${range('motion', 'Hareket yoğunluğu')}`,
-    font: `<h3>Tipografi</h3><p class="st-d">Başlık ve metin yazı tipleri.</p>${LOCK}
+    font: `<h3>Tipografi</h3>${LOCK}
       <div class="st-fonts">${autoNote('font', 'font')}${Object.entries(FONTS).map(([k, t]) => `<button type="button" class="st-opt st-font" role="radio" data-k="font" data-v="${k}"><span class="st-fs" data-font-s="${k}">Futbol Esiri 11</span><small>${t}</small></button>`).join('')}</div>`,
   };
   let dlg = null, tab = 'layout', D = null, device = innerWidth < 860 ? 'phone' : 'desk', frame = null, frameReady = false;
@@ -234,7 +234,7 @@
     dlg.className = 'st'; dlg.hidden = true;
     dlg.innerHTML = `<div class="st-scrim"></div>
       <section class="st-b" role="dialog" aria-modal="true" aria-labelledby="st-t">
-        <header class="st-h"><div><h2 id="st-t">Tasarım Stüdyosu</h2><small>Dene, önizlemede gör, beğenince uygula. Ayarlar bu cihazda saklanır.</small></div>
+        <header class="st-h"><div><h2 id="st-t">Tasarım Stüdyosu</h2></div>
           <button type="button" class="st-x" data-cancel aria-label="Kapat">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></header>
         <div class="st-main">
           <nav class="st-nav" role="tablist" aria-label="Kategoriler">${TABS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}">${svg(ICON[k])}<span>${t}</span></button>`).join('')}</nav>

@@ -3,8 +3,8 @@
 //   .hazirla(ad)         modeli kurar (bir kere), .hazir(ad) kurulmuş mu
 //   .ciz(liste)          { ad, x, y, s (çap, px), rx, ry, rz, z (öne çıkma, px), k (gerilme), ka (gerilme yönü), g (gölge) }
 //   .foto(ad, tuval2d, poz)  nesnenin durağan resmini başka bir tuvale basar
-import { kur, model, T } from './atolye.js?v=20261230a';
-import { DURUS } from './modeller.js?v=20261230a';
+import { kur, model, T } from './atolye.js?v=20261230b';
+import { DURUS } from './modeller.js?v=20261230b';
 
 const D = 30, ACI = 14, BOY = 2 * D * Math.tan(ACI * Math.PI / 360), R = 1.12;
 export const durus = ad => DURUS[ad] || [.24, -.42];

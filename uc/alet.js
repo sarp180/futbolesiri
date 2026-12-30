@@ -1,6 +1,6 @@
 // Model aletleri: her model basit parçalardan (kutu, silindir, boru, levha, torna) kurulur ve tek geometriye kaynaştırılır.
 // Renk, pürüz, metallik ve ışıma köşe noktalarında durur; böylece bütün modeller tek malzemeyle, model başına tek çizimle basılır.
-import * as T from './three.js?v=20261230a';
+import * as T from './three.js?v=20261230b';
 
 // malzeme: [renk, pürüz, metallik, ışıma]
 export const M = {
