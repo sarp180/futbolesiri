@@ -34,7 +34,7 @@
   .home .brand{font-size:16px;font-weight:700;gap:9px;letter-spacing:-.02em}
   .home .brand .logo{width:24px;height:24px}
   /* sekme çubuğunda olanlar üstte tekrar etmez (Sahne ve Akış'ta sekme çubuğu yok, tema tuşu üstte kalır) */
-  .home:not(.lay-sahne,.lay-akis) .nav-r :is(#theme,.lb-ico,.menu-btn,.nav-cta){display:none!important}
+  .home:not(.lay-sahne,.lay-akis,.lay-petek) .nav-r :is(#theme,.lb-ico,.menu-btn,.nav-cta){display:none!important}
   .home .nav-r{gap:6px}
   .home .nav-r :is(.chat-btn,.theme-btn){width:40px;height:40px}
   .home .acct-pill{padding:3px}

@@ -13,27 +13,37 @@ const Sahne = (() => {
   const GENEL = '#b9a8ff'; // oyunu olmayan ekranlar: profil, sıralama, yönetim, bekleme odası
   const ODA = { xox: 'grid', kor: 'sort', arena: 'bolt', altmis: 'timer', emoji: 'smile', xy: 'scale', bul: 'search', harita: 'map', goz: 'eye', ciz: 'pen', yorunge: 'orbit',
     halat: 'rope', refleks: 'react', renk: 'odd', dort: 'four', hafiza: 'cards', logo: 'mark', bomba: 'bomb', arma: 'shield', geo: 'pin', ortak: 'link', auction: 'gavel', gizli: 'ask', takim5: 'target', yemek: 'food' };
-  const BASLIK = { hep: 'Hepsi', hizli: 'Hızlı kapışma', bilgi: 'Futbolcu bilgisi', plan: 'Tahmin ve strateji', dis: 'Futbol dışı', pembe: 'Kızlara özel' };
+  const BASLIK = { hep: 'Hepsi', dis: 'Futbol dışı' }, bolumde = (grup, bol) => bol === 'hep' || ['dis', 'pembe'].includes(grup); // grup: art.js GROUPS
   const KS = 30, KP = 440, SUT = 5, EA = 'cubic-bezier(.22,1,.36,1)';
   const kok = document.documentElement, bekle = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const acik = () => kok.dataset.layout === 'salon';
   const durgun = () => kok.dataset.anim === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const kucuk = i => `nesne/i-${i}.webp`;
-  const sade = () => kok.dataset.sahne === 'akis'; // Akış tasarımı: aynı ekranlar, daha açık renk ve daha sakin başlık (akis.js, akis.css)
+  const kucuk = i => `nesne/${kok.dataset.sahne === 'petek' ? 'p' : 'i'}-${i}.webp`; // p-: ayrıntılı modellerin (uc/) durağan resmi
+  const petek = () => kok.dataset.sahne === 'petek', sade = () => kok.dataset.sahne === 'akis'; // Akış tasarımı: aynı ekranlar, daha açık renk ve daha sakin başlık (akis.js, akis.css)
 
   /* ---------------- renk ---------------- */
   const on = h => [1, 3, 5].map(n => parseInt(h.slice(n, n + 2), 16));
   const kar = (a, b, t) => { const x = on(a), y = on(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
-  let simdi = null;
+  let simdi = null, odak = null;
+  const karanlik = () => kok.dataset.theme === 'dark';
   function renk(i) {
     if (!acik()) return;
-    const c = sade() ? kar(RENK[i] || '#e3e7ee', '#f3f5f8', .68) : RENK[i] || GENEL, s = kok.style; simdi = RENK[i] ? i : null;
-    s.setProperty('--c', c); s.setProperty('--ca', kar(c, '#ffffff', .42)); s.setProperty('--ck', kar(c, '#2a0f5e', .08));
-    s.setProperty('--hall-2', kar(c, '#ffffff', .93)); s.setProperty('--hall-3', kar(c, '#ffffff', .7)); s.setProperty('--ust', kar(c, '#ffffff', .48));
+    const ham = RENK[i] || GENEL, s = kok.style, yaz = o => { for (const k in o) s.setProperty('--' + k, o[k]); }; odak = i; simdi = RENK[i] ? i : null; let c;
+    if (karanlik()) {
+      // Karanlık: ışıklar söner, oyunun rengi yalnız sahneye düşen ışıkta, başlıkta ve ana tuşta kalır
+      // [zemin, dip, yüzey, üst yüzey, basılı yüzey, oyunsuz ekranın vurgusu], g: oyunun rengi zemine ne kadar karışır
+      const [z, dip, y1, y2, y3, vurgu, g] = sade() ? ['#0f1218', '#0a0c11', '#1a1e27', '#282d39', '#363c4a', '#e6ebf4', .5] : petek() ? ['#0d0d11', '#08080b', '#1a1a21', '#2a2a34', '#3a3a47', '#f2efe9', .4] : ['#0f0b1c', '#0a0716', '#1c1730', '#2b2443', '#3b325a', '#c9bcff', 1];
+      c = kar(z, ham, .1 * g);
+      yaz({ c, ca: kar(z, ham, .27 * g), ck: kar(dip, ham, .05 * g), 'hall-2': kar(y1, ham, .06 * g), 'hall-3': kar(y2, ham, .1 * g), ust: kar(y3, ham, .14 * g), v0: RENK[i] ? ham : vurgu });
+    } else {
+      c = sade() ? kar(RENK[i] || '#e3e7ee', '#f3f5f8', .68) : petek() ? kar(RENK[i] || '#e4e3ea', '#efeef3', .74) : ham;
+      yaz({ c, ca: kar(c, '#ffffff', .42), ck: kar(c, '#2a0f5e', .08), 'hall-2': kar(c, '#ffffff', .93), 'hall-3': kar(c, '#ffffff', .7), ust: kar(c, '#ffffff', .48), v0: ham });
+    }
     s.setProperty('--nesne', simdi ? `url(${sade() && window.Akis && Akis.resim(i) || kucuk(i)})` : 'none'); kok.classList.toggle('s-var', !!simdi);
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c;
   }
+  addEventListener('fe:tema', () => renk(odak)); // karanlık/aydınlık değişince aynı oyunun renkleri yeniden kurulur
   const oda = id => renk(ODA[id] || (RENK[id] ? id : null));
 
   /* ---------------- dönen nesne ---------------- */
@@ -50,7 +60,7 @@ const Sahne = (() => {
   const kucukResim = i => { let k = kucukler.get(i); if (!k) { k = new Image(); k.src = kucuk(i); kucukler.set(i, k); } return k; };
   // Tuvalde nesneyi verilen açıya çevirir (-0,7 … 0,7 radyan); iki kare arasını yumuşatır. Kareler inene kadar küçük resim durur
   function tabla(cv) {
-    const uc = sade() && window.Akis && Akis.tabla(cv); if (uc) return uc;
+    const uc = petek() ? Petek.tabla(cv) : sade() && window.Akis && Akis.tabla(cv); if (uc) return uc;
     const x = cv.getContext('2d'); cv.width = cv.height = KP; let son = -1, im = null;
     return {
       sec(i) { im = i; son = -1; yukle(i); kucukResim(i); },
@@ -105,6 +115,7 @@ const Sahne = (() => {
   /* ---------------- ana sayfa ---------------- */
   let ev = null, sonOyun = null;
   const KUPA = '<svg viewBox="0 0 24 24" aria-hidden="true" class="ln"><path d="M6 9H4.500a2.500 2.500 0 0 1 0-5H6M18 9h1.500a2.500 2.500 0 0 0 0-5H18M4 22h16M10 14.700V17c0 .6-.5 1-1 1.200C7.800 18.800 7 20.200 7 22M14 14.700V17c0 .6.5 1 1 1.200 1.200.6 2 2 2 3.800M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>';
+  const SIRA_TUS = `<button class="s-tb" type="button" data-lb aria-label="Sıralama" title="Sıralama">${KUPA}</button>`; // yalnız telefonda, bölümlerin yanında
   function home(app, c) {
     const eskiYer = kutu(app.querySelector('.sx .s-ob'));
     app.innerHTML = `<div class="home lay-sahne">
@@ -115,7 +126,7 @@ const Sahne = (() => {
       <div class="s-adk"></div><div class="s-gl" aria-hidden="true"></div>
       <div class="s-ob" role="button" tabindex="0"><div class="s-ox"><div class="s-oy"><canvas></canvas></div></div></div>
       <p class="s-an" aria-live="polite"></p><div class="s-go"><button type="button" data-tam>Oyna</button></div>
-      <nav class="s-bl" aria-label="Bölümler"><button class="s-tl" type="button" data-ne>Ne oynasak?</button>${Object.entries(BASLIK).map(([k, t]) => `<button type="button" data-b="${k}">${t}</button>`).join('')}</nav>
+      <nav class="s-bl" aria-label="Bölümler"><button class="s-tl" type="button" data-ne>Ne oynasak?</button>${Object.entries(BASLIK).map(([k, t]) => `<button type="button" data-b="${k}">${t}</button>`).join('')}${SIRA_TUS}</nav>
       <main class="s-rf"><div class="s-ri"></div></main></div>`;
     const root = app.firstElementChild, $ = s => root.querySelector(s), AZ = durgun(), canli = () => root.isConnected;
     const ob = $('.s-ob'), ox = $('.s-ox'), oy = $('.s-oy'), gl = $('.s-gl'), rf = $('.s-rf'), ri = $('.s-ri'), bl = $('.s-bl'), T = tabla($('canvas'));
@@ -132,7 +143,7 @@ const Sahne = (() => {
       b.onpointerdown = b.onpointerenter = () => yukle(o.i);
       b.onclick = () => { son = performance.now(); sec === o ? oyna() : git(o); };
     });
-    const olanlar = () => OYUN.filter(o => bol === 'hep' || o.b === bol);
+    const olanlar = () => OYUN.filter(o => bolumde(o.b, bol));
     bl.onclick = e => {
       const b = e.target.closest('[data-b]'); if (!b) return;
       son = performance.now(); bol = b.dataset.b; bl.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - bl.clientWidth / 2, behavior: AZ ? 'auto' : 'smooth' }); rf.scrollTop = 0; diz();
@@ -308,7 +319,7 @@ const Sahne = (() => {
     const i = RENK[o.icon] ? o.icon : 'kasa', $ = s => root.querySelector(s), ob = $('.s-ob'), h = $('.s-va'), AZ = durgun(), T = tabla($('.s-ob canvas')), once = gecis; gecis = null; sonOyun = i;
     renk(i); T.sec(i);
     const cv = cevir(ob, () => ob.clientWidth || 300, () => { if (!AZ) $('.s-oy').animate([{ transform: 'none' }, { offset: .25, transform: 'scale(1.12,.84) translateY(6%)' }, { offset: .55, transform: 'translateY(-14%) scale(.96,1.05) rotate(6deg)' }, { offset: .82, transform: 'translateY(2%) scale(1.06,.94)' }, { transform: 'none' }], { duration: 620 }); });
-    const olc = () => { if (!h.isConnected) { vit = null; return; } if (sade()) { h.textContent = o.title; return; } const s = getComputedStyle(h), W = h.clientWidth; h.innerHTML = baslik(o.title, W, h.clientHeight || 120, W < 700); };
+    const olc = () => { if (!h.isConnected) { vit = null; return; } if (sade() || petek()) { h.textContent = o.title; return; } const s = getComputedStyle(h), W = h.clientWidth; h.innerHTML = baslik(o.title, W, h.clientHeight || 120, W < 700); };
     vit = olc; olc(); document.fonts.load('860 100px Anybody', 'İŞĞ').then(olc, () => {});
     (function don(t) { if (!ob.isConnected) return; requestAnimationFrame(don); if (document.hidden) return; kay(); cv.adim(t, AZ); T.ciz(cv.yaw); if (!AZ) ob.style.transform = `translateY(${Math.sin(t / 900) * 5}px)`; })(performance.now());
     if (AZ) return;
@@ -316,6 +327,6 @@ const Sahne = (() => {
     if (once && b) $('.s-oy').animate([{ transform: `translate(${once.x - b.x}px,${once.y - b.y}px) scale(${once.s / b.s})` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.4,.1,.2,1)' });
     else $('.s-oy').animate([{ transform: 'translateY(30%) scale(.4) rotate(-20deg)', opacity: 0 }, { offset: .6, transform: 'translateY(-8%) scale(1.08) rotate(4deg)', opacity: 1 }, { transform: 'none' }], { duration: 640, easing: 'ease-out' });
   }
-  return { acik, renk, oda, home, vitrin, vitrinKur, RENK, BASLIK, KUPA, kucuk, durgun, birak: k => { gecis = k; } };
+  return { acik, renk, oda, home, vitrin, vitrinKur, RENK, BASLIK, bolumde, KUPA, SIRA_TUS, kucuk, durgun, birak: k => { gecis = k; } };
 })();
 window.Sahne = Sahne;

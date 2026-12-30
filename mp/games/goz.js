@@ -260,7 +260,7 @@
       move: m => Math.round(cl((m.x - 30) / 340 * 1000, 0, 1000)),
       draw(q, v, o) {
         const x = 30 + (v == null ? 500 : v) * .34, d = q.sol != null && v != null ? q.sol - v : 0, a = Math.abs(d) < 8 ? 0 : Math.sign(d) * Math.min(16, 3 + Math.abs(d) / 14) * (1 - Math.pow(1 - Math.min(1, o.t * 5), 3));
-        const box = ([p, m]) => { const s = 24 + m * 7, bx = 30 + p * .34; return `<rect x="${bx - s / 2}" y="${222 - s}" width="${s}" height="${s}" rx="6" fill="var(--sun)"/>${text(bx, 222 - s / 2 + 8, 24, m, '#10201d')}`; };
+        const box = ([p, m]) => { const s = 24 + m * 7, bx = 30 + p * .34; return `<rect x="${bx - s / 2}" y="${222 - s}" width="${s}" height="${s}" rx="6" fill="var(--nokta,#ffc23d)"/>${text(bx, 222 - s / 2 + 8, 24, m, '#10201d')}`; };
         return `${line(20, 330, 380, 330, DIM, 8)}<g transform="rotate(${a.toFixed(2)} ${x} 236)">${line(30, 230, 370, 230, INK, 14)}${q.p.w.map(box).join('')}${q.sol != null ? line(30 + q.sol * .34, 216, 30 + q.sol * .34, 244, OK, 7) : ''}</g><path d="M${x} 238l34 88h-68z" fill="${v == null ? DIM : ME}"/>`;
       },
     },
@@ -270,7 +270,7 @@
       draw(q, v, o) {
         const A = q.p.xy, B = q.r ? q.r.xy : [], n = o.stage === 'show' ? Math.min(A.length - 1, Math.floor(o.t * 1.15 * A.length)) : A.length - 1, k = q.r ? Math.min(B.length - 1, Math.floor(o.t * 6 * B.length)) : -1;
         const dots = (l, c) => l.map(([x, y], i) => (i % 2 ? '' : `<circle cx="${x}" cy="${y}" r="4.5" fill="${c}"/>`)).join(''), [bx, by] = k >= 0 ? B[k] : A[n];
-        return `${line(6, 356, 394, 356, INK, 10)}${dots(A.slice(0, n + 1), DIM)}${k >= 0 ? dots(B.slice(0, k + 1), OK) : ''}${v != null ? pinAt(v, 352, ME) : ''}<circle cx="${bx}" cy="${by}" r="15" fill="var(--sun)"/>`;
+        return `${line(6, 356, 394, 356, INK, 10)}${dots(A.slice(0, n + 1), DIM)}${k >= 0 ? dots(B.slice(0, k + 1), OK) : ''}${v != null ? pinAt(v, 352, ME) : ''}<circle cx="${bx}" cy="${by}" r="15" fill="var(--nokta,#ffc23d)"/>`;
       },
       anim: true,
     },
@@ -306,7 +306,7 @@
     ayna: {
       ask: () => ['Aynadaki yerini bul', 'Çizgi ayna: sarı noktanın görüntüsü nereye düşer?'],
       move: m => at2(m),
-      draw(q, v) { const { m, x, y } = q.p; return `<g transform="rotate(${m} 200 200)">${line(-40, 200, 440, 200, INK, 9)}${line(-40, 209, 440, 209, 'rgba(253,246,230,.18)', 9)}</g><circle cx="${x}" cy="${y}" r="17" fill="var(--sun)"/>${ikisi(q, v)}`; },
+      draw(q, v) { const { m, x, y } = q.p; return `<g transform="rotate(${m} 200 200)">${line(-40, 200, 440, 200, INK, 9)}${line(-40, 209, 440, 209, 'rgba(253,246,230,.18)', 9)}</g><circle cx="${x}" cy="${y}" r="17" fill="var(--nokta,#ffc23d)"/>${ikisi(q, v)}`; },
     },
     merkez: {
       ask: () => ['Merkezi bul', 'Bu yay bir dairenin parçası. Dairenin ortası nerede?'],
@@ -346,7 +346,7 @@
       draw(q, v, o) {
         const { x0, y0, x1, y1 } = q.p, u = q.r ? Math.min(1, o.t * 5) : 0, tam = q.r ? y0 - 40 + 300 : 1, yol = q.r ? y0 - y1 + u * (tam - (y0 - y1)) : y0 - y1, ust = yol <= y0 - 40;
         const bx = !q.r ? x1 : ust ? x0 + (q.r.xb - x0) * yol / (y0 - 40) : q.r.xb + (q.sol - q.r.xb) * (yol - (y0 - 40)) / 300, by = !q.r ? y1 : ust ? y0 - yol : 40 + yol - (y0 - 40);
-        return `<rect x="6" y="40" width="388" height="300" fill="rgba(47,174,102,.22)"/>${line(6, 34, 394, 34, 'var(--sun)', 13)}${line(6, 340, 394, 340, INK, 8)}<path d="M${x0} ${y0}L${q.r && !ust ? `${q.r.xb} 40L` : ''}${bx} ${by}" fill="none" stroke="${q.r ? OK : INK}" stroke-width="6" stroke-dasharray="3 14" stroke-linecap="round"/>${v != null ? pinAt(v, 338, ME) : ''}<circle cx="${bx}" cy="${by}" r="14" fill="#fff"/>`;
+        return `<rect x="6" y="40" width="388" height="300" fill="rgba(47,174,102,.22)"/>${line(6, 34, 394, 34, 'var(--nokta,#ffc23d)', 13)}${line(6, 340, 394, 340, INK, 8)}<path d="M${x0} ${y0}L${q.r && !ust ? `${q.r.xb} 40L` : ''}${bx} ${by}" fill="none" stroke="${q.r ? OK : INK}" stroke-width="6" stroke-dasharray="3 14" stroke-linecap="round"/>${v != null ? pinAt(v, 338, ME) : ''}<circle cx="${bx}" cy="${by}" r="14" fill="#fff"/>`;
       },
     },
     tunel: {
@@ -354,7 +354,7 @@
       hold: true, canli: true, gizli: true,
       draw(q, v, o) {
         const { t, e } = q.p, X = u => 40 + 320 * u, rev = q.sol != null, u = rev ? (v == null ? 0 : Math.min(1.07, v / t)) : o.hold ? o.ms / t : 0;
-        return `<circle cx="330" cy="70" r="26" fill="var(--sun)" opacity=".9"/>${line(6, 276, 394, 276, INK, 10)}${rev || u < e ? araba(X(u), ME) : ''}<path d="M${X(e) + 6} 272v-66q0-44 44-44H${X(1) - 10}v110z" fill="${rev ? 'rgba(143,99,192,.4)' : '#8f63c0'}"/><path d="M${X(1) - 10} 156v116" stroke="${rev ? OK : INK}" stroke-width="9" stroke-linecap="round"/>${rev ? '' : text(200, 350, 34, o.hold ? 'Çıkacağı an bırak' : 'BASILI TUT', o.hold ? INK : ME)}`;
+        return `<circle cx="330" cy="70" r="26" fill="var(--nokta,#ffc23d)" opacity=".9"/>${line(6, 276, 394, 276, INK, 10)}${rev || u < e ? araba(X(u), ME) : ''}<path d="M${X(e) + 6} 272v-66q0-44 44-44H${X(1) - 10}v110z" fill="${rev ? 'rgba(143,99,192,.4)' : '#8f63c0'}"/><path d="M${X(1) - 10} 156v116" stroke="${rev ? OK : INK}" stroke-width="9" stroke-linecap="round"/>${rev ? '' : text(200, 350, 34, o.hold ? 'Çıkacağı an bırak' : 'BASILI TUT', o.hold ? INK : ME)}`;
       },
     },
     ritim: {
@@ -362,7 +362,7 @@
       hold: true, canli: true, gizli: true,
       draw(q, v, o) {
         const { T, k, n } = q.p, rev = q.sol != null, i = o.hold ? Math.floor(o.ms / T) : 0, yan = o.hold && i >= 1 && i <= k && o.ms - i * T < 190, X = j => 200 + (j - (n + 1) / 2) * 44;
-        const son = rev ? n : Math.min(i, k), top = Array.from({ length: n }, (_, j) => `<circle cx="${X(j + 1)}" cy="320" r="${j + 1 === n ? 16 : 12}" fill="${!rev && j < son ? ME : j + 1 === n ? (rev ? OK : 'none') : DIM}" stroke="${j + 1 === n ? (rev ? OK : 'var(--sun)') : 'none'}" stroke-width="6"/>`).join('');
+        const son = rev ? n : Math.min(i, k), top = Array.from({ length: n }, (_, j) => `<circle cx="${X(j + 1)}" cy="320" r="${j + 1 === n ? 16 : 12}" fill="${!rev && j < son ? ME : j + 1 === n ? (rev ? OK : 'none') : DIM}" stroke="${j + 1 === n ? (rev ? OK : 'var(--nokta,#ffc23d)') : 'none'}" stroke-width="6"/>`).join('');
         return `<circle cx="200" cy="150" r="${yan ? 112 : 100}" fill="${yan ? ME : 'var(--saat,rgba(253,246,230,.12))'}" stroke="${ME}" stroke-width="8"/>${rev ? text(200, 168, 54, v == null ? '–' : (v / T).toFixed(1).replace('.', ','), ME) : o.hold ? text(200, 176, 80, yan ? i : i > k ? '?' : '', '#10201d', i > k ? `style="fill:${INK}"` : '') : text(200, 162, 32, 'BASILI TUT')}${top}${rev && v != null ? `<path d="M${X(cl(v / T, .4, n + .7))} 346l-12 24h24z" fill="${ME}"/>` : ''}`;
       },
     },

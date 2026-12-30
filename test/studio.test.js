@@ -8,8 +8,8 @@ function boot(store = {}, prefersLight = false) {
   const props = {}, ds = {};
   const root = { dataset: ds, style: { setProperty: (k, v) => props[k] = v, removeProperty: k => delete props[k] }, classList: { add() {}, remove() {} } };
   const ls = { getItem: k => k in store ? store[k] : null, setItem: (k, v) => store[k] = String(v) };
-  const win = { addEventListener() {}, matchMedia: () => ({ matches: prefersLight, addEventListener() {} }) };
-  const ctx = { window: win, document: { documentElement: root, querySelector: () => null }, localStorage: ls, matchMedia: win.matchMedia, setTimeout: () => {}, location: { search: '', origin: 'x' }, innerWidth: 1440 };
+  const win = { addEventListener() {}, dispatchEvent() {}, matchMedia: () => ({ matches: prefersLight, addEventListener() {} }) };
+  const ctx = { Event: class {}, window: win, document: { documentElement: root, querySelector: () => null }, localStorage: ls, matchMedia: win.matchMedia, setTimeout: () => {}, location: { search: '', origin: 'x' }, innerWidth: 1440 };
   vm.runInNewContext(src, ctx);
   return { Studio: win.Studio, props, ds, store };
 }
@@ -17,17 +17,21 @@ const rgb = s => s.split(',').map(Number);
 const lum = c => c.map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
 const contrastWhite = c => 1.05 / (lum(c) + .05);
 
-// eski tek tuşlu seçimden sadece tahta korunur ; hiç seçim yoksa varsayılan ana tasarım Sahne'dir ve hep açıktır
+// eski tek tuşlu seçim (aydınlık, tahta) korunur; hiç seçim yoksa varsayılan ana tasarım Sahne'dir ve karanlık açılır
 assert.strictEqual(boot({ 'fe.theme': 'light' }).ds.theme, 'light');
 assert.strictEqual(boot({ 'fe.theme': 'tahta' }).ds.theme, 'tahta');
 const d = boot();
-assert.strictEqual(d.ds.theme, 'light');
+assert.strictEqual(d.ds.theme, 'dark');
 assert.strictEqual(d.ds.layout, 'salon');
 // eski varsayılan (Midnight mavi) bir kez yeni tasarıma taşınır; sonradan bilerek seçilirse kalır
 assert.strictEqual(boot({ 'fe.layout': 'midnight' }).ds.layout, 'salon');
 assert.strictEqual(boot({ 'fe.layout': 'midnight', 'fe.d2': '1' }).ds.layout, 'midnight');
-// Sahne tek başına açık tasarlandı: parlaklık ve palet seçimi onu bozmaz
-assert.strictEqual(boot({ 'fe.color': '{"bright":"dark"}' }).ds.theme, 'light');
+// Karanlık/aydınlık tuşu seçimi saklar; seçim yoksa Sahne ve Petek karanlık, Akış aydınlık açılır
+assert.strictEqual(boot({ 'fe.color': '{"bright":"light"}' }).ds.theme, 'light');
+assert.strictEqual(boot({ 'fe.color': '{"bright":"dark"}' }).ds.theme, 'dark');
+assert.deepStrictEqual((({ layout, sahne, theme }) => [layout, sahne, theme])(boot({ 'fe.layout': 'petek', 'fe.d2': '1' }).ds), ['salon', 'petek', 'dark']);
+assert.strictEqual(boot({ 'fe.layout': 'akis', 'fe.d2': '1' }).ds.theme, 'light');
+assert.strictEqual(boot({ 'fe.layout': 'akis', 'fe.d2': '1', 'fe.color': '{"bright":"dark"}' }).ds.theme, 'dark');
 assert.strictEqual(boot({ 'fe.color': '{"palette":"emerald"}' }).props['--b1'], boot().props['--b1']);
 // bozuk kayıt varsayılana düşer
 const bad = boot({ 'fe.layout': 'x', 'fe.color': '{"palette":"y","accent":"red","bright":"z"}', 'fe.studio': '{"bgi":"abc","card":"q"}' }).Studio.get();

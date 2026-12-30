@@ -256,7 +256,7 @@ const Layouts = (() => {
   const RENDER = { salon, midnight, arctic, arena, dashboard, tahta };
   function home(app, c) {
     const lay = document.documentElement.dataset.layout;
-    if (lay === 'salon') return (Akis.acik() ? Akis : Sahne).home(app, c); // ana tasarım kendi ana sayfasını kurar: sahne.js
+    if (lay === 'salon') return (Akis.acik() ? Akis : Petek.acik() ? Petek : Sahne).home(app, c); // ana tasarım kendi ana sayfasını kurar: sahne.js
     app.innerHTML = (RENDER[lay] || salon)(c);
     const root = app.firstElementChild, nav = root.querySelector('.nav'), menu = root.querySelector('.menu-btn');
     const lists = { g: c.games, e: c.explore };

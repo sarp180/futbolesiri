@@ -8,7 +8,8 @@
   const PREVIEW = /[?&]preview\b/.test(location.search);
   const LAYOUTS = {
     salon:     { name: 'Sahne', desc: 'Sitenin ana tasarımı. Her oyunun kendi rengi ve üç boyutlu nesnesi var; bütün oyunlar tek ekranda durur.', sahne: true, nh: 255, ns: 26, bg: 'minimal', card: 'solid', font: 'salon' },
-    akis:      { name: 'Akış', desc: 'Sade ve ferah. Girişte oyunların üç boyutlu modelleri akar, topu kaleye kaydırınca oyunlar yerlerine dağılır.', sahne: true, tur: 'akis', nh: 220, ns: 14, bg: 'minimal', card: 'solid', font: 'salon' },
+    akis:      { name: 'Akış', desc: 'Sade ve ferah. Girişte oyunların üç boyutlu modelleri akar, topu kaleye kaydırınca oyunlar yerlerine dağılır.', sahne: true, tur: 'akis', light: true, nh: 220, ns: 14, bg: 'minimal', card: 'solid', font: 'salon' },
+    petek:     { name: 'Petek', desc: 'Gece maçı havasında. Oyunlar bir topun altıgen parçaları: top dönerek gelir, açılır; dokunduğun parça kendi rengiyle yanıp başlangıç ekranına büyür.', sahne: true, tur: 'petek', nh: 240, ns: 8, bg: 'minimal', card: 'solid', font: 'salon' },
     midnight:  { name: 'Midnight Gaming', desc: 'Derin gece mavisi, katmanlı yüzeyler, ortada büyük giriş ve ayrı istatistik şeridi.', bg: 'atmos', card: 'glass', font: 'modern' },
     arctic:    { name: 'Arctic Minimal', desc: 'Açık ve ferah. Sola hizalı giriş, ince çizgiler, liste düzeninde oyunlar.', light: true, nh: 212, ns: 22, bg: 'minimal', card: 'outlined', font: 'minimal' },
     arena:     { name: 'Football Arena', desc: 'Stadyum havası: skor tabelası, maç kartları, öne çıkan günün oyuncusu ve liderlik.', nh: 150, ns: 42, bg: 'pitch', card: 'solid', font: 'sport' },
@@ -95,14 +96,16 @@
   function resolve(s) {
     const L = LAYOUTS[s.layout], P = PALETTES[s.palette];
     if (L.tahta) return { layout: 'tahta', mode: 'tahta' };
-    const light = L.sahne || (s.bright === 'light' || (s.bright === 'system' && !!(mql && mql.matches)) || (s.bright === 'auto' && !!(L.light || P.light)));
+    // Tasarıma göre: Sahne ve Petek karanlık, Akış aydınlık başlar; ötekilerde açık renkli palet de aydınlık yapar
+    const light = s.bright === 'light' || (s.bright === 'system' && !!(mql && mql.matches)) || (s.bright === 'auto' && !!(L.light || (!L.sahne && P.light)));
     return { layout: L.tur ? 'salon' : s.layout, tur: L.tur || '', mode: light ? 'light' : 'dark', bg: s.bg === 'auto' ? L.bg : s.bg, card: s.card === 'auto' ? L.card : s.card, font: s.font === 'auto' ? L.font : s.font };
   }
   const VARS = ['--b1', '--b2', '--b3', '--b4', '--b5', '--b6', '--b7', '--b8', '--n1', '--n2', '--n3', '--bg', '--bg2'];
   function apply(s = S) {
     const r = document.documentElement, st = r.style, R = resolve(s), L = LAYOUTS[s.layout], P = PALETTES[s.palette];
     r.dataset.layout = R.layout; if (R.tur) r.dataset.sahne = R.tur; else delete r.dataset.sahne; // Akış, Sahne'nin sade türüdür: iç ekranlar ortak
-    if (R.mode === 'dark') delete r.dataset.theme; else r.dataset.theme = R.mode;
+    // Sahne ailesinin karanlık değerleri sahne.css'te [data-theme="dark"] altında; öteki düzenlerde karanlık, özniteliğin yokluğudur
+    if (R.mode === 'dark' && !L.sahne) delete r.dataset.theme; else r.dataset.theme = R.mode;
     let bg = '#17331f';
     if (R.mode === 'tahta') {
       // tahtanın kendi renkleri, zemini ve yazısı var
@@ -128,7 +131,8 @@
     r.dataset.anim = s.anim ? 'on' : 'off';
     r.dataset.hover = s.hover ? 'on' : 'off';
     r.dataset.bgmove = s.bgmove ? 'on' : 'off';
-    const m = document.querySelector('meta[name=theme-color]'); if (m && !L.sahne) m.content = bg; // ana tasarımda rengi sahne.js oyuna göre kurar
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = !L.sahne ? bg : R.mode === 'dark' ? '#221d32' : '#ffb35c'; // ana tasarımda rengi sonra sahne.js oyuna göre kurar
+    window.dispatchEvent(new Event('fe:tema'));
   }
   function save() {
     try {
@@ -149,6 +153,18 @@
     apply(); save();
     if (yuz() !== before) rehome();
   }
+  // Karanlık ↔ aydınlık: üst çubuktaki güneş/ay tuşu (index.html Theme). Yeni görünüm tuştan başlayan bir daireyle açılır;
+  // tarayıcı görünüm geçişini bilmiyorsa renkler yumuşayarak değişir, hareket kapalıysa iki görünüm birbirine karışır.
+  function ton(tus) {
+    const R = resolve(S), r = document.documentElement; if (R.mode === 'tahta') return;
+    const yap = () => { S = clean(Object.assign({}, S, { bright: R.mode === 'dark' ? 'light' : 'dark' })); apply(); save(); };
+    if (!document.startViewTransition) { r.classList.add('theme-anim'); setTimeout(() => r.classList.remove('theme-anim'), 450); return yap(); }
+    const k = tus.getBoundingClientRect(), x = k.left + k.width / 2, y = k.top + k.height / 2, az = !S.anim || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!az) r.classList.add('ton-gec');
+    const g = document.startViewTransition(yap);
+    if (!az) g.ready.then(() => r.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(.45,0,.15,1)', pseudoElement: '::view-transition-new(root)' }), () => {});
+    g.finished.finally(() => r.classList.remove('ton-gec'));
+  }
   apply();
   if (mql) mql.addEventListener('change', () => { if (S.bright === 'system') apply(); });
 
@@ -160,7 +176,7 @@
       S = clean(e.data.s); apply();
       if (yuz() !== before) rehome();
     });
-    window.Studio = { open() {}, close() {}, get: () => Object.assign({}, S), resolve: () => resolve(S), LAYOUTS, PALETTES, preview: true };
+    window.Studio = { open() {}, close() {}, ton() {}, get: () => Object.assign({}, S), resolve: () => resolve(S), LAYOUTS, PALETTES, preview: true };
     return;
   }
   // başka sekmede uygulanırsa burada da
@@ -321,5 +337,5 @@
     dlg.hidden = true; document.documentElement.classList.remove('st-open');
     if (back && back.isConnected) back.focus();
   }
-  window.Studio = { open, close, get: () => Object.assign({}, S), set: patch => commit(Object.assign({}, S, patch)), resolve: () => resolve(S), LAYOUTS, PALETTES, DEF };
+  window.Studio = { open, close, ton, get: () => Object.assign({}, S), set: patch => commit(Object.assign({}, S, patch)), resolve: () => resolve(S), LAYOUTS, PALETTES, DEF };
 })();

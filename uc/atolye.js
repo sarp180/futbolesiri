@@ -1,7 +1,7 @@
 // Atölye: ışık, malzeme ve model deposu. Bütün modeller aynı ışıkta, aynı malzemeyle çizilir.
-import * as T from './three.js?v=20261229c';
-import { Yap } from './alet.js?v=20261229c';
-import { MODEL } from './modeller.js?v=20261229c';
+import * as T from './three.js?v=20261230a';
+import { Yap } from './alet.js?v=20261230a';
+import { MODEL } from './modeller.js?v=20261230a';
 
 // Stüdyo ışığı: yumuşak kutularla kurulan küçük sahne, yansıma haritasına çevrilir
 export function isikKutusu(rend) {

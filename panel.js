@@ -81,7 +81,7 @@ Social.leaderboard = function () {
       if (DUEL.includes(st.game)) st.mode = 'duel';
       const tg = $('#tg', root), left = tg.scrollLeft;
       tg.innerHTML = GAMES.map(([id, t, k]) => `<button type="button" data-v="${id}" data-c="${k ? Art.group(k) : 'all'}" class="${st.game === id ? 'on' : ''}" aria-pressed="${st.game === id}">
-        <i>${k && window.Sahne && Sahne.acik() ? `<img src="nesne/i-${k}.webp" alt="" loading="lazy">` : k ? Art.pic(k) : '<svg viewBox="0 0 240 150"><path d="M85 40h70v110H85z" fill="#ffc23d"/><path d="M15 80h66v70H15z" fill="#d5dedb"/><path d="M159 98h66v52h-66z" fill="#d08a52"/></svg>'}</i><span>${t}</span></button>`).join('');
+        <i>${k && window.Sahne && Sahne.acik() ? `<img src="${Sahne.kucuk(k)}" alt="" loading="lazy">` : k ? Art.pic(k) : '<svg viewBox="0 0 240 150"><path d="M85 40h70v110H85z" fill="#ffc23d"/><path d="M15 80h66v70H15z" fill="#d5dedb"/><path d="M159 98h66v52h-66z" fill="#d08a52"/></svg>'}</i><span>${t}</span></button>`).join('');
       tg.scrollLeft = left;
       tg.querySelectorAll('button').forEach(b => b.onclick = () => pick('game')(b.dataset.v));
       const on = tg.querySelector('.on');

@@ -71,7 +71,7 @@ const Start = (() => {
 
     root.innerHTML = `
       <section class="a sx" data-c="${Art.group(o.icon)}">
-        <div class="top"><button class="back" type="button">← ${{ diger: 'Futbol dışı', pembe: 'Kızlara özel' }[o.list] || 'Oyunlar'}</button><span></span></div>
+        <div class="top"><button class="back" type="button">← ${document.documentElement.dataset.layout !== 'salon' && { diger: 'Futbol dışı', pembe: 'Futbol dışı' }[o.list] || 'Oyunlar'}</button><span></span></div>
         <div class="sx-in">
           <header class="sx-l">${Sahne.acik() ? Sahne.vitrin(o) : `<div class="cab cab-xl play" data-c="${Art.group(o.icon)}">${Art.cab(o.icon, esc(o.title), '', 'h1')}</div>`}<p>${esc(o.line)}</p>
             <button class="sbtn sx-how" type="button">Nasıl oynanır?</button></header>
