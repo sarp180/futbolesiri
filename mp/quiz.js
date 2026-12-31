@@ -1,19 +1,10 @@
-// Soru turlu oyunların ortak motoru (Bilgi Arenası, Emoji Futbolcu, X mi Y mi, Takımını Bul, Futbol Haritası).
-// Oyun sadece soruyu üretir (pick) ve cevabı denetler (check); süre, puan, seri, kilit, tur sonu ve sonuç burada.
-// Cevap biçimleri (spec.mode):
-//   all   — herkes bir kez cevaplar; doğru + hızlı = çok puan. Herkes cevaplayınca ya da süre dolunca tur biter.
-//   first — herkes deneyebilir, yanlış yapan o soruda kilitlenir; ilk doğru turu bitirir.
-//   clue  — ipuçları süre boyunca tek tek açılır; yanlış yapan bir sonraki ipucuna kadar kilitli; az ipucuyla bilen çok puan alır.
-// Puan odadaki oyuncu skoruna (room.players[].score) yazılır; bütün oyunlarda skor tablosu aynı yerden gelir.
-// Gizlilik: doğru cevap (sol) ve başkalarının cevabı tur bitmeden istemciye gitmez; ayar kapalıysa cevap hiç gitmez.
 (function (G) {
   const MP = G.MP, R = MP.R;
-  const REV = MP.REV = 3500; // tur sonu ekranı
+  const REV = MP.REV = 3500;
 
   MP.shuffle = (a, rnd) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   MP.pickOne = (a, rnd) => (a.length ? a[Math.floor(rnd() * a.length)] : null);
   MP.addScore = (ctx, pid, pts) => { const p = ctx.room && ctx.room.find(pid); if (p) p.score += pts; };
-  // bütün yeni oyunlarda aynı sonuç: puana göre sıra, kişi başı doğru / yanlış / süre
   MP.ranking = (ctx, stats) => {
     const rows = ctx.players.map(p => Object.assign({ id: p.id, pts: (ctx.room.find(p.id) || {}).score || 0 }, stats[p.id] || {})).sort((a, b) => b.pts - a.pts);
     const tie = rows.length > 1 && rows[0].pts === rows[1].pts;
@@ -23,9 +14,8 @@
   MP.tally = (st, pid, r) => { const s = st.stats[pid] || (st.stats[pid] = MP.stat0()); s[r === R.OK ? 'ok' : r === R.TIME ? 'time' : 'no']++; };
   MP.evt = (st, o) => { st.ev = Object.assign({ id: (st.ev ? st.ev.id : 0) + 1 }, o); };
 
-  // Aynı ekranda birden çok oyuncu (MP.local): tek klavye ve tek harita var, bu yüzden "önce basan yazar" ve "sırayla" kuralları eklenir.
   const shared = ctx => !!(ctx.room && ctx.room.local && ctx.players.length > 1);
-  const BUZZ = 12000; // basan oyuncunun yazma süresi
+  const BUZZ = 12000;
   MP.quiz = spec => {
     function ask(st, ctx) {
       const q = spec.pick(ctx, st);
@@ -35,12 +25,9 @@
       if (q.clues) { st.clue = 1; st.step = Math.floor(ctx.cfg.time * 1000 / q.clues.length); st.deadline = Math.min(st.end, ctx.now + st.step); }
       else st.deadline = st.end;
     }
-    // Sıradaki cevap vermemiş oyuncu; her soruda başka biri başlar
     const nextTurn = (st, ctx) => { const n = ctx.players.length; for (let k = 0; k < n; k++) { const p = ctx.players[(st.i + k) % n].id; if (!st.ans[p]) return p; } return null; };
     const pass = (st, ctx) => { st.turn = nextTurn(st, ctx); if (st.turn) st.deadline = st.end = ctx.now + ctx.cfg.time * 1000; else reveal(st, ctx); };
-    // Basanın hakkı bitti: soru kaldığı süreden devam eder
     const resume = (st, ctx) => { const b = st.buzz; st.buzz = null; st.end = ctx.now + b.left; st.deadline = ctx.now + b.step; };
-    // Aynı ekranda herkesin hakkı bittiyse beklenmez: sıradaki ipucu ya da tur sonu
     function stuck(st, ctx) {
       if (!ctx.players.every(p => (spec.mode === 'first' ? st.lock[p.id] : st.lock[p.id] === st.clue))) return;
       if (spec.mode === 'clue' && st.clue < st.q.clues.length) st.deadline = ctx.now; else reveal(st, ctx);
@@ -102,7 +89,7 @@
       },
       tick(st, ctx) {
         if (st.stage === 'rev') { if (st.last) { st.over = true; st.deadline = 0; } else { st.i++; ask(st, ctx); } return; }
-        if (st.buzz) { // bastı ama yazamadı: hakkı gider
+        if (st.buzz) {
           const pid = st.buzz.pid;
           MP.tally(st, pid, R.TIME); st.streak[pid] = 0; st.lock[pid] = spec.mode === 'clue' ? st.clue : true;
           MP.evt(st, { pid, r: R.TIME, pts: 0, shown: '' });
@@ -110,7 +97,6 @@
         }
         if (st.turn) { st.ans[st.turn] = { r: R.TIME, pts: 0, shown: '' }; MP.tally(st, st.turn, R.TIME); pass(st, ctx); return; }
         if (spec.mode === 'clue' && st.clue < st.q.clues.length && ctx.now < st.end) { st.clue++; st.deadline = Math.min(st.end, st.deadline + st.step); return; }
-        // süre doldu: cevap vermeyenler "süre"
         ctx.players.forEach(p => { if (!st.ans[p.id]) { MP.tally(st, p.id, R.TIME); st.streak[p.id] = 0; } });
         reveal(st, ctx);
       },
@@ -119,7 +105,6 @@
         const ans = {};
         for (const [id, a] of Object.entries(st.ans)) ans[id] = see || id === pid ? a : { done: true };
         const v = { i: st.i, n: st.n, stage: st.stage, deadline: st.deadline, end: st.end, pub: st.q.pub, ans, lock: st.lock, streak: st.streak,
-          // başkasının cevabının sonucu ve adı tur bitene kadar gitmez (yoksa cevap sızar)
           ev: st.ev && (see || st.ev.pid === pid) ? st.ev : st.ev && { id: st.ev.id, pid: st.ev.pid }, win: st.win || null, turn: st.turn || null, buzz: st.buzz ? { pid: st.buzz.pid } : null };
         if (spec.mode === 'clue') { v.clues = st.q.clues.slice(0, st.clue); v.nclue = st.q.clues.length; v.clue = st.clue; }
         if (rev && ctx.cfg.reveal !== false) v.sol = st.q.sol;

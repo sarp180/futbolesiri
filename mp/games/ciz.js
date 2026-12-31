@@ -1,11 +1,5 @@
-// Hafızadan Çiz: bir çizim birkaç saniye görünür, kaybolur; herkes aynı anda kendi kâğıdına aklında kaldığı kadar çizer.
-// Benzerliği yüzde olarak burası ölçer: iki çizimden eşit aralıklı noktalar alınır, her noktanın öbür çizime uzaklığına bakılır.
-//   "kapsama" (çizimin ne kadarı çizilmiş) ve "isabet" (çizilenin ne kadarı yerinde) birlikte sayılır: karalamak ya da yarım bırakmak kazandırmaz.
-//   Kâğıtta biraz kaymış ya da biraz büyük/küçük çizmek puan götürmez (fits).
-// Çizgiler sunucuya kısa yazıyla gider (pack): nokta başına 4 karakter, mesaj 2000 karakteri geçmez.
 (function (G) {
   const MP = G.MP;
-  // 100×100 alanda yol komutları: M L H V Q C Z ve O x y r (daire). Zorluk: 1 kolay, 2 orta, 3 zor
   const S = [
     [1, 'Ev', 'M18 88V45L50 15L82 45V88ZM42 88V62H58V88'],
     [1, 'Yıldız', 'M50 10L61 38L91 40L68 59L76 89L50 72L24 89L32 59L9 40L39 38Z'],
@@ -45,9 +39,7 @@
     [3, 'Dönme dolap', 'O50 44 32O50 44 5M50 12V76M18 44H82M27 21L73 67M73 21L27 67M50 44L30 94H70Z'],
   ];
 
-  /* ---------------- geometri ---------------- */
   const hyp = (a, b) => Math.sqrt(a * a + b * b);
-  // yol metni → çizgiler: [[[x, y], …], …]
   function strokes(d) {
     const out = []; let cur = null, x = 0, y = 0, x0 = 0, y0 = 0;
     const go = (nx, ny) => { cur.push([nx, ny]); x = nx; y = ny; };
@@ -66,7 +58,6 @@
     return out;
   }
   const len = l => l.slice(1).reduce((s, p, i) => s + hyp(p[0] - l[i][0], p[1] - l[i][1]), 0), total = st => st.reduce((s, l) => s + len(l), 0);
-  // çizgilerden toplam n nokta, uzunluk boyunca eşit aralıkla: [x, y, yön x, yön y]
   function sample(st, n) {
     const all = total(st);
     if (all < 1) return st.flat().slice(0, n).map(p => [p[0], p[1], 0, 0]);
@@ -83,39 +74,33 @@
     return out;
   }
   const box = p => { const X = p.map(q => q[0]), Y = p.map(q => q[1]), x = Math.min(...X), y = Math.min(...Y); return { x, y, w: Math.max(...X) - x, h: Math.max(...Y) - y }; };
-  // çizimi örneğin üstüne oturtmanın üç yolu: ortala ve boyunu eşitle (en çok 0,6–1,7 kat), sadece ortala, olduğu yerde bırak (yarım çizim için)
   function fits(draw, target) {
     const a = box(draw), b = box(target), at = k => ({ k, dx: b.x + b.w / 2 - (a.x + a.w / 2) * k, dy: b.y + b.h / 2 - (a.y + a.h / 2) * k });
     return [at(Math.max(.6, Math.min(1.7, hyp(b.w, b.h) / Math.max(1, hyp(a.w, a.h))))), at(1), { k: 1, dx: 0, dy: 0 }];
   }
-  // TOL: bu kadar uzaktaki nokta hiç sayılmaz (100'lük alanda). YON: çizginin yönü başkaysa nokta bu kadar daha uzak sayılır; karalama böyle ayıklanır.
   const TOL = 9.5, YON = 8;
   const cover = (A, B) => A.reduce((s, p) => { let m = 1e9; for (const q of B) { const dx = p[0] - q[0], dy = p[1] - q[1], c = p[2] * q[3] - p[3] * q[2], d = dx * dx + dy * dy + c * c * YON * YON; if (d < m) m = d; } const d = Math.sqrt(m) / TOL; return s + (d >= 1 ? 0 : 1 - Math.pow(d, 1.6)); }, 0) / A.length;
-  // en iyi oturan hal: { pct: 0–100, k, dx, dy }
   function match(draw, target) {
     const pts = draw.flat();
     if (pts.length < 2 || hyp(box(pts).w, box(pts).h) < 6) return { pct: 0, k: 1, dx: 0, dy: 0 };
     const T = sample(target, 170);
     return fits(pts, target.flat()).map(al => {
       const mine = draw.map(l => l.map(([x, y]) => [x * al.k + al.dx, y * al.k + al.dy])), D = sample(mine, 170);
-      const c = cover(T, D), p = cover(D, T), f = c + p ? 2 * c * p / (c + p) : 0, fazla = Math.min(1, 1.4 * total(target) / Math.max(1, total(mine))); // aslından çok uzun çizgi: karalama
+      const c = cover(T, D), p = cover(D, T), f = c + p ? 2 * c * p / (c + p) : 0, fazla = Math.min(1, 1.4 * total(target) / Math.max(1, total(mine)));
       return { pct: Math.round(100 * Math.max(0, Math.min(1, (f * fazla - .32) / .66))), ...al };
     }).reduce((a, b) => (b.pct > a.pct ? b : a));
   }
   const compare = (draw, target) => match(draw, target).pct;
-  /* ---------------- kısa yazı: koordinat 0–100 → iki basamak (36'lık) ---------------- */
   const MAXC = 1880, two = v => Math.max(0, Math.min(1295, Math.round(v * 12.95))).toString(36).padStart(2, '0');
   function pack(st) {
     let l = st.filter(s => s.length).slice(-60), s;
     const enc = a => a.map(q => q.map(p => two(p[0]) + two(p[1])).join('')).join('.');
-    // uzun çizimde noktalar seyreltilir
     for (let gap = .8; (s = enc(l)).length > MAXC && gap < 12; gap *= 1.35) l = l.map(q => q.filter((p, i) => { if (!i || i === q.length - 1) { q.last = p; return true; } if (hyp(p[0] - q.last[0], p[1] - q.last[1]) < gap) return false; q.last = p; return true; }));
     return s.slice(0, MAXC);
   }
   const unpack = s => String(s).split('.').map(q => (q.match(/.{4}/g) || []).map(c => [parseInt(c.slice(0, 2), 36) / 12.95, parseInt(c.slice(2), 36) / 12.95])).filter(q => q.length);
   MP.ciz = { S, strokes, compare, pack, unpack, sample };
 
-  /* ---------------- kurallar ---------------- */
   const LV = { kolay: { d: [1, 2], ms: 5000 }, orta: { d: [1, 2, 3], ms: 4000 }, zor: { d: [2, 3], ms: 2500 } };
   function deal(st, ctx) {
     const lv = LV[ctx.cfg.level], ok = S.map((s, i) => i).filter(i => lv.d.includes(S[i][0]) && !st.used.includes(i));
@@ -128,7 +113,7 @@
       const s = st.stats[p.id], a = st.ans[p.id], pct = a ? compare(unpack(a), T) : 0;
       st.got[p.id] = pct; MP.addScore(ctx, p.id, pct);
       if (!a) s.time++;
-      if (pct > s.no) { s.no = pct; s.best = S[st.k][1]; } // no: en iyi yüzde
+      if (pct > s.no) { s.no = pct; s.best = S[st.k][1]; }
       if (pct > top) { top = pct; best = [p.id]; } else if (pct === top) best.push(p.id);
     });
     if (best.length === 1 && top) st.best = best[0];
@@ -165,7 +150,7 @@
     },
     view(st) {
       const rev = st.stage === 'rev', v = { round: st.round, n: st.n, stage: st.stage, deadline: st.deadline, ad: S[st.k][1], done: Object.keys(st.ans) };
-      if (st.stage !== 'play') v.k = st.k; // çizerken örnek gitmez
+      if (st.stage !== 'play') v.k = st.k;
       if (rev) Object.assign(v, { ans: st.ans, got: st.got, best: st.best });
       return v;
     },
@@ -173,11 +158,10 @@
     result(st, ctx) { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { x.alt = x.best ? `En iyisi: ${x.best}, %${x.no}` : 'Hiç çizmedi'; }); return r; },
   });
 
-  if (!MP.pano) return; // sunucu: arayüz yok
+  if (!MP.pano) return;
   const path = (st, al) => st.map(l => 'M' + l.map(([x, y]) => (al ? [x * al.k + al.dx, y * al.k + al.dy] : [x, y]).map(n => n.toFixed(1)).join(' ')).join('L')).join('');
   const ref = k => S[k][2].replace(/O([\d.]+) ([\d.]+) ([\d.]+)/g, (_, x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`);
   const LEN = { show: v => LV[v.cfg.level].ms, play: v => v.cfg.time * 1000, rev: () => 7500 };
-  // sonuç kâğıdı: altta aslı, üstte oyuncunun çizgisi
   const paper = (k, d) => { const st = d ? unpack(d) : []; return `<path class="cz-ref" d="${ref(k)}"/>${st.length ? `<path class="cz-me" d="${path(st, match(st, strokes(S[k][2])))}"/>` : ''}`; };
   MP.ui.ciz = {
     mount(el, api) {
@@ -204,7 +188,6 @@
         x.r.classList.toggle('done', done && !rev); x.r.classList.toggle('on', rev && g.best === x.id);
         if (rev) F.st(x, x.id ? `%${g.got[x.id] || 0} benziyor` : '', (g.got[x.id] || 0) >= 50 ? 'ok' : 'no'); else F.st(x, done ? 'Çizimin alındı' : '');
       }
-      // süre bitmeden az önce yarım kalan çizim kendiliğinden gönderilir
       const loop = () => { raf = requestAnimationFrame(loop); if (v && v.g.stage === 'play' && v.g.deadline - api.now() < 400 && sent !== v.g.round + '') { sent = v.g.round + ''; F.P.forEach(x => x.give()); } };
       loop();
       return {

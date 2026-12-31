@@ -1,10 +1,6 @@
-// Oyuncu simgeleri: odadaki 16 rozetin kendi çizimlerimiz (48×48, renkli zemin üstünde kalın, düz şekiller).
-// Oda ve sunucu simgeyi eski anahtarıyla taşır (core.js MP.AV'deki işaretler); ekrana hiçbir zaman o işaret değil, buradaki çizim basılır.
-//   MP.av(anahtar) → <svg>; bilinmeyen anahtar boş metin verir. MP.avAd(anahtar) → okunur adı
 (function (G) {
   const MP = G.MP, K = '#10201d', W = '#fff0cc', Y = '#ffc23d', R = '#ff4f5e', B = '#3b82f6', O = '#ff8a3d';
   const goz = (x1, x2, y, r = 2.300) => `<circle cx="${x1}" cy="${y}" r="${r}" fill="${K}"/><circle cx="${x2}" cy="${y}" r="${r}" fill="${K}"/>`;
-  // [ad, zemin, çizim]
   const S = [
     ['Top', '#2fae66', `<circle cx="24" cy="24" r="15" fill="${W}"/><path d="M24 17l6.700 4.900-2.600 7.800h-8.200l-2.600-7.800z" fill="${K}"/><path d="M24 17V9.500M30.700 21.900l7.100-2.400M28.100 29.600l4.500 6.300M19.900 29.600l-4.500 6.300M17.300 21.900l-7.100-2.400" stroke="${K}" stroke-width="2.600"/>`],
     ['Eldiven', B, `<path d="M14 25V15a2.700 2.700 0 0 1 5.400 0v-3a2.700 2.700 0 0 1 5.400 0v1a2.700 2.700 0 0 1 5.400 0v4a2.600 2.600 0 0 1 5.200 0v12q0 6-5 8H20q-3-2-6-6l-5-6q-1.500-2.500 1-3.500t4 1.500z" fill="${W}"/><path d="M19 36h13v5H19z" fill="${R}"/><path d="M19.400 15v8M24.800 13v10M30.200 17v6" stroke="${B}" stroke-width="1.800" stroke-linecap="round"/>`],

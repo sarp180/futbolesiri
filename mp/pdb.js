@@ -1,7 +1,3 @@
-// Ortak futbolcu arama: yazdıkça öneri (suggest) ve serbest yazıyı futbolcuya çevirme (resolve).
-// Tarayıcıda ve oda sunucusunda aynı dosya çalışır: öneriyi istemci gösterir, kabulü sunucu verir.
-// Kullanır: mp/pdb-data.js (PDB_DATA). Kuralları futboldb.js FDB.find ile aynı: tam ad, soyadı, "van Persie" gibi ek, takma ad;
-// 7+ harfli anahtarda tek harf hatası affedilir, daha kısa yazımlar birebir tutmalı.
 (function (G) {
   const D = G.PDB_DATA;
   const norm = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/İ/g, 'I')
@@ -29,7 +25,6 @@
     return prev[b.length];
   }
 
-  // Öneriler: adın başı > soyadı / "van Persie" başı > her kelime bir kelimenin başı > bir kelimenin içinde. Eşitse kariyeri daha dolu (bilinen) futbolcu önce.
   function suggest(q, { filter, limit = 6 } = {}) {
     const raw = String(q || '').trim().replace(/\s+/g, ' '), n = norm(raw);
     if (n.length < 2) return [];
@@ -46,7 +41,6 @@
     return out.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2].name.localeCompare(b[2].name, 'tr')).slice(0, limit).map(x => x[2]);
   }
 
-  // Yazılanı futbolcu(lar)a çevir. Aynı soyadı birden çok kişide olabilir: hepsi döner, oyun kuralına uyanı oyun seçer.
   function resolve(typed) {
     if (byName.has(typed)) return [byName.get(typed)];
     const t = norm(typed);

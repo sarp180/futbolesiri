@@ -1,9 +1,5 @@
-// 5 Takım Avı (Çoklu Kulüp Bulmaca): 5 kulüp çıkar, en çoğunda oynamış futbolcuyu yaz; kaç kulüpte oynadıysa o kadar puan.
-// Yerel: aynı tahtada sırayla 1–6 oyuncu. Çevrimiçi: grup odası (Sahte Sözlük ile aynı bekleme alanı), herkes aynı anda yazar.
-// Kullanır: futboldb.js (FDB), duello.js (Duel), social.js (Soc, groupResult, setHTML, avx), index.html ($, Home, esc, shuffle).
 const T5 = (() => {
   const ROUNDS = 5, N = 5;
-  // Tahta: armalı/tanınan kulüplerden 5'i; en az bir futbolcu 3+ tanesinde oynamış olsun (çözümsüz tahta çıkmasın)
   function board() {
     const db = FDB.build();
     const known = c => (db.pop.get(c) || 0) >= 6 || (!!FDB.crest(c) && (db.pop.get(c) || 0) >= 2);
@@ -18,7 +14,6 @@ const T5 = (() => {
     }
     return null;
   }
-  // Tahtadaki en iyi cevap(lar)
   function best(clubs) {
     let k = 0, names = [];
     for (const p of FDB.build().players.values()) {
@@ -27,7 +22,6 @@ const T5 = (() => {
     }
     return { k, names: names.slice(0, 4) };
   }
-  // Yazılanı değerlendir: aynı soyadlı birden çok futbolcu varsa en çok tutanı say
   function judge(typed, clubs) {
     const ps = FDB.find(typed);
     if (!ps.length) return null;
@@ -42,7 +36,6 @@ const T5 = (() => {
   return { ROUNDS, board, best, judge, clubHTML };
 })();
 
-// Bölümler kartı: yerel (sırayla) ya da çevrimiçi oda
 const Takim5 = {
   mount(root) {
     const toList = () => Home.show('bolumler');
@@ -87,7 +80,6 @@ const Takim5 = {
         else { add('Pas (0 puan)', 'big ghost', () => answer(null)); ac.firstChild.disabled = S.busy; }
         inp.disabled = S.done || S.busy; $('#f button', root).disabled = S.done || S.busy;
       }
-      // busy: cevap gösterilirken her şey kilitli; tahtada çift dokunuş sıradaki oyuncunun hakkını yakmasın
       function answer(j) {
         if (S.busy || S.done) return;
         S.busy = true;
@@ -144,9 +136,6 @@ const Takim5 = {
   },
 };
 
-// Çevrimiçi: herkes aynı anda gizlice yazar; tur ancak herkes yazınca (ya da pas geçince) açılır.
-// Oda sahibi sadece süre (WAIT) dolduktan sonra yazmayanı bekletmeden açabilir: kimsenin hakkı yanmaz, oyun da takılı kalmaz.
-// Firestore iç içe dizi tutmaz: tahtalar "kulüp|kulüp|…" metni olarak saklanır.
 Duel.takim5 = {
   init(players) {
     const bs = Array.from({ length: T5.ROUNDS }, () => T5.board());
@@ -185,7 +174,7 @@ Duel.takim5 = {
     function render() {
       const st = S.state, act = active(st), mine = st.g[me];
       setHTML(q('#sc'), st.order.map(u => `<span class="${u === me ? 'me' : ''} ${(st.left || {})[u] ? 'out' : ''}">${avx(u, names[u])}${nm(u)} <b>${st.sc[u] || 0}</b></span>`).join(''));
-      if (rKey !== st.r + ':' + st.phase) { rKey = st.r + ':' + st.phase; rAt = Date.now(); } // tur başlangıcı (bu cihazın gördüğü an)
+      if (rKey !== st.r + ':' + st.phase) { rKey = st.r + ':' + st.phase; rAt = Date.now(); }
       const key = st.r + ':' + st.phase + ':' + !!mine;
       if (key !== drawn) {
         drawn = key;

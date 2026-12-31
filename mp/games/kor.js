@@ -1,7 +1,3 @@
-// Kör Sıralama: 5 isim (futbolcu ya da kulüp) tek tek gelir; herkes kendi 5 basamaklı listesine, sıralamanın geri kalanını görmeden yerleştirir.
-// Konan isim taşınamaz: erken gelen bir "orta" isim sonradan gelenlere yer bırakmayabilir. Risk burada.
-// Puan: doğru sıradaki ikililer (10 ikiliden her biri 100). Ölçütler sabit veri (facts.js): yaş, boy, Şampiyonlar Ligi kupası, kuruluş yılı.
-// ara: aynı turdaki iki isim arasında en az bu kadar fark olur; 1903 ile 1905 gibi yazı turaya dönen ikililer gelmez.
 (function (G) {
   const MP = G.MP, R = MP.R, F = G.FACTS, esc = MP.esc;
   const N = 5;
@@ -12,8 +8,7 @@
     kurulus: { t: 'Kuruluş yılına göre', top: 'en eski', bot: 'en yeni', pool: () => F.KURULUS, asc: true, ara: 3, fmt: v => String(v) },
   };
   const KRIT = { karisik: 'Karışık', yas: 'Yaş', boy: 'Boy', kupa: 'Şampiyonlar Ligi kupası', kurulus: 'Kuruluş yılı' };
-  const rank = (items, crit) => items.map((x, i) => i).sort((a, b) => (K[crit].asc ? items[a].val - items[b].val : items[b].val - items[a].val)); // basamak → eşya
-  // doğru sıradaki ikili sayısı: iki eşyanın listedeki sırası gerçekteki sırasıyla aynıysa +1
+  const rank = (items, crit) => items.map((x, i) => i).sort((a, b) => (K[crit].asc ? items[a].val - items[b].val : items[b].val - items[a].val));
   const pairs = (board, truth) => {
     const pos = i => board.indexOf(i), tp = i => truth.indexOf(i);
     let c = 0;
@@ -23,13 +18,11 @@
   MP.kor = { pairs, rank };
 
   function deal(st, ctx) {
-    // Karışıkta bütün ölçütler bir kez gelmeden aynısı tekrar etmez
     st.crits = st.crits && st.crits.length < Object.keys(K).length ? st.crits : [];
     const crit = ctx.cfg.kriter === 'karisik' ? MP.pickOne(Object.keys(K).filter(k => !st.crits.includes(k)), ctx.rnd) : ctx.cfg.kriter;
     st.crits.push(crit);
     let items = [];
     const all = MP.shuffle(K[crit].pool(), ctx.rnd), fresh = all.filter(p => !st.used.includes(p.name));
-    // Önce bu maçta çıkmamış isimler; yetmezse (kupa listesi kısa) çıkanlar da katılır
     for (const p of fresh.concat(all.filter(p => !fresh.includes(p)))) if (items.every(x => Math.abs(x.val - p.val) >= K[crit].ara)) { items.push(p); if (items.length === N) break; }
     items = MP.shuffle(items, ctx.rnd);
     items.forEach(p => st.used.push(p.name));
@@ -79,7 +72,6 @@
         if (st.round >= st.n) { st.over = true; st.deadline = 0; return; }
         st.round++; deal(st, ctx); return;
       }
-      // süre doldu: yerleştirmeyenin ismi rastgele boşluğa
       ctx.players.forEach(p => {
         const b = st.boards[p.id];
         if (b.includes(st.k)) return;
@@ -92,7 +84,7 @@
     view(st, pid, ctx) {
       const rev = st.stage === 'rev', all = rev || pid === 'L';
       const boards = {};
-      for (const [id, b] of Object.entries(st.boards)) boards[id] = all || id === pid ? b : b.map(x => (x == null ? null : -1)); // başkasının listesi: sadece dolu/boş
+      for (const [id, b] of Object.entries(st.boards)) boards[id] = all || id === pid ? b : b.map(x => (x == null ? null : -1));
       const v = { round: st.round, n: st.n, crit: st.crit, t: K[st.crit].t, top: K[st.crit].top, bot: K[st.crit].bot, k: st.k, stage: st.stage, deadline: st.deadline,
         names: st.items.slice(0, rev ? N : st.k + 1).map(p => p.name), boards, got: rev ? st.got : {}, ev: st.ev };
       if (rev) { v.truth = st.truth; if (ctx.cfg.reveal) v.vals = st.items.map(p => K[st.crit].fmt(p.val)); }
@@ -102,7 +94,7 @@
     result: (st, ctx) => MP.ranking(ctx, st.stats),
   });
 
-  if (!MP.whoPick) return; // sunucu: arayüz yok
+  if (!MP.whoPick) return;
   MP.ui.kor = {
     mount(el, api) {
       const local = api.role === 'local', display = api.role === 'display';

@@ -1,11 +1,7 @@
-// Kızlara özel oyunların çevrimiçi hali: Podyum ve Kanka Bilekliği. Dolap, jüri, puan, soru ve boncuk podyum.js ile bilek.js'ten gelir;
-// burada sıra, süre, puan (sunucu) ve herkesin kendi ekranı var. Görünüm: pembe.css (.od-podyum, .od-bilek).
 (function (G) {
   const MP = G.MP, P = G.Podyum, B = G.Bilek, ayar = MP.ayar, int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 
-  /* ---------------- Podyum ----------------
-     st: { w: dolap, j: istekler, giy: [{ yer: dolaptaki numara }, …], kilit, kap, m: modeller, stage: 'giy' | 'show', sk: jüri puanları } */
-  const GOSTERI = 11500; // defile ekranı: yürüyüş, üç jüri, sonuç; iki oyuncu da "devam" derse beklenmez
+  const GOSTERI = 11500;
   const liste = (st, i) => Object.values(st.giy[i]).map(k => st.w[k]);
   function kur(st, ctx) {
     st.r++; const { w, j } = P.defile(st.son); st.son = j.map(q => q.k).join(); st.j = j; st.w = Object.keys(P.YER).flatMap(t => MP.shuffle(w.filter(p => p.t === t), ctx.rnd));
@@ -31,7 +27,7 @@
       }
       if (a.t !== 'sec' || !int(a.k, 0, st.w.length - 1)) return { err: 'geçersiz' };
       const p = st.w[a.k], o = st.giy.findIndex(x => Object.values(x).includes(a.k));
-      if (a.al === (o === i)) return { ok: true }; // istek ekrandakiyle aynı değil (parça arada el değiştirdi)
+      if (a.al === (o === i)) return { ok: true };
       if (o === i) { delete g[p.t]; return { ok: true }; }
       if (o >= 0) { if (!st.kap[i] || st.kilit[o]) return { err: st.kilit[o] ? 'Rakibin hazır, artık kapılamaz' : 'Kapma hakkın bitti' }; st.kap[i]--; delete st.giy[o][p.t]; MP.evt(st, { by: pid, k: a.k }); }
       if (P.elbise(p)) delete g.alt; if (p.t === 'alt' && 'ust' in g && P.elbise(st.w[g.ust])) delete g.ust;
@@ -43,8 +39,6 @@
     result(st, ctx) { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { x.alt = x.ok ? `${x.ok} defile kazandı` : 'puan'; }); r.eniyi = st.eniyi; return r; },
   });
 
-  /* ---------------- Kanka Bilekliği ----------------
-     stage: 'dusun' (tuşlar kapalı) → 'bas' → 'cevap' → aynıysa 'sec' (boncuk) → 'ara' → yeni soru */
   const gec = (st, ctx, stage, ms) => { st.stage = stage; st.deadline = ctx.now + ms; };
   function soru(st, ctx) { st.r++; st.kim = (st.ilk + st.r) % 2; st.bas = {}; st.uc = null; st.sordu[1 - st.kim]++; gec(st, ctx, 'dusun', ctx.cfg.dusun * 1000); }
   function cevap(st, ctx) {
@@ -79,7 +73,7 @@
     result: (st, ctx) => ({ winner: 'tie', rows: MP.ranking(ctx, {}).rows, P: st.P, l: st.l, bildi: st.bildi, sordu: st.sordu }),
   });
 
-  if (!MP.pano) return; // sunucu: arayüz yok
+  if (!MP.pano) return;
   const esc = MP.esc, nm = (v, id) => (v.players.find(p => p.id === id) || {}).name || '?';
 
   MP.ui.podyum = {
@@ -103,12 +97,11 @@
         const g = v.g, i = ben(); if (i < 0 || g.stage !== 'giy' || g.kilit[i]) return;
         if (b.classList.contains('pd-ok')) { b.disabled = true; return F.send(x, { t: 'hazir' }); }
         const k = +b.dataset.i, p = g.w[k], o = sahip(k), me = giy[i];
-        // hemen giydir, sunucunun cevabı gelince onunkine uy
         if (o === i) delete me[p.t]; else { if (o >= 0) delete giy[o][p.t]; if (P.elbise(p)) delete me.alt; if (p.t === 'alt' && 'ust' in me && P.elbise(g.w[me.ust])) delete me.ust; me[p.t] = k; }
         F.st(x, o >= 0 && o !== i ? 'Kaptın!' : '', 'ok'); wait++; clearTimeout(tm); tm = setTimeout(() => { wait = 0; if (v && v.g.stage === 'giy') { giy = JSON.parse(JSON.stringify(v.g.giy)); ciz(); } }, 900); ciz(p.t); F.send(x, { t: 'sec', k, al: o !== i });
       });
       function defile() {
-        const g = v.g, ad = g.P.map(p => nm(v, p)), t = g.sk.map(q => q.reduce((a, b) => a + b, 0)), left = Math.max(0, g.deadline - api.now()), gecen = GOSTERI - left; // yarıda katılan kaldığı yerden görür
+        const g = v.g, ad = g.P.map(p => nm(v, p)), t = g.sk.map(q => q.reduce((a, b) => a + b, 0)), left = Math.max(0, g.deadline - api.now()), gecen = GOSTERI - left;
         show = P.sahne(ad, g.m, [0, 1].map(par)); el.append(show); const q = s => show.querySelector(s), k = t[0] === t[1] ? -1 : t[0] > t[1] ? 0 : 1, son = v.players.map(p => p.score);
         [0, 1, 2].forEach(j => after(Math.max(0, 2500 + j * 1500 - gecen), () => P.puanAc(show, j, g.sk, ad)));
         after(Math.max(0, 7100 - gecen), () => { if (k >= 0) q(`.pd-y[data-s="${k}"]`).classList.add('w'); q('.pd-son').textContent = k < 0 ? 'Bu defile berabere!' : `Alkışlar ${ad[k]} için!`; F.sync(v, true, `${g.r}. defile / ${v.cfg.tur}`, ''); const b = q('.pd-dv'); if (ben() < 0) return; b.hidden = false; b.textContent = g.r < v.cfg.tur ? 'Sıradaki defile' : 'Sonuçları gör'; b.onclick = () => { b.disabled = true; b.textContent = 'Rakibin bekleniyor'; api.send({ t: 'gec' }); }; });
@@ -144,7 +137,7 @@
       function paint() {
         const g = v.g, i = g.P.indexOf(v.me), kim = g.P[g.kim], ben = i === g.kim;
         if (g.stage === 'dusun') { F.$('.bl-s h2').textContent = g.q.replace('{ad}', nm(v, kim)); x.r.classList.remove('done'); F.st(x, ''); x.b.innerHTML = i < 0 ? '' : `<p class="bl-rol">${ben ? 'Kendi cevabını seç' : `<b>${esc(nm(v, kim))}</b> ne der?`}</p>` + g.c.map((c, k) => `<button type="button" class="qz-c" data-k="${k}" disabled>${esc(c)}</button>`).join(''); }
-        if (!x.b.innerHTML && i >= 0 && /bas|cevap/.test(g.stage)) x.b.innerHTML = g.c.map((c, k) => `<button type="button" class="qz-c" data-k="${k}" disabled>${esc(c)}</button>`).join(''); // yarıda dönen
+        if (!x.b.innerHTML && i >= 0 && /bas|cevap/.test(g.stage)) x.b.innerHTML = g.c.map((c, k) => `<button type="button" class="qz-c" data-k="${k}" disabled>${esc(c)}</button>`).join('');
         if (g.stage === 'bas') { F.$('.bl-s h2').textContent = g.q.replace('{ad}', nm(v, kim)); go('BAS!', 'bas'); ac(); }
         if (g.stage === 'cevap') {
           x.r.classList.remove('done'); F.st(x, ''); const bos = g.P.filter(p => !(p in g.bas)), b = g.bas[v.me], d = g.bas[kim];

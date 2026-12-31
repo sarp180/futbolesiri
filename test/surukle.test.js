@@ -1,8 +1,7 @@
-// Parmakla sürükleme (mp/pano.js MP.surukle): iki çağrı biçimi de ayarları bulmalı, koordinatı doğru vermeli. node test/surukle.test.js
 const assert = require('assert');
 globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
 globalThis.window = globalThis; globalThis.document = { documentElement: { dataset: {} } };
-require('../mp/core.js'); globalThis.MP.scoreboard = () => ({}); require('../mp/pano.js'); // pano sadece ekranı olan yerde yüklenir
+require('../mp/core.js'); globalThis.MP.scoreboard = () => ({}); require('../mp/pano.js');
 const MP = globalThis.MP;
 
 function dene(...boyut) {
@@ -15,5 +14,5 @@ function dene(...boyut) {
 }
 const bek = [['down', 0, 0], ['move', 50, 100], ['up', 100, 200]];
 assert.deepStrictEqual(dene(100, 200), bek, 'sabit ölçü: (node, w, h, f)');
-assert.deepStrictEqual(dene(() => [100, 200]), bek, 'değişen ölçü: (node, fonksiyon, f)'); // Blok Savaşı böyle çağırır
+assert.deepStrictEqual(dene(() => [100, 200]), bek, 'değişen ölçü: (node, fonksiyon, f)');
 console.log('sürükleme testleri geçti');

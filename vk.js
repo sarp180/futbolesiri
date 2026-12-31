@@ -1,25 +1,16 @@
-// Sitenin klavyesi (akıllı tahta, tablet): cevap yazılan oyunlarda ekranın altına yapışık Türkçe Q klavye.
-// Yeri aranmaz: açılınca oyun (#app) klavyenin üstünde kalan alana sığar (--kb), bu yüzden hiçbir şeyi örtmez.
-// Başlığından tutup sağa sola kaydırılır (tahtada hangi oyuncu yazıyorsa onun önüne); Küçük / Orta / Büyük boyu var.
-// Futbolcu önerileri (mp/ui.js MP.ac) klavyenin üst şeridinde çıkar.
-// Açıkken kutulara inputmode="none" verilir, cihazın kendi klavyesi açılmaz.
-// Tercihler cihazda saklanır: fe.vk (açık / kapalı), fe.vkyer (yatay yer ve boy). Varsayılan: büyük dokunmatik ekranda açık, telefonda kapalı.
 const VK = (() => {
   const KEY = 'fe.vk', POS = 'fe.vkyer', SIZES = [['s', 'Küçük'], ['m', 'Orta'], ['l', 'Büyük']];
   const def = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) >= 700;
   let on = (() => { try { const v = localStorage.getItem(KEY); return v === null ? def : v === '1'; } catch (e) { return def; } })();
-  // Sadece cevap yazılan kutular. Hariç: profil, yönetim, sohbetler ve oyuncu adı kutuları
-  // (puan tablosu .board, kurulumdaki "Oyuncu N"): isim girmek için klavye gerekmez, bu ekranlarda klavye hiç çıkmaz.
   const SEL = '#app input:not([type]), #app input[type=text], #app textarea', SKIP = '.pn,.rm-chat,.cb,.board,[placeholder^="Oyuncu"]';
   const live = el => !!el && el.isConnected && el.matches(SEL) && !el.closest(SKIP) && !el.disabled && !el.readOnly && el.offsetParent !== null;
-  // Oda kodu kutusu kurulum ekranındadır: klavye ancak kutuya dokununca açılır, rakam satırıyla gelir
   const code = el => !!el.closest('.sx-join');
   const ok = el => live(el) && (!code(el) || el === document.activeElement);
 
   let target = null, seen = null, raf = 0, rep = 0, drag = null;
   let pos = (() => { try { return JSON.parse(localStorage.getItem(POS)) || {}; } catch (e) { return {}; } })();
   if (!SIZES.some(z => z[0] === pos.s)) pos.s = 'm';
-  if (!(pos.x >= 0 && pos.x <= 1)) pos.x = .5; // 0 = en sol, 1 = en sağ
+  if (!(pos.x >= 0 && pos.x <= 1)) pos.x = .5;
   const save = () => { try { localStorage.setItem(POS, JSON.stringify(pos)); } catch (e) {} };
 
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -50,7 +41,6 @@ const VK = (() => {
     el.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
-  // Boy ve yatay yer; oyuna kalan yükseklik --kb ile bildirilir, yazılan kutu görünür kalır
   function place() {
     kb.dataset.size = pos.s;
     kb.querySelectorAll('.vk-s').forEach(b => { b.classList.toggle('on', b.dataset.s === pos.s); b.setAttribute('aria-pressed', b.dataset.s === pos.s); });
@@ -62,7 +52,6 @@ const VK = (() => {
   }
   const see = () => requestAnimationFrame(() => { const el = !kb.hidden && pickTarget(); if (el) (el.form || el).scrollIntoView({ block: 'nearest' }); });
 
-  // pointerdown: gecikmesiz ve kutudan odak çalmaz; basılı tutunca silme tekrarlar
   kb.addEventListener('pointerdown', e => {
     e.preventDefault();
     const sz = e.target.closest('.vk-s');
@@ -73,7 +62,6 @@ const VK = (() => {
     b.classList.add('dn'); press(b.dataset.k);
     if (b.dataset.k === 'bs') { clearInterval(rep); rep = setTimeout(() => (rep = setInterval(() => press('bs'), 70)), 420); }
   });
-  // Ekran okuyucu ve gerçek klavye ile basış (pointerdown üretmez)
   kb.addEventListener('click', e => {
     if (e.detail) return;
     const b = e.target.closest('button'); if (!b) return;
@@ -95,7 +83,6 @@ const VK = (() => {
       else if (!on && el.dataset.vk) { el.removeAttribute('inputmode'); delete el.dataset.vk; }
     });
     const any = fields.some(live), show = on && fields.some(ok);
-    // üst çubuğa Klavye: Açık / Kapalı anahtarı
     const top = any && document.querySelector('#app .top');
     document.querySelectorAll('.vk-tg').forEach(b => { if (!top || b.parentNode !== top) b.remove(); });
     if (top && !top.querySelector('.vk-tg')) {
@@ -104,20 +91,18 @@ const VK = (() => {
       top.insertBefore(b, top.lastElementChild);
     }
     const label = svg('<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M8 14.5h8"/>') + 'Klavye: ' + (on ? 'Açık' : 'Kapalı');
-    // sadece değişince yaz: yazmak gözlemciyi yeniden tetikler
     document.querySelectorAll('.vk-tg').forEach(b => { if (b._l !== label) { b._l = label; b.innerHTML = label; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } });
     [...slot.children].forEach(ul => { if (!ul._in || !ul._in.isConnected) ul.remove(); });
     const el = show ? pickTarget() : null;
     if (el) { kb.classList.toggle('num', code(el)); kb.classList.toggle('sug', el.getAttribute('role') === 'combobox'); }
     if (kb.hidden === show) { kb.hidden = !show; document.documentElement.classList.toggle('vk-on', show); if (!show) document.documentElement.style.removeProperty('--kb'); }
     if (show) place();
-    if (el !== seen) { seen = el; if (el) see(); } // sıra öbür kutuya geçti: o görünsün
+    if (el !== seen) { seen = el; if (el) see(); }
   }
   const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
   function set(v) {
     on = v;
     try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {}
-    // açıkken cihaz klavyesi kapansın diye odak bırakılır; kutu yine hedef kalır
     const a = document.activeElement;
     if (v && a && live(a)) { target = a; if (!code(a)) a.blur(); }
     update();
@@ -131,6 +116,5 @@ const VK = (() => {
     schedule();
   };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start); else start();
-  // slot: öneri listesinin konacağı şerit (klavye kapalıysa null; liste kutunun altında açılır)
   return { set, get on() { return on; }, get slot() { return kb.hidden ? null : slot; } };
 })();

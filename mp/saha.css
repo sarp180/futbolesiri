@@ -1,5 +1,3 @@
-/* Boya Savaşı ve Penguen Kapışması (tek ortak saha, mp/saha.js), Kedi Uyurken, Doğru Açı, Kendinden Kaç (iki alan, mp/pano.js + mp/yeni.css).
-   Ekran hiç kaymaz: saha kalan bütün yeri kaplar. mp/yeni.css'ten sonra yüklenir. */
 .saha.saha{position:relative;height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,1.2vh,16px);overflow:hidden}
 .saha>header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(8px,1.6vw,36px)}
 .sh-o{--pc:var(--p1);position:relative;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px clamp(8px,.9vw,18px);padding:clamp(6px,1vh,14px) clamp(8px,1.1vw,22px);border-radius:16px;background:var(--hall-2,#16241f);box-shadow:inset 0 0 0 3px rgba(var(--pc),.55)}
@@ -7,7 +5,6 @@
 .sh-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(17px,1.5vw,30px);font-weight:750}
 .sh-p{font-family:var(--serif);font-weight:900;font-size:clamp(30px,3.2vw,68px);line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}.sh-p.bump{animation:shBump .35s cubic-bezier(.22,1,.36,1)}@keyframes shBump{40%{transform:scale(1.16)}}
 .sh-o.ben{box-shadow:inset 0 0 0 4px rgb(var(--pc))}
-/* boya deposu */
 .sh-d{grid-column:1/-1;height:clamp(9px,1.4vh,16px);border-radius:99px;background:rgba(var(--svy),.14);overflow:hidden}.sh-d[hidden]{display:none}
 .sh-d::before{content:"";display:block;height:100%;border-radius:99px;background:rgb(var(--pc));transform-origin:0 50%;transform:scaleX(var(--u,1))}.sh-d.az::before{background:var(--cream,#fff0cc);animation:shAz .5s steps(2,jump-none) infinite}@keyframes shAz{to{opacity:.3}}
 .sh-m{display:grid;justify-items:center;gap:4px;text-align:center;width:clamp(170px,24vw,460px)}
@@ -20,14 +17,12 @@
 :root[data-layout] .sh-u .sh-hz.sh-hz.sh-hz[data-s="1"]{background:rgb(var(--p2));box-shadow:0 5px 0 #1c4fa0}:root[data-layout] [data-role="local"] .sh-hz.sh-hz.sh-hz[data-s="1"]{left:auto;right:clamp(10px,1.8vw,40px)}
 :root[data-layout] .sh-u .sh-hz.sh-hz.sh-hz[data-s]:disabled{background:#28465a;color:#dcebf4;box-shadow:none;opacity:1}.sh-hz.sh-hz.sh-hz[hidden]{display:none}
 
-/* ---------------- ilk hamleyi gösteren el: dokununca kaybolur ---------------- */
 .pn-ip{position:absolute;inset:0;z-index:4;display:grid;align-content:center;justify-items:center;gap:2px;pointer-events:none;animation:ipGel .3s ease-out}
 .pn-ip svg{width:clamp(96px,min(16vw,24vh),220px);height:auto;overflow:visible;filter:drop-shadow(0 3px 0 rgba(16,32,29,.5))}
 .pn-ip svg.yerli{position:absolute;width:clamp(96px,min(13vw,20vh),190px);transform:translate(-50%,-27%)}
 .pn-ip b{max-width:94%;padding:.34em .8em;border-radius:99px;background:var(--cream,#fff0cc);color:#10201d;font-weight:800;font-size:clamp(16px,1.5vw,30px);line-height:1.15;text-align:center;box-shadow:0 3px 0 rgba(16,32,29,.45)}
 .pn-ip.git{opacity:0;transition:opacity .22s}@keyframes ipGel{from{opacity:0}}
 
-/* ---------------- Kedi Uyurken ---------------- */
 @media not all and (max-aspect-ratio:1/1){.duo.duo.duo.pano.yn.yn.pn-kedi[data-role="local"]{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)}}
 @media not all and (max-aspect-ratio:1/1){.duo.duo.duo.pano.yn.yn.pn-kedi[data-role="player"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .duo.duo.pn-kedi[data-role="display"] .du-m{display:flex;width:min(1200px,100%);margin:0 auto}.pn-kedi[data-role="display"] .qz-sb{align-self:stretch}
@@ -49,7 +44,6 @@
 .pn-kedi[data-kedi="uyan"] .kd-a.kd-a{opacity:.6}
 .kd-pati{position:absolute;inset:0;z-index:3;pointer-events:none;display:grid;justify-items:center}.kd-pati[hidden]{display:none}.kd-pati svg{height:86%;width:auto;animation:kdPati 1s cubic-bezier(.22,1,.36,1) both}@keyframes kdPati{0%{transform:translateY(-105%)}30%,55%{transform:translateY(4%)}100%{transform:translateY(-105%)}}
 
-/* ---------------- Doğru Açı ve Kendinden Kaç ---------------- */
 .pn-aci .du-st,.pn-klon .du-st{display:none}
 @media not all and (max-aspect-ratio:1/1){.duo.duo.duo.pano.yn.yn:is(.pn-aci,.pn-klon)[data-role="local"]{grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr) minmax(0,1.5fr)}}
 .ac-a,.kn-a{position:relative;flex:1;min-height:0}.ac-a canvas,.kn-a canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -59,7 +53,6 @@
 .ac-s i{position:absolute;inset:0;background:#22332f;transform-origin:100% 50%;transform:scaleX(calc(1 - var(--u,0)))}
 .duo.duo:is(.pn-aci,.pn-klon)[data-role="display"] .du-m{display:flex;width:min(1100px,100%);margin:0 auto}:is(.pn-aci,.pn-klon)[data-role="display"] .qz-sb{align-self:stretch;font-size:clamp(20px,1.8vw,36px)}
 
-/* ---------------- dik ekran ---------------- */
 @media (max-aspect-ratio:1/1){
   .saha>header{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sh-m{grid-area:1/1/2/3;width:100%;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;gap:12px;text-align:left}
   .sh-m .mp-clock.mp-clock{width:clamp(48px,6.4vh,84px);height:clamp(48px,6.4vh,84px)}.sh-m .mp-clock.mp-clock b{font-size:clamp(20px,2.8vh,36px)}
@@ -69,7 +62,6 @@
   .duo.duo.duo.pano.yn.yn.yn.pn-kedi[data-role="player"] .kd-s{order:1;flex:0 0 auto;height:30vh}.kd-k{max-height:30vh}
   .duo.duo.duo.pano.yn.yn.yn.pn-kedi[data-role="player"] .kd-q{order:0}
 }
-/* ---------------- yatık telefon ---------------- */
 @media (max-height:500px) and (min-aspect-ratio:1/1){
   .saha.saha{grid-template:minmax(0,1fr)/auto minmax(0,1fr);gap:8px}.saha>header{grid-template:repeat(3,auto)/minmax(0,1fr);width:min(172px,25vw);align-content:space-between;gap:6px}
   .sh-o{padding:5px 9px;border-radius:12px;gap:3px 7px}.sh-n{font-size:15px}.sh-p{font-size:26px}.sh-o .pn-who{font-size:18px}.sh-m{order:-1;width:100%;gap:2px}

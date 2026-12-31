@@ -1,7 +1,3 @@
-/* =========================================================
-   futbolesiri — koyu lacivert, cam menü, mavi glow
-   ========================================================= */
-/* Renk kanalları (r,g,b): temalar bunları değiştirerek tüm vurguları ve panelleri boyar. Varsayılan: mavi cam. */
 :root{--b1:59,130,246;--b2:147,197,253;--b3:37,99,235;--b4:96,165,250;--b5:191,219,254;--b6:30,64,175;--b7:125,176,255;--b8:29,78,216;--n1:12,17,30;--n2:12,18,36;--n3:3,6,14}
 :root{
   --bg:#060a14;
@@ -38,8 +34,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input{font:inherit;color:inherit}
 #app{height:100%}
 
-/* ---------- butonlar ---------- */
-/* birincil: mavi glow */
 .big,.rb,.p .pm .pl{
   background:linear-gradient(180deg,rgb(var(--b4)),var(--vd));color:#fff;border:1px solid rgba(var(--b2),.45);
   border-radius:10px;box-shadow:var(--glow);
@@ -47,7 +41,6 @@ input{font:inherit;color:inherit}
 }
 .big:hover:not(:disabled),.rb:hover:not(:disabled),.p .pm .pl:hover{transform:translateY(-1px);box-shadow:var(--glow-hi);filter:brightness(1.08)}
 .big:is(:active,.basili):not(:disabled),.rb:is(:active,.basili):not(:disabled),.p .pm .pl:is(:active,.basili){transform:translateY(1px);box-shadow:var(--glow)}
-/* ikincil: cam */
 .big.ghost,.back,.sbtn,.tools button,.seg button,.p .pm .m,.rb.pas,.w-k{
   background:rgba(255,255,255,.04);color:var(--ink);border:1px solid var(--line2);border-radius:10px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
@@ -66,13 +59,9 @@ input{font:inherit;color:inherit}
 }
 button:focus-visible{outline:2px solid var(--v2);outline-offset:3px}
 
-/* ---------- ana sayfa ---------- */
 .home{height:100%;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;position:relative;padding:0 20px}
 .home>*{position:relative;z-index:1}
 
-/* ---------- tüm sayfaların arka planı: büyük, silik ızgara + vinyet ----------
-   İki sabit katman içeriğin arkasında durur: ızgara (::before) ve onu kenarlarda karanlığa gömen vinyet (::after).
-   Böylece kareler sadece ortada hafifçe hissedilir; kartlar ve yazılar vinyetten etkilenmez. */
 :root{
   --grid-line:rgba(255,255,255,.055);
   --grid-size:72px;
@@ -137,7 +126,6 @@ body::after{background:var(--vignette)}
 .how li span{color:var(--mute);font-size:14px;line-height:1.55}
 .foot{max-width:1080px;margin:0 auto;padding-block:24px calc(32px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center}
 
-/* ---------- ortak oyun öğeleri ---------- */
 .top{display:flex;align-items:center;justify-content:space-between;gap:2vw}
 .back,.sbtn{font-size:max(13px,.9vw);font-weight:500;padding:1vh 1.1vw;white-space:nowrap}
 .crumb{color:var(--mute);font-size:max(13px,.9vw);font-weight:500;letter-spacing:.01em}
@@ -145,7 +133,6 @@ body::after{background:var(--vignette)}
 .big{font-weight:600;letter-spacing:.01em;font-size:max(18px,1.6vw);padding:1.6vh 3.4vw}
 .big:disabled{opacity:.4;cursor:default;box-shadow:none}
 
-/* ---------- oyun 1: ortak oyuncu ---------- */
 .g{height:100%;display:grid;grid-template-rows:auto 1fr auto auto;padding:2.2vh 3vw 2.4vh;gap:1.2vh}
 .stage{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:0;position:relative}
 .stage .w{
@@ -170,7 +157,6 @@ body::after{background:var(--vignette)}
 }
 .ansbox b{color:var(--v2);font-weight:500;display:block;font-size:.75em;margin-bottom:.6vh}
 
-/* skor tablosu */
 .board{display:flex;gap:1.2vw;align-items:stretch;padding-top:1.6vh;border-top:1px solid var(--line)}
 .p{
   flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--r);background:var(--glass);padding:1.2vh 1vw 1.4vh;position:relative;
@@ -194,7 +180,6 @@ body::after{background:var(--vignette)}
 .tools button{font-size:max(13px,.95vw);font-weight:500;padding:1.2vh 1.2vw;white-space:nowrap;color:var(--mute)}
 .tools button:hover{color:var(--ink)}
 
-/* ---------- oyun 2: açık artırma ---------- */
 .a{height:100%;display:grid;grid-template-rows:auto 1fr;padding:2.2vh 2.4vw 2.4vh;gap:1.6vh}
 .a-main{display:grid;grid-template-columns:24vw 1fr 24vw;gap:2vw;min-height:0}
 .a-p{border:1px solid var(--line);border-radius:18px;background:var(--glass);padding:2vh 1.4vw;display:flex;flex-direction:column;gap:1vh;min-height:0;overflow:hidden;position:relative;transition:border-color .2s,box-shadow .2s}
@@ -265,7 +250,6 @@ body::after{background:var(--vignette)}
 .lst div b{color:var(--ink);min-width:2.4em;text-align:right;font-variant-numeric:tabular-nums}
 .lst div i{font-style:normal;color:var(--mute);min-width:3.4em;text-align:right}
 
-/* ---------- oyun 3: günün oyuncusu ---------- */
 .w{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;overflow:hidden;padding:2vh 3vw 2vh;gap:1.4vh;position:relative}
 .w-lv{max-width:min(560px,100%);margin:0 auto;width:100%}
 .w-lv button{font-size:max(14px,1.05vw);padding:1vh 1vw;display:flex;justify-content:center;align-items:center;gap:.6em}
@@ -303,7 +287,6 @@ body::after{background:var(--vignette)}
 .w-toast{position:absolute;left:50%;top:14vh;transform:translateX(-50%);background:rgba(232,237,247,.95);color:#0b1120;border-radius:10px;padding:1vh 1.6vw;font-size:max(14px,1.05vw);font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .w-toast.on{opacity:1}
 
-/* ---------- oyun 4: gizli futbolcu ---------- */
 .q{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:2.2vh 3vw 2.4vh;gap:1.4vh;overflow:hidden}
 .q-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr) minmax(0,1fr);gap:2vw;min-height:0}
 .q-pl{border:1px solid var(--line);border-radius:18px;background:var(--glass);padding:2vh 1.4vw;display:flex;flex-direction:column;gap:1.2vh;align-self:start;transition:border-color .2s,box-shadow .2s}
@@ -338,7 +321,6 @@ body::after{background:var(--vignette)}
 .q-msg.ok{color:#4ade80}.q-msg.no{color:var(--bad)}
 .q-msg b{font-weight:700;text-transform:uppercase}
 
-/* ---------- mobil / dikey ---------- */
 @media (max-aspect-ratio:1/1){
 html,body{height:100dvh}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -464,9 +446,6 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
   *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
 }
 
-/* =========================================================
-   cam katmanı + ortalanmış kurulum ekranları
-   ========================================================= */
 body{
   background:
     radial-gradient(60% 45% at 50% -10%,rgba(var(--b1),.24),transparent 70%),
@@ -475,7 +454,6 @@ body{
     var(--bg);
 }
 
-/* oyun üst çubuğu = cam menü */
 .top{
   padding:8px 8px 8px 8px;border-radius:16px;
   background:rgba(var(--n2),.55);border:1px solid var(--line);
@@ -484,7 +462,6 @@ body{
 }
 .top>span:empty{min-width:1px}
 
-/* cam paneller */
 .p,.a-p,.q-pl,.q-doc,.gcard,.how li{
   background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
@@ -492,12 +469,10 @@ body{
 }
 .p.lead,.a-p.turn,.q-pl.turn,.a-res .a-p.win{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(var(--b1),.22),0 0 40px -10px rgba(var(--b1),.65)}
 
-/* placeholder: silik, şeffaf yönlendirici yazı */
 input::placeholder{color:rgba(232,237,247,.28);opacity:1;font-weight:400}
 .p .n::placeholder{color:rgba(var(--b2),.35)}
 input:focus::placeholder{color:rgba(232,237,247,.16)}
 
-/* kurulum ekranları (açık artırma, gizli futbolcu) */
 .a-setup{max-width:1120px;width:100%;margin:0 auto;padding:0 2vw;gap:4vw;grid-template-columns:minmax(0,1fr) minmax(0,460px);overflow-y:auto}
 .a-setup>div:first-child{padding-block:2vh}
 .a-big{font-size:min(7.6vw,15vh)}
@@ -515,7 +490,6 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
 .seg button{font-size:14px;padding:11px 8px}
 .a-form .big{align-self:stretch;margin-top:18px;font-size:16px;padding:14px 20px}
 
-/* oyun sonu: ortalanmış */
 .a-end{max-width:1120px;width:100%;margin:0 auto;text-align:left}
 
 @media (max-aspect-ratio:1/1){
@@ -526,9 +500,6 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
   .a-form{padding:18px;border-radius:18px}
 }
 
-/* =========================================================
-   hesap: menü, giriş/kayıt penceresi, arkadaşlar & sohbet paneli
-   ========================================================= */
 [hidden]{display:none!important}
 .nav-r{display:flex;align-items:center;gap:8px}
 .acct{display:flex}
@@ -542,7 +513,6 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
 .acct-n{max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dotc,.fx-meta i,.fx-tab i{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--v);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 12px rgba(var(--b1),.8)}
 
-/* giriş / kayıt penceresi */
 .auth .auth-b{position:relative;max-width:420px;padding:28px;border-radius:22px;
   background:linear-gradient(180deg,rgba(22,32,60,.78),rgba(10,16,32,.86));
   -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
@@ -572,7 +542,6 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
 .auth-link:hover{text-decoration:underline}
 .auth .dlg-b>.auth-link{display:block;margin:14px auto 0}
 
-/* arkadaşlar & sohbet paneli */
 .fx{position:fixed;z-index:40;top:calc(12px + env(safe-area-inset-top,0px));right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
   width:min(380px,calc(100vw - 24px));display:flex;flex-direction:column;border-radius:20px;overflow:hidden;
   background:linear-gradient(180deg,rgba(18,27,52,.78),rgba(8,13,27,.88));border:1px solid var(--line2);
@@ -633,16 +602,11 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
   .big.ghost.sm,.nav .big.sm{padding:8px 12px;font-size:13px}
 }
 
-/* =========================================================
-   diğer oyunlar: kart etiketi + Gaziemir 360°
-   ========================================================= */
-/* yapışkan menünün altında kalmasın */
 .games,.how{scroll-margin-top:calc(84px + env(safe-area-inset-top,0px))}
 .gcard .no{display:flex;align-items:center;gap:10px}
 .gcard .tag{font-style:normal;font-size:12px;font-weight:500;color:var(--v2);padding:3px 10px;border-radius:999px;background:rgba(var(--b1),.1);border:1px solid rgba(var(--b2),.25)}
 
 .geo{position:relative;height:100%;overflow:hidden;background:#05080f}
-/* Üstteki adres kutusu tahmini ele vermesin diye görüntünün üst şeridi ekran dışında kalır */
 .geo-sv{position:absolute;left:0;right:0;top:-90px;width:100%;height:calc(100% + 90px);border:0;display:block}
 .geo-load{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--mute);font-size:15px;
   background:radial-gradient(60% 50% at 50% 40%,rgba(var(--b1),.18),transparent 70%),rgba(5,8,15,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -652,7 +616,6 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
 .geo-hud{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--mute);white-space:nowrap}
 .geo-hud b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 
-/* sağ altta büyüyen harita */
 .geo-map{position:absolute;z-index:6;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:clamp(260px,24vw,380px);
   display:flex;flex-direction:column;border-radius:18px;overflow:hidden;
   background:rgba(var(--n2),.62);border:1px solid var(--line2);
@@ -667,7 +630,6 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
 .geo-size{position:absolute;z-index:500;top:8px;left:8px;width:40px;height:40px;border-radius:10px;font-size:18px;color:var(--ink);
   background:rgba(var(--n2),.75);border:1px solid var(--line2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .geo-size:hover{border-color:rgba(var(--b2),.5)}
-/* koyu tema harita */
 .geo-mapbox .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightness(.95) contrast(.88) saturate(.55)}
 .geo-mapbox .leaflet-control-attribution{background:rgba(5,8,15,.7);color:#6b7590;font-size:10px}
 .geo-mapbox .leaflet-control-attribution a{color:rgb(var(--b2))}
@@ -676,7 +638,6 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
 .geo-mapbox .leaflet-tooltip-top::before{border-top-color:rgba(var(--n2),.92)}
 .geo-pin{background:var(--v);border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 5px rgba(var(--b1),.3),0 0 20px rgba(var(--b1),.9)}
 
-/* sonuç kartı */
 .geo-res{position:absolute;inset:0;z-index:7;display:flex;align-items:flex-end;justify-content:flex-start;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));pointer-events:none}
 .geo-res:has(.wide){align-items:center;justify-content:center;pointer-events:auto;background:rgba(var(--n3),.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .geo-card{pointer-events:auto;width:min(380px,100%);padding:24px;border-radius:22px;text-align:left;
@@ -711,9 +672,6 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
   .geo-card{width:100%;padding:18px}
 }
 
-/* =========================================================
-   Arma Bulmaca
-   ========================================================= */
 .cr-best{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .cr-best div{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .cr-best span{font-size:12px;color:var(--mute)}
@@ -727,7 +685,6 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
 .cr-combo.hot{color:var(--v2);border-color:rgba(var(--b2),.55);box-shadow:0 0 22px -4px rgba(var(--b1),.8)}
 .cr-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8vh;min-height:0;width:100%;max-width:820px;margin:0 auto}
 .cr-stage{position:relative;flex:0 1 auto;min-height:0}
-/* açık renkli tabak: koyu armalar (Tottenham, Juventus) da görünsün */
 .cr-plate{position:relative;width:min(36vh,62vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
   background:radial-gradient(circle at 50% 38%,#f5f8ff 0,#dfe6f3 62%,#c3cee2 100%);
   box-shadow:0 0 0 1px rgba(var(--b2),.45),0 0 0 10px rgba(255,255,255,.04),0 0 0 11px var(--line),0 30px 80px -30px rgba(0,0,0,.9),0 0 90px -20px rgba(var(--b1),.55)}
@@ -775,9 +732,6 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
   .cr-best b{font-size:22px}
 }
 
-/* =========================================================
-   tema düğmesi (üst menü)
-   ========================================================= */
 .theme-btn{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);transition:background-color .15s,color .15s,box-shadow .2s}
 .theme-btn svg{width:18px;height:18px;fill:currentColor}
 .theme-btn:hover{background:rgba(var(--b1),.12);box-shadow:0 0 18px -6px rgba(var(--b1),.8)}
@@ -785,12 +739,8 @@ input:focus::placeholder{color:rgba(232,237,247,.16)}
 @media (max-width:980px){ .links{display:none} }
 @media (max-width:520px){ .nav-cta{display:none} .nav{padding-left:10px} .brand{font-size:0;gap:0} }
 
-/* tema geçişi: sadece değişim anında yumuşak */
 html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .35s ease,border-color .35s ease,color .35s ease,box-shadow .35s ease!important}
 
-/* =========================================================
-   AÇIK TEMA — yumuşak açık zemin, beyaz buzlu cam kartlar
-   ========================================================= */
 :root[data-theme="light"]{
   color-scheme:light;
   --bg:#eef2f9;
@@ -807,9 +757,9 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   --bad:#dc2626;
   --glow:0 0 0 1px rgba(var(--b3),.35),0 8px 22px -8px rgba(var(--b3),.6),inset 0 1px 0 rgba(255,255,255,.3);
   --glow-hi:0 0 0 1px rgba(var(--b1),.55),0 10px 32px -6px rgba(var(--b3),.7),0 0 46px -12px rgba(var(--b4),.8),inset 0 1px 0 rgba(255,255,255,.35);
-  --lc:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.55));          /* buzlu cam kart */
-  --ls:0 1px 0 rgba(255,255,255,.9) inset,0 12px 34px -20px rgba(15,23,42,.35);   /* kart gölgesi */
-  --lsheet:linear-gradient(180deg,rgba(255,255,255,.92),rgba(246,249,255,.86));     /* pencere/panel */
+  --lc:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.55));
+  --ls:0 1px 0 rgba(255,255,255,.9) inset,0 12px 34px -20px rgba(15,23,42,.35);
+  --lsheet:linear-gradient(180deg,rgba(255,255,255,.92),rgba(246,249,255,.86));
 }
 [data-theme="light"] body{
   background:
@@ -822,17 +772,14 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 [data-theme="light"] input:focus::placeholder{color:rgba(15,23,42,.22)}
 [data-theme="light"] .p .n::placeholder{color:rgba(var(--b3),.45)}
 
-/* menüler ve üst çubuklar */
 [data-theme="light"] .nav,[data-theme="light"] .top{background:rgba(255,255,255,.62);border-color:rgba(15,23,42,.07);box-shadow:0 10px 30px -18px rgba(15,23,42,.35),inset 0 1px 0 rgba(255,255,255,.9)}
 [data-theme="light"] .links button:hover,[data-theme="light"] .auth-x:hover,[data-theme="light"] .fx-x:hover,[data-theme="light"] .fx-back:hover,[data-theme="light"] .fx-friend:hover,[data-theme="light"] .fx-lo:hover{background:rgba(15,23,42,.05)}
 [data-theme="light"] .theme-btn{background:rgba(255,255,255,.7);border-color:var(--line2)}
 
-/* butonlar */
 [data-theme="light"] .big.ghost,[data-theme="light"] .back,[data-theme="light"] .sbtn,[data-theme="light"] .tools button,[data-theme="light"] .seg button,
 [data-theme="light"] .p .pm .m,[data-theme="light"] .rb.pas,[data-theme="light"] .w-k{background:rgba(255,255,255,.72);box-shadow:0 1px 2px rgba(15,23,42,.06),inset 0 1px 0 rgba(255,255,255,.9)}
 [data-theme="light"] .seg button.on{background:linear-gradient(180deg,rgb(var(--b4)),var(--vd));color:#fff}
 
-/* kartlar ve paneller */
 [data-theme="light"] .gcard,[data-theme="light"] .how li,[data-theme="light"] .p,[data-theme="light"] .a-p,[data-theme="light"] .q-pl,[data-theme="light"] .q-doc,
 [data-theme="light"] .cr-best div,[data-theme="light"] .cr-opt{background:var(--lc);border-color:rgba(15,23,42,.08);box-shadow:var(--ls)}
 [data-theme="light"] .gcard:not(.off):hover{border-color:rgba(var(--b3),.35);box-shadow:var(--ls),0 0 0 1px rgba(var(--b1),.18),0 20px 50px -24px rgba(var(--b3),.55)}
@@ -847,13 +794,11 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 [data-theme="light"] .ansbox{background:rgba(255,255,255,.9);color:var(--ink)}
 [data-theme="light"] .card{background:radial-gradient(90% 60% at 50% 0%,rgba(var(--b1),.14),transparent 70%),linear-gradient(170deg,#ffffff,#eef3fb);border-color:rgba(var(--b3),.25);box-shadow:0 0 0 1px rgba(var(--b1),.1),0 30px 60px -30px rgba(var(--b3),.45),inset 0 1px 0 #fff}
 
-/* günün oyuncusu */
 [data-theme="light"] .w-t{background:rgba(255,255,255,.7)}
 [data-theme="light"] .w-t.no{--tc:#94a3b8;background:#94a3b8;border-color:#94a3b8;color:#fff}
 [data-theme="light"] .w-k.no{background:#e2e8f0;border-color:#e2e8f0;color:#94a3b8}
 [data-theme="light"] .w-toast{background:#0f172a;color:#f8fafc}
 
-/* pencereler, giriş, sohbet */
 [data-theme="light"] .dlg{background:rgba(226,232,240,.6)}
 [data-theme="light"] .dlg-b,[data-theme="light"] .auth .auth-b,[data-theme="light"] .fx,[data-theme="light"] .geo-card{background:var(--lsheet);border-color:rgba(15,23,42,.08);box-shadow:0 40px 90px -36px rgba(15,23,42,.5),0 0 0 1px rgba(var(--b1),.08),inset 0 1px 0 #fff}
 [data-theme="light"] .auth-tabs{background:rgba(15,23,42,.04)}
@@ -864,7 +809,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 [data-theme="light"] .fx-m.mine p{background:linear-gradient(180deg,rgb(var(--b4)),var(--vd));color:#fff}
 [data-theme="light"] .fx-tab{background:rgba(255,255,255,.8);color:var(--ink)}
 
-/* Gaziemir 360° (sokak görünümü alanı koyu kalır) */
 [data-theme="light"] .geo-load{background:radial-gradient(60% 50% at 50% 40%,rgba(var(--b1),.14),transparent 70%),rgba(238,242,249,.94)}
 [data-theme="light"] .geo-map{background:rgba(255,255,255,.72);border-color:rgba(15,23,42,.1);box-shadow:0 30px 70px -30px rgba(15,23,42,.5)}
 [data-theme="light"] .geo-mapbox{background:#e8eef7}
@@ -878,22 +822,15 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 [data-theme="light"] .geo-bar{background:rgba(15,23,42,.08)}
 [data-theme="light"] .cr-end{background:transparent}
 
-/* =========================================================
-   AÇIK TEMA — efektler
-   Koyu temadaki parıltı, cam ve ışık hissinin açık zemine uyarlanmış hali.
-   ========================================================= */
 :root[data-theme="light"]{
-  /* mavi tonlu ızgara ve kenarlarda buz mavisine dönen vinyet */
   --grid-line:rgba(var(--b3),.11);
   --vignette:radial-gradient(circle at 50% 30%,transparent 24%,rgba(219,228,246,.7) 86%,#d6e1f4 100%);
-  /* cam kenarı: üstten beyaz parlama, köşelerde mavi-lila yansıma */
   --rim:linear-gradient(140deg,rgba(var(--b2),.85),rgba(255,255,255,.55) 38%,rgba(255,255,255,.35) 62%,rgba(196,181,253,.75));
   --lift:0 1px 0 rgba(255,255,255,.95) inset,0 18px 44px -24px rgba(var(--b3),.42),0 2px 6px -2px rgba(15,23,42,.08);
   --lift-hi:0 1px 0 #fff inset,0 0 0 1px rgba(var(--b1),.22),0 26px 60px -24px rgba(var(--b3),.6),0 0 40px -14px rgba(99,102,241,.45);
   --glow:0 0 0 1px rgba(var(--b3),.4),0 10px 26px -8px rgba(var(--b3),.65),0 0 30px -10px rgba(99,102,241,.55),inset 0 1px 0 rgba(255,255,255,.35);
   --glow-hi:0 0 0 1px rgba(var(--b1),.6),0 14px 36px -8px rgba(var(--b3),.75),0 0 54px -10px rgba(99,102,241,.7),inset 0 1px 0 rgba(255,255,255,.4);
 }
-/* renkli ışık bulutları: üstte mavi, sol üstte camgöbeği, sağda lila, altta mavi */
 [data-theme="light"] body{
   background:
     radial-gradient(55% 42% at 50% -8%,rgba(var(--b1),.30),transparent 70%),
@@ -903,7 +840,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
     var(--bg);
 }
 
-/* --- ana sayfa: başlığın arkasında ışık hâlesi --- */
 [data-theme="light"] .hero::before{
   content:"";position:absolute;z-index:-1;left:50%;top:clamp(40px,10vh,120px);width:min(760px,92vw);height:380px;transform:translateX(-50%);pointer-events:none;
   background:radial-gradient(closest-side,rgba(var(--b4),.38),rgba(167,139,250,.20) 55%,transparent);filter:blur(28px);
@@ -915,14 +851,12 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 [data-theme="light"] .logo{box-shadow:0 0 0 3px rgba(var(--b1),.12),0 0 18px rgba(var(--b1),.75)}
 [data-theme="light"] .sec-h{border-bottom-color:transparent;border-image:linear-gradient(90deg,rgba(var(--b1),.45),rgba(167,139,250,.3) 40%,transparent) 1}
 
-/* --- menü ve üst çubuklar: buzlu cam + alt kenarda mavi ışık --- */
 [data-theme="light"] .nav,[data-theme="light"] .top{
   background:rgba(255,255,255,.58);border:1px solid transparent;
   background:linear-gradient(rgba(255,255,255,.66),rgba(255,255,255,.5)) padding-box,var(--rim) border-box;
   box-shadow:0 1px 0 #fff inset,0 14px 36px -18px rgba(var(--b3),.45);
 }
 
-/* --- kartlar, paneller, pencereler: gökkuşağı yansımalı cam kenar --- */
 [data-theme="light"] .gcard:not(.off),[data-theme="light"] .how li,[data-theme="light"] .p,[data-theme="light"] .a-p,[data-theme="light"] .q-pl,[data-theme="light"] .q-doc,
 [data-theme="light"] .cr-best div,[data-theme="light"] .cr-opt:not(.ok):not(.no),[data-theme="light"] .a-form,[data-theme="light"] .geo-map{
   border:1px solid transparent;
@@ -938,24 +872,20 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 [data-theme="light"] .gcard:not(.off):hover,[data-theme="light"] .cr-opt:hover:not(:disabled){box-shadow:var(--lift-hi);transform:translateY(-2px)}
 [data-theme="light"] .gcard .go{text-shadow:0 0 18px rgba(var(--b1),.35)}
 [data-theme="light"] .how li::before{text-shadow:0 0 14px rgba(var(--b1),.5)}
-/* sırası gelen / önde olan oyuncu: daha belirgin mavi ışık */
 [data-theme="light"] .p.lead,[data-theme="light"] .a-p.turn,[data-theme="light"] .q-pl.turn,[data-theme="light"] .a-res .a-p.win{
   background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(239,246,255,.75)) padding-box,linear-gradient(140deg,rgb(var(--b4)),#a78bfa) border-box;
   box-shadow:0 1px 0 #fff inset,0 0 0 3px rgba(var(--b1),.12),0 22px 50px -22px rgba(var(--b3),.6),0 0 40px -12px rgba(99,102,241,.5);
 }
 
-/* --- butonlar: birincil daha parlak, ikincil camda mavi ışıkla --- */
 [data-theme="light"] .big:not(.ghost),[data-theme="light"] .rb:not(.pas),[data-theme="light"] .p .pm .pl,[data-theme="light"] .seg button.on{background:linear-gradient(180deg,rgb(var(--b4)),rgb(var(--b3)) 55%,rgb(var(--b8)))}
 [data-theme="light"] .big.ghost:hover:not(:disabled),[data-theme="light"] .back:hover,[data-theme="light"] .sbtn:hover:not(:disabled),[data-theme="light"] .tools button:hover,
 [data-theme="light"] .seg button:hover,[data-theme="light"] .p .pm .m:hover,[data-theme="light"] .rb.pas:hover:not(:disabled),[data-theme="light"] .w-k:hover:not(:disabled),[data-theme="light"] .theme-btn:hover{
   background:rgba(255,255,255,.95);border-color:rgba(var(--b4),.7);box-shadow:0 0 0 3px rgba(var(--b1),.10),0 10px 24px -10px rgba(var(--b3),.55)}
 [data-theme="light"] .acct-pill:hover{border-color:rgba(var(--b4),.7);box-shadow:0 0 0 3px rgba(var(--b1),.1),0 10px 24px -12px rgba(var(--b3),.55)}
 
-/* --- giriş alanları: odakta parlayan halka --- */
 [data-theme="light"] .a-form input:focus,[data-theme="light"] .q-form input:focus,[data-theme="light"] .auth-f input:focus,[data-theme="light"] .fx input:focus{
   border-color:rgba(var(--b1),.65);box-shadow:0 0 0 4px rgba(var(--b1),.14),0 8px 24px -12px rgba(var(--b3),.55)}
 
-/* --- oyun ekranlarındaki vurgular --- */
 [data-theme="light"] .stage .x{text-shadow:0 0 34px rgba(var(--b1),.55)}
 [data-theme="light"] .stage .bar::after{box-shadow:0 0 14px rgba(var(--b1),.8)}
 [data-theme="light"] .a-big,[data-theme="light"] .a-win{text-shadow:0 1px 0 #fff,0 20px 44px rgba(var(--b6),.18)}
@@ -967,9 +897,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 [data-theme="light"] .geo-bar i{box-shadow:0 0 14px rgba(var(--b1),.8)}
 [data-theme="light"] .dotc,[data-theme="light"] .fx-meta i,[data-theme="light"] .fx-tab i{box-shadow:0 0 0 2px #fff,0 0 12px rgba(var(--b1),.8)}
 
-/* =========================================================
-   Futbolcu Bombası
-   ========================================================= */
 .bm-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .bm-names input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:10px;padding:11px 12px;font-size:15px;color:var(--ink);outline:none;-webkit-user-select:text;user-select:text}
 .bm-names input:focus{border-color:rgba(var(--b2),.6);box-shadow:0 0 0 3px rgba(var(--b1),.2)}
@@ -1003,7 +930,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .bm-next{font-size:14px;color:var(--mute)}
 .bm-next b{display:inline-grid;place-items:center;min-width:38px;height:38px;margin-left:6px;padding:0 8px;border-radius:10px;font-size:22px;color:#fff;
   background:linear-gradient(180deg,#fb923c,#ea580c);box-shadow:0 0 0 1px rgba(253,186,116,.5),0 8px 26px -6px rgba(249,115,22,.85);vertical-align:middle}
-/* bomba */
 .bm-stage{position:relative;display:grid;place-items:center;flex:0 1 auto;min-height:0}
 .bm-stage.shake{animation:bmquake .5s cubic-bezier(.36,.07,.19,.97) both}
 @keyframes bmquake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-3px)}30%,50%,70%{transform:translate(-8px,4px)}40%,60%{transform:translate(8px,-4px)}}
@@ -1029,7 +955,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   font-size:13px;font-weight:600;color:var(--v2);background:rgba(var(--n2),.8);border:1px solid rgba(var(--b2),.45);box-shadow:0 0 30px -8px rgba(var(--b1),.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .bm-freeze i{display:block;width:150px;height:5px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
 .bm-freeze b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,rgb(var(--b4)),rgb(var(--b2)));box-shadow:0 0 10px rgba(var(--b4),.9)}
-/* patlama */
 .bm-boom{position:absolute;inset:-40%;display:grid;place-items:center;pointer-events:none}
 .bm-flash{position:absolute;inset:20%;border-radius:50%;background:radial-gradient(closest-side,#fff,#fde68a 25%,#f97316 50%,rgba(220,38,38,.6) 70%,transparent);animation:bmflash .7s ease-out forwards}
 @keyframes bmflash{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
@@ -1038,7 +963,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .bm-boom i{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:2px;background:#fb923c;box-shadow:0 0 12px #f97316;animation:bmfly .9s ease-out forwards}
 .bm-boom i:nth-child(3n){background:#fde68a}.bm-boom i:nth-child(4n){background:#ef4444}
 @keyframes bmfly{from{transform:rotate(var(--a)) translateX(0) scale(1);opacity:1}to{transform:rotate(var(--a)) translateX(var(--d)) scale(.3);opacity:0}}
-/* yazı alanı */
 .bm-turn{font-size:15px;color:var(--mute)}
 .bm-turn b{color:var(--ink)}
 .bm-form{display:flex;gap:12px;width:100%}
@@ -1066,7 +990,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 }
 @media (prefers-reduced-motion:reduce){ .bm-bombwrap.hot,.bm-spark{animation:none} }
 
-/* açık tema */
 [data-theme="light"] .bm-p,[data-theme="light"] .bm-lb,[data-theme="light"] .bm-names input,[data-theme="light"] .bm-form input{background:rgba(255,255,255,.8)}
 [data-theme="light"] .bm-p.on{background:#fff7ed}
 [data-theme="light"] .bm-freeze{background:rgba(255,255,255,.92);color:var(--v)}
@@ -1077,9 +1000,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .bm-lb-all:hover{text-decoration:underline}
 .bm-stall{display:flex;align-items:center;gap:12px;font-size:14px;color:#fb923c}
 
-/* =========================================================
-   Sosyal: çevrimiçi noktası, arkadaş satırı, davetler
-   ========================================================= */
 .av{position:relative}
 .pres{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#64748b;border:2px solid var(--bg)}
 .pres.on{background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.25),0 0 10px rgba(34,197,94,.9)}
@@ -1111,7 +1031,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .inv-acts{display:flex;gap:8px;margin-top:10px}
 .inv-acts .big{flex:1}
 
-/* ana sayfa: sohbet + yan kartlar */
 .soc-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:stretch}
 .soc-side{display:flex;flex-direction:column;gap:16px}
 .soc-card{position:relative;display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:18px}
@@ -1123,7 +1042,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .lobby-off{min-height:220px;border-radius:18px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;color:var(--mute);border:1px dashed var(--line2)}
 .lobby-off .big{font-size:15px;padding:12px 22px}
 
-/* sohbet kutusu (genel ve oda) */
 .cb{display:flex;flex-direction:column;min-height:0;flex:1;width:100%}
 .cb-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;-webkit-user-select:text;user-select:text}
 .cb-empty{margin:auto;font-size:13px;color:var(--mute);text-align:center;padding:20px}
@@ -1140,11 +1058,9 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .cb-form input:focus{border-color:rgba(var(--b2),.6);box-shadow:0 0 0 3px rgba(var(--b1),.2)}
 .cb-err{font-size:12.5px;color:#fb923c;padding:0 12px 8px}
 
-/* liderlik tablosu */
 
 .lb-empty{padding:40px 16px;text-align:center;color:var(--mute);font-size:14px}
 
-/* düello odası */
 .rm{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);padding:2.2vh 2.4vw 2.4vh;gap:1.6vh}
 .rm-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;min-height:0}
 .rm-game{display:flex;flex-direction:column;gap:1.4vh;min-height:0;overflow-y:auto;align-items:center;justify-content:center}
@@ -1180,11 +1096,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   .inv-host{top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }
 
-/* =========================================================
-   Cam (glassmorphism) — güçlendirilmiş katman
-   Daha güçlü bulanıklık, şeffaf zemin, iOS tarzı üst kenar ışığı ve iç parıltı.
-   Üzerine gelince arkadaki ışık yansıması yukarı kayar ve gölge derinleşir.
-   ========================================================= */
 @property --sheen{syntax:'<percentage>';inherits:false;initial-value:0%}
 :root{
   --glass-bg:rgba(255,255,255,.05);
@@ -1194,7 +1105,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   --glass-blur:blur(20px) saturate(180%);
   --sheen-color:rgba(255,255,255,.13);
 }
-/* cam yüzeyler */
 .gcard:not(.off),.how li,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt:not(.ok):not(.no),.bm-p,.bm-lb,.soc-card,.lobby,.rm-chat,.rm-pl{
   background:var(--glass-bg);
   border:1px solid var(--glass-border);
@@ -1204,7 +1114,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .nav,.top,.fx,.dlg-b,.auth .auth-b,.geo-map,.geo-card,.geo-size{-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 .nav,.top{border-color:var(--glass-border);box-shadow:inset 0 1px 0 0 rgba(255,255,255,.12),0 10px 30px -10px rgba(0,0,0,.5)}
 .dlg-b,.auth .auth-b,.fx,.geo-card{border-color:var(--glass-border)}
-/* cam butonlar */
 .big.ghost,.back,.sbtn,.tools button,.seg button:not(.on),.p .pm .m,.rb.pas,.theme-btn,.acct-pill,.bm-snd{
   background-color:var(--glass-bg);border-color:var(--glass-border);
   box-shadow:inset 0 1px 0 0 rgba(255,255,255,.14),0 6px 18px -6px rgba(0,0,0,.4);
@@ -1212,7 +1121,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 }
 .big:not(.ghost){box-shadow:var(--glow),inset 0 1px 0 0 rgba(255,255,255,.3)}
 
-/* ışık yansıması: yüzeyin üstünde yumuşak bir parlama; hover'da yukarı kayar */
 .gcard:not(.off),.how li,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt,.bm-p,.bm-lb,.soc-card,.rm-chat,.rm-pl,.geo-card,.dlg-b,
 .big,.back,.sbtn,.tools button,.seg button,.theme-btn,.acct-pill{position:relative}
 .gcard:not(.off)::after,.how li::after,.p::after,.a-p::after,.q-pl::after,.q-doc::after,.a-form::after,.cr-best div::after,.cr-opt::after,.bm-p::after,
@@ -1225,14 +1133,12 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .gcard:not(.off):hover::after,.how li:hover::after,.p:hover::after,.a-p:hover::after,.q-pl:hover::after,.cr-opt:hover:not(:disabled)::after,.bm-p:hover::after,
 .soc-card:hover::after,.rm-pl:hover::after,.big:hover:not(:disabled)::after,.back:hover::after,.sbtn:hover:not(:disabled)::after,.tools button:hover::after,
 .seg button:hover::after,.theme-btn:hover::after,.acct-pill:hover::after{--sheen:-28%}
-/* derinlik: hover'da hafif yükselme ve daha güçlü gölge */
 .gcard:not(.off),.how li,.soc-card,.cr-opt,.bm-p,.rm-pl{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .25s}
 .gcard:not(.off):hover,.how li:hover,.soc-card:hover,.cr-opt:hover:not(:disabled),.rm-pl:hover{transform:translateY(-3px);box-shadow:var(--glass-shadow-hi);border-color:rgba(255,255,255,.2)}
 .big.ghost:hover:not(:disabled),.back:hover,.sbtn:hover:not(:disabled),.tools button:hover,.seg button:not(.on):hover,.theme-btn:hover{transform:translateY(-1px)}
 .big:is(:active,.basili):not(:disabled),.back:is(:active,.basili),.sbtn:is(:active,.basili):not(:disabled),.seg button:is(:active,.basili),.cr-opt:is(:active,.basili):not(:disabled),.gcard:not(.off):is(:active,.basili){transform:translateY(0) scale(.985)}
 @media (prefers-reduced-motion:reduce){ .gcard:not(.off):hover,.how li:hover,.soc-card:hover,.cr-opt:hover,.rm-pl:hover{transform:none} }
 
-/* açık tema: beyaz buzlu cam (.65) */
 :root[data-theme="light"]{
   --glass-bg:rgba(255,255,255,.65);
   --glass-border:rgba(255,255,255,.9);
@@ -1261,12 +1167,8 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 [data-theme="light"] .rm-pl i{background:rgba(15,23,42,.08)}
 [data-theme="light"] .lobby-off{border-color:rgba(var(--b3),.25);background:rgba(255,255,255,.5)}
 
-/* =========================================================
-   Mobil düzenlemeler
-   ========================================================= */
 .geo-fab,.geo-close{display:none}
 @media (max-aspect-ratio:1/1){
-  /* Gaziemir 360°: harita gizli, butonla alttan panel olarak açılır */
   .geo-fab{display:flex;align-items:center;gap:8px;position:absolute;z-index:6;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));padding:14px 20px;border-radius:999px;font-size:16px;font-weight:700;color:#fff;
     background:linear-gradient(180deg,rgb(var(--b4)),var(--vd));box-shadow:var(--glow-hi)}
   .geo-fab svg{width:22px;height:22px;fill:currentColor}
@@ -1277,7 +1179,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   .geo-card .geo-bar{margin:10px 0 6px}
   .geo-card>.big{margin-top:10px;padding:12px}
 
-  /* Günün Oyuncusu: kutular hem genişliğe hem kalan yüksekliğe sığar, ekran kaydırılabilir */
   .w{overflow-y:auto;grid-template-rows:auto auto minmax(0,1fr) auto}
   .w-grid{--c:max(26px,min(calc((100vw - 28px - (var(--n) - 1)*5px)/var(--n)),54px,calc((100dvh - 430px)/6)))}
   .w-mid{gap:8px}
@@ -1286,7 +1187,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   .w-lv button{padding:8px 4px}
 }
 
-/* ---- avatar: fotoğraf + çerçeve ---- */
 .av{--avbg:linear-gradient(160deg,#6aa6ff,rgb(var(--b8)));background:var(--avbg);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px -6px rgba(var(--b3),.8);font-style:normal;overflow:visible}
 .av.ph{--avbg:var(--ph) center/cover no-repeat;color:transparent}
 
@@ -1297,7 +1197,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .av.xl.fr{border-width:5px}
 .av.dim{--avbg:rgba(255,255,255,.08)}
 
-/* ---- sohbet tuşu (üst çubukta) ---- */
 .chat-btn{position:relative;flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--ink)}
 .chat-btn svg{width:19px;height:19px;fill:currentColor;opacity:.9}
 .chat-btn.on{border-color:rgba(var(--b5),.5);background:rgba(var(--b1),.18)}
@@ -1307,7 +1206,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .fx-tab{display:none!important}
 .top .chat-btn{margin-left:2px}
 
-/* ---- sağ panel: Sohbet / Arkadaşlar ---- */
 .fx{width:min(400px,calc(100vw - 24px));border-radius:24px}
 .fx-h{padding:10px 10px 10px 12px;gap:8px}
 .fx-tabs{flex:1;display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
@@ -1327,7 +1225,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .cb-m>.av{grid-column:1;grid-row:1/4;align-self:end;margin-bottom:16px}
 .cb-m.mine{display:flex}
 
-/* ---- açık artırma: iki ayrı oyuncu bölmesi ---- */
 .a-p{transition:background-color .45s var(--ease),border-color .45s var(--ease),box-shadow .45s var(--ease),filter .45s var(--ease),opacity .45s var(--ease)}
 .a-p.turn{background:linear-gradient(165deg,rgba(var(--b2),.26),rgba(var(--b1),.12) 45%,rgba(var(--b3),.18)),rgba(16,30,70,.55);border-color:rgba(var(--b5),.55);box-shadow:var(--lg-shadow),var(--turn-glow)}
 .a-p.wait{filter:grayscale(1) brightness(.72);opacity:.62}
@@ -1343,7 +1240,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .a-p .cs{flex:1 1 auto}
 .acts{min-height:12vh}
 
-/* ---- Semt 360°: semt seçimi ---- */
 .geo-pick{height:100%;overflow-y:auto;padding:2.2vh 3vw 32px;display:flex;flex-direction:column;gap:3vh}
 .gp-wrap{width:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
 .gp-head h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,6vw,84px);line-height:1;letter-spacing:-.02em;margin:6px 0 10px}
@@ -1364,22 +1260,16 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .geo-host .geo-top{top:10px;left:10px;right:10px}
 .rm-wait{margin:auto;padding-top:20vh}
 
-/* ---- liderlik: semtler ---- */
 
-/* ---- düello odası: sohbet tuşu (telefonda) ---- */
 .rm-ct,.rm-cx{display:none}
 .rm-ct i{font-style:normal;margin-left:6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--v);color:#fff;font-size:10.5px;font-weight:700;display:inline-grid;place-items:center}
 .rm-chat-h{display:flex;align-items:center;justify-content:space-between}
 
-/* ---- profil ---- */
 
-/* ---- telefon ---- */
 @media (max-aspect-ratio:1/1){
-  /* panel: tam yükseklik, klavye açılınca görünen alana sığar */
   .fx{top:calc(var(--vvt,0px) + 8px + env(safe-area-inset-top,0px));bottom:auto;left:8px;right:8px;width:auto;height:calc(var(--vvh,100dvh) - 16px - env(safe-area-inset-top,0px));border-radius:22px}
   .chat-btn{width:34px;height:34px;border-radius:11px}
   .chat-btn svg{width:17px;height:17px}
-  /* oda sohbeti: oyunun altında sıkışmasın, tuşla alttan açılsın */
   .rm-body{grid-template-rows:minmax(0,1fr)!important;overflow:hidden}
   .rm-ct{display:inline-flex;align-items:center;font-size:12.5px;padding:7px 10px}
   .rm-cx{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;font-size:20px;color:var(--mute)}
@@ -1387,7 +1277,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
     background:linear-gradient(170deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 40%),rgba(var(--n2),.82);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)}
   .rm.chat-open .rm-chat{display:flex;animation:lgPop .32s var(--spring) backwards}
   .rm-game{overflow-y:auto}
-  /* açık artırma: bölmeler kartın altında yan yana, tuşlar kendi bölmesinde */
   .a-p .pb{gap:6px;padding-top:8px}
   .a-p .pb .rb{font-size:18px;padding:9px 2px}
   .a-p .pb .rb.pas,.a-p .pb .big{font-size:14px;padding:10px 6px}
@@ -1402,20 +1291,10 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   .geo-host{border-radius:14px}
 }
 
-/* =========================================================
-   LIQUID GLASS v2 — malzeme sistemi (dosyanın sonunda, öncekileri ezer)
-   Her cam yüzey 4 katman:
-     1) yarı saydam dolgu + arka planı bulanıklaştırıp doygunlaştıran backdrop-filter
-     2) ::before → ışığı yakalayan gradyan kenar (sol üst parlak, sağ alt hafif dönüş ışığı)
-     3) ::after  → üstten vuran yumuşak parlama; farede imleci takip eder (--mx/--my, index.html)
-     4) iç gölgeler → camın kalınlığı (üstte ince beyaz çizgi, altta renkli iç ışık)
-   Pseudo katmanlar isolation + z-index:-1 ile yazının ALTINDA, dolgunun ÜSTÜNDE durur.
-   ========================================================= */
 @property --fa{syntax:'<angle>';inherits:false;initial-value:0deg}
 :root{
   --ease:cubic-bezier(.22,.8,.24,1);
   --spring:cubic-bezier(.34,1.32,.5,1);
-  /* koyu tema camı */
   --lg-tint:rgba(var(--n2),.34);
   --lg-fill:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 60%,rgba(255,255,255,.04)),var(--lg-tint);
   --lg-rim:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.12) 24%,rgba(255,255,255,.03) 50%,rgba(255,255,255,.08) 76%,rgba(255,255,255,.34));
@@ -1423,11 +1302,9 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   --lg-edge:transparent;
   --lg-shadow:inset 0 1px 1px rgba(255,255,255,.16),inset 0 0 24px -12px rgba(255,255,255,.22),inset 0 -14px 24px -22px rgba(var(--b2),.45),0 2px 6px -2px rgba(0,0,0,.4),0 24px 50px -26px rgba(0,0,0,.75);
   --lg-blur:blur(20px) saturate(185%) brightness(1.06);
-  /* mavi tonlu cam (birincil butonlar, seçili sekmeler) */
   --tint-fill:linear-gradient(180deg,rgba(var(--b7),.55),rgba(var(--b1),.36) 52%,rgba(var(--b3),.46));
   --tint-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -3px 8px -2px rgba(var(--b6),.45),inset 0 0 16px -4px rgba(var(--b5),.35),0 1px 2px rgba(0,0,0,.3),0 10px 26px -12px rgba(var(--b3),.85);
   --tint-shadow-hi:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -3px 8px -2px rgba(var(--b6),.4),inset 0 0 18px -4px rgba(var(--b5),.45),0 2px 4px rgba(0,0,0,.25),0 16px 34px -14px rgba(var(--b3),.95);
-  /* şeffaf cam butonlar */
   --clear-fill:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.035));
   --clear-shadow:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -6px 14px -10px rgba(var(--b2),.3),0 1px 2px rgba(0,0,0,.25),0 8px 20px -12px rgba(0,0,0,.6);
   --turn-glow:0 0 0 1px rgba(var(--b2),.3),0 24px 54px -22px rgba(var(--b1),.85),0 0 80px -34px rgba(var(--b4),.6);
@@ -1435,7 +1312,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   --glow-hi:var(--tint-shadow-hi);
 }
 
-/* ---- arka plan: camın kıracağı renkli ışık bulutları (sabit, hareketsiz → ucuz) ---- */
 body{
   background:
     radial-gradient(55% 42% at 50% -6%,rgba(var(--b1),.34),transparent 70%),
@@ -1447,7 +1323,6 @@ body{
 }
 :root{--grid-line:rgba(255,255,255,.04)}
 
-/* ---- ekran geçişleri: kısa, yumuşak; bittikten sonra hiçbir iz bırakmaz (backwards) ---- */
 #app>*{animation:lgIn .45s var(--ease) backwards}
 @keyframes lgIn{from{opacity:0;transform:translateY(10px) scale(.994)}}
 .fx:not([hidden]){animation:lgPanel .42s var(--ease) backwards}
@@ -1455,8 +1330,6 @@ body{
 .dlg-b,.geo-card,.inv-toast{animation:lgPop .4s var(--spring) backwards}
 @keyframes lgPop{from{opacity:0;transform:translateY(12px) scale(.965)}}
 
-/* =========================== malzeme =========================== */
-/* 1) yüzeyler */
 .gcard:not(.off),.how li,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt:not(.ok):not(.no),.bm-p,.bm-lb,.soc-card,.lobby,.rm-chat,.rm-pl,.gp-r,.fx-tabs,.auth-tabs{
   background:var(--lg-fill);border:1px solid var(--lg-edge);box-shadow:var(--lg-shadow);
   -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);
@@ -1472,12 +1345,10 @@ body{
   box-shadow:inset 0 1px 1px rgba(255,255,255,.2),inset 0 0 40px -20px rgba(255,255,255,.2),0 2px 8px -2px rgba(0,0,0,.4),0 40px 90px -36px rgba(0,0,0,.9);
   -webkit-backdrop-filter:blur(32px) saturate(190%) brightness(1.05);backdrop-filter:blur(32px) saturate(190%) brightness(1.05);
 }
-/* 2) şeffaf cam butonlar */
 .big.ghost,.back,.sbtn,.tools button,.seg button:not(.on),.p .pm .m,.rb.pas,.theme-btn,.acct-pill,.bm-snd,.chat-btn,.geo-size,.geo-close,.fx-inv,.rm-ct{
   background:var(--clear-fill);border:1px solid transparent;box-shadow:var(--clear-shadow);color:var(--ink);
   -webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);
 }
-/* 3) mavi tonlu cam butonlar */
 .big:not(.ghost),.rb:not(.pas),.p .pm .pl,.seg button.on,.fx-tabs button.on,.geo-fab{
   background:var(--tint-fill);border:1px solid transparent;box-shadow:var(--tint-shadow);color:#fff;
   text-shadow:0 1px 1px rgba(var(--b6),.45);
@@ -1485,13 +1356,11 @@ body{
 }
 .big:disabled,.rb:disabled,.rb[disabled]{opacity:.42;box-shadow:inset 0 1px 1px rgba(255,255,255,.2);filter:saturate(.5)}
 
-/* katmanlar için konum + yığın bağlamı (sabit/mutlak olanlara dokunmadan) */
 .gcard:not(.off),.how li,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt,.bm-p,.bm-lb,.soc-card,.lobby,.rm-chat,.rm-pl,.gp-r,.fx-tabs,.auth-tabs,.top:not(.geo-top),.dlg-b,.auth .auth-b,.geo-card,.inv-toast,
 .big,.back,.sbtn,.tools button,.seg button,.p .pm button,.rb,.theme-btn,.acct-pill,.bm-snd,.fx-inv,.rm-ct,.fx-tabs button{position:relative}
 .gcard:not(.off),.how li,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt,.bm-p,.bm-lb,.soc-card,.lobby,.rm-chat,.rm-pl,.gp-r,.fx-tabs,.auth-tabs,.nav,.top,.fx,.dlg-b,.auth .auth-b,.geo-card,.geo-map,.inv-toast,.inv-menu,
 .big,.back,.sbtn,.tools button,.seg button,.p .pm button,.rb,.theme-btn,.acct-pill,.bm-snd,.chat-btn,.geo-size,.geo-close,.geo-fab,.fx-inv,.rm-ct,.fx-tabs button.on{isolation:isolate}
 
-/* ::before = ışık kenarı (maske ile sadece 1 px'lik çerçeve kalır) */
 .gcard:not(.off)::before,.p::before,.a-p::before,.q-pl::before,.q-doc::before,.a-form::before,.cr-best div::before,.cr-opt:not(.ok):not(.no)::before,.bm-p::before,.bm-lb::before,
 .soc-card::before,.lobby::before,.rm-chat::before,.rm-pl::before,.gp-r::before,.fx-tabs::before,.auth-tabs::before,.nav::before,.top::before,.fx::before,.dlg-b::before,.auth .auth-b::before,.geo-card::before,.geo-map::before,.inv-toast::before,.inv-menu::before,
 .big::before,.back::before,.sbtn::before,.tools button::before,.seg button::before,.p .pm button::before,.rb::before,.theme-btn::before,.acct-pill::before,.bm-snd::before,
@@ -1501,13 +1370,11 @@ body{
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
 }
-.how li{border:1px solid rgba(255,255,255,.1)} /* ::before'u sayaç için kullanıyor */
-/* seçili / birincil: kenar daha parlak */
+.how li{border:1px solid rgba(255,255,255,.1)}
 .big:not(.ghost)::before,.rb:not(.pas)::before,.seg button.on::before,.fx-tabs button.on::before,.geo-fab::before{
   background:linear-gradient(150deg,rgba(255,255,255,.85),rgba(255,255,255,.2) 30%,rgba(var(--b5),.08) 55%,rgba(var(--b5),.5))
 }
 
-/* ::after = üstten vuran parlama, imleci takip eder */
 .gcard:not(.off)::after,.how li::after,.p::after,.a-p::after,.q-pl::after,.q-doc::after,.a-form::after,.cr-best div::after,.cr-opt::after,.bm-p::after,.bm-lb::after,
 .soc-card::after,.rm-chat::after,.rm-pl::after,.gp-r::after,.geo-card::after,.dlg-b::after,
 .big::after,.back::after,.sbtn::after,.tools button::after,.seg button::after,.p .pm button::after,.rb::after,.theme-btn::after,.acct-pill::after,.chat-btn::after,.fx-inv::after,.rm-ct::after{
@@ -1524,7 +1391,6 @@ body{
 }
 :is(.gcard,.how li,.p,.a-p,.q-pl,.cr-opt,.bm-p,.soc-card,.rm-pl,.gp-r,.big,.back,.sbtn,.tools button,.seg button,.rb,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct):hover::after{opacity:1}
 
-/* =========================== hareket =========================== */
 .big,.rb,.back,.sbtn,.seg button,.tools button,.theme-btn,.acct-pill,.chat-btn,.gcard,.how li,.soc-card,.cr-opt,.rm-pl,.gp-r,.a-p,.p,.q-pl,.fx-tabs button,.fx-inv,.rm-ct,.geo-fab,.p .pm button{
   transition:transform .4s var(--spring),box-shadow .4s var(--ease),background .4s var(--ease),filter .4s var(--ease),opacity .4s var(--ease),color .25s var(--ease)
 }
@@ -1533,14 +1399,12 @@ body{
   transform:translateY(-1px);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
   box-shadow:inset 0 1px 1px rgba(255,255,255,.3),inset 0 -6px 14px -10px rgba(var(--b2),.45),0 2px 4px rgba(0,0,0,.2),0 14px 28px -14px rgba(var(--b1),.5)
 }
-/* basınca camın esnemesi */
 .big:is(:active,.basili):not(:disabled),.rb:is(:active,.basili):not(:disabled),.back:is(:active,.basili),.sbtn:is(:active,.basili):not(:disabled),.seg button:is(:active,.basili),.tools button:is(:active,.basili),.chat-btn:is(:active,.basili),.acct-pill:is(:active,.basili),.theme-btn:is(:active,.basili),
 .gp-r:is(:active,.basili),.cr-opt:is(:active,.basili):not(:disabled),.gcard:not(.off):is(:active,.basili),.fx-inv:is(:active,.basili),.p .pm button:is(:active,.basili){transform:scale(.965);transition-duration:.14s;filter:brightness(1.12)}
 .gcard:not(.off):hover,.soc-card:hover,.how li:hover,.gp-r:hover,.cr-opt:hover:not(:disabled),.rm-pl:hover{
   transform:translateY(-3px);box-shadow:inset 0 1px 1px rgba(255,255,255,.22),inset 0 0 28px -12px rgba(255,255,255,.28),inset 0 -14px 24px -20px rgba(var(--b2),.55),0 4px 10px -4px rgba(0,0,0,.4),0 30px 60px -28px rgba(var(--b3),.55)
 }
 
-/* =========================== doğal ışıklar =========================== */
 .logo{box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 6px 16px -6px rgba(var(--b1),.75)}
 .pill{background:var(--clear-fill);border:1px solid rgba(255,255,255,.12);box-shadow:var(--clear-shadow);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .pill i{box-shadow:0 0 0 3px rgba(var(--b1),.16)}
@@ -1560,13 +1424,11 @@ body{
 .fx-tabs button{border:1px solid transparent}
 .fx-tabs{padding:4px;border-radius:14px}
 
-/* sırası gelen oyuncu (açık artırma): mavi tonlu cam + ışık; bekleyen: gri buzlu cam */
 .a-p.turn{background:linear-gradient(180deg,rgba(var(--b7),.30),rgba(var(--b1),.14) 50%,rgba(var(--b3),.24)),rgba(16,30,70,.4);box-shadow:var(--lg-shadow),var(--turn-glow)}
 .a-p.turn::before{background:linear-gradient(150deg,rgba(255,255,255,.85),rgba(var(--b5),.3) 30%,rgba(var(--b2),.12) 55%,rgba(var(--b5),.6))}
 .a-p.wait{filter:grayscale(1) brightness(.75);opacity:.6}
 @keyframes turnIn{0%{box-shadow:var(--lg-shadow)}35%{box-shadow:var(--lg-shadow),0 0 0 6px rgba(var(--b2),.22),0 26px 64px -18px rgba(var(--b1),.95)}100%{box-shadow:var(--lg-shadow),var(--turn-glow)}}
 
-/* ---- açık tema: beyaz, süt camı ---- */
 :root[data-theme="light"]{
   --lg-tint:rgba(255,255,255,.42);
   --lg-fill:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.4) 60%,rgba(255,255,255,.55)),var(--lg-tint);
@@ -1589,14 +1451,12 @@ body{
 [data-theme="light"] .big.ghost:hover:not(:disabled),[data-theme="light"] .back:hover,[data-theme="light"] .sbtn:hover:not(:disabled),[data-theme="light"] .seg button:not(.on):hover,
 [data-theme="light"] .chat-btn:hover,[data-theme="light"] .acct-pill:hover,[data-theme="light"] .theme-btn:hover{background:linear-gradient(180deg,#fff,rgba(255,255,255,.7));box-shadow:inset 0 1px 1px #fff,0 12px 26px -14px rgba(var(--b3),.45)}
 [data-theme="light"] .pill{background:rgba(255,255,255,.7)}
-/* eski açık tema kurallarını ez (onların seçicisi daha özgül) */
 [data-theme="light"] :is(.gcard:not(.off),.how li,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt:not(.ok):not(.no),.bm-p,.bm-lb,.soc-card,.lobby,.rm-chat,.rm-pl,.gp-r,.fx-tabs,.auth-tabs){
   background:var(--lg-fill);border-color:transparent;box-shadow:var(--lg-shadow)}
 [data-theme="light"] :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl,.seg button.on,.fx-tabs button.on,.geo-fab){
   background:var(--tint-fill);border-color:transparent;box-shadow:var(--tint-shadow);color:#fff}
 [data-theme="light"] :is(.big:not(.ghost),.rb:not(.pas),.geo-fab):hover:not(:disabled){box-shadow:var(--tint-shadow-hi)}
 
-/* cam desteklemeyen eski tarayıcı: okunabilir koyu dolgu */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .fx,.dlg-b,.auth .auth-b,.geo-card,.geo-map,.inv-toast,.inv-menu,.nav,.top{background:rgba(var(--n2),.94)}
 }
@@ -1612,12 +1472,6 @@ body{
 }
 .geo-host{border-color:rgba(255,255,255,.1)}
 
-/* =========================================================
-   Semt 360° haritası — tüm cihazlarda tek yapı
-   Kapalı: bilgisayar/tahtada sağ altta küçük önizleme + "Haritayı aç" örtüsü; telefonda gizli, "Harita" tuşu.
-   Açık:   büyük cam panel. Başlık şeridi (ad + durum + kapat) haritanın dışında → tuşlar asla üst üste binmez.
-   Satırlar: başlık / harita / tahmin şeridi / tur sonucu.
-   ========================================================= */
 .geo .geo-map{
   position:absolute;z-index:6;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));
   width:clamp(240px,21vw,330px);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr);
@@ -1642,7 +1496,6 @@ body{
 .geo-map:not(.open) .gm-x,.geo-map:not(.open) .gm-sub{display:none}
 .geo-map:not(.open) .gm-head{min-height:38px;padding:6px 14px}
 
-/* kapalıyken haritanın üstünü örten "aç" katmanı: dokunuş işaret koymaz, haritayı açar */
 .gm-cover{grid-row:2;grid-column:1;z-index:500;display:flex;align-items:flex-end;justify-content:center;padding:12px;cursor:pointer;
   background:linear-gradient(180deg,transparent 40%,rgba(5,9,20,.55))}
 .gm-cover span{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;color:#fff;
@@ -1652,7 +1505,6 @@ body{
 .gm-cover:is(:active,.basili) span{transform:scale(.95)}
 .geo-map.open .gm-cover{display:none}
 
-/* alt şeritler */
 .geo .geo-acts{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px}
 .geo-map:not(.open) .geo-acts,.geo-map.done .geo-acts{display:none}
 .gm-res{display:none;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;row-gap:4px;padding:12px 12px 12px 16px;border-top:1px solid rgba(255,255,255,.08)}
@@ -1665,12 +1517,10 @@ body{
 .gm-res .geo-bar{margin:4px 0 2px}
 .gm-res .geo-sub{margin:0;font-size:13px}
 
-/* zoom tuşları (sol alt): cam, büyük dokunma alanı */
 .geo-mapbox .leaflet-bar{border:0;border-radius:12px;overflow:hidden;box-shadow:0 8px 20px -10px rgba(0,0,0,.7)}
 .geo-mapbox .leaflet-bar a{width:36px;height:36px;line-height:36px;font-size:18px}
 
 @media (max-aspect-ratio:1/1){
-  /* telefon: alttan kayan panel; kapalıyken ekran dışında */
   .geo .geo-map{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));border-radius:24px;
     transform:translateY(calc(100% + 28px));visibility:hidden;transition:transform .48s var(--ease),visibility 0s linear .48s}
   .geo .geo-map.open{width:auto;transform:none;visibility:visible;transition:transform .52s var(--spring),visibility 0s}
@@ -1688,9 +1538,6 @@ body{
 [data-theme="light"] .gm-x{background:linear-gradient(180deg,#fff,rgba(255,255,255,.7));box-shadow:inset 0 1px 1px #fff,0 6px 14px -10px rgba(var(--b6),.4)}
 [data-theme="light"] .gm-cover{background:linear-gradient(180deg,transparent 40%,rgba(226,232,240,.6))}
 
-/* =========================================================
-   "Semt Allahı" ünvanı: adı altın-beyaz-mavi ışıkla akarak parlar, yanında ünvan rozeti
-   ========================================================= */
 .un.god{
   background:linear-gradient(100deg,#fde68a 0%,#fff 16%,#fbbf24 32%,#fff7cc 48%,rgb(var(--b2)) 64%,#fff 80%,#fde68a 100%);background-size:260% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
@@ -1707,16 +1554,9 @@ body{
 
 [data-theme="light"] .un.god{background-image:linear-gradient(100deg,#b45309 0%,#f59e0b 20%,#a16207 40%,rgb(var(--b3)) 60%,#d97706 80%,#b45309 100%);filter:drop-shadow(0 0 6px rgba(245,158,11,.35))}
 @media (prefers-reduced-motion:reduce){ .un.god{animation:none} }
-/* düello odasında harita, oyun alanının içine sığsın */
 .geo-host .geo .geo-map.open{width:min(calc(100% - 24px),980px)}
 .geo-host .geo .geo-map.open .geo-mapbox{height:min(46vh,560px)}
 
-/* =========================================================
-   TİPOGRAFİ — Apple tarzı display/text sistemi (dosyanın sonunda, öncekileri ezer)
-   Apple cihazlarda SF Pro, diğerlerinde Inter (optik boyutlu: büyük yazıda "display" kesimine kendisi geçer),
-   Windows'ta Inter yüklenemezse Segoe UI Variable. Serif tamamen kalktı.
-   Kural: büyüdükçe harf aralığı daralır, satır yüksekliği küçülür; küçük yazıda aralık sıfıra, satır 1.5'e çıkar.
-   ========================================================= */
 :root{
   --serif:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Inter','Segoe UI Variable Display','Segoe UI',Roboto,'Helvetica Neue',sans-serif;
   --disp:'SF Pro Text',-apple-system,BlinkMacSystemFont,'Inter','Segoe UI Variable Text','Segoe UI',Roboto,'Helvetica Neue',sans-serif;
@@ -1728,7 +1568,6 @@ body{font-family:var(--disp);font-size:15px;line-height:1.5;letter-spacing:-.011
 input,button,textarea{font-family:inherit;letter-spacing:inherit}
 p{line-height:1.55}
 
-/* ---- display: sayfa ve bölüm başlıkları ---- */
 .hero-t,.sec-h h2,.gp-head h1,.a-big,.a-win,.gcard .ttl,.dlg-t,.soc-t,.gp-r b,.fx-ht b,.w-res{
   font-family:var(--serif);font-style:normal;font-feature-settings:normal}
 .hero-t{font-size:clamp(54px,8.6vw,124px);font-weight:700;letter-spacing:-.045em;line-height:.98;margin:26px 0 20px}
@@ -1747,7 +1586,6 @@ p{line-height:1.55}
 .w-res{font-size:max(24px,2.3vw);font-weight:650;letter-spacing:-.03em}
 .w-res.won b,.w-res.lost b{font-weight:650}
 
-/* ---- sayılar: skor, para, puan (sabit genişlikli rakam, sıkı aralık) ---- */
 .p .sc,.a-p .mo,.q-pl .sc,.geo-big,.rm-pl strong,.rm-vs b,.gm-d,.bm-num,.cr-best b,.bm-lb li b{
   font-family:var(--serif);font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .p .sc{font-size:max(42px,4.2vw)}
@@ -1762,14 +1600,12 @@ p{line-height:1.55}
 .gm-d{font-size:28px;letter-spacing:-.035em}
 .a-p .mo small{font-family:var(--disp);font-weight:500;letter-spacing:0}
 
-/* ---- oyun sahnesindeki büyük kelimeler ---- */
 .stage .w,.card .s{font-family:var(--serif);font-weight:700;letter-spacing:-.04em}
 .stage .x{font-family:var(--serif);font-style:normal;font-weight:300;letter-spacing:0}
 .card .gn{font-weight:600;letter-spacing:.04em}
 .bm-name{font-family:var(--serif);font-weight:700;letter-spacing:-.035em}
 .bm-boom strong{font-family:var(--serif);font-weight:800;letter-spacing:-.04em}
 
-/* ---- arayüz metni ---- */
 .big,.big.sm,.big.ghost.sm,.hero-a .big{font-weight:600;letter-spacing:-.012em;text-transform:none}
 .rb{font-weight:600;letter-spacing:-.02em}
 .rb.pas,.seg button,.fx-tabs button,.back,.sbtn,.tools button{font-weight:600;letter-spacing:-.01em}
@@ -1778,7 +1614,6 @@ p{line-height:1.55}
 .nm,.a-p .nm,.q-pl .nm,.fx-n,.acct-pill{font-weight:600;letter-spacing:-.015em}
 .hero-s,.sec-h p,.gcard .dsc,.soc-d,.gp-head p:last-child,.a-rules,.how li span,.geo-sub,.gp-note{line-height:1.55;letter-spacing:-.008em}
 .hero-s{font-size:clamp(16px,1.35vw,19px);line-height:1.5;letter-spacing:-.014em}
-/* küçük etiketler: Apple küçük punto için aralığı açar */
 .crumb,.geo-k,.soc-k,.pill,.gcard .no,.a-p .tags i,.fx-sec h4,.auth-f>span,.a-form label,.q-tag,.cb-n,.gm-sub,.geo-tip,.fx-note,small{letter-spacing:0}
 .crumb,.geo-k,.soc-k,.gcard .no,.fx-sec h4{font-weight:500}
 .gcard .go{font-weight:600;letter-spacing:-.005em}
@@ -1795,12 +1630,6 @@ p{line-height:1.55}
 }
 .a-res .a-p .mo{font-size:max(52px,5.6vw)}
 
-/* =========================================================
-   Sohbet + arkadaşlar çekmecesi
-   Masaüstü/tahta: sağdan kayar. Telefon: alttan yükselir. Arka plan yarı şeffaf kararır ve bulanıklaşır;
-   karartmaya, çarpıya ya da Esc'e basınca aynı yoldan geri kayarak kapanır.
-   iOS sayfa eğrisi: açılış cubic-bezier(.32,.72,0,1), kapanış biraz daha hızlı.
-   ========================================================= */
 .fx{z-index:41;width:min(420px,calc(100vw - 24px));animation:none!important;
   transform:translateX(calc(100% + 32px));visibility:hidden;will-change:transform;
   transition:transform .4s cubic-bezier(.4,0,.7,.2),visibility 0s linear .4s}
@@ -1810,14 +1639,12 @@ p{line-height:1.55}
   opacity:0;pointer-events:none;transition:opacity .4s var(--ease)}
 .fx-scrim.on{opacity:1;pointer-events:auto}
 [data-theme="light"] .fx-scrim{background:rgba(15,23,42,.28)}
-/* kapat tuşu: yuvarlak cam */
 .fx-x{width:38px;height:38px;border-radius:50%;font-size:22px;line-height:1;color:var(--ink);display:grid;place-items:center;
   background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));box-shadow:inset 0 1px 1px rgba(255,255,255,.24),0 6px 14px -10px rgba(0,0,0,.6);
   transition:transform .3s var(--spring),background .3s var(--ease)}
 .fx-x:hover{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07));transform:rotate(90deg)}
 .fx-x:is(:active,.basili){transform:scale(.9)}
 [data-theme="light"] .fx-x{background:linear-gradient(180deg,#fff,rgba(255,255,255,.7));box-shadow:inset 0 1px 1px #fff,0 6px 14px -10px rgba(var(--b6),.4)}
-/* üst menüdeki sohbet balonu: tema düğmesiyle aynı boyda, yuvarlak */
 .nav-r .chat-btn,.nav-r .theme-btn{width:40px;height:40px;border-radius:50%}
 .nav-r .chat-btn svg{width:18px;height:18px}
 .chat-btn.on{background:var(--tint-fill);color:#fff;box-shadow:var(--tint-shadow)}
@@ -1830,10 +1657,6 @@ p{line-height:1.55}
 }
 @media (prefers-reduced-motion:reduce){ .fx,.fx.open,.fx-scrim{transition:opacity .2s,visibility 0s} }
 
-/* =========================================================
-   Şekil sistemi — köşeler (dosyanın sonunda, öncekileri ezer)
-   Butonlar 14px (küçük/ikincil olanlar hap), kartlar 20px, giriş alanları 14px, yuvarlak ikon tuşları daire.
-   ========================================================= */
 .big,.back,.sbtn,.tools button,.seg button,.p .pm button,.rb,.inv-menu button,.auth-link{border-radius:14px}
 .big.sm,.big.ghost.sm,.hero-a .big,.pill,.acct-pill,.a-p .tags i,.rm-ct,.fx-inv,.geo-fab,.gm-cover span,.w-hint span,.dotc{border-radius:9999px}
 .chat-btn,.theme-btn,.fx-x,.gm-x,.auth-x,.fx-back{border-radius:50%}
@@ -1848,20 +1671,11 @@ p{line-height:1.55}
 .fx{border-radius:26px}
 .fr-btn.float{left:64px}
 
-/* =========================================================
-   Başlık fontu: Plus Jakarta Sans (tok, keskin, geometrik) — başlıklar ve büyük sayılar.
-   Arayüz metni SF Pro / Inter'de kalır: başlık karakterli, gövde nötr ve okunaklı.
-   ========================================================= */
 :root{--serif:'Plus Jakarta Sans','SF Pro Display',-apple-system,BlinkMacSystemFont,'Inter','Segoe UI Variable Display','Segoe UI',Roboto,sans-serif}
 .sec-h h2,.gp-head h1{font-weight:750;letter-spacing:-.035em}
 .gcard .ttl,.soc-t,.dlg-t,.gp-r b{font-weight:700;letter-spacing:-.03em}
 .a-big,.a-win{font-weight:800;letter-spacing:-.045em}
 
-/* =========================================================
-   "Futbol Esiri" — logo başlık
-   Gümüş-beyazdan buz mavisine akan dolgu, "Esiri" daha doygun mavi; arkasında bulanık mavi hale ve
-   katmanlı, düşük yoğunluklu mavi ışık (drop-shadow: gradyan dolgulu yazıda text-shadow çamurlaşır).
-   ========================================================= */
 .hero-t{
   font-family:'Plus Jakarta Sans','SF Pro Display',-apple-system,'Inter',sans-serif;font-weight:800;
   font-size:clamp(56px,9vw,132px);letter-spacing:-.055em;line-height:.95;
@@ -1872,7 +1686,6 @@ p{line-height:1.55}
 }
 .hero-t em{font-style:normal;font-weight:800;text-shadow:none;
   background:linear-gradient(180deg,rgb(var(--b5)) 0%,#7cb4ff 42%,rgb(var(--b1)) 78%,rgb(var(--b3)) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-/* arkadaki hale: yazının altında yumuşak mavi cam ışığı */
 .hero-t::before{content:"";position:absolute;z-index:-1;inset:22% 6% 0;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(var(--b1),.34),rgba(var(--b1),.1) 55%,transparent);filter:blur(30px)}
 .hero-s{margin-top:4px}
@@ -1884,18 +1697,10 @@ p{line-height:1.55}
 [data-theme="light"] .hero-t::before{background:radial-gradient(closest-side,rgba(var(--b4),.3),transparent)}
 @media (max-aspect-ratio:1/1){ .hero-t{font-size:clamp(50px,16vw,88px);letter-spacing:-.05em} }
 
-/* =========================================================
-   Izgara + buzlu cam derinliği (dosyanın sonunda, öncekileri ezer)
-   1) Izgara daha belirgin (.06); vinyet sadece en dış köşelerde, orta alan net.
-   2) Paneller daha şeffaf (rgba(var(--n1),.4)) ve blur(20px). 20px bulanıklık 1px'lik çizgiyi tamamen
-      sildiği için ızgara cam dolgusunun içine çok silik olarak tekrar çizilir; ekrana sabitlendiği
-      (attachment: fixed) için arkadaki ızgarayla birebir hizalı durur → "camın arkasından görünen ızgara".
-   3) İnce cam çerçeve (rgba(255,255,255,.12)) + üst kenarda yukarıdan vuran ışık çizgisi.
-   ========================================================= */
 :root{
   --grid-line:rgba(255,255,255,.06);
   --vignette:radial-gradient(ellipse 88% 82% at 50% 42%,transparent 62%,rgba(5,8,18,.42) 86%,rgba(4,6,14,.8) 100%);
-  --gt:rgba(255,255,255,.035);   /* camın arkasından sezilen ızgara */
+  --gt:rgba(255,255,255,.035);
   --ga:fixed;
   --glass-grid:linear-gradient(var(--gt) 1px,transparent 1px) center top/var(--grid-size) var(--grid-size) var(--ga),
                linear-gradient(90deg,var(--gt) 1px,transparent 1px) center top/var(--grid-size) var(--grid-size) var(--ga);
@@ -1905,7 +1710,6 @@ p{line-height:1.55}
   --glass-line:rgba(255,255,255,.12);
   --lg-blur:blur(20px) saturate(170%);
 }
-/* dokunmatik cihazlarda sabit arka plan kaydırmayı ağırlaştırır: ızgara panelle birlikte kayar */
 @media (hover:none){ :root{--ga:scroll} }
 
 .gcard:not(.off),.how li,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt:not(.ok):not(.no),.bm-p,.bm-lb,.soc-card,.rm-chat,.rm-pl,.gp-r,.fx-tabs,.auth-tabs{
@@ -1918,17 +1722,13 @@ p{line-height:1.55}
 }
 .nav,.top{border:1px solid var(--glass-line);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(var(--n1),.4)}
 .a-form{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 30px 70px -34px rgba(0,0,0,.8)}
-/* modal arkası: daha hafif karartma, ızgara modalın etrafında da sezilsin */
 .dlg{background:rgba(var(--n3),.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 
-/* üst kenar ışık çizgisi: çerçevenin sadece üstü ve yanlarının üst kısmı aydınlanır, aşağı doğru söner */
 .gcard:not(.off)::before,.p::before,.a-p::before,.q-pl::before,.q-doc::before,.a-form::before,.cr-best div::before,.cr-opt:not(.ok):not(.no)::before,.bm-p::before,.bm-lb::before,
 .soc-card::before,.rm-chat::before,.rm-pl::before,.gp-r::before,.fx-tabs::before,.auth-tabs::before,.nav::before,.top::before,.fx::before,.dlg-b::before,.auth .auth-b::before,.geo-card::before,.geo-map::before,.inv-toast::before,.inv-menu::before{
   inset:0;background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.14) 18%,rgba(255,255,255,0) 45%)
 }
-/* ışık çizgisi çerçevenin hemen içinde durur (taşmayı kırpan panellerde de görünsün diye) */
 
-/* açık tema: süt camı, ızgara mavi */
 :root[data-theme="light"]{
   --gt:rgba(var(--b3),.06);
   --lg-tint:rgba(255,255,255,.42);
@@ -1944,9 +1744,6 @@ p{line-height:1.55}
 [data-theme="light"] .nav,[data-theme="light"] .top{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.4));border-color:var(--glass-line)}
 [data-theme="light"] .dlg{background:rgba(226,232,240,.45)}
 
-/* Fare parlaması: imleç yüzeyin üstündeyken ışık tam imlecin olduğu noktada, sabit boyutlu bir daire.
-   (Önceden yüzeyin boyuna göre büyüyen bir elipsti ve %40 yukarı kaydırılıyordu → imlecin üstünde kalıyordu.)
-   İmleç yokken (dokunmatik, klavye) üstten vuran varsayılan ışık aynen durur. */
 :is(.gcard,.how li,.p,.a-p,.q-pl,.cr-opt,.bm-p,.soc-card,.rm-pl,.gp-r):hover::after{
   background:radial-gradient(220px circle at var(--mx,50%) var(--my,0%),var(--lg-spec),transparent 70%),
              linear-gradient(180deg,rgba(255,255,255,.05),transparent 40%)!important}
@@ -1954,11 +1751,6 @@ p{line-height:1.55}
   background:radial-gradient(90px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.3),transparent 70%),
              linear-gradient(180deg,rgba(255,255,255,.1),transparent 46%)!important}
 
-/* =========================================================
-   OYUN İÇİ — tüm oyun ekranları aynı cam sistemine (dosyanın sonunda, öncekileri ezer)
-   Oyun ekranlarında kutular biraz daha dolgun: rgba(var(--n1),.45) + blur(20px).
-   (--lg-fill burada yeniden tanımlanır; :root'taki tanım kendi --lg-tint değerini orada çözmüştü.)
-   ========================================================= */
 :is(.g,.a,.w,.q,.cr,.bm,.geo,.geo-pick,.rm){
   --lg-tint:rgba(var(--n1),.45);
   --lg-fill:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 45%,rgba(255,255,255,.03)),var(--glass-grid),var(--lg-tint);
@@ -1968,14 +1760,11 @@ p{line-height:1.55}
   --lg-fill:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.3) 50%,rgba(255,255,255,.45)),var(--glass-grid),var(--lg-tint);
 }
 
-/* ---- ortak cam kutu: oyunlara özel kutular ---- */
 .ansbox,.card,.bm-freeze,.cr-combo,.rm-vs div,.w-toast,.q-l:not(.off),.bm-stall{
   background:var(--lg-fill);border:1px solid var(--glass-line);color:var(--ink);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 40px -24px rgba(0,0,0,.7);
   -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);
 }
-/* üst ışık süzmesi (çerçevenin üstü aydınlanır, aşağı doğru söner) */
-/* .ansbox ve .bm-freeze zaten mutlak/sabit konumlu: onlara sadece yığın bağlamı */
 .card,.rm-vs div,.q-l:not(.off),.bm-stall{position:relative}
 .ansbox,.card,.bm-freeze,.rm-vs div,.q-l:not(.off),.bm-stall{isolation:isolate}
 .ansbox::before,.card::before,.bm-freeze::before,.rm-vs div::before,.q-l:not(.off)::before,.bm-stall::before{
@@ -1984,9 +1773,7 @@ p{line-height:1.55}
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
 }
-/* Açık Artırma kartı: cam + içten vuran mavi ışık */
 .card{background:radial-gradient(90% 55% at 50% 0%,rgba(var(--b1),.22),transparent 70%),var(--lg-fill);border-radius:24px}
-/* Ortak Oyuncu cevap kutusu, Günün Oyuncusu uyarısı */
 .ansbox{border-radius:20px}
 .w-toast{border-radius:9999px;padding:10px 20px}
 .cr-combo{border-radius:9999px}
@@ -1997,7 +1784,6 @@ p{line-height:1.55}
 .q-l:not(.off){border-radius:14px;background:linear-gradient(180deg,rgba(var(--b4),.14),rgba(var(--b1),.06)),var(--lg-fill)}
 .q-l.off{border-radius:14px;border:1px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.02)}
 
-/* ---- Günün Oyuncusu: harf kutuları ve klavye ---- */
 .w-t{border-radius:12px;border:1px solid var(--glass-line);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(var(--n1),.45);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .w-t.f{border-color:rgba(var(--b2),.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 3px rgba(var(--b1),.14)}
@@ -2012,10 +1798,8 @@ p{line-height:1.55}
 .w-k.pos{background:linear-gradient(180deg,#eab308,#ca8a04);border-color:rgba(253,224,71,.5)}
 .w-k.no{background:rgba(8,12,24,.7);border-color:rgba(255,255,255,.05);color:#475569;box-shadow:none}
 
-/* ---- Arma Bulmaca: şık numarası ---- */
 .cr-opt i{border-radius:10px;border-color:var(--glass-line);background:rgba(255,255,255,.04)}
 
-/* ---- tüm giriş alanları: cam kutu, odakta yumuşak mavi halka ---- */
 .a-form input,.q-form input,.bm-form input,.bm-names input,.cb-form input,.auth-f input,.fx input,.dz-form input{
   border-radius:14px;border:1px solid var(--glass-line);color:var(--ink);
   background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(var(--n1),.45);
@@ -2025,31 +1809,22 @@ p{line-height:1.55}
 .a-form input:focus,.q-form input:focus,.bm-form input:focus,.bm-names input:focus,.cb-form input:focus,.auth-f input:focus,.fx input:focus,.dz-form input:focus{
   border-color:rgba(var(--b2),.55);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),rgba(var(--n1),.5);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 4px rgba(var(--b1),.16)}
-/* Bomba girişi kendi turuncu odağını korur, hatalı giriş kırmızı */
 .bm-form input:focus{border-color:rgba(251,146,60,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 4px rgba(249,115,22,.14)}
 .q-form input.bad,.bm-form input.bad{border-color:var(--bad);background:rgba(248,113,113,.12)}
 .q-form input.good{border-color:var(--ok);background:rgba(34,197,94,.12)}
 .bm-form .big{border-radius:14px}
 
-/* ---- açık tema karşılıkları ---- */
 [data-theme="light"] :is(.w-t:not(.ok):not(.pos):not(.no),.w-k:not(.ok):not(.pos):not(.no),.a-form input,.q-form input,.bm-form input,.bm-names input,.cb-form input,.auth-f input,.fx input){
   background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.6));border-color:rgba(255,255,255,.9);
   box-shadow:inset 0 1px 0 #fff,0 4px 12px -8px rgba(var(--b6),.3);color:var(--ink)}
 [data-theme="light"] .w-k.no{background:#cbd5e1;color:#64748b}
 [data-theme="light"] .q-l.off{border-color:rgba(15,23,42,.14);background:rgba(255,255,255,.35)}
 
-/* Fare ışığı: --mx/--my inline stil olarak sadece imlecin altındaki yüzeye yazılır.
-   CSS değişkenleri miras geçtiği için kartın içindeki butonlar kartın koordinatını almasın: iç içe yüzeylerde sıfırla.
-   (İmlecin altındaki iç yüzeyin kendi inline değeri bu kuralı ezer.) */
 :is(.gcard,.how li,.soc-card,.gp-r,.a-p,.p,.q-pl,.rm-pl,.cr-opt) :is(.big,.back,.sbtn,.seg button,.tools button,.rb,.w-k,.fx-inv,.cr-opt,.a-p,.p,.rm-pl){--mx:initial;--my:initial}
 .w-k:hover::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
   background:radial-gradient(70px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.28),transparent 70%)}
 .w-k{position:relative;isolation:isolate}
 
-/* =========================================================
-   Çevrimiçi düellolar: Ortak Oyuncu, Açık Artırma, Gizli Futbolcu (duello.js)
-   Ekran tek kişiye göre: üstte skor/rakip şeridi, ortada oyun, altta SENİN kontrollerin.
-   ========================================================= */
 .dz{width:100%;max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
 .rm-game .dz{flex:0 0 auto}
 .dz-score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
@@ -2079,12 +1854,10 @@ p{line-height:1.55}
 .dz-judge p{font-size:16px;margin-bottom:12px}
 .dz-judge .a-btns .big{font-size:15px;padding:12px 22px}
 .dz-stall{justify-content:center;margin:0 auto;padding:10px 16px;border-radius:16px}
-/* Ortak Oyuncu: takımlar */
 .oo-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;text-align:center;padding:10px 0}
 .oo-t{font-family:var(--serif);font-weight:750;font-size:clamp(26px,4.2vw,56px);line-height:1.02;letter-spacing:-.04em;text-transform:uppercase;overflow-wrap:anywhere;
   animation:lgPop .45s var(--spring) backwards}
 .oo-teams i{font-style:normal;font-family:var(--serif);font-weight:300;font-size:clamp(28px,4vw,52px);color:var(--v2)}
-/* Açık Artırma: rakip şeridi üstte, kart ortada, konsolun altta */
 .au{gap:12px}
 .au .a-p{padding:12px 16px;gap:6px;overflow:visible}
 .au-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -2101,18 +1874,12 @@ p{line-height:1.55}
 .au .pb .big{grid-column:1/-1}
 .au-squads{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;text-align:left}
 .au-squads .lst{max-height:30vh}
-/* Gizli Futbolcu */
 .gz .q-doc{gap:12px}
 .gz-ctl{display:flex;flex-direction:column;gap:10px}
 .gz .pb-wait{text-align:center;color:var(--mute);font-size:14.5px;padding:6px 0}
 
-/* =========================================================
-   MOBİL — rahat kullanım düzeltmeleri
-   ========================================================= */
 .g-tr{display:flex;gap:8px;align-items:center}
 @media (max-aspect-ratio:1/1){
-  /* Üst çubuk: geri + başlık + sohbet/arkadaş tuşları ilk satırda; oyun bilgileri (tur, puan, seri…) alt satırda.
-     Böylece hiçbir tuş ekranın dışına taşmaz (Semt 360'ta arkadaşlar tuşu dışarıda kalıyordu). */
   .top{flex-wrap:wrap;row-gap:6px;column-gap:6px}
   .top>span:empty{display:none}
   .top .crumb{flex:1 1 0;min-width:0}
@@ -2122,13 +1889,9 @@ p{line-height:1.55}
   .g .top .crumb{display:none}
   .geo-top{left:8px;right:8px}
   .geo-hud{gap:12px}
-  /* iOS 16px altındaki kutuya odaklanınca sayfayı yakınlaştırıyor: tüm yazı kutuları 16px+ */
   input,textarea,select{font-size:16px!important}
-  /* menü: dar ekranda ad yerine sadece avatar */
   .nav-r{gap:6px}
-  /* pencereler: klavye açılınca alt kısmı kaybolmasın, üstten başlar ve kaydırılır */
   .dlg{align-items:flex-start;overflow-y:auto;padding-top:max(16px,env(safe-area-inset-top))}
-  /* düellolar */
   .rm-game{justify-content:flex-start;align-items:stretch;padding-bottom:12px}
   .dz{gap:10px}
   .dz-pl{padding:8px 12px;gap:8px;border-radius:16px}
@@ -2145,55 +1908,38 @@ p{line-height:1.55}
   .gz .q-doc{padding:12px}
 }
 @media (max-width:420px){ .acct-n{display:none} .acct-pill{padding:4px} }
-/* Dokunmatikte :hover parmak kalktıktan sonra da takılı kalır → kartlar/butonlar havada asılı kalmasın */
 @media (hover:none){
   .gcard:not(.off):hover,.how li:hover,.soc-card:hover,.gp-r:hover,.cr-opt:hover,.rm-pl:hover,.big:hover,.rb:hover,.back:hover,.sbtn:hover,
   .seg button:hover,.tools button:hover,.theme-btn:hover,.acct-pill:hover,.chat-btn:hover,.fx-inv:hover,.w-k:hover,.geo-fab:hover,.fx-x:hover{transform:none}
 }
 @media (max-aspect-ratio:1/1){
-  /* bildirimler ve davetler üstte: alttaki yazı kutusu/tuşların üstüne binmesin */
   .inv-host{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;left:8px;right:8px;width:auto}
 }
 
-/* =========================================================
-   Üst çubuk: ekran ORANINA değil GENİŞLİĞİNE göre sığdırılır.
-   Önceki kural sadece dikey ekranda çalışıyordu; dar ama yatık ekranda (yatay telefon, küçük tablet,
-   "masaüstü sitesi" modu) tuşlar sağdan taşıyordu. Sohbet + arkadaş ikonları her zaman sağda yan yana.
-   ========================================================= */
 @media (max-aspect-ratio:1/1),(max-width:599px){
   .top{flex-wrap:wrap;row-gap:6px;column-gap:6px}
   .top>span:empty{display:none}
   .top .crumb{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .top .back,.top .chat-btn,.top .rm-ct{flex:none}
   .top .chat-btn{width:36px;height:36px}
-  .top .chat-btn:not(.fr-btn){margin-left:auto}           /* iki ikon sağda, birlikte */
+  .top .chat-btn:not(.fr-btn){margin-left:auto}
   .cr-hud,.bm-hud,.geo-hud,.g-tr{order:10;flex:1 1 100%;justify-content:center;flex-wrap:wrap;white-space:normal;row-gap:4px}
   .geo-top .crumb,.cr .top .crumb,.bm .top .crumb,.g .top .crumb{display:none}
   .geo-top{left:8px;right:8px}
 }
-/* Geniş ekranda da: [geri][başlık] … [oyun bilgileri] … [sohbet][arkadaşlar] — ikonlar sağda bir arada */
 .top .chat-btn:not(.fr-btn){margin-left:auto}
 .top .chat-btn + .chat-btn{margin-left:0}
 @media (min-width:600px) and (min-aspect-ratio:1/1){
   .top .crumb:first-of-type{margin-right:auto}
   .top .chat-btn:not(.fr-btn){margin-left:auto}
-  .top .chat-btn + .chat-btn{margin-left:calc(8px - 2vw)} /* çubuğun 2vw aralığını 8px'e indir */
+  .top .chat-btn + .chat-btn{margin-left:calc(8px - 2vw)}
 }
 
-/* Profil: kullanıcı adı değiştirme */
 
-/* Profil: çıkış tuşu kırmızımsı cam */
 
-/* Profil: kırmızı cam çıkış tuşu (fotoğraf tuşlarının altında) */
 
-/* =========================================================
-   DÜELLO EKRANI EKRANA SIĞAR — kaydırma yok
-   Büyük görseller (açık artırma kartı, arma tabağı, bomba) sabit vh yerine KALAN BOŞLUĞA göre boyutlanır
-   (container query: kutunun yüksekliği ve genişliğinin küçüğü). Tuşlar ve yazı alanı hep ekranda kalır.
-   ========================================================= */
 .rm-body,.rm-game{min-height:0}
 .rm-game>.dz,.rm-game>.cr-main,.rm-game>.bm-main,.rm-game>.rm-bar,.rm-game>.bm-players{width:100%}
-/* Açık Artırma */
 .rm-game>.dz.au{flex:1 1 auto;min-height:0}
 .au-mid{flex:1 1 auto;min-height:0;width:100%}
 .au .cardwrap{flex:1 1 0;min-height:110px;height:auto;width:100%;padding:0;container-type:size;display:grid;place-items:center}
@@ -2207,7 +1953,6 @@ p{line-height:1.55}
 .au .pb{grid-template-columns:repeat(4,minmax(0,1fr))}
 .au .pb .rb.pas{grid-column:auto}
 .au .pb .big,.au .pb .pb-wait{grid-column:1/-1}
-/* Arma Bulmaca düellosu */
 .rm-game>.cr-main{flex:1 1 auto;min-height:0;justify-content:space-between;gap:min(1.6vh,14px)}
 .rm-game .cr-stage{flex:1 1 0;min-height:100px;width:100%;container-type:size;display:grid;place-items:center}
 .rm-game .cr-plate{width:min(94cqh,94cqw,36vh)}
@@ -2215,13 +1960,11 @@ p{line-height:1.55}
 .rm-game .cr-opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .rm-game .cr-opt{min-height:clamp(46px,7vh,68px);font-size:clamp(14px,1.4vw,19px);padding:8px 12px;gap:10px}
 .rm-game .cr-msg{min-height:32px}
-/* Futbolcu Bombası düellosu */
 .rm-game>.bm-main{flex:1 1 auto;min-height:0;justify-content:space-between;gap:min(1.2vh,10px)}
 .rm-game .bm-stage{flex:1 1 0;min-height:90px;width:100%;container-type:size}
 .rm-game .bm-bombwrap{width:min(100cqh,100cqw,30vh)}
 .rm-game .bm-name{font-size:clamp(28px,4.4vw,60px)}
 .rm-game .bm-chain{max-height:28px;overflow:hidden}
-/* sonuç kartı: tuşlar her zaman görünür, kadrolar altta kendi içinde kayar */
 .rm-game .rm-res{max-height:100%;overflow-y:auto}
 .au-squads .lst{max-height:22vh}
 @media (max-aspect-ratio:1/1),(max-width:599px){
@@ -2236,29 +1979,17 @@ p{line-height:1.55}
   .rm-pl{padding:8px 10px}
 }
 
-/* =========================================================
-   HIZ — zayıf GPU'lu cihazlar (akıllı tahta, telefon)
-   1) Oyun ekranlarında küçük/çok sayıdaki öğelerde arka plan bulanıklığı yok (en pahalı efekt; sahnede onlarca
-      kutu, harf, tuş vardı). Cam görünümü dolgu + kenar ışığıyla korunur, dolgu biraz koyulaştırılır.
-   2) Panel ızgarası sayfayla birlikte kayar (sabit arka plan her kaydırmada tüm paneli yeniden çizdiriyordu).
-   3) Dönen şampiyon çerçevesi sadece profilde döner; listelerde sabit (her avatar her kare yeniden çiziliyordu).
-   ========================================================= */
 :root{--ga:scroll}
 :is(.g,.a,.w,.q,.cr,.bm,.rm,.geo-pick) :is(.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt,.bm-p,.bm-lb,.rm-chat,.rm-pl,.gp-r,.auth-tabs,.dz-pl,.card,.ansbox,.bm-freeze,.cr-combo,.rm-vs div,.w-toast,.q-l,.w-t,.w-k,input,.big,.rb,.back,.sbtn,
   .seg button,.tools button,.fx-inv,.rm-ct,.dz-judge,.bm-stall,.bm-snd,.geo-card){-webkit-backdrop-filter:none;backdrop-filter:none}
 :is(.g,.a,.w,.q,.cr,.bm,.rm,.geo-pick){--lg-tint:rgba(var(--n1),.6)}
 
-/* oyun ekranı dolgusu: --lg-tint yukarıda koyulaştı; --lg-fill aynı yerde yeniden çözülür */
 :is(.g,.a,.w,.q,.cr,.bm,.rm,.geo-pick){--lg-fill:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 45%,rgba(255,255,255,.03)),var(--glass-grid),var(--lg-tint)}
 [data-theme="light"] :is(.g,.a,.w,.q,.cr,.bm,.rm,.geo-pick){--lg-tint:rgba(255,255,255,.62);--lg-fill:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.4) 50%,rgba(255,255,255,.5)),var(--glass-grid),var(--lg-tint)}
-/* Arma tabağı her zaman daire (köşe sistemi onu 20px'e çevirmişti) ve kutusundan taşmaz */
 .cr-plate{border-radius:50%!important;aspect-ratio:1;height:auto}
 .rm-game .cr-plate{width:min(92cqh,92cqw,36vh);max-height:100%}
-/* kısa düellolar (Ortak Oyuncu, Gizli Futbolcu) ekranda dikey ortalı */
 .rm-game>.dz.oo,.rm-game>.dz.gz{margin-block:auto}
-/* Ortak Oyuncu: takım adı kelime ortasından bölünmez; JS yazıyı kutuya sığdırır */
 .oo-t{overflow-wrap:normal;word-break:normal;hyphens:none;min-width:0;overflow:hidden;text-wrap:balance}
-/* Açık Artırma (geniş ekran): rakip solda, kart ortada, sen (tuşlarla) sağda → kart büyük, kaydırma yok */
 @media (min-aspect-ratio:1/1) and (min-width:600px){
   .rm-game>.dz.au{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,1.4fr) minmax(220px,1fr);grid-template-areas:"opp mid me";align-items:center;max-width:1100px;gap:18px}
   .au-opp{grid-area:opp}.au-mid{grid-area:mid;height:100%}.au-me{grid-area:me}
@@ -2267,15 +1998,11 @@ p{line-height:1.55}
   .au .card{height:min(100cqh,133cqw,480px)}
 }
 
-/* =========================================================
-   KURULUM ve OYUN EKRANLARI telefonda tek ekrana sığar
-   ========================================================= */
 .a-how summary{cursor:pointer;list-style:none;color:var(--v2);font-weight:600;font-size:14px;padding:6px 0;-webkit-user-select:none;user-select:none}
 .a-how summary::-webkit-details-marker{display:none}
 .a-how summary::after{content:" ▾";font-size:.85em}
 .a-how[open] summary::after{content:" ▴"}
 @media (min-aspect-ratio:1/1) and (min-width:600px){ .a-how summary{display:none} }
-/* Arma: tabak her ekranda kalan boşluğa göre (tek kişilik oyunda da) */
 .cr-main{min-height:0}
 .cr-stage{flex:1 1 0;min-height:100px;width:100%;container-type:size;display:grid;place-items:center}
 .cr-plate{width:min(92cqh,92cqw,36vh)}
@@ -2296,11 +2023,9 @@ p{line-height:1.55}
   .cr-best{margin-top:8px}
   .cr-best div{padding:8px 10px}
   .cr-note{font-size:12px}
-  /* Arma oyun ekranı */
   .cr-main{justify-content:space-between;gap:8px}
   .cr-opt{min-height:48px;font-size:15px;padding:8px 12px}
   .cr-msg{min-height:36px}
-  /* Semt seçimi */
   .geo-pick{gap:10px;padding:10px 12px 14px}
   .gp-head h1{font-size:clamp(30px,9vw,42px);margin:2px 0 6px}
   .gp-head p:last-child{font-size:13px;line-height:1.45}
@@ -2311,17 +2036,14 @@ p{line-height:1.55}
   .gp-note{font-size:12.5px;line-height:1.45}
 }
 @media (max-aspect-ratio:1/1),(max-width:599px){
-  /* başlık tek satır (üst çubukta oyunun adı zaten yazıyor) */
   .a-big br{display:none}
   .a-big{font-size:clamp(24px,7.4vw,38px)!important;white-space:nowrap;text-align:center}
-  /* isim kutuları yan yana */
   .a-form:has(#n0){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px}
   .a-form:has(#n0)>*{min-width:0}
   .a-form:has(#n0)>:not(#n0):not(#n1){grid-column:1/-1}
   .bm-names{grid-template-columns:1fr 1fr!important}
   .a-form .seg button{padding:8px 4px;font-size:14px}
   .a-form input{padding:9px 12px}
-  /* arma sonuç listesi sık */
   .cr-end .geo-log li{padding:5px 2px;font-size:13px}
   .cr-end .geo-card{padding:14px 16px}
   .cr-end .geo-big{font-size:38px}
@@ -2333,7 +2055,6 @@ p{line-height:1.55}
   .a-dsc{display:none}
 }
 .a-big{word-spacing:.18em}
-/* kısa laptop ekranı (≈768px): kurulum ekranı kaydırmasız */
 @media (min-aspect-ratio:1/1) and (min-width:600px) and (max-height:820px){
   .a-big{font-size:min(6vw,11vh)!important}
   .a-rules{font-size:14px;line-height:1.6;margin-top:2vh}
@@ -2341,7 +2062,6 @@ p{line-height:1.55}
   .a-form label{margin-top:6px}
   .a-form .big{margin-top:10px;padding:12px 18px}
 }
-/* Semt 360 düellosu: odadaki semt seçimi (üstte ilerleme çubukları var) — açıklama gizli, semtler 3 sütun */
 .geo-host .gp-head p:last-child{display:none}
 .geo-host .gp-head h1{font-size:clamp(26px,6vw,40px);margin:2px 0 4px}
 @media (max-aspect-ratio:1/1),(max-width:599px){
@@ -2352,26 +2072,17 @@ p{line-height:1.55}
   .geo-host .gp-r small{font-size:11px}
 }
 
-/* =========================================================
-   Başkasının profili (açılır pencere) ve fotoğraf büyütme
-   ========================================================= */
 .av[data-uid],.un[data-nuid]{cursor:pointer}
 .fx-open .un[data-nuid]{cursor:inherit}
 .uvd{z-index:55}
 
-/* büyütülmüş fotoğraf */
 
-/* kendi profilin: hakkımda + büyütme ayarı */
 
 @media (max-aspect-ratio:1/1),(max-width:599px){
   .uvd{align-items:flex-end;padding:8px}
 
 }
-/* profil penceresi: genel pencere stilinin paragraf boşlukları burada yok (kaydırmasız sığsın) */
 
-/* =========================================================
-   Bekleme alanı (grup oyunları), sıralama sonucu, sohbet bildirimi
-   ========================================================= */
 .lw{width:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:24px;
   background:var(--lg-fill);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 30px 70px -34px rgba(0,0,0,.8)}
 .lw h2{font-family:var(--serif);font-weight:750;font-size:clamp(26px,3vw,34px);letter-spacing:-.03em;display:flex;align-items:baseline;gap:10px}
@@ -2386,7 +2097,6 @@ p{line-height:1.55}
 .lw-acts{justify-content:flex-start}
 .lw-acts .big{flex:1 1 auto}
 .lw .geo-sub{margin:0}
-/* çok oyunculu sıralama */
 .rm-rank{list-style:none;display:flex;flex-direction:column;gap:6px;margin:14px 0 6px;text-align:left}
 .rm-rank li{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
 .rm-rank li i{font-style:normal;font-weight:700;color:var(--mute);text-align:center}
@@ -2395,17 +2105,14 @@ p{line-height:1.55}
 .rm-rank li b{font-family:var(--serif);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
 .rm-rank li.p1 i{color:#1a1206;background:linear-gradient(180deg,#fde68a,#f59e0b);border-radius:9px;padding:2px 0}
 .rm-rank li.me{border-color:rgba(var(--b2),.5);background:rgba(var(--b1),.12)}
-/* Semt 360 grup: ilerleme çubukları sıkışık */
 .rm-bar.many{gap:4px}
 .rm-bar.many .rm-pl{padding:6px 12px;font-size:13px}
 .rm-bar.many .rm-pl strong{font-size:17px}
 .rm-pl.out{opacity:.5}
-/* sohbet bildirimi: kısa, tıklanabilir cam kart */
 .inv-toast.chatmsg{cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-color:rgba(var(--b2),.35)}
 .inv-toast.chatmsg b{font-size:12.5px;color:var(--v2)}
 .inv-toast.chatmsg span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inv-toast.chatmsg:hover{border-color:rgba(var(--b5),.6)}
-/* masaüstünde oda sohbetine yeni mesaj: kenarda kısa ışık */
 .rm-chat.ping{animation:chatPing 1.2s var(--ease)}
 @keyframes chatPing{0%{box-shadow:var(--lg-shadow),0 0 0 0 rgba(var(--b4),0)}25%{box-shadow:var(--lg-shadow),0 0 0 3px rgba(var(--b4),.55),0 0 40px -6px rgba(var(--b1),.7)}100%{box-shadow:var(--lg-shadow)}}
 .chat-btn i{pointer-events:none}
@@ -2416,7 +2123,6 @@ p{line-height:1.55}
   .rm-rank li{padding:7px 10px}
 }
 
-/* Profil fotoğrafı yerleştirme penceresi */
 .crop{z-index:58}
 .crop-b{max-width:min(420px,100%);display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:center}
 .crop-b p{margin:0}
@@ -2427,21 +2133,16 @@ p{line-height:1.55}
 .crop-st.drag{cursor:grabbing}
 .crop-st:focus-visible{box-shadow:0 0 0 3px rgba(var(--b2),.6)}
 .crop-st canvas{display:block}
-/* yuvarlak önizleme: dairenin dışı kararır, kenarda ince ışık */
 .crop-ring{position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 999px rgba(var(--n3),.62),inset 0 0 0 2px rgba(255,255,255,.75)}
 .crop-z{display:flex;align-items:center;gap:10px}
 .crop-z input{flex:1;accent-color:var(--v);height:28px}
 .crop-z button{width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
 .crop-z button:hover{background:rgba(255,255,255,.14)}
 .crop-b .a-btns .big{flex:1}
-/* Mobil: menüdeki "Liderlik" bağlantısı gizlenince yerine kupa ikonu */
 .lb-ico{display:none}
 .lb-ico svg{width:18px;height:18px;fill:currentColor}
 @media (max-width:980px){ .lb-ico{display:grid;place-items:center} }
 
-/* =========================================================
-   7. bölüm: Transfer Geçmişi
-   ========================================================= */
 .tr{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:2.2vh 3vw 2.4vh;gap:1.6vh;overflow:hidden}
 .tr-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(2vh,16px);min-height:0;width:100%;max-width:900px;margin:0 auto}
 .tr-card{width:100%;display:flex;flex-direction:column;gap:14px;padding:clamp(18px,3vh,30px) clamp(16px,2.4vw,30px);border-radius:24px;
@@ -2471,9 +2172,6 @@ p{line-height:1.55}
 @media (prefers-reduced-motion:reduce){ .tr-chain li{animation:none} }
 [data-theme="light"] .tr-chain span{background:rgba(255,255,255,.8);border-color:rgba(15,23,42,.08)}
 
-/* =========================================================
-   Sahte Sözlük (grup oyunu)
-   ========================================================= */
 .rm-game>.dz.sz{margin-block:auto}
 .sz{gap:14px;max-width:760px}
 .sz-head{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -2497,7 +2195,6 @@ p{line-height:1.55}
 .sz-who{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .sz-who span{font-size:13px;padding:5px 11px;border-radius:9999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--mute)}
 .sz-who span.ok{color:#4ade80;border-color:rgba(74,222,128,.35)}
-/* şıklar: oylama kartları */
 .sz-opts{list-style:none;display:flex;flex-direction:column;gap:8px}
 .sz-opt{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-areas:"n t" "n e" "n s";column-gap:12px;row-gap:3px;align-items:start;text-align:left;
   padding:14px 16px;border-radius:20px;font-size:16px;line-height:1.45;color:var(--ink);position:relative;
@@ -2513,14 +2210,12 @@ button.sz-opt:not(:disabled):is(:active,.basili){transform:scale(.98)}
 .sz-opt:disabled{cursor:default}
 .sz-opt:disabled:not(.on){opacity:.6}
 .sz-opt.on{border-color:rgba(var(--b5),.6);background:linear-gradient(180deg,rgba(var(--b7),.24),rgba(var(--b1),.1)),var(--lg-fill);opacity:1}
-/* ifşa: kartlar sırayla döner, gerçek yeşil */
 .sz-opts.reveal .sz-opt{animation:szFlip .55s var(--spring) backwards;animation-delay:var(--d)}
 @keyframes szFlip{from{opacity:0;transform:rotateX(70deg) translateY(10px)}}
 .sz-opt.real{border-color:rgba(74,222,128,.6);background:linear-gradient(180deg,rgba(34,197,94,.2),rgba(34,197,94,.06)),var(--lg-fill);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 18px 40px -22px rgba(34,197,94,.7)}
 .sz-opt.real i{color:#052e16;background:#4ade80;border-color:transparent}
 .sz-opt.real em{color:#4ade80}
 .sz-opts.reveal .sz-opt:not(.real) em{color:#fbbf24}
-/* puan şeridi */
 .sz-score{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .sz-score span{font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:9999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
 .sz-score span.me{border-color:rgba(var(--b2),.5);background:rgba(var(--b1),.12)}
@@ -2540,7 +2235,6 @@ button.sz-opt:not(:disabled):is(:active,.basili){transform:scale(.98)}
 [data-theme="light"] .sz-word{background-image:linear-gradient(180deg,#0b1220,rgb(var(--b6)))}
 [data-theme="light"] .sz-write textarea{background:rgba(255,255,255,.85)}
 @media (max-aspect-ratio:1/1),(max-width:599px){
-  /* ifşa ekranı telefonda tek ekrana sığsın */
   .sz-head{gap:2px}
   .sz-opts.reveal{gap:6px}
   .sz-opts.reveal .sz-opt{padding:8px 12px;font-size:14px;row-gap:1px}
@@ -2564,31 +2258,14 @@ button.sz-opt:not(:disabled):is(:active,.basili){transform:scale(.98)}
   .sz-opts.reveal .sz-opt{line-height:1.3}
 }
 
-/* =========================================================
-   Liderlik tablosu — telefon: isimler tam görünsün
-   Satır: sıra | oyuncu (kalan bütün genişlik) | ana değer. Diğer sütunlar telefonda gizli.
-   Oyun sekmeleri tek satırda yana kayar (9 sekme 3 satır kaplıyordu).
-   ========================================================= */
 
-/* =========================================================
-   Temalı animasyonlu çerçeveler: .av[data-fx]
-   ::before = avatarın DIŞINDA kalan aura halkası (ortası maskeyle boş; fotoğrafın üstüne binmez)
-   ::after  = köşede hareketli tema rozeti (SVG). Boyutlar avatara oranlı: 24 px sohbetten 112 px profile.
-   Animasyonlar sadece transform/opacity (ucuz); "hareket azaltma" açıksa durur.
-   ========================================================= */
 
 .av.sm[data-fx]::after{width:58%;height:58%}
-/* --- Ejderha: nefes alan kor alevler + sallanan ejderha --- */
 
-/* --- Kurbağa Gölü: nilüfer yeşili halka, parlayan su damlaları, zıplayan kurbağa --- */
 
-/* --- Bahar Çiçeği: dönen yapraklar ve yumuşak pembe/mor parıltı --- */
 
-/* --- Gölge Ninja: çelik halka, dönen metalik parıltı, nefes alan duman gölgesi, dönen shuriken --- */
 
-/* profildeki çerçeve kartlarında önizleme biraz nefes alsın */
 
-/* Oyun içi skor kartlarında avatar (çerçevesiyle) */
 .rm-pl span,.lw-p span{display:flex;align-items:center;gap:8px;min-width:0}
 .bm-p,.dz-pl,.sz-score span,.rm-rank li span{gap:8px}
 .bm-p .av,.dz-pl .av,.rm-pl .av,.sz-score .av,.rm-rank .av,.au .nm .av{flex:none;width:24px;height:24px;font-size:11px}
@@ -2596,13 +2273,9 @@ button.sz-opt:not(:disabled):is(:active,.basili){transform:scale(.98)}
 .sz-score span,.rm-rank li span{display:inline-flex;align-items:center}
 .rm-vs div .av{margin-bottom:6px}
 
-/* =========================================================
-   Yönetim paneli, sistem duyurusu, engellenen hesap
-   ========================================================= */
 .adm-btn svg{width:18px;height:18px;fill:#fbbf24}
 .adm-btn{box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 0 0 1px rgba(251,191,36,.35)!important}
 
-/* sistem duyurusu: sayfanın üstünde cam şerit */
 .ann{position:fixed;z-index:44;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(720px,calc(100vw - 16px));
   display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:18px;color:var(--ink);
   background:linear-gradient(180deg,rgba(var(--b7),.3),rgba(var(--b3),.18)),rgba(10,16,34,.78);border:1px solid rgba(var(--b5),.4);
@@ -2613,10 +2286,8 @@ button.sz-opt:not(:disabled):is(:active,.basili){transform:scale(.98)}
 .ann-x{flex:none;width:32px;height:32px;border-radius:50%;font-size:20px;color:var(--ink);background:rgba(255,255,255,.1)}
 .ann-x:hover{background:rgba(255,255,255,.2)}
 [data-theme="light"] .ann{background:linear-gradient(180deg,rgba(219,234,254,.95),rgba(var(--b5),.9))}
-/* engellenen hesap uyarısı her şeyin üstünde */
 .dlg.banned{z-index:90;background:rgba(var(--n3),.85)}
 
-/* Ortak Oyuncu: mod seçimi + bayrak / arma */
 .g1-mode{justify-content:center;flex-wrap:wrap;gap:8px;margin:2vh 0 1vh;position:relative;z-index:2}
 .g .stage .w{min-height:0;font-size:clamp(26px,min(5.6vw,9vh),112px)}
 .g1-mode button{font-size:max(13px,.95vw);padding:8px 14px}
@@ -2625,15 +2296,11 @@ button.sz-opt:not(:disabled):is(:active,.basili){transform:scale(.98)}
 .stage .w .ic[hidden]{display:none}
 .stage .w .ic img{height:100%;width:auto;max-width:min(30vw,220px);object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
 .stage .w .ic img.flag{height:100%;border-radius:14px;border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 16px 40px -14px rgba(0,0,0,.7)}
-/* sütunlar uzun isimle genişlemesin: isim kendi sütununa sığacak kadar küçülür (index.html fit) */
 .g .stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 .g .stage .w{min-width:0}
 .g .stage .t{max-width:none}
 @media (max-aspect-ratio:1/1){.stage .w .ic{height:clamp(34px,7vh,72px)}.g .stage{grid-template-columns:minmax(0,1fr)}.g .stage{min-height:auto}.g .stage .w{font-size:clamp(26px,min(9vw,6.5vh),72px)}}
 
-/* =========================================================
-   5 Takım Avı
-   ========================================================= */
 .t5{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);padding:2.2vh 3vw 2.4vh;gap:1.4vh;overflow-y:auto}
 .t5-main{display:flex;flex-direction:column;align-items:center;gap:1.6vh;width:min(1200px,100%);margin:0 auto}
 .t5-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.2vw,18px);width:100%}
@@ -2673,19 +2340,14 @@ button.sz-opt:not(:disabled):is(:active,.basili){transform:scale(.98)}
   .t5-club i{width:24px;height:24px;top:6px;right:6px;font-size:13px}
 }
 
-/* =========================================================
-   Sanal klavye (akıllı tahta)
-   ========================================================= */
 .vk{position:fixed;z-index:40;left:0;bottom:0;box-sizing:border-box;width:min(var(--vkw),100vw);padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;
   display:flex;flex-direction:column;gap:var(--vkg);background:var(--hall-2,#152220);box-shadow:0 0 0 1px var(--line2),0 -14px 40px -18px rgba(0,0,0,.8);
   touch-action:none;-webkit-user-select:none;user-select:none;animation:vkIn .2s cubic-bezier(.22,1,.36,1)}
-/* Boyutlar: Küçük / Orta / Büyük (genişlik, tuş yüksekliği, yazı, aralık) */
 .vk[data-size="s"]{--vkw:660px;--vkh:clamp(38px,4.3vh,60px);--vkf:19px;--vkg:6px}
 .vk[data-size="m"]{--vkw:940px;--vkh:clamp(42px,5.4vh,76px);--vkf:23px;--vkg:7px}
 .vk[data-size="l"]{--vkw:1320px;--vkh:clamp(48px,6.8vh,96px);--vkf:29px;--vkg:9px}
 .vk[hidden]{display:none}
 @keyframes vkIn{from{transform:translateY(24px);opacity:0}}
-/* Oyun, klavyenin üstünde kalan alana sığar */
 .vk-on #app{height:calc(100% - var(--kb,0px))}
 .vk svg,.vk-tg svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vk-bar{display:flex;align-items:center;gap:12px;min-height:46px;cursor:grab}
@@ -2704,7 +2366,6 @@ button.sz-opt:not(:disabled):is(:active,.basili){transform:scale(.98)}
 :root .vk .vk-sp{flex:5 1 0;font-size:calc(var(--vkf) * .78);color:var(--mute)}
 :root .vk .vk-go{flex:2.4 1 0;background:var(--sun,#ffc23d);color:#1b1503;box-shadow:0 3px 0 var(--sun-lo,#c07c06)}
 .vk :is(button):focus-visible{outline:3px solid var(--cream,#fff0cc);outline-offset:2px}
-/* Futbolcu önerileri: tek satır, sığmayan görünmez; yeri hep ayrılır ki yazarken ekran oynamasın */
 .vk-sg{display:none;height:52px}
 .vk.sug .vk-sg{display:block}
 .vk .mp-ac{position:static;display:flex;flex-wrap:wrap;gap:0 8px;height:52px;margin:0;padding:0;overflow:hidden;background:none;border:0;box-shadow:none;border-radius:0}
@@ -2716,28 +2377,17 @@ button.sz-opt:not(:disabled):is(:active,.basili){transform:scale(.98)}
 .vk-on .rm .rm-chat{bottom:calc(var(--kb,0px) + 12px)}
 :root .vk-tg{display:inline-flex;align-items:center;gap:8px}
 @media (max-width:700px){.vk-t{font-size:0}.vk{padding-inline:6px;--vkg:4px!important}.vk-k svg{width:19px}:root .vk .vk-k{border-radius:8px;font-size:18px}}
-/* Kısa ekran: öneriler ayrı satır tutmaz, başlık satırına girer */
 @media (max-height:900px),(max-aspect-ratio:1/1){.vk-bar{min-height:42px}.vk.sug .vk-sg{position:absolute;top:2px;left:44px;right:314px;height:38px}.vk.sug .vk-t{font-size:0}
   .vk .mp-ac,.vk .mp-ac li{height:38px}.vk .mp-ac li{padding:0 12px}.vk .mp-ac li b{font-size:16px}.vk .mp-ac li small{display:none}}
 @media (prefers-reduced-motion:reduce){.vk{animation:none}}
 @media (max-width:700px){.vk-tg:not(.on){display:none}}
 .t5-main>#bd,.t5-on>#bd{width:100%}
 
-/* =========================================================
-   18 temalı çerçevenin geri kalan 14'ü (ejderha, kurbağa, çiçek, ninja yukarıda)
-   ========================================================= */
 
-/* kilitli çerçeve kartı */
 
-/* Görsel kalitesi: fotoğraflar tarayıcının yüksek kaliteli yumuşak ölçeklemesiyle (crisp-edges fotoğrafı pikselli gösterir, sadece logolarda değil hiç kullanılmaz) */
 img,.av.ph{image-rendering:auto;image-rendering:high-quality}
 
-/* Yönetim: kullanıcı detayı */
 
-/* =========================================================
-   Açılış animasyonu (intro.js) — sekmede bir kez
-   Yazı .hero-t ile aynı yazı tipi ve dolgularla çizilir: sonda başlığın yerine kayınca fark edilmez.
-   ========================================================= */
 .intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;cursor:pointer}
 .in-bg{position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 50%,rgba(var(--b3),.22),transparent 70%),var(--bg)}
 .intro.out{pointer-events:none}
@@ -2748,18 +2398,14 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
   font-size:clamp(56px,min(9vw,14vh),132px);padding:0 .06em .1em;transform-origin:50% 50%;will-change:transform;
   filter:drop-shadow(0 12px 28px rgba(var(--b8),.45)) drop-shadow(0 0 46px rgba(var(--b4),.35))}
 .in-w{display:inline-block}
-/* başlıktaki dikey dolgular harf harf: her harf kendi başına uçsa da oturunca yazı başlıkla aynı görünür */
 .in-a .in-c{background:linear-gradient(180deg,#ffffff 0%,#f1f6ff 38%,rgb(var(--b5)) 78%,rgb(var(--b2)) 100%)}
 .in-b .in-c{background:linear-gradient(180deg,rgb(var(--b5)) 0%,#7cb4ff 42%,rgb(var(--b1)) 78%,rgb(var(--b3)) 100%)}
 .in-w .in-c{-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-/* her parça kendi rastgele konumundan yaylanarak (cubic-bezier taşma) yerine oturur */
 .in-c{display:inline-block;opacity:0;will-change:transform,opacity;
   transform:translate3d(var(--x),var(--y),0) rotate(var(--r)) scale(.4);
   animation:inFly 1.05s cubic-bezier(.34,1.56,.64,1) var(--d) forwards}
 @keyframes inFly{60%{opacity:1}to{opacity:1;transform:none}}
-/* hareketi azalt: uçuş yok, harfler yerinde sırayla belirip oturur */
 .intro.calm .in-c{transform:scale(.92);animation:inFly .6s ease-out calc(var(--d) * .5) forwards}
-/* oturunca cam parıltısı yazının üstünden geçer */
 .in-sheen{position:absolute;inset:-20% auto -20% 0;width:38%;mix-blend-mode:screen;
   background:linear-gradient(100deg,transparent 15%,rgba(219,234,254,.5) 50%,transparent 85%);
   transform:translate3d(-120%,0,0) skewX(-18deg);animation:inSheen .9s cubic-bezier(.4,0,.2,1) 1.35s forwards}
@@ -2769,14 +2415,8 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
 [data-theme="light"] .in-b .in-c{background-image:linear-gradient(180deg,rgb(var(--b4)) 0%,rgb(var(--b3)) 60%,rgb(var(--b8)) 100%)}
 [data-theme="light"] .in-t{filter:drop-shadow(0 14px 30px rgba(var(--b3),.22))}
 
-/* =========================================================
-   TAHTA TEMASI — taktik tahtası: koyu yeşil yazı tahtası, tebeşir beyazı yazı,
-   sarı tebeşir vurgular, arkada soluk saha çizgileri ve el çizimi kenarlı kartlar.
-   Cam bulanıklığı kapalı (düz tahta; akıllı tahtada da ucuz).
-   ========================================================= */
 :root[data-theme="tahta"]{
   color-scheme:dark;
-  /* mavi vurgu kanalları → sarı tebeşir; lacivert paneller → tahta yeşili */
   --b1:242,201,76;--b2:248,232,170;--b3:214,165,40;--b4:245,214,110;--b5:251,242,208;--b6:122,88,12;--b7:244,208,96;--b8:160,118,20;
   --n1:16,38,27;--n2:18,42,30;--n3:8,20,14;
   --bg:#17331f;--bg2:#1d3d27;
@@ -2789,7 +2429,6 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
   --chalk:'Caveat Brush','Caveat',cursive;
   --grid-line:transparent;
   --vignette:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(6,16,10,.55) 100%);
-  /* cam yerine tahta üstüne tebeşirle çizilmiş kutu */
   --lg-tint:rgba(8,24,15,.35);
   --lg-fill:linear-gradient(180deg,rgba(243,240,228,.05),rgba(243,240,228,.02)),var(--lg-tint);
   --lg-rim:linear-gradient(150deg,rgba(243,240,228,.42),rgba(243,240,228,.22) 50%,rgba(243,240,228,.36));
@@ -2803,7 +2442,6 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
   --clear-shadow:inset 0 0 0 1.5px rgba(243,240,228,.28);
   --turn-glow:0 0 0 2px rgba(242,201,76,.55),0 18px 40px -22px rgba(0,0,0,.8);
 }
-/* tahta yüzeyi: koyu yeşil, tebeşir tozu lekeleri ve silinmiş izler */
 [data-theme="tahta"] body{
   background:
     radial-gradient(40% 30% at 22% 18%,rgba(243,240,228,.045),transparent 70%),
@@ -2811,22 +2449,18 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
     radial-gradient(60% 18% at 50% 96%,rgba(243,240,228,.05),transparent 70%),
     linear-gradient(175deg,#1b3a25,#15301e 55%,#12291a);
 }
-/* arkada soluk saha çizgileri + köşede taktik (X, O, ok) */
 [data-theme="tahta"] body::before{
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1050 680' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23f3f0e4' stroke-width='3' stroke-linecap='round' opacity='.075'%3E%3Crect x='25' y='25' width='1000' height='630' rx='4'/%3E%3Cpath d='M525 25v630'/%3E%3Ccircle cx='525' cy='340' r='92'/%3E%3Cpath d='M25 138h165v404H25M25 248h55v184H25M1025 138H860v404h165M1025 248h-55v184h55'/%3E%3Cpath d='M190 288a92 92 0 0 1 0 104M860 288a92 92 0 0 0 0 104'/%3E%3C/g%3E%3Cg fill='%23f3f0e4' opacity='.075'%3E%3Ccircle cx='525' cy='340' r='5'/%3E%3Ccircle cx='135' cy='340' r='4'/%3E%3Ccircle cx='915' cy='340' r='4'/%3E%3C/g%3E%3Cg fill='none' stroke='%23f2c94c' stroke-width='4' stroke-linecap='round' opacity='.13' transform='translate(-470 310)'%3E%3Cpath d='M700 120l22 22M722 120l-22 22M780 210l22 22M802 210l-22 22'/%3E%3Ccircle cx='640' cy='230' r='13'/%3E%3Ccircle cx='690' cy='300' r='13'/%3E%3Cpath d='M655 222c40-40 80-60 125-60' stroke-dasharray='2 12'/%3E%3Cpath d='M703 290c50-10 90-30 110-55M800 240l14-6-3 15'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;
 }
 [data-theme="tahta"] ::selection{background:rgba(242,201,76,.35);color:#fff}
 
-/* üst menü ve çubuklar: tahtanın üst kenarındaki ahşap çerçeve hissi */
 [data-theme="tahta"] .nav,[data-theme="tahta"] .top{background:rgba(10,26,16,.55);border:1.5px solid rgba(243,240,228,.18);box-shadow:0 10px 26px -18px rgba(0,0,0,.8)}
 [data-theme="tahta"] .logo{background:radial-gradient(circle at 35% 30%,#fff 0 18%,#f3f0e4 19% 42%,#cfc9b4 43%);box-shadow:0 0 0 2px rgba(242,201,76,.5)}
 
-/* başlıklar el yazısı tebeşir */
 [data-theme="tahta"] .hero-t{font-family:var(--chalk);font-weight:400;letter-spacing:.005em;line-height:.9;font-size:clamp(68px,11vw,168px);
   background:none;color:var(--ink);-webkit-text-fill-color:currentColor;filter:none;
   text-shadow:0 0 1px rgba(243,240,228,.6),0 0 18px rgba(243,240,228,.12)}
 [data-theme="tahta"] .hero-t em{background:none;color:var(--v);-webkit-text-fill-color:currentColor;text-shadow:0 0 1px rgba(242,201,76,.7),0 0 22px rgba(242,201,76,.2);position:relative}
-/* "Esiri"nin altında tebeşirle çekilmiş dalgalı çizgi */
 [data-theme="tahta"] .hero-t em::after{content:"";position:absolute;left:2%;right:2%;bottom:-.06em;height:.16em;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M3 13c30-9 60-9 95-4s70 5 99-6' fill='none' stroke='%23f2c94c' stroke-width='5' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 [data-theme="tahta"] .hero-t::before{display:none}
@@ -2838,7 +2472,6 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
 [data-theme="tahta"] .pill{background:transparent;border:1.5px dashed rgba(243,240,228,.35);color:var(--ink);box-shadow:none}
 [data-theme="tahta"] .pill i{background:var(--v);box-shadow:none}
 
-/* oyun kartları: tebeşirle çizilmiş, köşeleri hafif eğri kutular; numara tahta notu gibi daire içinde */
 [data-theme="tahta"] .gcard{border-radius:16px 22px 14px 24px/22px 14px 24px 16px;border:2px solid rgba(243,240,228,.3);background:rgba(8,24,15,.3);box-shadow:none}
 [data-theme="tahta"] .gcard::before,[data-theme="tahta"] .gcard::after{display:none}
 [data-theme="tahta"] .gcard:not(.off):hover{border-color:rgba(242,201,76,.75);background:rgba(242,201,76,.06);transform:rotate(-.4deg) translateY(-2px)}
@@ -2847,14 +2480,12 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
 [data-theme="tahta"] .gcard .tag{font-family:var(--disp);background:transparent;border:1.5px solid rgba(242,201,76,.45);color:var(--v2)}
 [data-theme="tahta"] .gcard .go{color:var(--v)}
 
-/* butonlar: birincil = sarı tebeşir dolgu, koyu yeşil yazı; diğerleri tebeşir çerçeveli */
 [data-theme="tahta"] .big:not(.ghost),[data-theme="tahta"] .rb:not(.pas),[data-theme="tahta"] .p .pm .pl,[data-theme="tahta"] .seg button.on,[data-theme="tahta"] .fx-tabs button.on,[data-theme="tahta"] .geo-fab{color:#16301f;text-shadow:none}
 [data-theme="tahta"] .big::after,[data-theme="tahta"] .big::before{display:none}
 [data-theme="tahta"] input,[data-theme="tahta"] textarea{caret-color:var(--v)}
 [data-theme="tahta"] .q-form input{background:rgba(8,24,15,.35);border:1.5px solid rgba(243,240,228,.3)}
 [data-theme="tahta"] .q-form input::placeholder{color:rgba(243,240,228,.4)}
 
-/* açılış animasyonu tahtada da başlıkla aynı yazıyla */
 [data-theme="tahta"] .in-bg{background:radial-gradient(50% 40% at 50% 50%,rgba(243,240,228,.06),transparent 70%),linear-gradient(175deg,#1b3a25,#12291a)}
 [data-theme="tahta"] .in-t{font-family:var(--chalk);font-weight:400;letter-spacing:.005em;line-height:.9;filter:none}
 [data-theme="tahta"] .in-a .in-c,[data-theme="tahta"] .in-b .in-c{background:none;-webkit-text-fill-color:currentColor}
@@ -2862,8 +2493,6 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
 [data-theme="tahta"] .in-b .in-c{color:var(--v);text-shadow:0 0 1px rgba(242,201,76,.7)}
 [data-theme="tahta"] .in-logo{box-shadow:0 0 0 2px rgba(242,201,76,.5),0 18px 40px -18px rgba(0,0,0,.8)}
 
-/* ---- çevrimiçi oda sohbeti: oyunun üstünde sağ altta küçük, sade, kapatılabilir pencere ----
-   Oyun alanı her zaman tam genişlik; sohbet açılıp kapanınca oyunun yerleşimi değişmez. (social.js setOpen) */
 .rm-body{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
 .rm-ct{display:inline-flex;align-items:center;font-size:12.5px;padding:7px 10px}
 .rm-cx{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;font-size:18px;color:var(--mute)}
@@ -2876,7 +2505,6 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
 [data-theme="light"] .rm .rm-chat{background:rgba(255,255,255,.95)}
 [data-theme="tahta"] .rm .rm-chat{background:rgba(14,34,21,.95)}
 .rm-chat-h{padding:6px 6px 0 12px;font-size:12px}
-/* mesajlar tek satır gibi: avatar ve saat yok, küçük yazı */
 .rm-chat .cb-list{padding:6px 10px;gap:3px}
 .rm-chat .cb-m{display:block;max-width:100%;align-self:stretch}
 .rm-chat .cb-m .av,.rm-chat .cb-m small{display:none}
@@ -2887,27 +2515,21 @@ img,.av.ph{image-rendering:auto;image-rendering:high-quality}
 .rm-chat .cb-form .big.sm{padding:8px 12px;font-size:13px}
 .rm-chat .cb-empty{padding:10px;font-size:12.5px}
 @media (max-width:860px){ .rm .rm-chat{height:min(260px,38dvh)} }
-/* Lezzet Mezatı: yemeğin hazır gelen temeli */
 .ym-base{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-size:max(14px,1vw);color:var(--mute)}
 .ym-base b{padding:3px 10px;border-radius:999px;font-weight:600;color:var(--ink);background:rgba(34,197,94,.16);box-shadow:inset 0 0 0 1px rgba(34,197,94,.45)}
 
-/* basılınca tepki vermeyen tuşlar: ötekilerle aynı küçülme (basma.js) */
 :where(.tam-b,.xo-c,.bm-snd,button.rm,.geo-fab,.c4-c,.hf-c,.kr-s,.tk-b,.kd-a,.rk button,.leaflet-bar a,.ak-b button,.ak-lt){transition:scale .16s}
 :is(.tam-b,.xo-c,.bm-snd,button.rm,.geo-fab,.hf-c,.kr-s,.tk-b,.kd-a,.rk button,.leaflet-bar a,.ak-b button,.ak-lt).basili:not(:disabled){scale:.95;transition:scale .06s}
 .c4-c.basili:not(:disabled){background-color:rgba(255,255,255,.22)}
 
-/* küçük kalan yazı ve dokunma alanları */
 .q-l b{font-size:max(13px,.6em)}
 .a-p .mo small{font-size:max(15px,.26em)}
 :is(.tam-b,.p .rm)::after{content:"";position:absolute;inset:-5px}
 .tam-b{position:relative}
 .p .rm::after{inset:-11px}
 
-/* telefonda alttan açılan panel üst şeridinden sürüklenir (pencere.js) */
 @media (max-aspect-ratio:1/1){.fx-h{touch-action:none;cursor:grab}.fx-h::before{width:44px;height:5px;margin-left:-22px;background:color-mix(in srgb,currentColor 45%,transparent)!important}}
-/* çift sayıda oyuncu yoksa "Oyuncu ekle" boş kalan yere oturur */
 .sx-names .sx-add{justify-self:start;align-self:center}
-/* bomba canları: dolu kalp içi boyalı, giden can yalnız çizgi */
 .bm-p em{display:inline-flex;align-items:center;gap:3px;letter-spacing:0}
 .bm-p em svg{display:block;width:1.5em;height:1.5em;fill:currentColor;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
 .bm-p em svg.bos{fill:none}

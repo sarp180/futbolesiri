@@ -1,25 +1,15 @@
-// futbolesiri — çevrimiçi düellolar: Ortak Oyuncu, Açık Artırma, Gizli Futbolcu
-// Her oyun: init(oyuncular) → odanın başlangıç durumu; mount(ctx) → { onState, leave, stop }.
-// İki cihaz da aynı oda belgesini dinler. Her hamle room.tx ile ATOMİK yazılır: önce güncel durum okunur,
-// hamle hâlâ geçerliyse uygulanır (sıra kimde, teklif ne, cevabı ilk kim verdi). Böylece aynı anda basmalar
-// birbirini ezmez ve kimse rakibin adına oynayamaz: tuşlar sadece sırası gelenin ekranında görünür,
-// görünse bile sunucudaki durum sırası olmayanın hamlesini kabul etmez.
-// Kullanır: index.html (PAIRS, FOOTBALLERS, FB, G4), social.js (Soc, duelResult).
 
 const Duel = {};
 
-/* ---------------- ortak parçalar ---------------- */
 const clone = o => JSON.parse(JSON.stringify(o));
 const titleCase = t => t.trim().replace(/\s+/g, ' ').replace(/(^|[\s-])(\S)/g, (m, s, c) => s + c.toLocaleUpperCase('tr'));
 
-// Skor şeridi: iki oyuncu yan yana; sırası gelen mavi yanar
 function scoreStrip(me, opp, names, S, { score, extra, turn, goal }) {
   const pill = (u, isMe) => `<div class="dz-pl ${isMe ? 'me' : ''} ${turn === u ? 'turn' : ''}">
       ${avx(u, names[u])}<span>${isMe ? 'Sen' : '@' + Soc.esc(names[u] || 'rakip')}</span><b>${score(u)}</b>${extra ? `<em>${extra(u)}</em>` : ''}</div>`;
   return pill(me, true) + (goal ? `<i class="dz-goal">${goal}</i>` : '<i class="dz-goal">vs</i>') + pill(opp, false);
 }
 
-// Rakip uzun süre hamle yapmazsa (bağlantısı koptu, sekmeyi kapattı) "hükmen kazan" seçeneği
 function stallGuard(ctx, host, waitingOnOpp) {
   let last = Date.now(), shown = false;
   const box = document.createElement('div');
@@ -34,9 +24,7 @@ function stallGuard(ctx, host, waitingOnOpp) {
   return { seen() { last = Date.now(); if (shown) { shown = false; box.hidden = true; } }, stop() { clearInterval(t); } };
 }
 
-// Oyundan çıkan, rakibine hükmen galibiyet bırakır
 const leaveRoom = ctx => ctx.room.tx(d => (d.state.over ? null : { 'state.over': ctx.opp, 'state.why': 'rakip oyundan ayrıldı' })).catch(() => {});
-// Yazıyı kutusunun genişliğine sığana kadar küçültür (en az 14px)
 function fitText(el) {
   el.style.fontSize = '';
   let fs = parseFloat(getComputedStyle(el).fontSize);
@@ -44,12 +32,7 @@ function fitText(el) {
 }
 const overOf = (st, me) => ({ win: st.over === me, tie: st.over === 'tie', why: st.why || '' });
 
-/* =========================================================
-   ORTAK OYUNCU — iki takım çıkar; ikisinde de oynamış bir futbolcuyu ilk yazan turu alır. 5'e ilk ulaşan kazanır.
-   Cevap listesi sadece örnek (çoğu çiftte tek isim): listedeyse anında kabul edilir, değilse rakibe sorulur;
-   rakip 8 sn içinde yanıt vermezse cevap kabul sayılır. İkisi de "pas" derse tur geçilir.
-   ========================================================= */
-const OO_TARGET = 5, OO_ROUNDS = 15, OO_WAIT = 8000, NEXT = 1200; // NEXT: tur sonucu ekranda kalma süresi
+const OO_TARGET = 5, OO_ROUNDS = 15, OO_WAIT = 8000, NEXT = 1200;
 function ooMatch(list, typed) {
   const N = FB.norm, t = N(typed);
   if (t.length < 3) return null;
@@ -86,7 +69,6 @@ Duel.ortak = {
     const guard = stallGuard(ctx, q('.dz'), () => !!(S && S.state.pend && S.state.pend.by === me && !S.state.res));
     const pairOf = st => PAIRS[st.order[st.r]];
 
-    // Rakibin cevabını onayla/reddet (ya da süresi dolunca cevap verenin cihazı kabul eder)
     const award = (st, by, name) => {
       const n = st.sc[by] + 1, p = { 'state.res': { by, name }, ['state.sc.' + by]: n, 'state.pend': null };
       if (n >= OO_TARGET) p['state.over'] = by;
@@ -102,7 +84,7 @@ Duel.ortak = {
         const s = d.state;
         if (s.over || s.res || s.r !== r) return null;
         if (hit) return award(s, me, hit);
-        if (s.pend) return null; // başka bir cevap zaten onayda
+        if (s.pend) return null;
         return { 'state.pend': { by: me, name: titleCase(t).slice(0, 40), t: Date.now() }, 'state.rej': null };
       }).then(p => { if (!p) msg('Geç kaldın ya da bir cevap zaten onayda.', 'warn'); }).catch(() => msg('Gönderilemedi.', 'no'));
     };
@@ -123,7 +105,6 @@ Duel.ortak = {
         return ok ? award(s, p.by, p.name) : { 'state.pend': null, 'state.rej': { by: p.by, name: p.name, r: s.r } };
       }).catch(() => {});
     };
-    // Tur sonucu 2,6 sn görünür; sonraki tura iki cihaz da geçmeyi dener, ilki yazar (tur numarası kontrolüyle)
     const goNext = r => room.tx(d => {
       const s = d.state;
       if (s.over || !s.res || s.r !== r) return null;
@@ -138,7 +119,6 @@ Duel.ortak = {
       const st = S.state, [A, B] = pairOf(st), f = st.flip[st.r];
       setHTML(q('#sc'), scoreStrip(me, opp, names, S, { score: u => st.sc[u] || 0, goal: OO_TARGET + '\'e ulaşan kazanır' }));
       q('#t1').textContent = f ? B : A; q('#t2').textContent = f ? A : B;
-      // Uzun takım adı harf ortasından bölünmesin: kutuya sığana kadar yazıyı küçült
       if (fitFor !== st.r) { fitFor = st.r; [q('#t1'), q('#t2')].forEach(fitText); }
       const p = st.pend, res = st.res, j = q('#judge');
       let info = 'Tur ' + (st.r + 1) + ' · ikisinde de oynamış bir futbolcu yaz';
@@ -192,18 +172,12 @@ Duel.ortak = {
   },
 };
 
-/* =========================================================
-   AÇIK ARTIRMA — iki ayrı cihaz: üstte rakibin bilgi şeridi (tuşsuz), ortada kart, altta SENİN konsolun.
-   Teklif/pas tuşları sadece sıra sendeyken ve sadece senin konsolunda görünür.
-   Kurallar tek cihazlık oyunla aynı: 20 ₺, açan her kartta değişir, 1 ₺'den açmak zorunlu, en fazla kartların yarısı;
-   biri dolunca ya da parası bitince kalan kartlar kendiliğinden dağıtılır (settle).
-   ========================================================= */
 const AU_N = 10, AU_START = 20;
 const auPow = (s, u) => s.pl[u].c.reduce((t, c) => t + FOOTBALLERS[c.f][3], 0);
 function auWinner(s) {
   const [a, b] = s.P, pa = auPow(s, a), pb = auPow(s, b);
   if (pa !== pb) return pa > pb ? a : b;
-  if (s.pl[a].m !== s.pl[b].m) return s.pl[a].m > s.pl[b].m ? a : b; // güç eşitse kalan parası fazla olan
+  if (s.pl[a].m !== s.pl[b].m) return s.pl[a].m > s.pl[b].m ? a : b;
   return 'tie';
 }
 function auGive(s, w, price, forced) {
@@ -212,7 +186,6 @@ function auGive(s, w, price, forced) {
   s.log.push({ f, w, p: price, x: forced });
   s.i++; s.bid = 0; s.lead = null;
 }
-// Sıradaki kartı hazırla: ikisi de teklif verebiliyorsa açık artırma, veremiyorsa kartı kurala göre kendiliğinden ver.
 function auSettle(s, win = auWinner) {
   for (;;) {
     const [a, b] = s.P, need = u => s.cap - s.pl[u].c.length, can = u => need(u) > 0 && s.pl[u].m >= 1;
@@ -221,9 +194,9 @@ function auSettle(s, win = auWinner) {
     if (can(a) && can(b)) { s.turn = opener; s.bid = 0; s.lead = null; return s; }
     let w, price;
     if (need(a) > 0 && need(b) > 0) {
-      if (can(a) || can(b)) { w = can(a) ? a : b; price = 1; }           // diğeri parasız: kart 1 ₺'ye
-      else { w = need(a) === need(b) ? opener : need(a) > need(b) ? a : b; price = 0; } // ikisi de parasız: bedava
-    } else { w = need(a) > 0 ? a : b; price = 0; }                        // biri doldu: eksik olana bedava
+      if (can(a) || can(b)) { w = can(a) ? a : b; price = 1; }
+      else { w = need(a) === need(b) ? opener : need(a) > need(b) ? a : b; price = 0; }
+    } else { w = need(a) > 0 ? a : b; price = 0; }
     auGive(s, w, price, true);
   }
 }
@@ -262,7 +235,6 @@ Duel.auction = {
       const w = card.clientWidth || 300, len = Math.max(q('#cs').textContent.length, 4);
       q('#cs').style.fontSize = Math.min(w * 0.2, (w * 0.86) / (len * 0.7)) + 'px';
     }
-    // Yeni kart: 1,2 sn bulanık isimler döner, sonra gerçek kart açılır; bu sırada tuşlar kapalı
     function spin(st) {
       clearTimeout(spinT); spinning = true;
       card.classList.add('blur'); card.classList.remove('pop');
@@ -284,7 +256,7 @@ Duel.auction = {
     }
     const act = (kind, inc) => room.tx(d => {
       const s = clone(d.state);
-      if (s.over || s.turn !== me) return null;               // sıra sende değilse sunucu da kabul etmez
+      if (s.over || s.turn !== me) return null;
       if (kind === 'open') { if (s.bid) return null; s.bid = 1; s.lead = me; s.turn = opp; }
       else if (kind === 'raise') { if (!s.bid || s.pl[me].m < s.bid + inc) return null; s.bid += inc; s.lead = me; s.turn = opp; }
       else if (kind === 'pass') { if (!s.bid) return null; auGive(s, s.lead, s.bid, false); auSettle(s); }
@@ -305,9 +277,7 @@ Duel.auction = {
       mp.innerHTML = panel(me, true) + '<div class="pb" id="pb"></div>';
       if (window.FE) { FE.paint(op); FE.paint(mp); }
       const pb = q('#pb');
-      // basınca tüm tuşlar hemen kilitlenir (sunucu yanıtı gelene kadar çift basış olmasın)
       const add = (txt, cls, fn, dis) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.disabled = !!dis; b.onclick = () => { pb.querySelectorAll('button').forEach(x => x.disabled = true); fn(); }; pb.append(b); };
-      // Tuşlar SADECE sıra sendeyken: rakibin adına basılacak bir şey yok
       if (mine) {
         if (!st.bid) add('1 ₺\'den aç', 'big', () => act('open'));
         else { [1, 2, 5].forEach(inc => add('+' + inc, 'rb', () => act('raise', inc), st.pl[me].m < st.bid + inc)); add('Pas', 'rb pas', () => act('pass')); }
@@ -349,11 +319,6 @@ Duel.auction = {
   },
 };
 
-/* =========================================================
-   GİZLİ FUTBOLCU — tek cihazlık kurallar: sıran gelince ipucu aç (sıra geçer) ya da tahmin et;
-   yanlış tahmin hakkını yakar (turda 2 hak). Ne kadar az ipucuyla bilirsen o kadar puan (5→1). 8 tur.
-   İpuçları odayı kuran cihazda bir kez üretilir, iki taraf da aynılarını görür.
-   ========================================================= */
 const GZ_N = 8;
 Duel.gizli = {
   init(players) {
@@ -425,7 +390,6 @@ Duel.gizli = {
       }).join('');
       lastShown = st.shown;
       q('#worth').textContent = res ? '' : 'şimdi bilen +' + Math.max(1, G4.MAXC + 1 - st.shown) + ' puan alır';
-      // Tahmin ve ipucu tuşları SADECE sırası gelenin ekranında
       q('#ctl').hidden = !mine;
       q('#hint').disabled = st.shown >= G4.MAXC; q('#hint').textContent = st.shown >= G4.MAXC ? 'İpucu kalmadı' : 'İpucu aç';
       const w = q('#wait'); w.hidden = mine || !!res || !!st.over;

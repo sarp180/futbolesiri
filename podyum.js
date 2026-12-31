@@ -1,13 +1,6 @@
-// Podyum: iki modacı, tek dolap. Üç jürinin isteğini oku, mankenini giydir, defileye çıkar. (Kızlara özel bölümü; görünüm: pembe.css)
-// Hazır kıyafet resmi ya da soru listesi yok: 19 parça, 9 renk ve 5 desen her defilede yeniden karıştırılır.
-//   dolap()        → 20 parça: { t: yer, s: biçim, r: renk, d: desen }   yer: ust | alt | ayk | aks (elbise hem üst hem alt sayılır)
-//   puan(parçalar, istek, eksik) → 0–10; jürinin isteği bir nesnedir: { k: tür, … } (bak: KURAL)
-//   defile()       → { w: dolap, j: üç istek }: 30 tam puan veren bir kombin mutlaka vardır, ikinci oyuncuya da en az 24'lük kombin kalır
 const Podyum = (() => {
   const { rnd, pick, shuffle, esc } = Kapis;
 
-  /* ---------- renkler, desenler, parçalar ---------- */
-  // [ad, renk, koyusu (gölge ve desen), sıcak / soğuk / nötr]
   const RENK = {
     pembe: ['Pembe', '#ff7ab8', '#c43478', 's'], kirmizi: ['Kırmızı', '#dd2b3c', '#8f1220', 's'], turuncu: ['Turuncu', '#ff9238', '#bd5506', 's'],
     sari: ['Sarı', '#ffd640', '#b98500', 's'], yesil: ['Yeşil', '#36b36b', '#176a3a', 'g'], mavi: ['Mavi', '#3f8cff', '#1a4fa8', 'g'],
@@ -15,7 +8,6 @@ const Podyum = (() => {
   };
   const DESEN = { duz: 'Düz', cizgi: 'Çizgili', puan: 'Puantiyeli', ekose: 'Ekose', cicek: 'Çiçekli' };
   const YER = { ust: 'Üst', alt: 'Alt', ayk: 'Ayakkabı', aks: 'Aksesuar' };
-  // [yer, ad, tür (jürinin söylediği söz), dolaptaki kırpma]
   const PARCA = {
     tisort: ['ust', 'tişört', 'tisort', '40 72 120 128'], gomlek: ['ust', 'gömlek', 'gomlek', '32 68 136 136'], kazak: ['ust', 'kazak', 'kazak', '30 64 140 142'],
     ceket: ['ust', 'ceket', 'ceket', '30 68 140 144'], bluz: ['ust', 'bluz', 'bluz', '40 72 120 142'],
@@ -31,10 +23,8 @@ const Podyum = (() => {
   const tur = p => PARCA[p.s][2], elbise = p => !!p && tur(p) === 'elbise';
   const ad = p => `${RENK[p.r][0]}${p.d === 'duz' ? '' : ' ' + DESEN[p.d].toLocaleLowerCase('tr')} ${PARCA[p.s][1]}`;
 
-  /* ---------- çizim (manken 200 × 420) ---------- */
   const DIS = 'stroke="#2a0c1c" stroke-opacity=".5" stroke-width="1.8" stroke-linejoin="round"';
   const iki = g => g + `<g transform="matrix(-1 0 0 1 200 0)">${g}</g>`;
-  // Desenler sayfaya bir kez konur, bütün çizimler kimliğiyle kullanır
   const DEFS = `<svg class="pd-defs" width="0" height="0" aria-hidden="true"><defs>${Object.entries(RENK).map(([k, [, a, b, t]]) => {
     const c = t === 'n' || k === 'sari' ? b : '#fff', p = (d, w, h, g) => `<pattern id="pd-${k}-${d}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"><rect width="${w}" height="${h}" fill="${a}"/>${g}</pattern>`;
     return p('cizgi', 12, 12, `<rect width="12" height="5" fill="${c}"/>`)
@@ -44,14 +34,12 @@ const Podyum = (() => {
   }).join('')}</defs></svg>`;
   const boya = p => p.d === 'duz' ? RENK[p.r][1] : `url(#pd-${p.r}-${p.d})`;
 
-  // Kollar: soldaki (çanta tutan) aşağıda, sağdaki belde. Kol uzunluğu yüzde olarak verilir (pathLength).
   const KOL = ['M75 101Q61 138 59 172Q57 192 55 208', 'M125 101Q146 130 149 147Q147 162 127 178'];
   const kol = (len, w, f) => KOL.map(d => `<path d="${d}" pathLength="100" stroke-dasharray="${len + 1} 300" stroke="#5c3a4b" stroke-width="${w + 3}" fill="none"/><path d="${d}" pathLength="100" stroke-dasharray="${len} 300" stroke="${f}" stroke-width="${w}" fill="none"/>`).join('');
   const govde = (h, f = 0, yaka = 97) => `M70 95Q82 87 90 84Q100 ${yaka} 110 84Q118 87 130 95L127 132Q121 156 ${125 + f} ${h}Q100 ${h + 5} ${75 - f} ${h}Q79 156 73 132Z`;
   const yol = (d, f, x = DIS) => `<path d="${d}" fill="${f}" ${x}/>`;
   const cizgi = (d, c, w = 2) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
 
-  // her biçim: (boya, koyu, açık) → [gövdedeki parça, kollar / en üstte duran]
   const CIZ = {
     tisort: (f, k) => [yol(govde(194, 3), f) + cizgi('M90 84Q100 98 110 84', k, 3), kol(30, 20, f)],
     gomlek: (f, k) => [yol(govde(192, 3, 90), f) + cizgi('M100 92V193', k, 1.6) + [108, 128, 148, 168].map(y => `<circle cx="100" cy="${y}" r="2.4" fill="${k}"/>`).join('') + yol('M88 80L100 94L90 106L82 88Z', '#fff') + yol('M112 80L100 94L110 106L118 88Z', '#fff'), kol(82, 17, f)],
@@ -85,15 +73,14 @@ const Podyum = (() => {
   const TEN = ['#f6d3b8', '#eabb95', '#cf946a', '#96603f'], SAC = ['#2e1c1a', '#5b3422', '#a5652f', '#e3b562', '#7b2f24'];
   const BAS = 'M75 48Q71 15 100 15Q129 15 125 48Q121 33 104 31Q92 39 80 36Q77 41 75 48Z';
   const MODEL = [
-    ['M74 44Q68 13 100 13Q132 13 126 44L134 116Q118 128 100 120Q82 128 66 116Z', ''],                                                                  // uzun düz
-    ['M73 44Q70 13 100 13Q130 13 127 44L131 76Q116 84 100 80Q84 84 69 76Z', ''],                                                                       // küt
-    ['M114 18Q152 16 146 70Q143 104 126 120Q134 80 118 44ZM74 44Q70 13 100 13Q130 13 126 44L120 60H80Z', ''],                                           // at kuyruğu
-    ['M74 44Q70 13 100 13Q130 13 126 44L120 60H80Z', '<circle cx="100" cy="7" r="13"/>'],                                                              // topuz
-    ['M74 44Q70 13 100 13Q130 13 126 44L120 60H80Z', '<g><circle cx="78" cy="30" r="13"/><circle cx="72" cy="48" r="12"/><circle cx="70" cy="66" r="12"/><circle cx="122" cy="30" r="13"/><circle cx="128" cy="48" r="12"/><circle cx="130" cy="66" r="12"/><circle cx="90" cy="18" r="12"/><circle cx="110" cy="18" r="12"/></g>'], // kıvırcık
+    ['M74 44Q68 13 100 13Q132 13 126 44L134 116Q118 128 100 120Q82 128 66 116Z', ''],
+    ['M73 44Q70 13 100 13Q130 13 127 44L131 76Q116 84 100 80Q84 84 69 76Z', ''],
+    ['M114 18Q152 16 146 70Q143 104 126 120Q134 80 118 44ZM74 44Q70 13 100 13Q130 13 126 44L120 60H80Z', ''],
+    ['M74 44Q70 13 100 13Q130 13 126 44L120 60H80Z', '<circle cx="100" cy="7" r="13"/>'],
+    ['M74 44Q70 13 100 13Q130 13 126 44L120 60H80Z', '<g><circle cx="78" cy="30" r="13"/><circle cx="72" cy="48" r="12"/><circle cx="70" cy="66" r="12"/><circle cx="122" cy="30" r="13"/><circle cx="128" cy="48" r="12"/><circle cx="130" cy="66" r="12"/><circle cx="90" cy="18" r="12"/><circle cx="110" cy="18" r="12"/></g>'],
   ];
   const TASLAK = 'fill="#dca3bf" stroke="#7a1650" stroke-width="1.8" stroke-dasharray="5 4"';
   const model = () => ({ t: pick(TEN), s: pick(SAC), m: rnd(MODEL.length) });
-  // giy: { ust, alt, ayk, aks } → parça ya da boş. Boş yerde kesik çizgili taslak (tişört + tayt) durur; beyaz kıyafetle karışmaz.
   function manken(m, giy = {}, cls = '') {
     const { ust, alt, ayk, aks } = giy, K = p => p ? katman(p) : ['', ''], U = K(ust), A = K(alt), Y = K(ayk), X = K(aks), dress = elbise(ust);
     const sapkali = aks && (aks.s === 'sapka' || aks.s === 'bere'), [arka, ek] = MODEL[m.m], g = (k, x) => x ? `<g class="pd-g" data-y="${k}">${x}</g>` : '';
@@ -112,7 +99,6 @@ const Podyum = (() => {
       <path d="M94 60Q97 58 100 60Q103 58 106 60Q100 67 94 60Z" fill="#c22e63"/><path d="${BAS}" fill="${m.s}"/>${g('aks', X[1])}</svg>`;
   }
 
-  /* ---------- jüri ---------- */
   const yuz = g => `<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#ffc4de"/>${g}</svg>`;
   const gz = '<g fill="none" stroke="#2a1418" stroke-width="2.6" stroke-linecap="round"><path d="M27 42q4 3 8 0M45 42q4 3 8 0"/></g>';
   const JURI = [
@@ -123,7 +109,6 @@ const Podyum = (() => {
   const renkSoz = r => `<b class="pd-w1"><i class="pd-chip" style="--k:${RENK[r][1]}"></i>${RENK[r][0].toLocaleLowerCase('tr')}</b>`;
   const desenSoz = d => `<b class="pd-w1"><svg class="pd-chip" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="url(#pd-pembe-${d})"/></svg>${DESEN[d].toLocaleLowerCase('tr')}</b>`;
   const bol = (n, l) => l[Math.min(n, l.length - 1)];
-  // t: jürinin cümlesi, p: puanı (parçalar → 0–10)
   const KURAL = {
     cok:   { t: q => `En az iki parça ${renkSoz(q.r)} olsun.`, p: (l, q) => bol(l.filter(x => x.r === q.r).length, [2, 6, 10]) },
     yok:   { t: q => `Hiç ${renkSoz(q.r)} görmek istemiyorum.`, p: (l, q) => bol(l.filter(x => x.r === q.r).length, [10, 5, 1]) },
@@ -140,8 +125,7 @@ const Podyum = (() => {
   const puan = (l, q, eksik = 0) => Math.max(0, KURAL[q.k].p(l, q) - 2 * eksik);
   const eksik = l => { const v = new Set(l.map(p => p.t)); if (l.some(elbise)) v.add('alt'); return 4 - v.size; };
 
-  /* ---------- defile: dolap + istekler ---------- */
-  const N = 5; // her yerden kaç parça
+  const N = 5;
   function dolap() {
     const renkler = shuffle(Object.keys(RENK)).slice(0, 5), torba = [], renk = () => { if (!torba.length) torba.push(...shuffle(renkler)); return torba.pop(); };
     const w = [];
@@ -151,7 +135,6 @@ const Podyum = (() => {
     }
     return w;
   }
-  // Dolaptan (ya da kalan parçalardan) çıkan bütün tam kombinler
   function kombinler(w) {
     const y = t => w.filter(p => p.t === t), r = [];
     for (const u of y('ust')) for (const a of elbise(u) ? [null] : y('alt')) for (const s of y('ayk')) for (const x of y('aks')) r.push(a ? [u, a, s, x] : [u, s, x]);
@@ -172,16 +155,14 @@ const Podyum = (() => {
       const hepsi = kombinler(w), tam = hepsi.filter(l => toplam(l, j) === 30); if (!tam.length) continue;
       yedek = yedek || { w, j };
       const ort = hepsi.reduce((s, l) => s + toplam(l, j), 0) / hepsi.length;
-      if (tam.length > 14 || ort > 19) continue; // rastgele giydiren yüksek puan alamasın
+      if (tam.length > 14 || ort > 19) continue;
       if (tam.some(l => kombinler(w.filter(p => !l.includes(p))).some(m => toplam(m, j) >= 24))) return { w, j };
     }
     return yedek || defile();
   }
 
-  /* ---------- oyun ---------- */
   const SOZ = { iyi: ['Bayıldım!', 'Kusursuz!', 'İşte bu!', 'Ayakta alkışlıyorum!'], orta: ['Fena değil.', 'Yaklaştın.', 'Bir şey eksik.'], kotu: ['Ben başka şey istedim.', 'Olmamış.', 'Bu ne şimdi?'] };
   const soz = n => pick(n >= 9 ? SOZ.iyi : n >= 5 ? SOZ.orta : SOZ.kotu);
-  // Defile ekranı: iki yanda mankenler, ortada jüriler. m: iki model, g: iki kombin ({ yer: parça })
   function sahne(adlar, m, g) {
     const el = document.createElement('div'); el.className = 'pd-show';
     const yan = i => `<div class="pd-y" data-s="${i}"><div class="pd-yb"><b>${esc(adlar[i])}</b><strong>0</strong></div>${manken(m[i], g[i], 'yuru')}</div>`;
@@ -189,11 +170,10 @@ const Podyum = (() => {
     el.querySelectorAll('.pd-flas').forEach((f, k) => { f.style.cssText = `left:${4 + (k * 37) % 92}%;top:${6 + (k * 23) % 56}%;--d:${(k * .27 % 1.9).toFixed(2)}s`; });
     return el;
   }
-  // k. jüri puanını kaldırır. sk[i][k]: i. oyuncunun k. jüriden aldığı
   function puanAc(el, k, sk, adlar) {
     const q = s => el.querySelector(s), [a, b] = [sk[0][k], sk[1][k]], z = soz(Math.max(a, b));
     [0, 1].forEach(i => { const c = q(`[data-k="${k}"] .pd-kart[data-s="${i}"]`); c.textContent = sk[i][k]; c.classList.add('ac'); q(`.pd-y[data-s="${i}"] strong`).textContent = sk[i].slice(0, k + 1).reduce((x, y) => x + y, 0); });
-    q(`[data-k="${k}"] em`).textContent = a === b ? z : `${adlar[a > b ? 0 : 1]}, ${z[0].toLocaleLowerCase('tr')}${z.slice(1)}`; // söz kime, belli olsun
+    q(`[data-k="${k}"] em`).textContent = a === b ? z : `${adlar[a > b ? 0 : 1]}, ${z[0].toLocaleLowerCase('tr')}${z.slice(1)}`;
     q(`[data-k="${k}"]`).classList.add('ac');
   }
   const gece = (svg, ad, t) => `<div class="pd-gece">${DEFS}${svg}<p><small>Gecenin kombini</small><b>${esc(ad)}</b><span>${t} / 30 puan</span></p></div>`;
@@ -252,7 +232,6 @@ const Podyum = (() => {
       }
       function bitir() { if (!acik) return; acik = false; if (bitis) S.cancel(bitis); S.clock(0); kilit = [true, true]; durum(); S.after(500, defileyeCik); }
 
-      /* bot: seviyesine göre bir kombin seçer, parçaları teker teker alır; hedefi kapılırsa yeniden düşünür */
       function botOyna() {
         if (!acik || kilit[1]) return;
         const bos = w.filter((p, i) => sahip(i) !== 0), hedef = [17, 23, 30][cfg.level - 1], l = kombinler(bos).map(x => [x, Math.abs(toplam(x, j) - hedef) - x.filter(p => liste(1).includes(p)).length * .4]).sort((a, b) => a[1] - b[1]);
@@ -262,7 +241,6 @@ const Podyum = (() => {
         S.after(1500, botOyna);
       }
 
-      /* defile: ışıklar söner, mankenler yürür, jüriler sırayla puan kaldırır */
       function defileyeCik() {
         const l = [0, 1].map(liste), sk = [0, 1].map(i => j.map(q => puan(l[i], q, eksik(l[i])))), t = sk.map(x => x.reduce((a, b) => a + b, 0)), g = giy;
         const el = sahne(S.names, m, g), q = s => el.querySelector(s); S.$('.kp-b').append(el);

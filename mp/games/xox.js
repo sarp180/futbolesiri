@@ -1,8 +1,3 @@
-// Futbolcu XOX: 3x3 tahta; satır ve sütun başlıkları kulüp ya da milli takım. Bir kareyi almak için
-// o satırın VE o sütunun ikisine de uyan bir futbolcu yazılır (ör. Barcelona × Brezilya → Neymar). Üç kare yan yana: tahta senin.
-// Strateji: hangi kareyi bildiğin kadar, rakibin hangi kareyi bilemeyeceği de önemli; kullanılan futbolcu o tahtada tekrar yazılamaz.
-// Biçimler: "Sırayla" (klasik, hamle süresi var) ve "İlk basan" (iki taraf da Yazmaya Başla'ya basar, hakkı ilk basan alır).
-// Kurallar sunucuda (worker/rooms.js) ya da tek ekranda tarayıcıda çalışır; cevap PDB'den doğrulanır.
 (function (G) {
   const MP = G.MP, PDB = G.PDB;
   const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
@@ -10,7 +5,6 @@
   const fits = (p, c) => (c.t === 'club' ? p.clubs.includes(c.v) : p.nat === c.v);
   const answers = (r, c) => PDB.all.filter(p => fits(p, r) && fits(p, c)).map(p => p.name);
 
-  // Tahta üret: her karede zorluğa göre en az 1–3 bilinen cevap olsun, en fazla 2 milli takım başlığı
   function grid(level, rnd) {
     const L = LV[level] || LV.orta;
     const natN = new Map();
@@ -26,19 +20,18 @@
       for (const r of rows) for (const c of cols) ans.push(answers(r, c));
       if (ans.every(a => a.length >= L.min)) return { rows, cols, ans };
     }
-    return grid('zor', rnd); // olmazsa daha geniş havuz
+    return grid('zor', rnd);
   }
 
   const other = s => (s === 'X' ? 'O' : 'X');
   const sideOf = (st, pid) => (st.sides.X.includes(pid) ? 'X' : st.sides.O.includes(pid) ? 'O' : null);
   const lineOf = (cells, s) => LINES.find(l => l.every(i => cells[i] && cells[i].s === s)) || null;
-  // Tek son an: sırayla biçimde hamle süresi; ilk basanda tur süresi ya da (daha erkense) 2 sn hazırlık
   const fix = st => { st.deadline = st.stage === 'play' && st.bz.until ? Math.min(st.end, st.bz.until) : st.end; };
 
   function newBoard(st, ctx) {
     const g = grid(ctx.cfg.level, ctx.rnd);
     Object.assign(st, { rows: g.rows, cols: g.cols, ans: g.ans, cells: Array(9).fill(null), used: [], fails: 0, stage: 'play', line: null, bw: null });
-    st.turn = st.board % 2 ? 'X' : 'O'; // tahtaları sırayla X ve O açar
+    st.turn = st.board % 2 ? 'X' : 'O';
     MP.buzz.reset(st.bz); st.holder = null;
     st.end = ctx.now + ctx.cfg.time * 1000; fix(st);
   }
@@ -50,15 +43,13 @@
     MP.buzz.reset(st.bz); st.holder = null;
     st.end = ctx.now + (st.last ? 4000 : 7000); fix(st);
   }
-  // Hamle bitti (doğru, yanlış, süre ya da pas): sırayı / yazma hakkını ilerlet
   function next(st, ctx, ok) {
     st.fails = ok ? 0 : st.fails + 1;
-    if (st.fails >= 6) return endBoard(st, ctx, null, null); // 6 boş hamle üst üste: tahtada hamle kalmadı, berabere
+    if (st.fails >= 6) return endBoard(st, ctx, null, null);
     if (ctx.cfg.mode === 'sira') { st.turn = other(st.turn); st.end = ctx.now + ctx.cfg.time * 1000; }
     else if (ok) { MP.buzz.reset(st.bz); st.holder = null; st.end = ctx.now + ctx.cfg.time * 1000; }
     fix(st);
   }
-  // Hak tek kalan tarafa kendiliğinden geçer; o tarafta tek oyuncu varsa hak doğrudan onun
   const autoPass = (st, now) => { MP.buzz.pass(st.bz, ['X', 'O'], now); st.holder = st.bz.who && st.sides[st.bz.who].length === 1 ? st.sides[st.bz.who][0] : null; };
   const ev = (st, o) => { st.ev = Object.assign({ id: (st.ev ? st.ev.id : 0) + 1 }, o); };
 
@@ -120,7 +111,6 @@
         else next(st, ctx, true);
         return { ok: true, r: MP.R.OK };
       }
-      // Kullanılmış futbolcu ya da tanınmayan yazım "geçersiz", bilinen ama kareye uymayan futbolcu "yanlış"
       const usedHit = cands.find(p => fits(p, r) && fits(p, c));
       const res = usedHit || !cands.length ? MP.R.BAD : MP.R.NO;
       st.stats[side].no++;
@@ -139,7 +129,6 @@
         st.stats[lost].time++; ev(st, { k: 'late', side: lost, pid: st.holder, r: MP.R.TIME });
         autoPass(st, ctx.now); fix(st); return;
       }
-      // süre doldu: sırayla biçimde sıra geçer; ilk basanda bu tur kimse alamadı, haklar tazelenir
       const s = ctx.cfg.mode === 'sira' ? st.turn : st.bz.who;
       if (s) st.stats[s].time++;
       ev(st, { k: 'time', side: s, r: MP.R.TIME });
@@ -149,7 +138,6 @@
     view(st, pid, ctx) {
       const { ans, ...v } = st;
       v.side = sideOf(st, pid);
-      // cevaplar sadece tahta bitince ve ayar açıksa (boş kalan kareler için)
       if (st.stage === 'break' && ctx.cfg.reveal) v.ans = ans.map((a, i) => (st.cells[i] ? [] : a.filter(n => !st.used.includes(n)).slice(0, 3)));
       return v;
     },

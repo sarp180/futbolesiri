@@ -1,12 +1,5 @@
-// Futbol dışı kapışma oyunlarının çevrimiçi hali: Dört Taş, Hafıza Kartları, Refleks, Renk Avı, Halat Çekme, Gerçek Logo.
-// Aynı ekrandaki halleri kapis.js ve logo.js'te; soru üretimi oradan gelir, burada sıra, süre, puan (sunucu) ve herkesin kendi ekranı var.
-// Ayar anahtarları oradakilerle aynıdır: başlangıç ekranında seçilen ayar odaya olduğu gibi geçer.
-// Bağlantı hızı oyunu etkilemesin diye:
-//   Refleks'te süreyi herkesin kendi cihazı ölçer (yeşili gördüğü an ile bastığı an), sunucu en küçüğü seçer
-//   dokunulan taş, kare, şık cevap beklenmeden ekranda işaretlenir; sunucu kabul etmezse geri alınır
 (function (G) {
   const MP = G.MP, { sum, c4, tahta, TRAP } = G.Kapis._t, between = (rnd, a, b) => a + Math.floor(rnd() * (b - a + 1));
-  // ayar(başlık, [[değer, yazı]], varsayılan)
   const ayar = MP.ayar = (label, vals, def) => ({ label, opts: vals.map(v => v[0]), def, fmt: v => (vals.find(x => x[0] === v) || vals[0])[1] });
   const LEVEL = ayar('Zorluk', [[1, 'Kolay'], [2, 'Orta'], [3, 'Zor']], 2);
   const over = st => { st.over = true; st.deadline = 0; };
@@ -15,7 +8,6 @@
   const rank = alt => (st, ctx) => { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { x.alt = alt(x); }); return r; };
   const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 
-  /* ---------------- Dört Taş ---------------- */
   {
     const fresh = (st, ctx) => { st.n++; st.b = Array(42).fill(-1); st.turn = st.start; st.start = 1 - st.start; st.stage = 'play'; st.line = null; st.last = -1; st.deadline = ctx.now + ctx.cfg.time * 1000; };
     const put = (st, ctx, i) => {
@@ -44,7 +36,6 @@
     });
   }
 
-  /* ---------------- Hafıza Kartları: kapalı kartın yüzü kimseye gitmez ---------------- */
   {
     const pick = (st, ctx) => { st.stage = 'pick'; st.open = []; st.deadline = ctx.now + ctx.cfg.time * 1000; };
     const next = (st, ctx) => { st.turn = (st.turn + 1) % st.P.length; pick(st, ctx); };
@@ -70,7 +61,7 @@
       },
       tick(st, ctx) {
         if (st.stage === 'son') return over(st);
-        if (st.stage === 'pick' && ++st.idle >= st.P.length * 3) return over(st); // herkes üç tur üst üste oynamadıysa beklenmez
+        if (st.stage === 'pick' && ++st.idle >= st.P.length * 3) return over(st);
         next(st, ctx);
       },
       view(st) { const up = {}; [...st.open, ...Object.keys(st.found)].forEach(i => { up[i] = st.deck[i]; }); return { stage: st.stage, deadline: st.deadline, P: st.P, n: st.deck.length, turn: st.turn, up, open: st.open, found: st.found, left: (st.deck.length - Object.keys(st.found).length) / 2 }; },
@@ -78,7 +69,6 @@
     });
   }
 
-  /* ---------------- Refleks: ışığın planı önden gider, herkes kendi ekranında ölçer ---------------- */
   {
     const fresh = (st, ctx) => {
       st.round++; st.stage = 'wait'; st.res = {}; st.win = null; st.trap = [];
@@ -100,12 +90,12 @@
       act(st, ctx, pid, a) {
         if (a.t !== 'bas' || !st.stats[pid] || !(a.ms === -1 || int(a.ms, 1, 3000))) return { err: 'geçersiz' };
         if (st.stage !== 'wait' || st.res[pid]) return { ok: true };
-        st.res[pid] = a.ms > 0 && (a.ms < 70 || ctx.now < st.go - 400) ? -1 : a.ms; // insan 70 ms'den hızlı basamaz: erken sayılır
+        st.res[pid] = a.ms > 0 && (a.ms < 70 || ctx.now < st.go - 400) ? -1 : a.ms;
         const x = st.stats[pid]; if (st.res[pid] < 0) x.no++; else { x.sum = (x.sum || 0) + st.res[pid]; x.n = (x.n || 0) + 1; }
         const kalan = ctx.players.filter(p => !st.res[p.id]), temiz = ctx.players.filter(p => !(st.res[p.id] < 0));
-        if (temiz.length === 1 && kalan.length === 1) settle(st, ctx, temiz[0].id); // öbürleri erken bastı
+        if (temiz.length === 1 && kalan.length === 1) settle(st, ctx, temiz[0].id);
         else if (!kalan.length) settle(st, ctx);
-        else if (st.res[pid] > 0) st.deadline = Math.min(st.deadline, ctx.now + 700); // yavaş bağlantının cevabı da gelsin
+        else if (st.res[pid] > 0) st.deadline = Math.min(st.deadline, ctx.now + 700);
         return { ok: true };
       },
       tick(st, ctx) { if (st.stage === 'wait') return settle(st, ctx); if (top(st, ctx) >= ctx.cfg.win || st.idle >= 4) over(st); else fresh(st, ctx); },
@@ -114,7 +104,6 @@
     });
   }
 
-  /* ---------------- Renk Avı: herkeste aynı tahta, ilk bulan alır ---------------- */
   {
     const fresh = (st, ctx) => { st.round++; st.stage = 'play'; st.t = tahta(st.round, ctx.cfg.level); st.lock = {}; st.win = null; st.deadline = ctx.now + 25000; };
     MP.def({
@@ -134,7 +123,6 @@
     });
   }
 
-  /* ---------------- Halat Çekme: herkesin kendi işlemi, tek halat ---------------- */
   {
     const WIN = 7;
     MP.def({
@@ -154,11 +142,10 @@
       tick(st, ctx) { if (st.stage === 'rev') return over(st); st.stage = 'rev'; st.deadline = ctx.now + 1300; },
       view: (st, pid) => ({ stage: st.stage, deadline: st.stage === 'play' ? st.deadline : 0, P: st.P, pos: st.pos, no: st.no[pid] || 0, q: st.q[pid] ? { q: st.q[pid].q, c: st.q[pid].c } : null, last: st.last[pid] || null }),
       done: st => !!st.over,
-      result(st, ctx) { const r = rank(x => `doğru, ${x.no} yanlış`)(st, ctx); r.winner = st.pos < 0 ? st.P[0] : st.pos > 0 ? st.P[1] : 'tie'; return r; }, // kazananı doğru sayısı değil halat belirler
+      result(st, ctx) { const r = rank(x => `doğru, ${x.no} yanlış`)(st, ctx); r.winner = st.pos < 0 ? st.P[0] : st.pos > 0 ? st.P[1] : 'tie'; return r; },
     });
   }
 
-  /* ---------------- Gerçek Logo: soru turu motoru (mp/quiz.js) ---------------- */
   const KONU = G.Logo.KONU, HARF = { araba: 'a', giyim: 'g', yemek: 'y', teknoloji: 't', uygulama: 'u', oyun: 'o' };
   MP.quiz({
     id: 'logo', title: 'Gerçek Logo', mode: 'all', revMs: 2800, max: 8,
@@ -167,19 +154,15 @@
     pick(ctx, st) {
       const l = [...G.Logo.SIRA].map((h, i) => [h.toLowerCase(), i]).filter(([h]) => ctx.cfg.konu === 'hepsi' || h === HARF[ctx.cfg.konu]).map(x => x[1]), yeni = l.filter(i => !st.used.includes(i));
       const i = MP.pickOne(yeni.length ? yeni : l, ctx.rnd), o = MP.shuffle([0, 1, 2, 3], ctx.rnd); st.used.push(i);
-      return { pub: { l: i, s: between(ctx.rnd, 0, 9999), o }, sol: { i: o.indexOf(0) } }; // o: şıkların sırası, 0 gerçek olan
+      return { pub: { l: i, s: between(ctx.rnd, 0, 9999), o }, sol: { i: o.indexOf(0) } };
     },
     check: (q, v) => (int(v, 0, 3) ? { r: v === q.sol.i ? MP.R.OK : MP.R.NO, keep: v } : {}),
   });
 
-  if (!MP.pano) return; // sunucu: arayüz yok
+  if (!MP.pano) return;
 
-  /* =========================================================
-     Ekranlar: solda (telefonda üstte ya da altta) kendi alanın, ortada oyun, yanda puan durumu
-     ========================================================= */
   const { kareler, ROPE, C4 } = G.Kapis._t, esc = MP.esc, res = v => MP.resultHTML(v);
   const nm = (v, id) => (v.players.find(p => p.id === id) || {}).name || '?';
-  // Parmak değer değmez çalışır; klavyeyle de seçilir
   const dokun = (el, sel, fn) => {
     const hit = e => { const b = e.target.closest(sel); return b && el.contains(b) && !b.disabled ? b : null; };
     el.addEventListener('pointerdown', e => { const b = !e.button && hit(e); if (b) { e.preventDefault(); fn(b); } });

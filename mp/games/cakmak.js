@@ -1,16 +1,9 @@
-// Çakmak Kimde?: grupça oynanan sır oyunu (3–16 kişi).
-// Tur: soz (fısıldayan, verene bir söz seçer ya da yazar) → ver (veren sözü okur, çakmağı birine verir) → al (çakmak el değiştirir)
-//      → tkm (veren ile alan taş kağıt makas oynar) → el (eller açılır, beraberlikte tekrar) → son (alan kazandıysa söz açılır, kaybettiyse yanar).
-// Çakmak kimde kaldıysa sonraki turun vereni odur; fısıldayan, en az fısıldamış oyunculardan seçilir ve çakmağı kendisi alamaz.
-// Gizlilik: söz sadece fısıldayana ve verene gider. Yanan söz oda durumundan da silinir, kimseye gönderilmez, oyun sonunda da çıkmaz.
-// Aynı ekranda (local) gizli adımların önünde perde vardır ve süre işlemez; süre sadece taş kağıt makasta işler.
 (function (G) {
   const MP = G.MP, KEY = 'fe.cakmak.son', UZUN = 60;
   const SURE = { soz: 60000, ver: 30000, al: 4500, tkm: 12000, el: 2600, son: 10000 };
-  const SAY = 2400, EL_YEREL = 6000; // aynı ekranda "taş, kağıt, makas" sayımı ve ardından seçme süresi
+  const SAY = 2400, EL_YEREL = 6000;
   const TKM = ['tas', 'kagit', 'makas'], YENER = { tas: 'makas', kagit: 'tas', makas: 'kagit' };
 
-  // Her söz "… kişiye bu çakmağı ver" diye tamamlanır. Dış görünüş, aile, para, hastalık gibi can yakacak konular bilerek yok.
   const DESTE = {
     komik: [
       'en kokuşmuş', 'çorabı en çok kokan', 'horlayınca bütün apartmanı uyandıracak', 'komik olmayan şakaya en çok gülen', 'son lokmayı kimseye bırakmayan',
@@ -45,13 +38,10 @@
   const HEP = Object.entries(DESTE).flatMap(([d, l]) => l.map(s => ({ d, s })));
   const DAD = { karisik: 'Karışık', komik: 'Komik', okul: 'Okul', merak: 'Merak', iyi: 'İyi sözler' };
 
-  // Yazılan söz: "… kişiye bu çakmağı ver" kalıbı oyundan gelir, oyuncu onu da yazdıysa iki kez çıkmasın
   const sade = s => [...String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim()
     .replace(/^["“'‘](.*)["”'’][.!]?$/, '$1').replace(/[.!]+$/, '').replace(/\s+kişi(ye(\s.*)?)?$/i, '').trim()].slice(0, UZUN).join('').trim();
-  // taş makası, makas kağıdı, kağıt taşı yener → 1: a kazanır, -1: b kazanır, 0: berabere
   const kim = (a, b) => (a === b ? 0 : YENER[a] === b ? 1 : -1);
 
-  // Son çıkan sözler yeniden gelmez: oda içinde oyundan oyuna, aynı ekranda sayfa yenilense de
   const depo = {
     al() { try { const l = JSON.parse(G.localStorage.getItem(KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } },
     koy(l) { try { G.localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {} },
@@ -61,7 +51,7 @@
   function cek(ctx, n, olmasin = []) {
     const hep = havuz(ctx.cfg.deste).filter(i => !olmasin.includes(i)), yeni = hep.filter(i => !son(ctx.room).includes(i));
     const l = MP.shuffle(yeni.length >= n ? yeni : hep, ctx.rnd), al = [];
-    for (const i of l) if (al.length < n && !al.some(j => HEP[j].d === HEP[i].d)) al.push(i); // karışıkta her kart başka desteden
+    for (const i of l) if (al.length < n && !al.some(j => HEP[j].d === HEP[i].d)) al.push(i);
     for (const i of l) if (al.length < n && !al.includes(i)) al.push(i);
     return al;
   }
@@ -74,7 +64,6 @@
   const bagli = (ctx, id) => { const p = ctx.room.find(id); return !!p && p.on !== false; };
   const say = (st, id, k) => { if (st.stats[id]) st.stats[id][k]++; };
   const gec = (st, ctx, stage) => { st.stage = stage; st.deadline = ctx.room.local && stage !== 'el' ? 0 : ctx.now + SURE[stage]; };
-  // Çakmağı alabilecekler: veren ve sözü bilen fısıldayan hariç; bağlantısı kopana verilmez (başka kimse kalmadıysa verilir)
   function aday(st, ctx) {
     const l = ctx.players.map(p => p.id).filter(id => id !== st.ver && id !== st.soy), b = l.filter(id => bagli(ctx, id));
     return b.length ? b : l;
@@ -84,7 +73,6 @@
     st.ver = l.includes(st.al) ? st.al : MP.pickOne(l, ctx.rnd);
     Object.assign(st, { al: null, soy: null, soz: null, kart: [], el: {}, kaz: null, tekrar: 0, acildi: false });
     const fis = l.filter(id => id !== st.ver);
-    // Üç kişide fısıldayan da olsaydı verene seçecek kimse kalmazdı: sözü oyun söyler
     if (ctx.cfg.soz === 'oyuncu' && ps.length > 3 && fis.length) {
       const az = Math.min(...fis.map(id => st.stats[id].soyledi));
       st.soy = MP.pickOne(fis.filter(id => st.stats[id].soyledi === az), ctx.rnd);
@@ -100,7 +88,7 @@
     if (ctx.room.local) st.deadline = st.ac + EL_YEREL;
   }
   function eller(st, ctx) {
-    [st.ver, st.al].forEach(id => { if (!st.el[id]) st.el[id] = MP.pickOne(TKM, ctx.rnd); }); // süre doldu: el rastgele
+    [st.ver, st.al].forEach(id => { if (!st.el[id]) st.el[id] = MP.pickOne(TKM, ctx.rnd); });
     const k = kim(st.el[st.al], st.el[st.ver]); st.kaz = k > 0 ? st.al : k < 0 ? st.ver : null;
     gec(st, ctx, 'el');
   }
@@ -153,7 +141,6 @@
           if (!TKM.includes(a.e)) return { err: 'geçersiz' };
           st.el[pid] = a.e; if (st.el[st.ver] && st.el[st.al]) eller(st, ctx);
           return { ok: true };
-        // Aynı ekranda bu iki adımı oyuncular geçer (yer değiştirip hazırlanmaları gerekir); odada süreyle geçer
         case 'basla': if (!yerel || st.stage !== 'al') return { err: 'geçersiz' }; tkm(st, ctx); return { ok: true };
         case 'sonraki': if (!yerel || st.stage !== 'son') return { err: 'geçersiz' }; sonraki(st, ctx); return { ok: true };
         default: return { err: 'geçersiz' };
@@ -178,7 +165,6 @@
       return v;
     },
     done: st => !!st.over,
-    // Kazanan yok: gecenin adları ve açılan sözler. Yanan sözlerin sadece sayısı görünür.
     result(st, ctx) {
       const enler = [['aldi', 'Çakmak mıknatısı', 'kez çakmak aldı'], ['acti', 'Sır avcısı', 'sır öğrendi'], ['yandi', 'Meraktan çatlayan', 'sırrı yandı']].map(([k, ad, ne]) => {
         const l = ctx.players.map(p => [p.id, (st.stats[p.id] || {})[k] || 0]), m = Math.max(0, ...l.map(x => x[1]));
@@ -188,7 +174,7 @@
     },
   });
 
-  if (!MP.pano) return; // sunucu: arayüz yok
+  if (!MP.pano) return;
 
   const esc = MP.esc, buyuk = s => s.replace(/^([“‘"']?)(\p{L})/u, (m, t, h) => t + h.toLocaleUpperCase('tr'));
   const cumle = s => `“${esc(buyuk(s))} kişiye bu çakmağı ver.”`;
@@ -213,8 +199,8 @@
       let v = null, icerik = '', liste = '', bak = false, yaz = false, asama = '', raf = 0, vurus = -1, cizildi = 0;
       const send = (kimden, m) => api.send(Object.assign(m, local ? { as: kimden } : {}));
       const ad = id => esc((v.players.find(p => p.id === id) || {}).name || '?');
-      const benim = id => (local ? bak : v.me === id); // gizli bölümü bu ekranda şimdi görebilir mi
-      const oldu = (id, kendi, o) => (!local && v.me === id ? kendi : `${ad(id)} ${o}`); // kendi ekranında "Kazandın", ötekilerde "Ada kazandı"
+      const benim = id => (local ? bak : v.me === id);
+      const oldu = (id, kendi, o) => (!local && v.me === id ? kendi : `${ad(id)} ${o}`);
       const bas = (h, p) => `<h2>${h}</h2>${p ? `<p>${p}</p>` : ''}`;
       const perde = (id, p) => `<div class="ck-perde">${cakmak()}${bas(`${ad(id)}, sıra sende`, p)}<button type="button" class="big" data-b="bak">Sadece ben bakıyorum</button></div>`;
       const bekle = (h, p) => `<div class="ck-perde">${cakmak()}${bas(h, p)}</div>`;
@@ -257,17 +243,15 @@
         },
       };
 
-      // Oyuncular altta; veren, sözü okurken bu adlara dokunarak seçer
       function halka() {
         const g = v.g, sec = g.stage === 'ver' && benim(g.ver), n = v.players.filter(p => !p.spec).length;
         ks.innerHTML = v.players.filter(p => !p.spec).map(p => {
           const ok = sec && g.aday.includes(p.id), rol = p.id === g.soy ? 'Fısıldayan' : p.id === g.ver ? 'Veren' : p.id === g.al ? 'Alan' : '';
           return `<${ok ? 'button type="button" data-b="ver"' : 'div'} class="ck-k${ok ? ' sec' : ''}${rol ? ' rol' : ''}${p.id === g.ver ? ' ver' : ''}${p.id === g.al ? ' al' : ''}${p.on ? '' : ' off'}" data-k="${p.id}"><span class="mp-av">${MP.av(p.av)}</span><span class="ck-ad"><b>${esc(p.name)}</b>${rol ? `<small>${rol}</small>` : ''}</span></${ok ? 'button' : 'div'}>`;
         }).join('');
-        kok.classList.toggle('secim', sec); kok.classList.toggle('n5', n > 4); kok.classList.toggle('n7', n > 6); // küçük ekranda kalabalık oda: sadece o turda işi olanlar görünür (cakmak.css)
+        kok.classList.toggle('secim', sec); kok.classList.toggle('n5', n > 4); kok.classList.toggle('n7', n > 6);
         uc();
       }
-      // Çakmak, tutan kişinin adının üstünde durur; el değiştirince oradan oraya uçar
       function uc() {
         const k = v && ks.querySelector(`[data-k="${v.g.al || v.g.ver}"]`); if (!k || !k.offsetWidth) return ucan.classList.remove('var');
         ucan.style.transform = `translate(${k.offsetLeft + k.offsetWidth - ucan.clientWidth * .8}px,${k.offsetTop - ucan.clientHeight * .42}px)`;
@@ -276,7 +260,6 @@
       const boy = new ResizeObserver(uc); boy.observe(ks);
 
       function ciz() {
-        // Sadece değişen bölüm yeniden çizilir: başkasının bağlantısı koptu diye yazılan söz silinmesin, animasyon baştan başlamasın
         const g = v.g, i = JSON.stringify([g.round, g.stage, g.tekrar, bak, yaz, g.kart, g.hazir]), l = JSON.stringify([i, g.aday, v.players.map(p => [p.id, p.on, p.spec])]);
         if (i !== icerik) {
           icerik = i; cizildi = performance.now(); vurus = -1;
@@ -291,10 +274,9 @@
         if (G.Clean && G.Clean.text(s) !== s) return api.toast('Küfürsüz bir söz yaz', 'bad');
         send(v.g.soy, { t: 'yaz', s });
       }
-      // Dokunma anında çalışır: aynı ekranda iki kişi aynı anda basabilsin (click ikinci parmakta gelmez)
       MP.dokun(sahne, '[data-el]', b => { if (api.now() >= v.g.ac) send(b.dataset.kim, { t: 'el', e: b.dataset.el }); });
       el.addEventListener('click', e => {
-        const b = e.target.closest('[data-b]'); if (!b || !v || performance.now() - cizildi < 350) return; // çift dokunuş, yeni açılan ekrandaki karta basmasın
+        const b = e.target.closest('[data-b]'); if (!b || !v || performance.now() - cizildi < 350) return;
         const g = v.g;
         switch (b.dataset.b) {
           case 'bak': bak = true; return ciz();
@@ -307,7 +289,6 @@
           case 'bitir': return api.send({ t: 'end' });
         }
       });
-      // Aynı ekranda sayım: Taş… Kağıt… Makas! → tuşlar açılır
       const loop = () => {
         raf = requestAnimationFrame(loop);
         if (!local || !v || v.g.stage !== 'tkm') return;

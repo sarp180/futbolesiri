@@ -1,6 +1,5 @@
-// Kim Daha Yakın: soru havuzu, puanlama, gizlilik, süre, tekrar etmeme, kaydet/yükle. Çalıştır: node test/yakin.test.js
 const assert = require('assert');
-for (const f of ['core', 'quiz', 'yakin-data', 'games/yakin']) require('../mp/' + f + '.js'); // window yok: sunucudaki gibi
+for (const f of ['core', 'quiz', 'yakin-data', 'games/yakin']) require('../mp/' + f + '.js');
 const { MP, YAKIN: Q } = globalThis;
 let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const mk = (cfg = {}, n = 2) => {
@@ -10,7 +9,6 @@ const mk = (cfg = {}, n = 2) => {
 const score = (r, id) => r.find(id).score, say = (r, id, v) => r.cmd(id, { t: 'sec', v }, 1000);
 const reload = r => MP.Room.load(JSON.parse(JSON.stringify(r.save())), rnd);
 
-/* ---- soru havuzu ---- */
 assert.ok(Q.length >= 150, 'havuz: ' + Q.length);
 assert.strictEqual(new Set(Q.map(q => q.s)).size, Q.length, 'aynı soru iki kez yok');
 Q.forEach(q => {
@@ -21,7 +19,6 @@ Q.forEach(q => {
 });
 assert.strictEqual(MP.yakin.yaz(6650), '6.650'); assert.strictEqual(MP.yakin.yaz(1392000), '1.392.000'); assert.strictEqual(MP.yakin.yaz(1789, { y: true }), '1789'); assert.strictEqual(MP.yakin.yaz(88), '88');
 
-/* ---- şıklar ---- */
 {
   const { siklar, N } = MP.yakin, yer = Array(N).fill(0);
   Q.forEach(q => { for (let i = 0; i < 40; i++) {
@@ -33,11 +30,9 @@ assert.strictEqual(MP.yakin.yaz(6650), '6.650'); assert.strictEqual(MP.yakin.yaz
   const top = yer.reduce((a, b) => a + b); assert.ok(Math.min(...yer) > top * .1, 'doğru cevap her sıraya düşer: ' + yer);
 }
 
-/* ---- puanlama, gizlilik ---- */
 {
   assert.ok(mk({}, 1).e && mk({}, 3).e, 'tam iki kişiyle oynanır');
   let { r, ids: [a, b] } = mk({ rounds: 5 }); const sol = () => Q[r.state.q].c, next = () => r.tick(r.deadline());
-  // doğruya uzaklığına göre k. sıradaki şık (0: doğrusu)
   const uz = k => r.state.sik[a].slice().sort((x, y) => Math.abs(x - sol()) - Math.abs(y - sol()))[k], pts = () => [score(r, a), score(r, b)];
   assert.ok(r.state.sik[a].every((v, i) => v !== r.state.sik[b][i]), 'iki oyuncuda aynı yerde aynı şık yok'); assert.deepStrictEqual(r.state.sik[a].slice().sort(), r.state.sik[b].slice().sort());
   for (const v of [-1, 1.5, '5', 987654321, NaN, null]) assert.ok(say(r, a, v).err, 'şıklarda yok: ' + v);
@@ -53,7 +48,6 @@ assert.strictEqual(MP.yakin.yaz(6650), '6.650'); assert.strictEqual(MP.yakin.yaz
   assert.strictEqual(r.phase, 'over'); assert.strictEqual(r.result.winner, b); assert.strictEqual(r.result.rows[0].alt, '1 tam isabet');
 }
 
-/* ---- aynı odada yeniden oynanınca sorular tekrar gelmez ---- */
 {
   let { r, ids: [a] } = mk({ rounds: 10 }); const seen = [];
   for (let o = 0; o < 6; o++) {
@@ -61,7 +55,7 @@ assert.strictEqual(MP.yakin.yaz(6650), '6.650'); assert.strictEqual(MP.yakin.yaz
     r = reload(r); ['again', 'start', 'go'].forEach(t => r.cmd(a, { t }, 0));
   }
   assert.strictEqual(seen.length, 60); assert.strictEqual(new Set(seen).size, 60);
-  for (let o = 0; o < 40; o++) { while (r.phase === 'play') r.tick(r.deadline()); ['again', 'start', 'go'].forEach(t => r.cmd(a, { t }, 0)); } // havuz bitse de sürer
+  for (let o = 0; o < 40; o++) { while (r.phase === 'play') r.tick(r.deadline()); ['again', 'start', 'go'].forEach(t => r.cmd(a, { t }, 0)); }
   assert.ok(Q[r.state.q]);
 }
 console.log('yakin.test: hepsi geçti (' + Q.length + ' soru)');

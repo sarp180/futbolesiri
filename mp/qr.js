@@ -1,9 +1,5 @@
-// Küçük QR kod üretici (bağımlılık yok): bayt kipi, hata düzeltme M, sürüm 1–6 (en fazla 106 karakter; oda bağlantısı ~40).
-// ISO/IEC 18004'ün sadece bu sürümlerde gereken kısmı; 1–6 sürümlerinin hepsi jsQR okuyucusuyla doğrulandı.
-// MP.qr.svg(metin) → <svg>, MP.qr.matrix(metin) → [[true/false]] (koyu kareler)
 (function (G) {
   const MP = G.MP = G.MP || {};
-  // sürüm → [veri kod sözcüğü, blok sayısı, blok başına hata düzeltme], hizalama merkezi
   const V = [null, [16, 1, 10], [28, 1, 16], [44, 1, 26], [64, 2, 18], [86, 2, 24], [108, 4, 16]];
   const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]];
   const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11d); z ^= ((y >>> i) & 1) * x; } return z; };
@@ -22,7 +18,6 @@
     const ver = V.findIndex((v, i) => i && v[0] * 8 >= 12 + bytes.length * 8);
     if (ver < 1) throw new Error('QR için metin çok uzun');
     const [dataN, blocks, eccN] = V[ver], size = 17 + ver * 4;
-    // veri bitleri: kip 0100, uzunluk (8 bit), baytlar, bitiş, doldurma
     const bits = [];
     const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
     put(4, 4); put(bytes.length, 8); bytes.forEach(b => put(b, 8));
@@ -31,7 +26,6 @@
     const data = [];
     for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
     for (let p = 0xec; data.length < dataN; p ^= 0xec ^ 0x11) data.push(p);
-    // bloklara böl, hata düzeltme ekle, iç içe diz
     const per = dataN / blocks, div = rsDiv(eccN), D = [], E = [];
     for (let b = 0; b < blocks; b++) { const d = data.slice(b * per, (b + 1) * per); D.push(d); E.push(rsRem(d, div)); }
     const cw = [];
@@ -53,7 +47,7 @@
       for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
     }));
     const format = mask => {
-      const d = mask; let r = d; // hata düzeltme M = 00
+      const d = mask; let r = d;
       for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
       const b = ((d << 10) | r) ^ 0x5412, bit = i => ((b >>> i) & 1) === 1;
       for (let i = 0; i <= 5; i++) set(8, i, bit(i));
@@ -64,7 +58,6 @@
       set(8, size - 8, true);
     };
     format(0);
-    // veriyi zikzakla yerleştir
     let k = 0;
     for (let right = size - 1; right >= 1; right -= 2) {
       if (right === 6) right = 5;
@@ -73,7 +66,6 @@
         if (!F[y][x] && k < cw.length * 8) { M[y][x] = ((cw[k >>> 3] >>> (7 - (k & 7))) & 1) === 1; k++; }
       }
     }
-    // en az ceza puanlı maskeyi seç
     const MASK = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
       (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => (x * y) % 2 + (x * y) % 3 === 0,
       (x, y) => ((x * y) % 2 + (x * y) % 3) % 2 === 0, (x, y) => ((x + y) % 2 + (x * y) % 3) % 2 === 0];

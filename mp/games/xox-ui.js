@@ -1,11 +1,6 @@
-// Futbolcu XOX arayüzü (sadece tarayıcı; kurallar mp/games/xox.js).
-// Roller: local = tek ekran (solda X, sağda O alanı; aynı anda tek alan açık, iki dokunuş gerekmez),
-//         player = telefon / kendi cihazı (sadece kendi alanı), display = tahta ekranı (telefon kumandası modunda sadece gösterir).
-// Kilitli giriş: sırası / hakkı olmayan tarafın kutusu kapalı (disabled); ekran klavyesi (vk.js) sadece açık kutuya yazar.
 (function (G) {
   const MP = G.MP, esc = MP.esc;
   const head = c => {
-    // FDB (futboldb.js) sayfada const: window üzerinden değil, adıyla erişilir
     const src = typeof FDB !== 'undefined' ? (c.t === 'club' ? FDB.crest(c.v) : FDB.flag(c.v)) : '';
     return `<span class="xo-h xo-${c.t}">${src ? `<img src="${src}" alt="" draggable="false" loading="lazy">` : `<i aria-hidden="true">${esc(c.v.slice(0, 2))}</i>`}<b>${esc(c.v)}</b></span>`;
   };
@@ -39,7 +34,6 @@
         f.onsubmit = e => { e.preventDefault(); claim(p, p.input.value.trim()); };
         f.querySelector('.xo-buzz').onclick = () => act(p, { t: 'buzz' });
         f.querySelector('.xo-pass').onclick = () => act(p, { t: 'pass' });
-        // ilk basan biçiminde sunucu yazmaya başladığını / her şeyi sildiğini bilmeli (2 sn kuralı); sadece boş↔dolu değişimi gider
         p.input.addEventListener('input', () => {
           const n = p.input.value.length;
           if (v && v.cfg.mode === 'hiz' && (n > 0) !== (p.len > 0)) act(p, { t: 'len', len: n });
@@ -47,7 +41,6 @@
         });
         return p;
       });
-      // tek ekranda eylem kimin adına: o tarafın hakkı olan oyuncusu
       const who = s => (v.g.holder && v.g.sides[s].includes(v.g.holder) ? v.g.holder : v.g.sides[s][0]);
       const act = (p, m) => { const s = p.side(); if (!s) return; api.send(api.role === 'local' ? Object.assign(m, { as: who(s) }) : m); };
       const canAct = s => {
@@ -74,7 +67,6 @@
 
       function paint() {
         const st = v.g, cfg = v.cfg, hiz = cfg.mode === 'hiz', P = new Map(v.players.map(p => [p.id, p]));
-        // üst bilgi: taraflar, tahta skoru, sıra / hak
         for (const s of ['X', 'O']) {
           const box = el.querySelector(`.xo-side[data-s="${s}"]`), on = hiz ? st.bz.who === s : st.turn === s;
           box.className = `xo-side ${on && st.stage === 'play' ? 'on' : ''} ${hiz && st.bz.out.includes(s) ? 'out' : ''} ${st.side === s ? 'me' : ''}`;
@@ -88,7 +80,6 @@
         $('.xo-st').textContent = st.stage === 'break' ? '' : hiz
           ? (st.bz.who ? `${nm(st.bz.who)} yazıyor` + (prep ? ' · 2 sn içinde başlamalı' : '') : 'İlk basan yazar')
           : `Sıra: ${nm(st.turn)}`;
-        // tahta: başlıklar tahta değişince, kareler her seferinde
         const k = st.board + st.rows.map(r => r.v).join() + st.cols.map(c => c.v).join();
         const grid = $('.xo-grid');
         if (k !== key) {
@@ -107,7 +98,6 @@
         const ov = $('.xo-over');
         ov.hidden = st.stage !== 'break';
         if (st.stage === 'break') ov.innerHTML = `<b>${st.bw ? `${st.bw} · ${esc(nm(st.bw))} tahtayı aldı` : 'Berabere'}</b><span>${st.last ? 'Maç bitiyor…' : 'Sıradaki tahta geliyor…'}${st.ans ? ' Boş karelerin cevapları tahtada.' : ''}</span>`;
-        // oyuncu alanları: sadece hakkı olanınki açık, diğeri kilitli
         for (const p of pads) {
           const s = p.side(), on = canAct(s);
           p.f.hidden = !s;
@@ -131,7 +121,6 @@
           if (!on && p.was) p.ac.clear();
           p.was = on;
         }
-        // son olay: doğru / yanlış / süre
         if (st.ev && st.ev.id !== lastEv) {
           lastEv = st.ev.id;
           const e = st.ev, who = e.side ? `${e.side} · ${nm(e.side)}` : '';

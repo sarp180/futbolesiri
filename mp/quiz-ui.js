@@ -1,19 +1,13 @@
-// Soru turlu oyunların ortak arayüzü (sadece tarayıcı; kurallar mp/quiz.js + oyunun dosyası).
-// Oyun sadece görünümü verir: q (soru alanı), kind ('choice' | 'text' | özel answer bileşeni), sol (tur sonu cevabı).
-// Roller: local = tek ekran; oyuncu önce "kim cevaplıyor" düğmesinden kendini seçer, sonra cevaplar (aynı anda iki dokunuş gerekmez).
-//         player = kendi cihazı; display = telefon kumandası modunda tahta (sadece gösterir).
 (function (G) {
   const MP = G.MP, esc = MP.esc, R = MP.R;
   MP.ui = MP.ui || {};
   const RES = { [R.OK]: 'Doğru', [R.NO]: 'Yanlış', [R.TIME]: 'Süre doldu', [R.BAD]: 'Geçersiz' };
   MP.resLabel = r => RES[r] || '';
 
-  // Ortak skor tablosu: puana göre; durum işareti (cevapladı / kilitli / turda aldığı puan)
   MP.scoreboard = (v, mark = () => '') => {
     const ps = v.players.filter(p => !p.spec).slice().sort((a, b) => b.score - a.score);
     return ps.map((p, i) => `<li class="${p.id === v.me ? 'me' : ''} ${p.on ? '' : 'off'}"><span class="sb-r">${i + 1}</span><span class="mp-av">${MP.av(p.av)}</span><b>${esc(p.name)}</b>${mark(p)}<em>${p.score}</em></li>`).join('');
   };
-  // Tek ekranda oyuncu seçici: sadece cevap hakkı olanlar
   MP.whoPick = (el, onPick) => {
     let cur = null;
     el.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b && !b.disabled) { cur = b.dataset.who; onPick(cur); } });
@@ -33,13 +27,11 @@
   MP.resultHTML = (v, extra = () => '') => {
     const r = v.result, P = new Map(v.players.map(p => [p.id, p])), rows = r.rows || [];
     const nm = id => esc((P.get(id) || {}).name || '?');
-    // tek başına: büyük puan ve bu cihazdaki rekor. Ekran aynı sonuçla yeniden çizilirse rekor ikinci kez karşılaştırılmaz
     if (rows.length === 1) {
       const x = rows[0], k = MP.rekor.ad(v.game, v.cfg), im = k + '|' + v.v; if (!tek || tek.im !== im) { tek = { im, eski: MP.rekor.al(k) }; if (x.pts > tek.eski) MP.rekor.koy(k, x.pts); }
       const y = x.pts > tek.eski, f = n => n.toLocaleString('tr-TR');
       return `<h2 class="mp-win yn-tek">${y ? 'Yeni rekor!' : 'Oyun bitti'}</h2><div class="yn-puan"><strong>${f(x.pts)}</strong><span>${y ? (tek.eski ? `Eski rekorun ${f(tek.eski)}` : 'İlk rekorun') : `Rekorun ${f(tek.eski)}`}</span>${x.alt ? `<small>${esc(x.alt)}</small>` : ''}</div>${extra(r)}`;
     }
-    // iki kişi: her biri kendi renginde, büyük puan
     if (rows.length === 2) return `<h2 class="mp-win">${r.winner === 'tie' ? 'Berabere!' : nm(r.winner) + ' kazandı!'}</h2><div class="du-end">${v.players.filter(p => !p.spec).map((p, i) => { const x = rows.find(q => q.id === p.id); return x ? `<div data-s="${i}" class="${r.winner === p.id ? 'win' : ''}"><b>${esc(p.name)}</b><strong>${x.pts}</strong><small>${x.alt ? esc(x.alt) : `${x.ok || 0} doğru, ${x.no || 0} yanlış`}</small></div>` : ''; }).join('')}</div>${extra(r)}`;
     const d = rows.length > 1 ? rows[0].pts - rows[1].pts : 0;
     return `<span class="mp-k">Oyun sonu</span>
@@ -49,8 +41,7 @@
       ${rows.map((x, i) => `<tr><th>${i + 1}. ${MP.av((P.get(x.id) || {}).av)} ${nm(x.id)}</th><td><b>${x.pts}</b></td>${x.alt ? `<td>${esc(x.alt)}</td>` : `<td>${x.ok || 0}</td><td>${x.no || 0}</td><td>${x.time || 0}</td>`}</tr>`).join('')}</tbody></table>${extra(r)}`;
   };
 
-  // opts: { cls, q(pub, v), kind: 'choice' | 'text' | answer(el, send) → {update(v, can), clear()}, choices(pub), sol(sol, v), mode }
-  MP.quizOpts = {}; // iki kişilik tahta görünümü (mp/duo.js) aynı soru ve cevap parçalarını kullanır
+  MP.quizOpts = {};
   MP.quizUI = (id, opts) => {
     MP.quizOpts[id] = opts;
     MP.ui[id] = {
@@ -67,7 +58,6 @@
         const who = local ? MP.whoPick($('.qz-who'), () => paint()) : null;
         const me = () => (local ? who.cur : v.me);
         const send = val => { const pid = me(); if (!pid) return api.toast('Önce kim cevaplıyor seç', 'bad'); api.send(Object.assign({ t: 'ans', v: val }, local ? { as: pid } : {})); if (local) who.clear(); };
-        // cevap hakkı: tur sürüyor, bu oyuncu cevaplamamış ve kilitli değil
         const can = pid => {
           const g = v.g; if (display || !g || g.stage !== 'q' || !pid) return false;
           if (g.ans[pid] || (g.turn && g.turn !== pid)) return false;
@@ -80,7 +70,6 @@
         if (box) {
           if (opts.kind === 'choice') {
             box.innerHTML = '<div class="qz-ch"></div>';
-            // seçilen şık cevap beklenmeden işaretlenir; sunucu kabul etmezse sonraki görünüm düzeltir
             box.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b || b.disabled) return; send(+b.dataset.ch); if (local) return; box.querySelectorAll('[data-ch]').forEach(x => { x.disabled = true; }); b.classList.add('pick'); });
             ans = {
               update(v2, ok, mine) {

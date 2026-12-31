@@ -1,6 +1,5 @@
-// Çakmak Kimde?: sözler, tur akışı, gizlilik (yanan söz kimseye gitmez), süre, bağlantısı kopan oyuncu, aynı ekran, kaydet/yükle. Çalıştır: node test/cakmak.test.js
 const assert = require('assert');
-for (const f of ['core', 'quiz', 'games/cakmak']) require('../mp/' + f + '.js'); // window yok: sunucudaki gibi
+for (const f of ['core', 'quiz', 'games/cakmak']) require('../mp/' + f + '.js');
 const { MP } = globalThis, { DESTE, sade, kim, UZUN } = MP.cakmak;
 let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const mk = (cfg = {}, n = 5, local = false) => {
@@ -8,11 +7,10 @@ const mk = (cfg = {}, n = 5, local = false) => {
   return { r, ids, e: r.cmd(ids[0], { t: 'start' }, 0).err || r.cmd(ids[0], { t: 'go' }, 0).err };
 };
 const reload = r => MP.Room.load(JSON.parse(JSON.stringify(r.save())), rnd);
-const T = 1e6; // sayım bitmiş bir an (beraberlikten sonra yeni sayımın sonu)
+const T = 1e6;
 const oyna = (r, alan, veren) => { const { al, ver, ac } = r.state, t = Math.max(T, ac); assert.ok(!r.cmd(al, { t: 'el', e: alan }, t).err); assert.ok(!r.cmd(ver, { t: 'el', e: veren }, t).err); };
 const gec = r => assert.ok(r.tick(r.deadline()));
 
-/* ---- sözler ---- */
 const hep = Object.values(DESTE).flat();
 assert.ok(hep.length >= 100, 'söz sayısı: ' + hep.length); assert.strictEqual(new Set(hep).size, hep.length, 'aynı söz iki kez yok');
 hep.forEach(s => { assert.strictEqual(sade(s), s, s); assert.ok(s.length <= UZUN, s); });
@@ -20,11 +18,9 @@ assert.strictEqual(sade('  "En kokuşmuş   kişiye bu çakmağı ver." '), 'En 
 assert.strictEqual([...sade('a'.repeat(200))].length, UZUN); assert.strictEqual(sade(null), '');
 assert.deepStrictEqual([kim('tas', 'makas'), kim('makas', 'kagit'), kim('kagit', 'tas'), kim('makas', 'tas'), kim('tas', 'tas')], [1, 1, 1, -1, 0]);
 
-/* ---- kişi sayısı ---- */
 assert.ok(mk({}, 2).e, 'iki kişiyle oynanmaz'); assert.ok(!mk({}, 3).e); assert.ok(!mk({}, 16).e);
 assert.strictEqual(mk({}, 3).r.state.stage, 'ver', 'üç kişide sözü oyun söyler'); assert.strictEqual(mk({ soz: 'oyun' }, 6).r.state.stage, 'ver'); assert.strictEqual(mk({}, 4).r.state.stage, 'soz');
 
-/* ---- tur: alan kazanır, söz açılır ---- */
 {
   let { r, ids } = mk({ rounds: 5 }); let s = r.state; const { soy, ver } = s, bos = ids.filter(i => i !== soy && i !== ver);
   assert.notStrictEqual(soy, ver);
@@ -47,7 +43,6 @@ assert.strictEqual(mk({}, 3).r.state.stage, 'ver', 'üç kişide sözü oyun sö
   assert.strictEqual(s.round, 2); assert.strictEqual(s.ver, bos[0], 'çakmak kimdeyse o verir');
 }
 
-/* ---- alan kaybeder: söz hiçbir yerde kalmaz ---- */
 {
   let { r, ids } = mk({ rounds: 5 }); const s = r.state; r.cmd(s.soy, { t: 'yaz', s: 'en SAKLI' }, 0); r.cmd(s.ver, { t: 'ver', kime: r.view(s.ver, 0).g.aday[0] }, 0); gec(r);
   oyna(r, 'tas', 'kagit'); gec(r);
@@ -58,7 +53,6 @@ assert.strictEqual(mk({}, 3).r.state.stage, 'ver', 'üç kişide sözü oyun sö
   assert.strictEqual(r.result.acilan.length + r.result.yanan, 5); assert.strictEqual(r.result.winner, null);
 }
 
-/* ---- kimse dokunmasa da oyun biter; herkes sırayla fısıldar ---- */
 {
   let { r, ids } = mk({ rounds: 20 }, 6); const fis = {};
   for (let i = 0; i < 2000 && r.phase === 'play'; i++) { if (r.state.stage === 'soz') { const k = r.state.round; fis[k] = r.state.soy; } if (i % 9 === 0) r = reload(r); r.tick(r.deadline()); }
@@ -66,7 +60,6 @@ assert.strictEqual(mk({}, 3).r.state.stage, 'ver', 'üç kişide sözü oyun sö
   ['again', 'start', 'go'].forEach(t => r.cmd(ids[0], { t }, 0)); assert.strictEqual(r.phase, 'play'); assert.strictEqual(r.state.yanan, 0);
 }
 
-/* ---- bağlantısı kopan: çakmak ona verilmez, sırası beklenmez ---- */
 {
   const { r, ids } = mk({ rounds: 8 }, 6); r.conn(ids[5], false); r.conn(ids[4], false);
   let verdi = 0;
@@ -74,7 +67,6 @@ assert.strictEqual(mk({}, 3).r.state.stage, 'ver', 'üç kişide sözü oyun sö
   assert.ok(verdi >= 8);
 }
 
-/* ---- aynı ekran: gizli adımlarda süre yok, sayım bitmeden basılmaz ---- */
 {
   const { r } = mk({ rounds: 5 }, 4, true), s = r.state;
   assert.strictEqual(s.stage, 'soz'); assert.strictEqual(r.deadline(), 0); assert.strictEqual(r.view('L', 0).g.kart.length, 3);
@@ -86,7 +78,6 @@ assert.strictEqual(mk({}, 3).r.state.stage, 'ver', 'üç kişide sözü oyun sö
   r.cmd('p1', { t: 'end' }, 9000); assert.strictEqual(r.phase, 'over'); assert.strictEqual(r.result.acilan.length, 1);
 }
 
-/* ---- aynı odada sözler tekrar etmez ---- */
 {
   const { r, ids } = mk({ rounds: 20, soz: 'oyun' }, 5), cikan = [];
   for (let o = 0; o < 3; o++) { while (r.phase === 'play') { if (r.state.stage === 'ver') cikan.push(r.state.soz); r.tick(r.deadline()); } ['again', 'start', 'go'].forEach(t => r.cmd(ids[0], { t }, 0)); }

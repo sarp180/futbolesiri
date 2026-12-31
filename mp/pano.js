@@ -1,8 +1,3 @@
-// Herkesin kendi alanında aynı anda oynadığı oyunların ekran iskeleti (Göz Kararı, Hafızadan Çiz, Yörünge).
-//   tahtada iki kişi (local)  → solda 1. oyuncunun alanı, sağda 2. oyuncunun alanı, ortada soru ve süre
-//   çevrimiçi / telefon       → kendi alanın ve yanında soru, süre, puan durumu
-//   ekran (telefonlar kumanda) → sadece soru, süre, puan durumu
-// MP.pano(el, api, { cls, center }) → { $, P: [{ i, id, b, st }], sync(v, …) , … }; P sadece bu ekranda oynayanlar.
 (function (G) {
   const MP = G.MP;
   if (!MP.scoreboard) return;
@@ -15,12 +10,11 @@
     return {
       $, P, clock, local, display,
       send: (x, m) => api.send(Object.assign({}, m, local ? { as: x.id } : {})),
-      // open: puanlar güncellensin mi; tur sürerken doğru cevabı ele vermesin diye beklenebilir
       sync(v, open, no, tag, mark) {
         const ps = v.players.filter(p => !p.spec);
         P.forEach((x, i) => {
           const p = local ? ps[i] : ps.find(q => q.id === v.me);
-          x.r.hidden = !p; if (!p) return; // izleyicinin alanı yok
+          x.r.hidden = !p; if (!p) return;
           x.id = p.id; x.n.textContent = p.name;
           if (!local) { x.r.dataset.s = ps.indexOf(p) % 2; x.r.querySelector('.pn-who').innerHTML = MP.av(p.av); }
           if (open && x.shown !== p.score) { x.shown = p.score; x.sc.textContent = p.score; x.sc.classList.remove('bump'); void x.sc.offsetWidth; x.sc.classList.add('bump'); }
@@ -29,7 +23,6 @@
         $('.du-no').textContent = no || ''; $('.du-tag').textContent = tag || '';
         if (!local) $('.qz-sb').innerHTML = MP.scoreboard(v, mark);
       },
-      // Tek başına: sorunun yerine canlı rekor yarışı ("Rekora 15 kaldı" ve dolan çubuk). ilk: rekor yokken gösterilen ipucu
       rekor(v, ilk) {
         const ask = $('.pn-ask'), r = MP.rekor.al(MP.rekor.ad(v.game, v.cfg)), p = (v.players.find(x => !x.spec) || {}).score || 0, y = n => n.toLocaleString('tr-TR');
         let c = $('.yn-rk'); if (!c) { c = document.createElement('div'); c.className = 'yn-rk'; c.innerHTML = '<i></i>'; ask.after(c); }
@@ -40,7 +33,6 @@
       st(x, text, kind) { x.s.textContent = text || ''; x.s.className = 'du-st ' + (kind || ''); },
     };
   };
-  // Başlangıç sayacı: herkes aynı anda başlasın diye 3, 2, 1. set(an): o ana kadar sayar, 0 gizler
   MP.sayac = (el, now) => {
     const e = document.createElement('div'); e.className = 'yn-say'; e.hidden = true; e.setAttribute('role', 'status'); el.append(e);
     let dl = 0, raf = 0;
@@ -48,7 +40,6 @@
     loop();
     return { set(d) { dl = d; }, stop() { cancelAnimationFrame(raf); e.remove(); } };
   };
-  // Parmakla sürükleme: her alanın kendi parmağı olur, iki kişi aynı anda dokunabilir. f: { down(p), move(p), up(p) }; p = { x, y } (0–w, 0–h). Ölçü ekran dönünce değişiyorsa: surukle(node, () => [w, h], f)
   MP.surukle = (node, w, h, f) => {
     if (typeof w === 'function') f = h;
     let id = null; const olcu = typeof w === 'function' ? w : null;
@@ -59,7 +50,6 @@
     const end = e => { if (e.pointerId !== id) return; id = null; f.up && f.up(at(e)); };
     node.addEventListener('pointerup', end); node.addEventListener('pointercancel', end);
   };
-  // Dik ekran mı, yatık telefon mu: çizimini ona göre döndüren oyunlar için
   const dik = matchMedia('(max-aspect-ratio:1/1)'), yatik = matchMedia('(max-height:500px) and (min-aspect-ratio:1/1)');
   const telDik = matchMedia('(max-width:600px) and (max-aspect-ratio:1/1)');
   MP.dik = () => dik.matches; MP.yatik = () => yatik.matches; MP.telDik = () => telDik.matches;

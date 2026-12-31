@@ -1,16 +1,8 @@
-// Tahtada iki kişi: aynı ekranın solunda 1. oyuncu (kırmızı), sağında 2. oyuncu (mavi), ortada soru.
-// Kurallar yine mp/quiz.js ve mp/games/*.js'te; burası sadece "tek ekran + tam 2 oyuncu" görünümüdür (mp/ui.js, MP.duo[oyun]).
-//   arena, xy      herkesin kendi şıkları var, aynı anda cevaplanır; tur bitene kadar kimin ne seçtiği görünmez
-//   emoji, bul     önce BİLİYORUM'a basan yazar (tek klavye); yanlışta hak rakibe geçer
-//   altmis         satranç saati: herkesin kendi süresi var, doğru cevap sırayı rakibe geçirir
-//   kor            iki ayrı liste; rakibin o anki yerleştirmesi gizli
-//   harita         sırayla işaretlenir, rakibin tahmini tur sonuna kadar gizli
 (function (G) {
   const MP = G.MP, R = MP.R, esc = MP.esc;
   if (!MP.quizOpts) return;
   const LBL = { [R.OK]: 'Doğru', [R.NO]: 'Yanlış', [R.TIME]: 'Süre doldu', [R.BAD]: 'Geçersiz' };
 
-  // İskelet: iki oyuncu paneli + orta alan. Puan tur sürerken değişmez (yoksa cevabın doğruluğu sızar).
   function frame(el, api, cls, center) {
     const side = i => `<section class="du-p" data-s="${i}"><header>${Art.who(i + 1)}<b class="du-n"></b><strong class="du-s">0</strong></header><div class="du-b"></div><p class="du-st" aria-live="polite"></p></section>`;
     el.innerHTML = `<div class="duo ${cls}">${side(0)}<div class="du-m"><div class="du-hud"><span class="du-no"></span><div class="mp-clock"><b>–</b></div><span class="du-tag"></span></div>${center}</div>${side(1)}</div>`;
@@ -32,7 +24,6 @@
   const span = (g, v, o) => (g.stage === 'rev' ? MP.games[v.game].revMs || MP.REV : o.mode === 'clue' && g.clue < g.nclue ? Math.ceil(v.cfg.time * 1000 / g.nclue) : v.cfg.time * 1000);
   const verdict = (F, i, a) => F.st(i, a ? LBL[a.r] + (a.pts ? ' +' + a.pts : '') : LBL[R.TIME], a && a.r === R.OK ? 'ok' : 'no');
 
-  /* ---------- şıklı oyunlar ---------- */
   const choice = id => (el, api) => {
     const o = MP.quizOpts[id], F = frame(el, api, 'du-ch ' + o.cls, '<div class="du-q"></div><div class="du-rev" hidden></div>');
     let key = '', v = null;
@@ -62,7 +53,6 @@
     };
   };
 
-  /* ---------- önce basan yazar ---------- */
   const buzz = id => (el, api) => {
     const o = MP.quizOpts[id], F = frame(el, api, 'du-bz ' + o.cls, `<div class="du-q"></div>
       <form class="du-tx" autocomplete="off" hidden><label></label><div class="xo-in"><input maxlength="40" spellcheck="false" autocapitalize="words" aria-label="Cevap" placeholder="Futbolcunun adını yaz"></div><button class="big" type="submit">Gönder</button></form>
@@ -96,7 +86,6 @@
     };
   };
 
-  /* ---------- 60 Saniye: satranç saati ---------- */
   const altmis = (el, api) => {
     const F = frame(el, api, 'du-60', `<div class="s60-cat"></div>
       <form class="du-tx" autocomplete="off"><label></label><div class="xo-in"><input maxlength="40" spellcheck="false" autocapitalize="words" aria-label="Futbolcu" placeholder="Futbolcunun adını yaz"></div><button class="big" type="submit">Ekle</button></form><div class="du-rev" hidden></div>`);
@@ -132,7 +121,6 @@
     };
   };
 
-  /* ---------- Kör Sıralama ---------- */
   const kor = (el, api) => {
     const F = frame(el, api, 'du-kor', '<div class="kr-card"></div><div class="du-rev" hidden></div>');
     let v = null;
@@ -160,7 +148,6 @@
     };
   };
 
-  /* ---------- Futbol Haritası ---------- */
   const harita = (el, api) => {
     const o = MP.quizOpts.harita, F = frame(el, api, 'du-map', '<div class="du-q"></div><div class="qz-a"></div><div class="du-rev" hidden></div>');
     let v = null, key = '';
@@ -184,7 +171,6 @@
   };
   MP.duo = { arena: choice('arena'), xy: choice('xy'), emoji: buzz('emoji'), bul: buzz('bul'), altmis, kor, harita };
 
-  // Tahtada kuralların farklı olduğu oyunlar: "Nasıl oynanır?" bunu gösterir (mp/ui.js)
   MP.duoRules = {
     arena: c => ['Soru ortada, şıklar iki tarafta. <b>Herkes kendi tarafından</b> cevaplar.', 'Doğru cevap <b>500 puan</b>, hızlıysan <b>500\'e kadar</b> ek puan.', `Kimin ne seçtiği tur bitince görünür. ${c.rounds} soru, her biri ${c.time} saniye.`],
     xy: c => ['İki futbolcu ve bir soru çıkar. <b>Herkes kendi tarafından</b> seçer.', 'Doğru cevap <b>100 puan</b>. Üst üste bildikçe her seferinde <b>50 fazlası</b> gelir.', `${c.rounds} soru, her biri ${c.time} saniye.`],

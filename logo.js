@@ -1,19 +1,10 @@
-// Gerçek Logo: dört logodan biri gerçek, üçü küçük oynanmış sahte. Tahtada iki kişi aynı anda ya da tek başına.
-// Logolar logo-data.js'te (sadece oyun açılınca yüklenir): { n: ad, k: konu, w, h, p: [[renk, svg yolu], …], f: [[işlem, fark], …] }
-// Sahteler hazır resim değildir: Logo.svg(logo, işlem) gerçeğin yolunu ve renklerini anında değiştirir. İşlemler:
-//   { c: { 0: '#hex' } }        parçanın rengi          { m: 'x' | 'y' }   bütünü aynala      { r: 12 }   bütünü döndür (derece)
-//   { s: [1.2, 1] }             bütünü yassılt / uzat   { k: -12 }         yana yatır         { b: 3 }    kalınlaştır
-//   { q: [[yol, [alt yollar], 'x' | 'y' | 'd' | 'r90' | 's0.7' | 't8,0'], …] }  tek şekli aynala / sil / döndür / küçült / kaydır
-//   { q: [[yol, [alt yollar], [alt yollar]]] }  iki şeklin (harfin) yerini değiştir     { a: { w, h, p } }  baştan çizilmiş sahte
 const Logo = (() => {
-  /* ---------- SVG yolu: mutlak komutlara çevir, alt yollara böl ---------- */
   const N = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7 };
   function numbers(s, arc) {
     const r = [], num = /[\s,]*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/y, flag = /[\s,]*([01])/y; let i = 0;
     while (i < s.length) { const re = arc && (r.length % 7 === 3 || r.length % 7 === 4) ? flag : num; re.lastIndex = i; const m = re.exec(s); if (!m) break; r.push(+m[1]); i = re.lastIndex; }
     return r;
   }
-  // → [[ [komut, sayılar…], … ], …]: her alt yol M ile başlar; H/V → L, S → C, T → Q (dönüştürmesi kolay olsun)
   function parse(d) {
     const out = []; let cur = null, x = 0, y = 0, sx = 0, sy = 0, px = 0, py = 0, last = '';
     const re = /([a-df-zA-DF-Z])([^a-df-zA-DF-Z]*)/g; let m;
@@ -37,7 +28,6 @@ const Logo = (() => {
     }
     return out;
   }
-  // m = [a, b, c, d, e, f] (SVG matrisi). Yayda sadece benzerlik dönüşümü (aynala, döndür, eşit ölçekle) geçerli.
   function apply(sub, m) {
     const pt = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]], flip = m[0] * m[3] - m[1] * m[2] < 0, k = Math.hypot(m[0], m[1]), rot = Math.atan2(m[1], m[0]) * 180 / Math.PI;
     return sub.map(s => {
@@ -55,7 +45,6 @@ const Logo = (() => {
   }
   const about = (cx, cy, a, b, c, d, tx = 0, ty = 0) => [a, b, c, d, cx - a * cx - c * cy + tx, cy - b * cx - d * cy + ty];
 
-  // Tek şekle (alt yol kümesi) işlem. Silme, numaralar kaymasın diye en sonda yapılır.
   const edit = (subs, qs) => {
     qs.forEach(q => { if (Array.isArray(q[2])) subs = swap(subs, q[1], q[2]); else if (q[2] !== 'd') subs = piece(subs, q[1], q[2]); });
     const gone = new Set(qs.filter(q => q[2] === 'd').flatMap(q => q[1])); return subs.filter((_, i) => !gone.has(i));
@@ -68,18 +57,15 @@ const Logo = (() => {
   }
   function swap(subs, A, B) {
     const a = box(A.map(i => subs[i])), b = box(B.map(i => subs[i])), left = Math.min(a[0], b[0]), right = Math.max(a[2], b[2]);
-    // soldaki sağa, sağdaki sola yaslanır; harf aralığı korunur
     const mv = (o, isA) => { const l = o[0] === left; return l ? right - o[2] : left - o[0]; };
     return subs.map((s, i) => A.includes(i) ? apply(s, [1, 0, 0, 1, mv(a), 0]) : B.includes(i) ? apply(s, [1, 0, 0, 1, mv(b), 0]) : s);
   }
 
-  // Parça ve renk işlemlerinden sonraki katmanlar
   const layers = (l, op) => op.a || { w: l.w, h: l.h, p: l.p.map(([fill, d, st], i) => {
     const qs = (op.q || []).filter(q => q[0] === i);
     return [op.c && op.c[i] || fill, qs.length ? str(edit(parse(d), qs)) : d, st];
   }) };
 
-  // Logoyu (op verilirse sahtesini) SVG yazısı olarak üretir. Geçişli renk: '~x1 y1 x2 y2|#a,#b,…'; üçüncü öğe çizgi: [renk, kalınlık]
   let uid = 0;
   function svg(l, op) {
     op = op || {}; let defs = '';
@@ -98,7 +84,6 @@ const Logo = (() => {
     return `<svg class="lg" viewBox="${-pad} ${-pad} ${L.w + 2 * pad} ${L.h + 2 * pad}" fill-rule="evenodd" aria-hidden="true"${t ? ` style="transform:${t}"` : ''}>${defs}${P}</svg>`;
   }
 
-  // İki işlem birlikte yapılabilir mi, yapılırsa tek işlem olarak nasıl yazılır
   const cut = (a, b) => a.some(x => b.includes(x));
   function compat(a, b) {
     if (a.a && (b.a || b.q || b.c) || b.a && (a.q || a.c)) return false;
@@ -108,14 +93,12 @@ const Logo = (() => {
   }
   const merge = (a, b) => { const r = { ...a, ...b }; if (a.c || b.c) r.c = { ...a.c, ...b.c }; if (a.q || b.q) r.q = [...(a.q || []), ...(b.q || [])]; return r; };
 
-  /* ---------- veri ---------- */
   const KONU = [['hepsi', 'Karışık'], ['araba', 'Araba'], ['giyim', 'Giyim'], ['yemek', 'Yemek, market'], ['teknoloji', 'Teknoloji'], ['uygulama', 'Uygulama'], ['oyun', 'Oyun, eğlence']];
   const VER = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src.split('?')[1] : '';
   let wait = null;
   const load = () => window.LOGOS ? Promise.resolve() : wait || (wait = new Promise((ok, no) => {
     const s = document.createElement('script'); s.src = 'logo-data.js' + (VER ? '?' + VER : ''); s.onload = ok; s.onerror = () => { wait = null; s.remove(); no(new Error('Logolar yüklenemedi')); }; document.head.append(s);
   }));
-  // Konudan n marka: bu cihazda uzun süredir çıkmayanlar önce gelir, konu bitmeden aynı marka tekrar sorulmaz
   function draw(konu, n) {
     const all = window.LOGOS.filter(l => konu === 'hepsi' || l.k === konu); let seen = [];
     try { seen = JSON.parse(localStorage.getItem('fe.logo.seen')) || []; } catch (e) {}
@@ -125,23 +108,17 @@ const Logo = (() => {
     try { localStorage.setItem('fe.logo.seen', JSON.stringify(seen.concat(out.map(l => l.n)))); } catch (e) {}
     return out;
   }
-  // İki değişiklik seçilir; şıklar: gerçek, A, B, A+B. Her özellik iki şıkta doğru iki şıkta yanlış olduğu için
-  // "çoğunluğa benzeyen gerçektir" diye tahmin edilemez, markayı bilmek gerekir.
   function pairs(l) {
     const out = [];
     for (let i = 0; i < l.f.length; i++) for (let j = i + 1; j < l.f.length; j++) if (compat(l.f[i], l.f[j]) && !(l.x || []).some(x => x[0] === i && x[1] === j)) out.push([l.f[i], l.f[j]]);
-    const real = out.filter(p => p.some(o => o.c || o.q || o.m || o.a)); // ikisi birden sadece eğme / yassıltma olmasın
+    const real = out.filter(p => p.some(o => o.c || o.q || o.m || o.a));
     return real.length ? real : out;
   }
   const options = l => { const [a, b] = Kapis.pick(pairs(l)); return [{}, a, b, merge(a, b)]; };
-  // Çevrimiçi oda: sunucu logo-data.js'i yüklemez, logoları sırasıyla (numarasıyla) seçer. Her logoya bir harf: konusunun baş harfi (d: diğer),
-  // büyükse şekli kareye yakındır (Hafıza Kartları'na uygun). logo-data.js değişince güncellenir, test/oda.test.js denetler.
   const SIRA = 'aAaaaAaAAaAAAaaaAaAAAAAAAAAAAAAAAAAAAAAAAAaaaGgGGGGggGGGGgGgggGggggGggggggYyYYyYyYyYYyyyYyYyyyyTtTTTtttTTtTTTttTtttTTTtttttttTTTTTUUUUUUUUUUUUUUUUUUUUUUUuUUUUUuUUUUUUUOOOoOOOOOOoOOOOOOoOoooOoODDDDDddddDdDDDDDdDDD';
-  // Sunucudan gelen sayıdan (tohum) iki cihazda da aynı dört şık çıkar; 0. şık gerçektir
   const secenek = (l, tohum) => { const p = pairs(l), [a, b] = p[tohum % p.length]; return [{}, a, b, merge(a, b)]; };
   const sample = n => Kapis.shuffle(window.LOGOS.filter(l => l.w / l.h < 2.4 && l.h / l.w < 2)).slice(0, n);
 
-  /* ---------- oyun ---------- */
   const oyun = () => Kapis.game({
     id: 'logo', oda: { id: 'logo', cfg: c => ({ konu: c.konu, rounds: c.tur, time: c.sure }) }, no: '18', icon: 'mark', title: 'Gerçek Logo', line: 'Dört logodan sadece biri gerçek. Hangisi?', modes: ['two', 'solo'], cls: 'kp-logo', main: 'konu', ready: load,
     cfg: { konu: 'hepsi', tur: 10, sure: 15 },

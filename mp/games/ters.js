@@ -1,15 +1,11 @@
-// Ters Köşe: göz bir şey söyler, komut başka bir şey ister ("MAVİ" yazar ama kırmızıdır). Süre bitene kadar art arda sorular, herkese aynı sırayla.
-// Doğru cevap seriyi büyütür, seri puanı katlar. Yedili seri yapan, rakibinin ekranını birkaç saniye baş aşağı çevirir.
-// Cevap soruda zaten görünür (gizli bilgi yok): doğru şıkkı coz(q) hesaplar. Ekran cevabı beklemeden ilerler, cevaplar toplu gider.
 (function (G) {
-  const MP = G.MP, SERI = 7, TERS = 4500, ON = 12; // ON: ekrana önden giden soru sayısı
+  const MP = G.MP, SERI = 7, TERS = 4500, ON = 12;
   const RENK = [['KIRMIZI', '#ff4f5e'], ['MAVİ', '#4a98ff'], ['SARI', '#ffd21f'], ['YEŞİL', '#35c46a']], SEKIL = ['DAİRE', 'KARE', 'ÜÇGEN', 'YILDIZ'];
   const int = (r, a, b) => a + Math.floor(r() * (b - a + 1)), baska = (r, n, x) => (x + 1 + Math.floor(r() * (n - 1))) % n;
-  // tür → { yap(rnd) → soru (t hariç), coz(q) → doğru şıkkın sırası (−1: basmamalı), sik(q) → şık sayısı }
   const T = {
     renk: { yap: r => { const y = int(r, 0, 3); return { m: r() < .6 ? 0 : 1, y, b: baska(r, 4, y), c: MP.shuffle([0, 1, 2, 3], r) }; }, coz: q => q.c.indexOf(q.m ? q.y : q.b), sik: 4 },
     sekil: { yap: r => { const y = int(r, 0, 3); return { m: r() < .6 ? 0 : 1, y, b: baska(r, 4, y), c: MP.shuffle([0, 1, 2, 3], r) }; }, coz: q => q.c.indexOf(q.m ? q.y : q.b), sik: 4 },
-    ok: { yap: r => ({ m: r() < .4 ? 0 : 1, d: int(r, 0, 3) }), coz: q => (q.m ? (q.d + 2) % 4 : q.d), sik: 4 }, // yön: 0 yukarı, 1 sağ, 2 aşağı, 3 sol; m = 1: tersi
+    ok: { yap: r => ({ m: r() < .4 ? 0 : 1, d: int(r, 0, 3) }), coz: q => (q.m ? (q.d + 2) % 4 : q.d), sik: 4 },
     sayi: { yap: r => { const a = int(r, 2, 9), b = baska(r, 8, a - 2) + 2; return { m: int(r, 0, 3), l: [a, b], iri: r() < .75 ? (a > b ? 1 : 0) : (a > b ? 0 : 1) }; }, coz: q => { const buyuk = q.l[0] > q.l[1] ? 0 : 1; return q.m === 0 ? buyuk : q.m === 1 ? 1 - buyuk : q.m === 2 ? q.iri : 1 - q.iri; }, sik: 2 },
     tane: { yap: r => { const n = int(r, 2, 6), d = baska(r, 5, n - 2) + 2, x = MP.shuffle([1, 2, 3, 4, 5, 6, 7].filter(k => k !== n && k !== d), r).slice(0, 2); return { m: r() < .65 ? 0 : 1, n, d, c: MP.shuffle([n, d, ...x], r) }; }, coz: q => q.c.indexOf(q.m ? q.d : q.n), sik: 4 },
     dur: { yap: r => ({ y: int(r, 0, 2) }), coz: () => -1, sik: 1 },
@@ -22,7 +18,6 @@
     }
   }
   const carpan = seri => 1 + Math.min(3, Math.floor(seri / 5));
-  // Bir cevabın etkisi (sunucuda ve ekranda aynı) → { ok, al }
   function cevap(p, q, v) { const ok = v === T[q.t].coz(q), al = ok ? 10 * carpan(p.seri) : -5; if (ok) { p.seri++; p.en = Math.max(p.en, p.seri); } else p.seri = 0; p.i++; return { ok, al }; }
   MP.ters = { T, cevap, carpan, SERI };
 
@@ -40,16 +35,15 @@
       ctx.players.forEach(p => { st.stats[p.id] = Object.assign(MP.stat0(), { ters: 0 }); st.P[p.id] = { i: 0, seri: 0, en: 0, ters: 0 }; });
       sor(st, ON, ctx.rnd); return st;
     },
-    // l: i. sorudan başlayan cevaplar (toplu)
     act(st, ctx, pid, a) {
       const p = st.P[pid], s = st.stats[pid];
       if (a.t !== 'cvp' || !p) return { err: 'geçersiz' };
       if (st.stage !== 'play') return { err: st.stage === 'hazir' ? 'Başlamadı' : 'Süre doldu' };
       if (!Array.isArray(a.l) || !a.l.length || a.l.length > ON || !Number.isInteger(a.i) || a.i > p.i) return { err: 'geçersiz' };
-      const l = a.l.slice(p.i - a.i); // daha önce işlenenler atlanır
+      const l = a.l.slice(p.i - a.i);
       if (l.some(v => !Number.isInteger(v) || v < -1 || v > 3)) return { err: 'geçersiz' };
       for (const v of l) {
-        if (p.i > (ctx.now - st.bas) / 220 + 3) break; // insan hızından hızlı olamaz
+        if (p.i > (ctx.now - st.bas) / 220 + 3) break;
         sor(st, p.i, ctx.rnd); const r = cevap(p, st.soru[p.i], v); s[r.ok ? 'ok' : 'no']++;
         const sc = ctx.room.find(pid); if (sc) sc.score = Math.max(0, sc.score + r.al);
         if (r.ok && p.seri % SERI === 0 && !st.tek) {
@@ -73,9 +67,8 @@
     result(st, ctx) { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { x.alt = `${x.ok} doğru, ${x.no} yanlış · en uzun seri ${st.P[x.id].en}`; }); return r; },
   });
 
-  if (!MP.pano) return; // sunucu: arayüz yok
+  if (!MP.pano) return;
 
-  /* ---------------- ekran ---------------- */
   const KOMUT = {
     renk: ['Yazının <b>RENGİ</b> ne?', 'Ne <b>YAZIYOR</b>?'], sekil: ['<b>ŞEKİL</b> ne?', 'Ne <b>YAZIYOR</b>?'], ok: ['Okun <b>GÖSTERDİĞİ</b> yöne', 'Okun <b>TERSİNE</b>'],
     sayi: ['<b>DEĞERİ</b> büyük olan', '<b>DEĞERİ</b> küçük olan', '<b>YAZISI</b> büyük olan', '<b>YAZISI</b> küçük olan'], tane: ['<b>KAÇ TANE</b> rakam var?', 'Hangi <b>RAKAM</b> yazıyor?'], dur: ['<b>SAKIN BASMA</b>', '<b>DOKUNMA</b>', '<b>BEKLE</b>'],
@@ -117,7 +110,6 @@
         if (x.gor !== x.p.i) { x.gor = x.p.i; x.bas = performance.now(); x.I.dataset.t = q.t; x.K.innerHTML = KOMUT[q.t][q.t === 'dur' ? q.y : q.m]; x.S.innerHTML = soru(q); x.C.innerHTML = siklar(q); }
         const c = carpan(x.p.seri), k = x.p.seri % SERI; x.Z.innerHTML = `<b>${c > 1 ? '×' + c : ''}</b>${Array.from({ length: SERI }, (_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}`;
       }
-      // Çevrimiçi ve tek başına: 1–4 ve ok tuşları
       const key = e => { if (F.local || !F.P[0] || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable],.dlg')) return; const x = F.P[0], q = x.p && v && simdi(x), y = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key]; if (!q) return; const i = y != null && q.t === 'ok' ? y : /^[1-4]$/.test(e.key) ? e.key - 1 : -1; if (i >= 0 && i < T[q.t].sik) { e.preventDefault(); x.sik(i); } };
       document.addEventListener('keydown', key);
       const loop = () => {
@@ -137,7 +129,6 @@
           F.$('.tk-q b').textContent = g.stage === 'son' ? 'Süre doldu' : 'Komutu oku, sonra bas'; F.$('.tk-q span').textContent = g.stage === 'son' ? '' : `${SERI} doğru üst üste: rakibin ters döner`; if (g.tek && g.stage !== 'son') F.rekor(v, 'Beynin yanılmasın');
           F.P.forEach(x => {
             const p = x.id && g.P[x.id]; if (!p) return; const l = g.S[x.id] || [];
-            // ekrandaki ilerleme sunucudan öndeyse seri ve sıra ekrandan sürer; sorular eklenir
             if (!x.p || p.i >= x.p.i || (performance.now() - (x.gitti || 0) > 1500 && !x.kuy.length)) { x.p = Object.assign({}, p); if (x.gor > p.i) x.gor = -1; }
             x.l = l; x.l0 = p.i; if (once !== g.stage || x.gor !== x.p.i) { if (performance.now() >= x.kilit) goster(x); }
           });

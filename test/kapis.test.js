@@ -1,12 +1,9 @@
-// Futbol dışı kapışmalar (kapis.js) ve Gerçek Logo (logo.js, logo-data.js): soru üretimi, Dört Taş botu, sahte logolar.
-// Çalıştır: node test/kapis.test.js
 const assert = require('assert'), fs = require('fs'), path = require('path');
 globalThis.window = globalThis;
 const store = {}; globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
 for (const f of ['kapis.js', 'logo.js', 'logo-data.js']) (0, eval)(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
 const { sum, c4 } = Kapis._t;
 
-/* ---- Halat Çekme: işlem doğru, dört farklı şık, biri cevap, eksi sayı yok ---- */
 for (const op of ['karisik', 'topla', 'carp']) for (const level of [1, 2, 3]) {
   let last = null;
   for (let i = 0; i < 400; i++) {
@@ -18,7 +15,6 @@ for (const op of ['karisik', 'topla', 'carp']) for (const level of [1, 2, 3]) {
   }
 }
 
-/* ---- Dört Taş: taş en alta düşer, dörtlü bulunur, bot kazanacağı ve kaybedeceği yeri görür ---- */
 {
   const empty = () => Array(42).fill(-1), put = (b, moves) => { moves.forEach(([c, p]) => { b[c4.drop(b, c)] = p; }); return b; };
   const b = put(empty(), [[3, 0]]); assert.strictEqual(b[5 * 7 + 3], 0); assert.strictEqual(c4.line(b), null);
@@ -36,7 +32,6 @@ for (const op of ['karisik', 'topla', 'carp']) for (const level of [1, 2, 3]) {
   assert.ok(win >= 11, 'bot rastgele oynayanı yener: ' + win + '/12');
 }
 
-/* ---- Gerçek Logo: her markada yeterince sahte var, dört şık birbirinden farklı, çoğunluktan tahmin edilemez ---- */
 {
   const L = window.LOGOS;
   assert.ok(L.length >= 200, 'marka sayısı ' + L.length); assert.strictEqual(new Set(L.map(l => l.n)).size, L.length, 'aynı marka iki kez');

@@ -1,22 +1,10 @@
-// Ortak çok oyunculu çekirdek: oda (oyuncular, takımlar, ayarlar, aşamalar), oyun kaydı, ilk basan (buzzer) ve cevap sonuçları.
-// Aynı kod iki yerde çalışır:
-//   - oda sunucusunda (worker/rooms.js, Cloudflare Durable Object): telefon kumandası ve çevrimiçi oda. Tek yetkili o.
-//   - tarayıcıda (mp/net.js MP.local): tek ekran (akıllı tahta) modu, internet gerekmez.
-// İstemci sadece niyet gönderir ({t:'buzz'}, {t:'claim', ...}); puan, sıra, süre ve doğruluk burada hesaplanır.
-// Oyun sözleşmesi (MP.def):
-//   { id, title, min, max, teams: 'off'|'opt'|'need', settings: {anahtar: {def, opts?}},
-//     init(ctx) → durum, act(durum, ctx, pid, eylem) → {ok} | {err}, tick(durum, ctx) (durum.deadline geçince),
-//     view(durum, pid, ctx) → istemciye giden görünüm (gizli bilgi yok), done(durum) → bitti mi, result(durum) → {winner, stats} }
-//   ctx = { now, rnd, cfg, players: [{id, name, team}], room }
 (function (G) {
   const MP = G.MP = G.MP || {};
   MP.games = MP.games || {};
   MP.def = g => (MP.games[g.id] = g);
 
-  // Cevap sonuçları: bütün oyunlarda aynı dört sınıf
   MP.R = { OK: 'dogru', NO: 'yanlis', TIME: 'sure', BAD: 'gecersiz' };
 
-  // Ortak ayar kataloğu: oyun sadece desteklediklerini settings'te listeler, kurulum ekranı sadece onları gösterir
   MP.SET = {
     rounds: { label: 'Tur sayısı', opts: [1, 3, 5, 7] },
     time: { label: 'Tur süresi', opts: [15, 20, 30, 45, 60], fmt: v => v + ' sn' },
@@ -24,7 +12,6 @@
     reveal: { label: 'Doğru cevap', opts: [true, false], fmt: v => (v ? 'Tur sonunda göster' : 'Gösterme') },
     teams: { label: 'Takım modu', opts: [false, true], fmt: v => (v ? 'İki takım' : 'Bireysel') },
   };
-  // Oyunun ayarlarını temizle: bilinmeyen anahtar atılır, izinli olmayan değer varsayılana döner
   MP.cfg = (game, raw = {}) => {
     const o = {};
     for (const [k, s] of Object.entries(game.settings || {})) {
@@ -34,7 +21,7 @@
     return o;
   };
 
-  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 0/O, 1/I karışmasın
+  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   MP.code = (rnd = Math.random) => Array.from({ length: 5 }, () => ALPHA[Math.floor(rnd() * ALPHA.length)]).join('');
   MP.isCode = c => typeof c === 'string' && /^[A-HJ-NP-Z2-9]{5}$/.test(c);
   MP.MAXP = 16;
@@ -42,12 +29,6 @@
   MP.AV = AV;
   const cleanName = s => String(s || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 
-  /* ---------------- ilk basan kazanır: yazma hakkı ----------------
-     bz = { who, until, typing, out:[] }
-     - press: hak boştaysa ve basan bu soruda elenmemişse hak onun; PREP ms içinde ilk harfi girmeli.
-     - input(len): yazmaya başladıysa hazırlık süresi kalkar; her şeyi silerse yeniden PREP ms başlar. Tur süresi hiç uzamaz.
-     - expire: hazırlık süresi dolan hakkını kaybeder (bu soru için elenir); tek aday kaldıysa hak ona geçer.
-     Sunucu tek iş parçacığında sırayla işler: aynı anda iki basış gelse de hak sadece ilkine verilir. */
   const PREP = 2000;
   MP.buzz = {
     PREP,
@@ -62,16 +43,12 @@
       if (len > 0) { bz.typing = true; bz.until = 0; } else { bz.typing = false; bz.until = now + PREP; }
       return true;
     },
-    // hakkı bırak / yanlış cevap: bu soru için elenir
     drop(bz, pid) { if (bz.who !== pid) return false; bz.out.push(pid); Object.assign(bz, { who: null, until: 0, typing: false }); return true; },
     expire(bz, now) { if (bz.who && bz.until && now >= bz.until) { const p = bz.who; this.drop(bz, p); return p; } return null; },
-    // tek aday kaldıysa hak kendiliğinden ona geçer (iki kişilik/iki takımlık oyunda rakip)
     pass(bz, eligible, now) { const left = eligible.filter(p => !bz.out.includes(p)); if (!bz.who && left.length === 1) this.press(bz, left[0], now); },
     reset(bz) { Object.assign(bz, { who: null, until: 0, typing: false, out: [] }); },
   };
 
-  /* ---------------- oda ---------------- */
-  // aşamalar: lobby (bekleme) → rules (kurallar ekranı) → play → over (sonuç). Yeni oyun: lobby'ye döner, eski durum silinir.
   class Room {
     constructor({ code, game, cfg, display = false, local = false }, rnd = Math.random) {
       const g = MP.games[game];
@@ -84,7 +61,6 @@
     active() { return this.players.filter(p => !p.spec).map(({ id, name, team }) => ({ id, name, team })); }
     find(pid) { return this.players.find(p => p.id === pid); }
 
-    // Katılma: token eşleşirse aynı oyuncu geri döner (bağlantı koptu, sayfa yenilendi). Ekran (akıllı tahta) oyuncu sayılmaz, odayı yönetir.
     join({ name, av, token, role }, now) {
       const old = token && this.players.find(p => p.token === token);
       if (old) { old.on = true; return { pid: old.id, token: old.token }; }
@@ -110,7 +86,6 @@
       const p = pid === 'D' ? this.disp : this.find(pid);
       if (p && p.on !== on) { p.on = on; this.v++; }
     }
-    // Lobide ayrılan listeden çıkar; oyunda ayrılan bağlantısız görünür, yeri korunur (geri dönebilir)
     leave(pid) {
       if (this.phase === 'lobby') {
         this.players = this.players.filter(p => p.id !== pid);
@@ -119,7 +94,6 @@
       this.v++;
     }
 
-    // Komutlar: sunucu ve yerel oda aynı yoldan geçer. n: istemcinin sıra numarası (aynı mesaj iki kez işlenmez)
     cmd(pid, m, now) {
       if (!m || typeof m.t !== 'string') return { err: 'geçersiz' };
       if (typeof m.n === 'number') { if (m.n <= (this.seq[pid] || 0)) return { dup: true }; this.seq[pid] = m.n; }
@@ -140,7 +114,7 @@
           this.phase = 'rules'; break;
         }
         case 'go': if (!host || this.phase !== 'rules') return { err: 'geçersiz' }; this.begin(now); break;
-        case 'again': // aynı oyuncularla yeni oyun: eski oyun durumu tamamen silinir
+        case 'again':
           if (!host || this.phase !== 'over') return { err: 'Sadece oda sahibi' };
           this.state = null; this.ev = null; this.phase = 'lobby';
           this.players.forEach(p => { p.spec = false; p.score = 0; });
@@ -170,7 +144,6 @@
     begin(now) { this.players.forEach(p => { p.score = 0; }); this.state = this.g.init(this.ctx(now)); this.phase = 'play'; this.after(now); }
     after(now) { if (this.phase === 'play' && this.g.done(this.state)) this.finish(); }
     finish() { this.phase = 'over'; this.result = this.g.result(this.state, this.ctx(0)); this.v++; }
-    // Süre: oyunun bir sonraki son anı. Sunucu buna alarm kurar, yerel oda zamanlayıcı.
     deadline() { return this.phase === 'play' && this.state && this.state.deadline ? this.state.deadline : 0; }
     tick(now) {
       if (this.phase !== 'play' || !this.state.deadline || now < this.state.deadline) return false;
@@ -178,7 +151,6 @@
       this.after(now); this.v++;
       return true;
     }
-    // Kişiye özel görünüm: başkasının jetonu ve oyunun gizli bilgisi gitmez
     view(pid, now) {
       return {
         code: this.code, game: this.game, cfg: this.cfg, phase: this.phase, host: this.host, me: pid, display: this.display, local: this.local,

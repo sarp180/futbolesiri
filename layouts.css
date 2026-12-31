@@ -1,16 +1,4 @@
-/* =========================================================
-   TASARIM SİSTEMİ — düzenler, renk, zemin, kart, tipografi, efektler (studio.js ayarlar, layouts.js ana sayfayı kurar)
-   <html> öznitelikleri:
-     data-layout  salon (salon.css) | midnight | arctic | arena | dashboard | tahta   → sayfa mimarisi ve bileşen biçimi
-     data-theme   (yok = koyu) | light | tahta                    → parlaklık
-     data-bg      minimal | atmos | geo | grid | pitch | glow     → zemin
-     data-card    glass | solid | minimal | elevated | outlined   → yüzeyler (kartlar, oyuncu kutuları, paneller)
-     data-font    modern | geo | minimal | sport                  → yazı tipleri
-     data-anim / data-hover / data-bgmove  on | off
-   Renk kanalları b1..b8 (vurgu) ve n1..n3 (zemin) studio.js'ten gelir. Tahta düzeninde bg/card/font yazılmaz.
-   ========================================================= */
 
-/* ---------------- 1) merkezi token'lar ---------------- */
 :root{
   --color-background:var(--bg);
   --color-primary:rgb(var(--b1));
@@ -18,10 +6,10 @@
   --color-text:var(--ink);
   --color-muted:var(--mute);
   --color-border:var(--line2);
-  --edge:255,255,255;                  /* ince çizgi rengi */
-  --elev:0,0,0;--elev-a:.7;            /* gölge rengi / gücü */
-  --surf:rgb(var(--n2));               /* düz yüzey */
-  --surf-2:rgba(var(--n3),.72);        /* yan paneller */
+  --edge:255,255,255;
+  --elev:0,0,0;--elev-a:.7;
+  --surf:rgb(var(--n2));
+  --surf-2:rgba(var(--n3),.72);
   --line-s:rgba(var(--edge),.08);
   --color-surface:var(--surf);
   --bg-k:1;--card-border:1;--shadow-k:1;--glow-k:1;--motion:1;
@@ -34,7 +22,6 @@
 :root[data-layout="arena"]{--r-btn:6px;--r-card:8px;--r-panel:10px}
 :root[data-layout="dashboard"]{--r-btn:8px;--r-card:10px;--r-panel:12px}
 
-/* parlama (glow) yoğunluğu: renkli gölgeler tek kaydırıcıya bağlı */
 :root[data-layout]{
   --tint-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -3px 8px -2px rgba(var(--b6),.45),inset 0 0 16px -4px rgba(var(--b5),.35),0 1px 2px rgba(0,0,0,.3),0 10px 26px -12px rgba(var(--b3),calc(.85*var(--glow-k)));
   --tint-shadow-hi:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -3px 8px -2px rgba(var(--b6),.4),inset 0 0 18px -4px rgba(var(--b5),.45),0 2px 4px rgba(0,0,0,.25),0 16px 34px -14px rgba(var(--b3),calc(.95*var(--glow-k)));
@@ -42,7 +29,6 @@
 }
 :root[data-layout][data-theme="light"]{--turn-glow:0 0 0 1px rgba(var(--b4),.5),0 24px 50px -22px rgba(var(--b3),calc(.6*var(--glow-k)))}
 .hero-t::before{opacity:calc(.6*var(--glow-k))}
-/* düz düzenler: butonlar cam değil, dolu */
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]){
   --tint-fill:rgb(var(--b3));
   --tint-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.25),0 8px 18px -10px rgba(var(--b3),calc(.7*var(--glow-k)));
@@ -53,7 +39,6 @@
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"])[data-theme="light"]{--clear-fill:#fff;--clear-shadow:inset 0 0 0 1px rgba(15,23,42,.14),0 1px 2px rgba(15,23,42,.05)}
 :root[data-layout="arena"]{--tint-fill:rgb(var(--b1))}
 
-/* ---------------- 2) tipografi ---------------- */
 :root[data-font="modern"]{--serif:'Plus Jakarta Sans','Inter',system-ui,sans-serif;--disp:'Inter','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
 :root[data-font="geo"]{--serif:'Space Grotesk','Inter',system-ui,sans-serif;--disp:'Inter','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
 :root[data-font="minimal"]{--serif:'Inter','Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;--disp:'Inter','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
@@ -67,7 +52,6 @@
 [data-font="sport"] :is(.links button,.crumb,.gcard .go,.big,.back,.seg button,.rb){letter-spacing:.01em}
 [data-font="sport"] body{letter-spacing:0}
 
-/* ---------------- 3) zemin ---------------- */
 [data-bg] body::before{background-image:none}
 [data-bg] body::after{background:none}
 [data-bg="minimal"] body{background:var(--bg)}
@@ -78,7 +62,6 @@
   radial-gradient(48% 40% at 72% 104%,rgba(var(--b3),calc(.16*var(--bg-k))),transparent 70%),var(--bg)}
 [data-bg="atmos"] body::before{background-image:linear-gradient(rgba(var(--edge),calc(.03*var(--bg-k))) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--edge),calc(.03*var(--bg-k))) 1px,transparent 1px);background-size:72px 72px}
 [data-bg="atmos"] body::after{background:radial-gradient(circle at 50% 30%,transparent 30%,var(--bg) 100%)}
-/* geometrik: üçgen kafes, ortada belirgin kenarlarda sönük */
 [data-bg="geo"] body{background:linear-gradient(180deg,rgba(var(--b3),calc(.10*var(--bg-k))),transparent 40%),var(--bg)}
 [data-bg="geo"] body::before{
   background-image:repeating-linear-gradient(60deg,rgba(var(--edge),calc(.045*var(--bg-k))) 0 1px,transparent 1px 56px),repeating-linear-gradient(-60deg,rgba(var(--edge),calc(.045*var(--bg-k))) 0 1px,transparent 1px 56px),repeating-linear-gradient(0deg,rgba(var(--edge),calc(.03*var(--bg-k))) 0 1px,transparent 1px 48.5px);
@@ -86,13 +69,11 @@
 [data-bg="grid"] body{background:radial-gradient(60% 40% at 50% -10%,rgba(var(--b1),calc(.14*var(--bg-k))),transparent 70%),var(--bg)}
 [data-bg="grid"] body::before{background-image:linear-gradient(rgba(var(--edge),calc(.07*var(--bg-k))) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--edge),calc(.07*var(--bg-k))) 1px,transparent 1px);background-size:44px 44px;background-position:center top}
 [data-bg="grid"] body::after{background:radial-gradient(circle at 50% 30%,transparent 40%,var(--bg) 100%)}
-/* futbol sahası: çim şeritleri + soluk saha çizgileri */
 [data-bg="pitch"] body{background:repeating-linear-gradient(90deg,rgba(var(--edge),calc(.022*var(--bg-k))) 0 9vw,transparent 9vw 18vw),radial-gradient(70% 50% at 50% 0%,rgba(var(--b1),calc(.10*var(--bg-k))),transparent 70%),var(--bg)}
 [data-bg="pitch"] body::before{opacity:min(1,calc(.8*var(--bg-k)));
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1050 680' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.5' opacity='.09'%3E%3Crect x='25' y='25' width='1000' height='630'/%3E%3Cpath d='M525 25v630'/%3E%3Ccircle cx='525' cy='340' r='92'/%3E%3Cpath d='M25 138h165v404H25M25 248h55v184H25M1025 138H860v404h165M1025 248h-55v184h55'/%3E%3Cpath d='M190 288a92 92 0 0 1 0 104M860 288a92 92 0 0 0 0 104'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat}
 [data-bg="pitch"][data-theme="light"] body::before{filter:invert(1)}
 [data-bg="pitch"] body::after{background:radial-gradient(circle at 50% 40%,transparent 45%,var(--bg) 110%)}
-/* ışık: yavaş kayan iki büyük ışık */
 [data-bg="glow"] body{background:var(--bg)}
 [data-bg="glow"] body::before{inset:-12%;background:
   radial-gradient(38% 32% at 28% 22%,rgba(var(--b1),calc(.30*var(--bg-k))),transparent 70%),
@@ -100,7 +81,6 @@
   radial-gradient(30% 26% at 12% 88%,rgba(var(--b3),calc(.14*var(--bg-k))),transparent 70%);
   animation:bgDrift 30s ease-in-out infinite alternate;will-change:transform}
 @keyframes bgDrift{to{transform:translate3d(5%,4%,0) scale(1.06)}}
-/* ana sayfa girişinde saha çizgileri ve yavaş kayan ışık */
 .hero .pitch,.ar-hero .pitch{position:absolute;z-index:-1;top:0;left:50%;width:min(1500px,100vw);height:100%;transform:translateX(-50%);pointer-events:none;
   fill:none;stroke:rgba(var(--edge),calc(.07*var(--bg-k)));stroke-width:1.5;
   -webkit-mask:radial-gradient(62% 72% at 50% 46%,#000 28%,transparent 82%);mask:radial-gradient(62% 72% at 50% 46%,#000 28%,transparent 82%)}
@@ -109,11 +89,10 @@
   background:radial-gradient(closest-side,rgba(var(--b1),calc(.12*var(--bg-k)*var(--glow-k))),transparent);animation:heroDrift 18s ease-in-out infinite alternate}
 @keyframes heroDrift{from{transform:translateX(-58%)}to{transform:translateX(-42%)}}
 [data-theme="tahta"] :is(.hero .pitch,.hero::after){display:none}
-[data-bg="pitch"] .hero .pitch{display:none} /* zemin zaten saha */
+[data-bg="pitch"] .hero .pitch{display:none}
 [data-bgmove="off"] body::before,[data-bgmove="off"] .hero::after{animation:none}
 @media (prefers-reduced-motion:reduce){ body::before,.hero::after{animation:none!important} }
 
-/* ---------------- 4) kart tasarımı (yüzey değişkenleri; sırası gelen oyuncu vurgusu korunur) ---------------- */
 :root[data-card="glass"]{--lg-shadow:inset 0 1px 1px rgba(255,255,255,.16),inset 0 0 24px -12px rgba(255,255,255,.22),inset 0 -14px 24px -22px rgba(var(--b2),.45),0 2px 6px -2px rgba(0,0,0,calc(.4*var(--shadow-k))),0 24px 50px -26px rgba(0,0,0,calc(.75*var(--shadow-k)));
   --lg-shadow-hi:inset 0 1px 1px rgba(255,255,255,.22),inset 0 0 28px -12px rgba(255,255,255,.28),0 4px 10px -4px rgba(0,0,0,calc(.4*var(--shadow-k))),0 30px 60px -28px rgba(0,0,0,calc(.8*var(--shadow-k)))}
 :root[data-card="glass"][data-theme="light"]{--lg-shadow:inset 0 1px 1px #fff,inset 0 -12px 24px -20px rgba(var(--b1),.25),0 2px 6px -2px rgba(var(--b6),calc(.12*var(--shadow-k))),0 22px 46px -26px rgba(var(--b6),calc(.38*var(--shadow-k)));
@@ -129,51 +108,42 @@
 :root[data-card="elevated"][data-theme="light"]{--lg-fill:#fff}
 :root[data-card="outlined"]{--lg-fill:transparent;--lg-edge:rgba(var(--edge),calc(.2*var(--card-border)));--lg-rim:transparent;--lg-spec:transparent;--lg-blur:none;--lg-shadow:0 0 0 transparent;--lg-shadow-hi:0 0 0 transparent}
 :root[data-card="outlined"][data-theme="light"]{--lg-fill:rgba(255,255,255,.55)}
-/* cam: kenar ışığı kaydırıcıya bağlı */
 :root[data-card="glass"] :is(.gcard,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt,.bm-p,.bm-lb,.soc-card,.lobby,.rm-chat,.rm-pl,.gp-r)::before{opacity:var(--card-border)}
-/* cam olmayanlarda üstten vuran parlama kalkar */
 :root[data-card]:not([data-card="glass"]) :is(.gcard,.how li,.p,.a-p,.q-pl,.q-doc,.a-form,.cr-best div,.cr-opt,.bm-p,.bm-lb,.soc-card,.rm-chat,.rm-pl,.gp-r,.geo-card,.dlg-b)::after{display:none}
 :root[data-card] :is(.gcard:not(.off),.soc-card,.how li,.gp-r,.cr-opt:not(:disabled),.rm-pl):hover{box-shadow:var(--lg-shadow-hi,var(--lg-shadow))}
 :root[data-card] .gcard:not(.off):hover{outline:1px solid rgba(var(--gh),.45);outline-offset:-1px}
 .how li{border-color:var(--lg-edge,rgba(255,255,255,.1))}
 
-/* ---------------- 5) efektler ---------------- */
 :root[data-anim="off"] *,:root[data-anim="off"] *::before,:root[data-anim="off"] *::after{
   animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
 :root[data-hover="off"] :is(.gcard,.soc-card,.how li,.gp-r,.cr-opt,.rm-pl,.big,.rb,.back,.sbtn,.seg button,.tools button,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct,.geo-fab,.p .pm button):hover{transform:none!important;filter:none!important}
 :root[data-hover="off"] .gcard:hover{outline:none!important}
 :root[data-hover="off"] :is(.gcard:hover .gi,.gcard:hover .g-mark){transform:none!important}
 :root[data-hover="off"] *{--mx:28%!important;--my:-12%!important}
-/* hareket yoğunluğu: yükselme ve ekran geçişi mesafesi */
 :root:not([data-layout="tahta"])[data-hover="on"] :is(.gcard:not(.off),.soc-card,.how li,.gp-r,.cr-opt:not(:disabled),.rm-pl):hover{transform:translateY(calc(-3px*var(--motion)))}
 :root[data-hover="on"] :is(.big:not(.ghost),.rb:not(.pas)):hover:not(:disabled){transform:translateY(calc(-1.5px*var(--motion)))}
 @keyframes lgIn{from{opacity:0;transform:translateY(calc(10px*var(--motion))) scale(calc(1 - .006*var(--motion)))}}
 
-/* ---------------- 6) düz düzenlerde cam katmanları kalkar (Arctic, Arena, Dashboard) ---------------- */
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big,.back,.sbtn,.tools button,.seg button,.p .pm button,.rb,.theme-btn,.acct-pill,.bm-snd,.chat-btn,.geo-size,.geo-close,.geo-fab,.fx-inv,.rm-ct,.fx-tabs button.on,.nav,.top,.fx,.dlg-b,.auth .auth-b,.geo-card,.geo-map,.inv-toast,.inv-menu)::before,
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big,.back,.sbtn,.tools button,.seg button,.p .pm button,.rb,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct)::after{display:none}
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl,.seg button.on,.fx-tabs button.on,.geo-fab){text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--tint-fill);box-shadow:var(--tint-shadow);color:#fff}
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big.ghost,.back,.sbtn,.tools button,.seg button:not(.on),.p .pm .m,.rb.pas,.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--clear-fill);box-shadow:var(--clear-shadow)}
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big.ghost,.back,.sbtn,.tools button,.seg button:not(.on),.theme-btn,.acct-pill,.chat-btn,.fx-inv,.rm-ct):hover:not(:disabled){background:rgba(var(--b1),.1);box-shadow:inset 0 0 0 1px rgba(var(--b1),.45)}
-/* biçim: düzene göre köşe yarıçapı */
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.big,.back,.sbtn,.tools button,.seg button,.rb,.p .pm button,.w-k,.fx-inv,.rm-ct,.acct-pill,.geo-fab){border-radius:var(--r-btn)}
 :root:is([data-layout="arena"],[data-layout="dashboard"]) :is(.theme-btn,.chat-btn){border-radius:var(--r-btn)!important}
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.gcard,.p,.a-p,.q-pl,.q-doc,.a-form,.bm-p,.bm-lb,.soc-card,.lobby,.rm-chat,.rm-pl,.gp-r,.cr-opt,.how li){border-radius:var(--r-card)}
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.top,.dlg-b,.auth .auth-b,.geo-card,.geo-map,.inv-toast,.inv-menu){border-radius:var(--r-panel)}
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.a-form input,.q-form input,.auth-f input,.fx input,.w-t){border-radius:var(--r-btn)}
-/* paneller, pencereler, üst çubuk: düz yüzey */
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"]) :is(.fx,.dlg-b,.auth .auth-b,.geo-card,.inv-toast,.inv-menu){
   background:var(--surf);border:1px solid var(--line-s);-webkit-backdrop-filter:none;backdrop-filter:none;
   box-shadow:0 30px 70px -30px rgba(var(--elev),calc(var(--elev-a) + .15))}
 :root:is([data-layout="arctic"],[data-layout="dashboard"]) .top{background:var(--surf);border:1px solid var(--line-s);box-shadow:0 1px 2px rgba(var(--elev),calc(.2*var(--elev-a)));-webkit-backdrop-filter:none;backdrop-filter:none}
 :root[data-layout="dashboard"] .top{padding-block:6px}
-/* Arena: skor tabelası gibi üst çubuk, panellerin üstünde vurgu şeridi */
 :root[data-layout="arena"] .top{background:rgba(var(--n3),.94);border:0;border-bottom:3px solid rgb(var(--b1));box-shadow:0 12px 30px -18px rgba(0,0,0,.8);-webkit-backdrop-filter:none;backdrop-filter:none}
 :root[data-layout="arena"][data-theme="light"] .top{background:#fff}
 :root[data-layout="arena"] :is(.dlg-b,.auth .auth-b,.geo-card,.inv-toast){border-top:3px solid rgb(var(--b1))}
 :root[data-layout="arena"] .crumb{text-transform:uppercase;font-weight:700;letter-spacing:.04em;font-size:12px}
 :root[data-layout="arena"] .a-form label{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700}
-/* Arctic: başlıklar renk geçişsiz, düz mürekkep */
 :root[data-layout="arctic"] :is(.a-big,.gp-head h1){color:var(--ink)}
 :root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"],[data-layout="salon"]) .hero-t{background:none;-webkit-text-fill-color:currentColor;color:var(--ink);filter:none;text-shadow:none}
 :root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"],[data-layout="salon"]) .hero-t em{background:none;-webkit-text-fill-color:currentColor;color:rgb(var(--b1))}
@@ -182,24 +152,19 @@
 :root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"],[data-layout="salon"])[data-theme="light"] .hero-t em{color:rgb(var(--b3))}
 :root:is([data-layout="arctic"],[data-layout="dashboard"],[data-layout="arena"],[data-layout="salon"]) .hero-t::before{display:none}
 
-/* oyun kurulum ekranları (8 oyunda ortak: .a-setup > [başlık+kurallar] + .a-form): düzene göre yerleşim */
 @media (min-width:1000px) and (min-aspect-ratio:1/1){
   .a-setup{max-width:1080px;gap:56px;grid-template-columns:minmax(0,1fr) minmax(0,440px)}
-  /* Arctic: üstten hizalı, sakin başlık, kurallar ince çizgiyle ayrılır */
   :root[data-layout="arctic"] .a-setup{align-items:start;padding-top:5vh}
   :root[data-layout="arctic"] .a-big{font-size:clamp(40px,4.6vw,68px);letter-spacing:-.04em}
   :root[data-layout="arctic"] .a-rules{border-left:2px solid rgb(var(--b1));padding-left:16px;margin-top:18px}
-  /* Arena: ayarlar solda, sağda büyük başlık ve "maç kuralları" kartı */
   :root[data-layout="arena"] .a-setup{grid-template-columns:minmax(0,440px) minmax(0,1fr)}
   :root[data-layout="arena"] .a-setup>div:first-child{order:2}
   :root[data-layout="arena"] .a-rules{margin-top:18px;padding:16px 18px;background:rgba(var(--b1),.08);border:1px solid rgba(var(--b1),.3);border-radius:var(--r-card)}
-  /* Dashboard: kompakt; ayar paneli solda, bilgi kartı sağda */
   :root[data-layout="dashboard"] .a-setup{max-width:1180px;grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:start;gap:20px;padding-top:3vh}
   :root[data-layout="dashboard"] .a-setup>div:first-child{order:2;padding:24px 26px;background:var(--surf);border:1px solid var(--line-s);border-radius:var(--r-panel)}
   :root[data-layout="dashboard"] .a-big{font-size:clamp(32px,3vw,44px)}
 }
 
-/* ---------------- 7) ortak ana sayfa parçaları ---------------- */
 .ln{fill:none!important;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .theme-btn svg.ln{width:18px;height:18px}
 .theme-btn .st-ico{width:18px;height:18px;fill:none!important;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -224,7 +189,6 @@
   .nav.open .links button::after{display:none}
   .nav.open .links button[aria-current]{background:rgba(var(--b1),.12)}
 }
-/* oyun kimliği: her oyunun ikonu ve rengi (--gh) */
 .gcard{position:relative;min-height:0}
 .gcard .gi{flex:none;width:40px;height:40px;border-radius:calc(var(--r-card) * .6);display:grid;place-items:center;color:rgb(var(--gh));
   background:rgba(var(--gh),.12);box-shadow:inset 0 0 0 1px rgba(var(--gh),.28);transition:background .3s var(--ease),transform .4s var(--spring)}
@@ -245,7 +209,6 @@
 .lb-mini b{font-variant-numeric:tabular-nums;font-weight:650}
 .lb-mini li.sk{display:block;color:var(--mute);font-size:13px}
 
-/* ---------------- 8) MIDNIGHT GAMING ---------------- */
 .lay-mid .hero{padding-bottom:clamp(40px,7vh,72px)}
 .band{max-width:1080px;margin:0 auto clamp(24px,5vh,48px);border-block:1px solid var(--line-s);background:linear-gradient(90deg,transparent,rgba(var(--edge),.025),transparent)}
 .band ul{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -271,7 +234,6 @@
   .band li:nth-child(n+3){border-top:1px solid var(--line-s)}
 }
 
-/* ---------------- 9) ARCTIC MINIMAL ---------------- */
 .lay-arc .nav-flat{position:sticky;top:0;max-width:none;margin:0 -20px;border-radius:0;padding:14px max(20px,calc((100% - 1120px)/2));
   background:rgba(var(--n2),.82);border:0;border-bottom:1px solid var(--line-s);box-shadow:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 [data-theme="light"] .lay-arc .nav-flat{background:rgba(255,255,255,.82)}
@@ -328,7 +290,6 @@
   .lay-arc .nav-flat{margin:0 -20px}
 }
 
-/* ---------------- 10) FOOTBALL ARENA ---------------- */
 .lay-arena .nav-arena{position:sticky;top:0;max-width:none;margin:0 -20px;border-radius:0;padding:10px max(20px,calc((100% - 1200px)/2));
   background:rgba(var(--n3),.94);border:0;border-bottom:3px solid rgb(var(--b1));box-shadow:0 14px 30px -20px rgba(0,0,0,.8);-webkit-backdrop-filter:none;backdrop-filter:none}
 [data-theme="light"] .lay-arena .nav-arena{background:rgba(255,255,255,.96)}
@@ -399,7 +360,6 @@
   .lay-arena .hero-t{font-size:clamp(54px,17vw,96px)}
 }
 
-/* ---------------- 11) ESPORTS DASHBOARD ---------------- */
 .home.lay-dash{padding:0;display:grid;grid-template-columns:232px minmax(0,1fr) 304px;align-items:start}
 .dash-side{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:20px;padding:18px 12px;border-right:1px solid var(--line-s);background:var(--surf-2)}
 .dash-side .brand{padding:6px 10px;font-size:16px}
@@ -473,7 +433,6 @@
   .dash-grid{grid-template-columns:minmax(0,1fr)}
 }
 
-/* ---------------- 12) TASARIM STÜDYOSU ---------------- */
 .st{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px}
 .st[hidden]{display:none}
 .st-scrim{position:absolute;inset:0;background:rgba(var(--n3),.55)}
@@ -558,7 +517,6 @@
 .st-fs[data-font-s="geo"]{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-.03em}
 .st-fs[data-font-s="minimal"]{font-family:'Inter',sans-serif;font-weight:600;letter-spacing:-.035em}
 .st-fs[data-font-s="sport"]{font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:25px}
-/* düzen kartları */
 .st-lays{display:flex;flex-direction:column;gap:10px}
 .st-lay{position:relative;display:grid;grid-template-columns:128px minmax(0,1fr);gap:8px 12px;padding:10px;border-radius:12px;border:1px solid var(--line-s);background:rgba(var(--edge),.03);transition:border-color .2s,background .2s}
 .st-lay.on{border-color:rgb(var(--b1));background:rgba(var(--b1),.07);box-shadow:inset 0 0 0 1px rgb(var(--b1))}
@@ -616,7 +574,6 @@
 .lt-tahta .lt-cards{left:16px;right:16px;top:50px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .lt-tahta .lt-cards b{height:13px;border-radius:4px 6px 3px 7px;border:1px solid rgba(243,240,228,.35)}
 .lt-midnight .lt-side,.lt-midnight .lt-rail,.lt-arctic .lt-side,.lt-arctic .lt-rail,.lt-arena .lt-side,.lt-arena .lt-rail,.lt-tahta .lt-side,.lt-tahta .lt-rail,.lt-tahta .lt-stats,.lt-dashboard .lt-stats{display:none}
-/* canlı önizleme */
 .st-prev{display:flex;flex-direction:column;min-height:0;min-width:0;background:rgba(var(--edge),.025)}
 .st-pbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line-s)}
 .st-cap{font-size:12px;font-weight:600;color:var(--mute)}
@@ -655,11 +612,9 @@
 }
 @media (max-width:420px){ .st-g3{grid-template-columns:repeat(2,minmax(0,1fr))} .st-lay{grid-template-columns:96px minmax(0,1fr)} .lt{width:96px;height:64px;transform-origin:0 0} }
 html.st-open .home{overflow:hidden}
-/* açık temada düz düzenlerin giriş kutuları: beyaz zeminde görünür kenar */
 :root:is([data-layout="arctic"],[data-layout="arena"],[data-layout="dashboard"],[data-layout="salon"])[data-theme="light"] :is(.a-form input,.q-form input,.auth-f input,.fx input){background:#fff;border:1px solid rgba(15,23,42,.16);box-shadow:none}
 :root[data-layout="arctic"] .a-big{text-shadow:none}
 
-/* ---------------- 13) düzene özel açılış animasyonları (intro.js; Midnight ve tahta style.css'teki dağılan harfleri kullanır) ---------------- */
 .intro:is(.in-arctic,.in-arena,.in-dashboard) .in-t{filter:none}
 .intro:is(.in-arctic,.in-arena,.in-dashboard) :is(.in-a,.in-b) .in-c{background:none;-webkit-text-fill-color:currentColor;color:var(--ink)}
 .intro:is(.in-arctic,.in-arena,.in-dashboard) .in-b .in-c{color:rgb(var(--b1))}
@@ -668,7 +623,6 @@ html.st-open .home{overflow:hidden}
 .in-k{font-size:14px;font-weight:600;color:var(--mute);opacity:0;animation:inFade .6s var(--ease) forwards}
 @keyframes inFade{to{opacity:1;transform:none}}
 
-/* Arctic: sakin, ferah; harfler maskenin altından yükselir */
 .in-arctic .in-bg{background:var(--bg)}
 .in-arctic .in-box{gap:18px}
 .in-arctic .in-logo{width:56px;opacity:0;transform:scale(.8);animation:inFade .7s cubic-bezier(.22,.8,.24,1) .05s forwards}
@@ -680,7 +634,6 @@ html.st-open .home{overflow:hidden}
 @keyframes inLine{to{transform:none}}
 .in-arctic .in-k{transform:translateY(6px);animation-delay:1.05s}
 
-/* Arena: projektörler, saha çizgileri, başlık tabelaya iner */
 .in-arena{--in-grass:rgba(var(--n3),1)}
 .in-arena .in-bg{background:repeating-linear-gradient(90deg,rgba(var(--edge),.025) 0 9vw,transparent 9vw 18vw),var(--bg)}
 .in-fl{position:absolute;top:-30vh;width:70vw;height:120vh;opacity:0;pointer-events:none;background:conic-gradient(from 180deg at 50% 0%,transparent 165deg,rgba(var(--edge),.16) 180deg,transparent 195deg);animation:inLight .9s ease-out forwards}
@@ -700,7 +653,6 @@ html.st-open .home{overflow:hidden}
 .in-bar{display:block;overflow:hidden;background:rgb(var(--b1));transform:scaleX(0);animation:inLine .5s cubic-bezier(.65,0,.25,1) 1.35s forwards}
 .in-bar b{display:block;padding:6px 18px;color:#fff;font-family:var(--serif);font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;opacity:0;animation:inFade .3s ease 1.7s forwards}
 
-/* Dashboard: panel iskeleti kurulur, başlık yazılır, yükleme çubuğu dolar */
 .in-dashboard .in-bg{background:var(--bg)}
 .in-sk{position:absolute;background:var(--surf-2,rgba(255,255,255,.04));border:1px solid var(--line-s);opacity:0;animation:inSlide .55s cubic-bezier(.22,.8,.24,1) forwards}
 .in-sk1{left:0;top:0;bottom:0;width:232px;transform:translateX(-100%);border-width:0 1px 0 0}
@@ -720,7 +672,6 @@ html.st-open .home{overflow:hidden}
 @keyframes inLoad{40%{transform:scaleX(.55)}to{transform:none}}
 .in-dashboard .in-k{font-size:13px;animation-delay:.5s}
 
-/* hareketi azalt: sadece sırayla belirme */
 .intro.calm:is(.in-arctic,.in-arena,.in-dashboard) :is(.in-c,.in-logo,.in-sk,.in-fl){transform:none;animation:inFade .5s ease-out calc(var(--i,0) * 20ms) forwards}
 .intro.calm .in-pitch *{stroke-dashoffset:0;animation:none}
 .intro.calm :is(.in-ln,.in-bar,.in-load i){transform:none;animation:none}

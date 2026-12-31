@@ -1,8 +1,5 @@
-// Kedi Uyurken: basılı tuttukça balık çalarsın, bıraktıkça balıklar senin olur. Kedi uyanırken eli tezgâhta olan sepetini kaybeder.
-// Balık gittikçe hızlı birikir (say): çok bekleyen çok alır ama riski büyüktür. Uyanmadan hemen önce kulağı oynar; bazen oynar ve uyanmaz.
-// Gizlilik: kedinin ne zaman uyanacağı ve kulak oynamasının gerçek olup olmadığı görünüme konmaz.
 (function (G) {
-  const MP = G.MP, TOLERANS = 380, SOLO = 60; // TOLERANS: gözünü açtıktan sonra eli çekmek için kalan süre (internet gecikmesi dahil)
+  const MP = G.MP, TOLERANS = 380, SOLO = 60;
   const say = ms => { const t = Math.max(0, ms) / 1000; return Math.min(60, Math.floor(2.4 * t + 0.95 * t * t)); };
   const ara = (r, a, b) => a + Math.floor(r() * (b - a));
   MP.kedi = { say, TOLERANS };
@@ -28,7 +25,7 @@
       const p = st.P[pid]; if (!p || !['bas', 'birak'].includes(a.t)) return { err: 'geçersiz' };
       if (st.stage !== 'play') return st.stage === 'son' ? { ok: true } : { err: 'Başlamadı' };
       if (a.t === 'bas') { if (st.kedi === 'uyan') return { err: 'Kedi uyanık, bekle' }; if (!p.bas) p.bas = ctx.now; return { ok: true }; }
-      if (p.bas) al(st, ctx, pid, say(ctx.now - p.bas)); return { ok: true }; // yakalandıktan sonra gelen bırakma sayılmaz
+      if (p.bas) al(st, ctx, pid, say(ctx.now - p.bas)); return { ok: true };
     },
     tick(st, ctx) {
       if (st.stage === 'hazir') { st.stage = 'play'; st.bit = ctx.now + (st.tek ? SOLO : 180) * 1000; st.yak = false; return uyu(st, ctx); }
@@ -36,7 +33,7 @@
       if (ctx.now >= st.bit) { Object.keys(st.P).forEach(id => { if (st.stage === 'play' && st.P[id].bas) al(st, ctx, id, say(ctx.now - st.P[id].bas)); }); if (st.stage === 'play') bitir(st, ctx); return; }
       if (st.kedi === 'uyku') { st.gercek = ctx.rnd() < .62; return kur(st, ctx, 'kipir', ara(ctx.rnd, 320, 1000)); }
       if (st.kedi === 'kipir') { if (!st.gercek) return uyu(st, ctx); st.yak = false; return kur(st, ctx, 'uyan', TOLERANS); }
-      if (!st.yak) { // göz açık ve süre doldu: eli tezgâhta olan yakalanır
+      if (!st.yak) {
         st.yak = true; Object.keys(st.P).forEach(id => { const p = st.P[id]; if (p.bas) { p.son = { id: ++st.n, n: say(ctx.now - TOLERANS - p.bas), t: 'yak' }; p.bas = 0; st.stats[id].yak++; } }); return kur(st, ctx, 'uyan', ara(ctx.rnd, 1300, 2300));
       }
       uyu(st, ctx);
@@ -46,9 +43,8 @@
     result(st, ctx) { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { const s = st.stats[x.id]; x.alt = `Tek seferde en çok ${s.en} · ${s.yak} kez yakalandı`; }); return r; },
   });
 
-  if (!MP.pano) return; // sunucu: arayüz yok
+  if (!MP.pano) return;
 
-  /* ---------------- ekran ---------------- */
   const KEDI = `<svg class="kd-k" viewBox="0 0 420 300" aria-hidden="true">
     <path d="M10 262h400v28q0 8-8 8H18q-8 0-8-8z" fill="#8a5a2c"/><path d="M10 252h400v18H10z" fill="#c98a4b"/>
     <g class="kd-kuy"><path d="M330 236q66 8 62-46-2-30-28-28" fill="none" stroke="#e8842f" stroke-width="30" stroke-linecap="round"/><path d="M366 163q-6-2-10 0" stroke="#fff0cc" stroke-width="30" stroke-linecap="round"/></g>
@@ -72,7 +68,6 @@
         a.addEventListener('pointerdown', e => { if ((e.button && e.pointerType === 'mouse') || x.pid !== null) return; e.preventDefault(); x.pid = e.pointerId; try { a.setPointerCapture(e.pointerId); } catch (q) {} x.dok(); });
         ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => a.addEventListener(t, e => { if (e.pointerId !== x.pid) return; x.pid = null; x.kal(); })); a.addEventListener('contextmenu', e => e.preventDefault());
       });
-      // Klavye: tek oyuncuda boşluk; aynı ekranda A ve L
       const kim = e => (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable],.dlg') ? null : F.local ? { a: F.P[0], l: F.P[1] }[e.key.toLowerCase()] : e.key === ' ' ? F.P[0] : null);
       const ke = e => { const x = kim(e); if (x) { e.preventDefault(); if (!e.repeat) x.dok(); } }, ku = e => { const x = kim(e); if (x) x.kal(); }, gizli = () => { if (document.hidden) F.P.forEach(x => x.kal()); };
       document.addEventListener('keydown', ke); document.addEventListener('keyup', ku); document.addEventListener('visibilitychange', gizli); addEventListener('blur', gizli);

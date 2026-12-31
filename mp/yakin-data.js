@@ -1,6 +1,3 @@
-// Kim Daha Yakın soru havuzu: cevabı tek bir tam sayı olan genel kültür soruları. Futbol sorusu yok.
-// Satır: [soru, doğru cevap, birim, yıl mı?]; yıl mı = 1 ise sayı noktasız yazılır (1.789 değil 1789).
-// Kural: cevap zamanla değişmemeli (nüfus, rekor gibi konular yok); kaynaklara göre küçük oynayan sayılarda soruda "yaklaşık" yazar.
 (function (G) {
   const L = {
     'Coğrafya': [
@@ -201,6 +198,5 @@
       ['Dartta tek okla en çok kaç puan alınır?', 60, 'puan'],
     ],
   };
-  // { k: konu, s: soru, c: cevap, b: birim, y: yıl mı }
   G.YAKIN = Object.entries(L).flatMap(([k, l]) => l.map(([s, c, b, y]) => ({ k, s, c, b, y: !!y })));
 })(globalThis);

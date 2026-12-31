@@ -1,4 +1,3 @@
-// Yeni dokuz oyunun kuralları (sunucu ve tek ekran aynı kodu çalıştırır). Çalıştır: node test/mp-games.test.js
 const assert = require('assert');
 globalThis.window = globalThis;
 for (const f of ['../mp/pdb-data', '../mp/pdb', '../mp/core', '../mp/facts', '../mp/career-data', '../mp/quiz', '../mp/games/quiz-games', '../mp/games/kor', '../mp/games/altmis']) require(f + '.js');
@@ -18,10 +17,8 @@ const mk = (game, cfg = {}, n = 2) => {
   return { r, ids };
 };
 const score = (r, id) => r.find(id).score;
-// süre sonuna kadar ilerlet
 const run = (r, until) => { let t = r.deadline(); while (t && r.phase === 'play' && t <= until) { r.tick(t); t = r.deadline(); } };
 
-/* ---- Bilgi Arenası: herkes bir kez, hızlı doğru çok puan, cevap tur bitmeden sızmaz ---- */
 {
   const { r, ids: [a, b] } = mk('arena', { rounds: 5, time: 20 });
   const q = r.state.q;
@@ -40,14 +37,13 @@ const run = (r, until) => { let t = r.deadline(); while (t && r.phase === 'play'
   assert.strictEqual(new Set(r.state.used).size, 5, 'soru tekrar etmez');
   assert.strictEqual(r.result.winner, a);
 }
-{ // kategori küçükse soru sayısı kısalır; cevap gösterme kapalı
+{
   const { r, ids: [a] } = mk('arena', { kat: 'efsane', rounds: 15, reveal: false }, 1);
   assert.ok(r.state.n <= FACTS.QUIZ.filter(q => q.kat === 'efsane').length);
   r.cmd(a, { t: 'ans', v: 0 }, 10);
   assert.strictEqual(r.view(a, 10).g.sol, undefined, 'ayar kapalıyken cevap gösterilmez');
 }
 
-/* ---- Emoji: ilk doğru alır, yanlış kilitler, süre ---- */
 {
   const { r, ids: [a, b] } = mk('emoji', { rounds: 5, time: 30 });
   const ans = r.state.q.sol.text;
@@ -60,12 +56,11 @@ const run = (r, until) => { let t = r.deadline(); while (t && r.phase === 'play'
   const ans2 = r.state.q.sol.text;
   assert.strictEqual(r.cmd(b, { t: 'ans', v: ans2.toLocaleLowerCase('tr') }, r.state.end - 25000).r, R.OK);
   assert.strictEqual(r.state.win, b);
-  r.tick(r.deadline()); // üçüncü soru: kimse cevaplamaz
+  r.tick(r.deadline());
   r.tick(r.deadline());
   assert.strictEqual(r.state.stats[a].time, 1);
 }
 
-/* ---- X mi Y mi: seri bonusu ---- */
 {
   const { r, ids: [a] } = mk('xy', { rounds: 10 }, 1);
   const pts = [];
@@ -75,7 +70,6 @@ const run = (r, until) => { let t = r.deadline(); while (t && r.phase === 'play'
   assert.strictEqual(r.state.streak[a], 0, 'yanlış seriyi bozar');
 }
 
-/* ---- Takımını Bul: ipucu açıldıkça puan düşer, yanlış bir sonraki ipucuna kadar kilitler ---- */
 {
   const { r, ids: [a, b] } = mk('bul', { rounds: 3, time: 45 });
   const row = r.state.q.row;
@@ -89,7 +83,6 @@ const run = (r, until) => { let t = r.deadline(); while (t && r.phase === 'play'
   assert.ok(!JSON.stringify(r.view(b, 0)).includes(row[0]), 'cevap rakibe sızmaz');
 }
 
-/* ---- Futbol Haritası: uzaklık puanı, geçersiz koordinat ---- */
 {
   const { r, ids: [a, b] } = mk('harita', { bolge: 'tr' });
   const s = r.state.q.sol;
@@ -100,7 +93,6 @@ const run = (r, until) => { let t = r.deadline(); while (t && r.phase === 'play'
   assert.strictEqual(MP.harita.score(2000, 'eu'), 0);
 }
 
-/* ---- Kör Sıralama: tek tek yerleştir, taşınamaz, ikili puanı ---- */
 {
   assert.strictEqual(MP.kor.pairs([0, 1, 2, 3, 4], [0, 1, 2, 3, 4]), 10);
   assert.strictEqual(MP.kor.pairs([4, 3, 2, 1, 0], [0, 1, 2, 3, 4]), 0);
@@ -120,7 +112,6 @@ const run = (r, until) => { let t = r.deadline(); while (t && r.phase === 'play'
   assert.strictEqual(r.state.stats[b].time, 1);
 }
 
-/* ---- 60 Saniye: ortak havuz, tekrar yok, süre ---- */
 {
   const { r, ids: [a, b] } = mk('altmis', { rounds: 1, time: 60, level: 'kolay' });
   const c = r.state.cat, fit = PDB.all.filter(p => (c.t === 'club' ? p.clubs.includes(c.v) : p.nat === c.v));
@@ -135,7 +126,6 @@ const run = (r, until) => { let t = r.deadline(); while (t && r.phase === 'play'
   assert.ok(r.cmd(a, { t: 'say', name: fit[2].name }, 1e9 + 1).err, 'oyun bittikten sonra cevap yok');
 }
 
-/* ---- ortak: oyun değişince eski durum kalmaz, kaydet/yükle aynı ---- */
 {
   const { r, ids: [a] } = mk('arena', {}, 2);
   r.cmd(a, { t: 'ans', v: r.state.q.sol.i }, 5);

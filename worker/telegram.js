@@ -1,12 +1,7 @@
-// Cloudflare Worker: yöneticiye Telegram bildirimi. Bot token'ı burada gizli değişken (TG_TOKEN), sitede ve repoda yok.
-// Site POST eder: { t: Firebase kimlik kartı, kind: 'login' | 'game', game: 'Oyun adı' }.
-// Kart, Firestore'dan users/{uid} okunarak doğrulanır (Firestore imzayı ve projeyi denetler); kullanıcı adı da oradan gelir.
-// Kurulum: worker/README.md
 const PROJECT = 'futbolesiri-b2b7b';
-const ADMIN_UIDS = ['WQCej7MSsTMCkTY5eE8V1lqtlfk1']; // firebase.js ile aynı: yöneticinin kendi girişleri bildirilmez
-const WAIT = 120000; // aynı kullanıcı + aynı olay için 2 dk
+const ADMIN_UIDS = ['WQCej7MSsTMCkTY5eE8V1lqtlfk1'];
+const WAIT = 120000;
 const ORIGINS = ['https://futbolesiri.online', 'https://www.futbolesiri.online'];
-// shortcut: bekleme belleği Worker örneği başına (örnek yeniden başlarsa sıfırlanır); asıl bekleme sitede, bu sadece kötüye kullanıma karşı.
 const last = new Map();
 
 const cors = origin => ({
@@ -33,7 +28,6 @@ export default {
     const key = uid + '|' + b.kind + '|' + game, now = Date.now();
     if (now - (last.get(key) || 0) < WAIT) return no(429, 'wait');
 
-    // Kartı doğrula: sahte ya da süresi geçmiş kartla Firestore okumaz
     const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}`,
       { headers: { Authorization: 'Bearer ' + b.t } });
     if (!r.ok) return no(401, 'auth');

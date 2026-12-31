@@ -1,11 +1,7 @@
-// Penguen Kapışması: herkes kendi penguenlerine gizlice ok çeker, sonra hepsi aynı anda kayar ve çarpışır. Buzdan düşen gider, buz her tur küçülür.
-// Buzda pengueni kalan eli alır. Kayma hesabı (adim) sunucuda ve ekranda aynıdır: sadece + − × ÷ ve karekök kullanır, her cihazda aynı sonucu verir.
-// Gizlilik: çekilen oklar kayma başlayana kadar rakibe gitmez; aynı ekranda da parmak kalkınca ok silinir, yerinde sadece işaret kalır.
 (function (G) {
-  const MP = G.MP, R0 = 100, q = 9, EN = 62, HIZ = 3.1, SUR = 1.15, DT = 1 / 60, KUC = 9, RMIN = 46, SAY = 4, TUR = 8; // q: penguen yarıçapı, EN: en uzun ok, TUR: bir elin en çok turu
+  const MP = G.MP, R0 = 100, q = 9, EN = 62, HIZ = 3.1, SUR = 1.15, DT = 1 / 60, KUC = 9, RMIN = 46, SAY = 4, TUR = 8;
   const dizi = () => { const d = []; [0, 1].forEach(s => { [-45, -15, 15, 45].slice(0, SAY).forEach((y, i) => d.push({ i: s * SAY + i, s, x: (s ? 1 : -1) * (i % 3 ? 66 : 58), y })); }); return d; };
-  const basla = (d, ok) => d.map(p => { const o = ok[p.i] || [0, 0]; return { i: p.i, s: p.s, x: p.x, y: p.y, vx: o[0] * HIZ, vy: o[1] * HIZ, d: 0 }; }); // d: düştüğü adım
-  // Bir adım ilerletir → çarpışmalar [[x, y, şiddet]…]; duran bitti
+  const basla = (d, ok) => d.map(p => { const o = ok[p.i] || [0, 0]; return { i: p.i, s: p.s, x: p.x, y: p.y, vx: o[0] * HIZ, vy: o[1] * HIZ, d: 0 }; });
   function adim(l, R, n) {
     const c = []; let hareket = false;
     for (const p of l) { if (p.d) continue; p.x += p.vx * DT; p.y += p.vy * DT; const k = 1 - SUR * DT; p.vx *= k; p.vy *= k; const v = p.vx * p.vx + p.vy * p.vy; if (v < 9) { p.vx = 0; p.vy = 0; } else hareket = true; if (p.x * p.x + p.y * p.y > (R + 1.5) * (R + 1.5)) p.d = n; }
@@ -17,7 +13,7 @@
     return { c, hareket };
   }
   function kaydir(d, ok, R) { const l = basla(d, ok); let n = 1; while (n < 420 && adim(l, R, n).hareket) n++; return { l, n }; }
-  const icine = (d, R) => d.map(p => { const m = Math.sqrt(p.x * p.x + p.y * p.y), e = R - 5; return m > e ? Object.assign({}, p, { x: p.x * e / m, y: p.y * e / m }) : p; }); // küçülen buzun kenarında kalan içeri adım atar
+  const icine = (d, R) => d.map(p => { const m = Math.sqrt(p.x * p.x + p.y * p.y), e = R - 5; return m > e ? Object.assign({}, p, { x: p.x * e / m, y: p.y * e / m }) : p; });
   MP.penguen = { R0, q, EN, DT, SAY, dizi, basla, adim, kaydir, icine };
 
   const nisan = (st, ctx, sure) => Object.assign(st, { stage: 'nisan', ok: {}, hazir: {}, son: null, deadline: ctx.now + sure });
@@ -41,14 +37,13 @@
         const m = Math.hypot(a.x, a.y), k = m > EN ? EN / m : 1; if (m < 4) delete st.ok[a.i]; else st.ok[a.i] = [Math.round(a.x * k * 10) / 10, Math.round(a.y * k * 10) / 10]; return { ok: true };
       }
       if (a.t !== 'hazir') return { err: 'geçersiz' };
-      if (st.hazir[pid]) return { ok: true }; st.hazir[pid] = 1; if (st.id.every(id => st.hazir[id])) kay(st, ctx); else st.deadline = Math.min(st.deadline, ctx.now + 10000); return { ok: true }; // öbürüne en çok 10 saniye kalır
+      if (st.hazir[pid]) return { ok: true }; st.hazir[pid] = 1; if (st.id.every(id => st.hazir[id])) kay(st, ctx); else st.deadline = Math.min(st.deadline, ctx.now + 10000); return { ok: true };
     },
     tick(st, ctx) {
       if (st.stage === 'nisan') return kay(st, ctx);
       if (st.stage === 'kay') {
         st.son.forEach(p => { if (p.d) st.stats[st.id[1 - p.s]].dus++; });
         const d = st.son.filter(p => !p.d), var0 = [0, 1].map(s => d.some(p => p.s === s));
-        // kimse denize düşmeden uzayan el: son turda buzda pengueni çok olan alır, eşitse kimse
         const say = [0, 1].map(s => d.filter(p => p.s === s).length); if (var0[0] && var0[1] && st.tur >= TUR) { var0[0] = say[0] > say[1]; var0[1] = say[1] > say[0]; }
         else if (var0[0] && var0[1]) { st.R = Math.max(RMIN, st.R - KUC); st.tur++; st.d = icine(d.map(({ i, s, x, y }) => ({ i, s, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 })), st.R); return nisan(st, ctx, 18000); }
         st.d = d.map(({ i, s, x, y }) => ({ i, s, x, y })); st.kim = var0[0] ? st.id[0] : var0[1] ? st.id[1] : null; if (st.kim) MP.addScore(ctx, st.kim, 1); st.stage = 'el'; st.deadline = ctx.now + 2600; return;
@@ -58,15 +53,14 @@
     },
     view(st, pid) {
       const ac = st.stage === 'kay', g = { stage: st.stage, deadline: st.stage === 'nisan' ? st.deadline : 0, el: st.el, tur: st.tur, R: st.R, d: st.d, hazir: st.hazir, kim: st.kim || null, bas: st.bas || 0, var: {} };
-      g.ok = {}; Object.keys(st.ok).forEach(i => { const s = i < SAY ? 0 : 1; g.var[i] = 1; if (ac || st.id[s] === pid) g.ok[i] = st.ok[i]; }); return g; // rakibin oku gizli, sadece çekildiği görünür
+      g.ok = {}; Object.keys(st.ok).forEach(i => { const s = i < SAY ? 0 : 1; g.var[i] = 1; if (ac || st.id[s] === pid) g.ok[i] = st.ok[i]; }); return g;
     },
     done: st => !!st.over,
     result(st, ctx) { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { x.alt = `${x.pts} el · ${x.dus} penguen düşürdü`; }); return r; },
   });
 
-  if (!MP.saha) return; // sunucu: arayüz yok
+  if (!MP.saha) return;
 
-  /* ---------------- ekran ---------------- */
   const RENK = ['#ff4f5e', '#4a98ff'], KOYU = ['#b3243a', '#1f5fc4'], rs = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
   MP.ui.penguen = {
     mount(el, api) {
@@ -74,7 +68,6 @@
       F.ust.innerHTML = api.role === 'display' ? '' : [0, 1].map(i => `<button type="button" class="big sh-hz" data-s="${i}" ${F.local ? '' : i ? 'hidden' : ''}>Hazırım</button>`).join('');
       let v = null, raf = 0, ip = null, D = { k: 1, cx: 0, cy: 0, a: 0 }, sim = null, simK = '', Rg = R0, anahtar = '';
       const hz = [...F.ust.querySelectorAll('.sh-hz')]; hz.forEach((b, i) => { b.onclick = () => { const s = F.local ? i : F.ben(v); if (s >= 0) F.send(F.P[s].id, { t: 'hazir' }); }; });
-      // saha → ekran: herkes kendi tarafını solda, dik ekranda altta görür. a: çeyrek dönüş sayısı
       const don = (x, y, a) => (a === 1 ? [y, -x] : a === 2 ? [-x, -y] : a === 3 ? [-y, x] : [x, y]), nok = (x, y) => { const [X, Y] = don(x, y, D.a); return [D.cx + X * D.k, D.cy + Y * D.k]; };
       const geri = e => { const r = cv.getBoundingClientRect(), k = cv.width / r.width; return don(((e.clientX - r.left) * k - D.cx) / D.k, ((e.clientY - r.top) * k - D.cy) / D.k, (4 - D.a) % 4); };
       cv.addEventListener('pointerdown', e => {
@@ -86,7 +79,7 @@
       const kalk = e => { const o = cek.get(e.pointerId); if (!o) return; cek.delete(e.pointerId); if (v.g.stage !== 'nisan') return; const bos = Math.hypot(o.x, o.y) < 8; benimOk[o.i] = bos ? null : [o.x, o.y]; F.send(F.P[o.s].id, { t: 'ok', i: o.i, x: bos ? 0 : o.x, y: bos ? 0 : o.y }); };
       cv.addEventListener('pointerup', kalk); cv.addEventListener('pointercancel', e => cek.delete(e.pointerId));
 
-      function penguen(X, Y, s, no, yon, olc = 1, isaret = false) { // yon: baktığı taraf (ekran açısı) ya da null
+      function penguen(X, Y, s, no, yon, olc = 1, isaret = false) {
         const r = q * D.k * olc, bx = yon == null ? 0 : Math.cos(yon) * r * .16, by = yon == null ? 0 : Math.sin(yon) * r * .16;
         c.fillStyle = 'rgba(20,60,90,.22)'; c.beginPath(); c.ellipse(X, Y + r * .8, r * .85, r * .32, 0, 0, 7); c.fill();
         c.fillStyle = '#ffb13d'; [-1, 1].forEach(k => { c.beginPath(); c.ellipse(X + k * r * .4, Y + r * .86, r * .28, r * .15, 0, 0, 7); c.fill(); });
@@ -94,7 +87,7 @@
         c.fillStyle = '#fff'; c.beginPath(); c.ellipse(X + bx, Y + r * .24 + by, r * .58, r * .68, 0, 0, 7); c.fill();
         c.fillStyle = '#fff'; [-1, 1].forEach(k => { c.beginPath(); c.arc(X + k * r * .27 + bx, Y - r * .36 + by, r * .2, 0, 7); c.fill(); }); c.fillStyle = '#10201d'; [-1, 1].forEach(k => { c.beginPath(); c.arc(X + k * r * .27 + bx * 1.8, Y - r * .36 + by * 1.8, r * .1, 0, 7); c.fill(); });
         c.fillStyle = '#ffb13d'; c.beginPath(); c.moveTo(X - r * .17 + bx * 1.5, Y - r * .2 + by * 1.5); c.lineTo(X + r * .17 + bx * 1.5, Y - r * .2 + by * 1.5); c.lineTo(X + bx * 2, Y + r * .06 + by * 1.5); c.fill();
-        c.fillStyle = RENK[s]; c.beginPath(); c.ellipse(X, Y - r * .82, r * .66, r * .36, 0, Math.PI, 0); c.fill(); c.fillRect(X - r * .7, Y - r * .86, r * 1.4, r * .2); c.beginPath(); c.arc(X, Y - r * 1.2, r * .17, 0, 7); c.fill(); // bere
+        c.fillStyle = RENK[s]; c.beginPath(); c.ellipse(X, Y - r * .82, r * .66, r * .36, 0, Math.PI, 0); c.fill(); c.fillRect(X - r * .7, Y - r * .86, r * 1.4, r * .2); c.beginPath(); c.arc(X, Y - r * 1.2, r * .17, 0, 7); c.fill();
         if (isaret) { c.fillStyle = '#1c9a55'; c.beginPath(); c.arc(X + r * .8, Y - r * .7, r * .42, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = r * .14; c.lineCap = 'round'; c.beginPath(); c.moveTo(X + r * .62, Y - r * .7); c.lineTo(X + r * .76, Y - r * .55); c.lineTo(X + r * .99, Y - r * .86); c.stroke(); }
       }
       function ok(p, o) { const [X, Y] = nok(p.x, p.y), [x, y] = nok(p.x + o[0], p.y + o[1]), a = Math.atan2(y - Y, x - X), m = Math.hypot(x - X, y - Y), u = q * D.k; if (m < u * .6) return; c.save(); c.translate(X, Y); c.rotate(a); c.fillStyle = RENK[p.s]; c.strokeStyle = '#fff'; c.lineWidth = u * .2; c.lineJoin = 'round'; const g = u * .34, b = u * .95, s = Math.max(0, u * .5); c.beginPath(); c.moveTo(s, -g); c.lineTo(m - b, -g); c.lineTo(m - b, -b * .85); c.lineTo(m + u * .2, 0); c.lineTo(m - b, b * .85); c.lineTo(m - b, g); c.lineTo(s, g); c.closePath(); c.stroke(); c.fill(); c.restore(); }
@@ -105,7 +98,7 @@
         for (let i = 0; i < 46; i++) { const x = (rs(i, 1) * 1.1 - .05) * w + Math.sin(t / 1700 + i) * 12 * k, y = rs(i, 2) * h, m = (10 + rs(i, 3) * 16) * k; c.beginPath(); c.moveTo(x - m, y); c.quadraticCurveTo(x - m / 2, y - m * .4, x, y); c.quadraticCurveTo(x + m / 2, y + m * .4, x + m, y); c.stroke(); }
         const kenar = (r, dy) => { c.beginPath(); for (let i = 0; i <= 72; i++) { const a = i * Math.PI / 36, j = r * D.k * (1 + (rs(i % 72, 5) - .5) * .018); c[i ? 'lineTo' : 'moveTo'](D.cx + Math.cos(a) * j, D.cy + Math.sin(a) * j + dy); } c.closePath(); };
         c.fillStyle = 'rgba(8,40,66,.45)'; kenar(Rg + 3, 9 * D.k); c.fill(); c.fillStyle = '#8fc9e6'; kenar(Rg + 1.5, 5 * D.k); c.fill(); c.fillStyle = '#e9f7ff'; kenar(Rg + 1.5, 0); c.fill();
-        c.strokeStyle = 'rgba(120,180,210,.55)'; c.lineWidth = 1.2 * D.k; const sonraki = Math.max(RMIN, g.R - KUC); if (g.R > RMIN) { c.setLineDash([5 * D.k, 5 * D.k]); kenar(sonraki, 0); c.stroke(); c.setLineDash([]); } // sonraki tur buz buraya kadar
+        c.strokeStyle = 'rgba(120,180,210,.55)'; c.lineWidth = 1.2 * D.k; const sonraki = Math.max(RMIN, g.R - KUC); if (g.R > RMIN) { c.setLineDash([5 * D.k, 5 * D.k]); kenar(sonraki, 0); c.stroke(); c.setLineDash([]); }
         c.strokeStyle = 'rgba(150,200,225,.45)'; for (let i = 0; i < 9; i++) { const a = rs(i, 8) * 6.28, r = rs(i, 9) * Rg * .8 * D.k, x = D.cx + Math.cos(a) * r, y = D.cy + Math.sin(a) * r; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rs(i, 10) - .5) * 26 * D.k, y + (rs(i, 11) - .5) * 26 * D.k); c.stroke(); }
 
         if (g.stage === 'kay' && sim) {
@@ -133,7 +126,7 @@
           const kz = g.kim && ps.find(p => p.id === g.kim);
           if (g.stage === 'nisan') F.yaz('Penguenlerine ok çek', b >= 0 && g.hazir[v.me] ? 'Rakibin bekleniyor' : g.R <= RMIN ? 'Buz artık küçülmüyor' : 'Rakibini denize it');
           else if (g.stage === 'kay') F.yaz('Kayıyorlar!', ''); else F.yaz(kz ? `Eli ${kz.name} aldı` : 'Hepsi düştü!', kz ? '' : 'Bu el sayılmaz');
-          if (g.stage === 'nisan' && !ip && api.role !== 'display') { ip = true; requestAnimationFrame(() => requestAnimationFrame(() => MP.elIp(F.kok.querySelector('.sh-f'), 'git', 'Pengueninden ok çek', g.d.filter(p => p.i % SAY === 1 && (F.local || p.s === b)).map(p => nok(p.x, p.y).map(q => q * cv.clientWidth / (cv.width || 1)))))); } // yerler ilk çizimden sonra belli olur
+          if (g.stage === 'nisan' && !ip && api.role !== 'display') { ip = true; requestAnimationFrame(() => requestAnimationFrame(() => MP.elIp(F.kok.querySelector('.sh-f'), 'git', 'Pengueninden ok çek', g.d.filter(p => p.i % SAY === 1 && (F.local || p.s === b)).map(p => nok(p.x, p.y).map(q => q * cv.clientWidth / (cv.width || 1)))))); }
         },
         destroy() { cancelAnimationFrame(raf); F.clock.stop(); },
       };

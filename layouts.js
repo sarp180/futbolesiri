@@ -1,8 +1,3 @@
-// Ana sayfa yerleşimleri: her tasarım düzeninin kendi mimarisi (menü, giriş alanı, istatistik, oyun kartları).
-// Oyun verisi ve oyunu açma mantığı index.html'de (GAMES, EXPLORE, open); burası sadece görünümü kurar.
-// Düzen seçimi studio.js'te: <html data-layout="salon|midnight|arctic|arena|dashboard|tahta">.
-// Her düzende ortak kalan çapalar: #top, #bolumler, #diger, #pembe (oyunlardan dönüş; #pembe sadece salonda var, yoksa #diger), .nav-r (#theme, #acct; firebase.js sohbet/arkadaş tuşlarını buraya koyar),
-// .hero-t ve .brand .logo (açılış animasyonu bunların yerine oturur).
 const Layouts = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const svg = (p, cls = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"${cls ? ` class="${cls}"` : ''}>${p}</svg>`;
@@ -21,9 +16,7 @@ const Layouts = (() => {
   };
   const PITCH = '<svg class="pitch" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="40" y="40" width="1120" height="520"/><path d="M600 40v520"/><circle cx="600" cy="300" r="92"/><circle cx="600" cy="300" r="4"/><rect x="40" y="170" width="150" height="260"/><rect x="40" y="240" width="56" height="120"/><path d="M190 240a92 92 0 0 1 0 120"/><rect x="1010" y="170" width="150" height="260"/><rect x="1104" y="240" width="56" height="120"/><path d="M1010 240a92 92 0 0 0 0 120"/></svg>';
 
-  /* ---------------- ortak parçalar ---------------- */
   const preview = () => !!(window.Studio && Studio.preview);
-  // önizlemede hesap yok: gerçek sitedeki "Giriş yap" tuşunun aynısı (işlevsiz) durur
   const acct = () => `<div class="acct" id="acct">${preview() ? '<button class="big ghost sm" type="button" tabindex="-1">Giriş yap</button>' : ''}</div>`;
   const navR = (cta = true) => `<div class="nav-r"><button class="theme-btn lb-ico" data-lb type="button" aria-label="Liderlik tablosu" title="Liderlik tablosu">${svg(I.trophy, 'ln')}</button><button class="theme-btn" id="theme" type="button"></button>${acct()}${cta ? '<button class="big sm nav-cta" data-go="bolumler">Oyna</button>' : ''}<button class="theme-btn menu-btn" type="button" aria-label="Menü" aria-expanded="false" aria-controls="links">${svg(I.menu, 'ln')}</button></div>`;
   const links = () => `<nav class="links" id="links" aria-label="Ana menü"><button data-go="bolumler">Bölümler</button><button data-go="diger">Diğer Oyunlar</button><button data-chat>Sohbet</button><button data-lb>Liderlik</button></nav>`;
@@ -34,7 +27,6 @@ const Layouts = (() => {
     <li><b>Bölümü aç</b><span>Ekranı tahtaya yansıt ya da arkadaşına çevrimiçi davet gönder.</span></li>
     <li><b>Takımlara ayrılın</b><span>Oyuncu isimlerini yaz, puanlar otomatik tutulur.</span></li>
     <li><b>Bilen kazanır</b><span>En çok puanı toplayan ya da en güçlü kadroyu kuran kazanır.</span></li></ol></section>`;
-  // Telefonda alt sekme çubuğu (başparmak erişimi): bütün düzenlerde aynı; geniş ekranda gizli (layouts.css / mobile.css)
   const tabItem = (attr, ic, t) => `<button ${attr}>${svg(I[ic], 'ln')}<span>${t}</span></button>`;
   const tabs = () => `<nav class="m-tabs" aria-label="Alt menü">${tabItem('data-go="top"', 'home', 'Ana sayfa')}${tabItem('data-go="bolumler"', 'grid', 'Oyunlar')}${tabItem('data-go="diger"', 'compass', 'Diğer')}${tabItem('data-lb', 'trophy', 'Liderlik')}${tabItem('data-studio', 'palette', 'Tasarım')}</nav>`;
   const foot = () => '<footer class="foot">futbolesiri · futbol bilgi oyunları</footer>';
@@ -43,11 +35,8 @@ const Layouts = (() => {
   const onl = g => g.online ? '<small class="g-on">Çevrimiçi</small>' : '';
   const tag = g => g.tag ? `<em class="tag">${esc(g.tag)}</em>` : '';
   const DESC = { bolumler: 'Birini seç, tahtaya yansıt ya da arkadaşını davet et.', diger: 'Haritalar, sokaklar, kelimeler. Tüm sınıf birlikte oynar.' };
-  // Kart düzeni her düzende farklı; tıklama hepsinde aynı (data-g = "liste:sıra")
   const cards = (c, list, key, fn) => list.map((g, i) => fn(g, i, `data-g="${key}:${i}" style="--gh:${g.hue || 'var(--b1)'}"`)).join('');
 
-  /* ---------------- 0) OYUN SALONU (ana tasarım): karanlık salonda her oyun bir atari makinesi ---------------- */
-  // Satır başına 5 makine: 5 / 5 / 5, futbol dışı üç satır; son iki satırın sağında haftanın liderleri (2×2 makinelik yer). Gruplar, çizimler ve makine art.js'te.
   const HEADS = { hizli: 'Hızlı kapışma', bilgi: 'Futbolcu bilgisi', plan: 'Tahmin ve strateji', dis: 'Futbol dışı', pembe: 'Kızlara özel' };
   function salon(c) {
     const all = c.games.map((g, i) => [g, 'g:' + i]).concat(c.explore.map((g, i) => [g, 'e:' + i]));
@@ -66,7 +55,6 @@ const Layouts = (() => {
   }
   const still = () => document.documentElement.dataset.anim === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches;
   const inView = el => { const r = el.getBoundingClientRect(); return r.top > -r.height * .3 && r.bottom < innerHeight + r.height * .3; };
-  // Ekrandaki makinelerden biri sırayla kendi gösterimini oynatır (aynı anda tek makine: göz yormaz, tahtayı yavaşlatmaz)
   function demo(root) {
     if (still()) return;
     let last = null;
@@ -79,7 +67,6 @@ const Layouts = (() => {
       if (last) last.classList.add('play');
     }, 3200);
   }
-  // Rastgele oyun: ışık makineler arasında gezer, gittikçe yavaşlar, birinde durur ve o oyun açılır
   function roll(root) {
     if (root.classList.contains('rolling')) return;
     const cabs = [...root.querySelectorAll('.cab')], win = cabs[Math.floor(Math.random() * cabs.length)];
@@ -99,7 +86,6 @@ const Layouts = (() => {
     setTimeout(hop, 260);
   }
 
-  /* ---------------- 1) MIDNIGHT GAMING: ortada büyük giriş, ayrı istatistik şeridi, derin kartlar ---------------- */
   function midnight(c) {
     const n = counts(c);
     const card = (g, i, at) => `<button class="gcard gc-mid" ${at}><span class="g-top">${gi(c, g)}<span class="no">${g.no}</span>${tag(g)}</span>
@@ -115,7 +101,6 @@ const Layouts = (() => {
       ${sec('bolumler', 'Bölümler', c.games)}${sec('diger', 'Diğer Oyunlar', c.explore)}${how()}${foot()}${tabs()}</div>`;
   }
 
-  /* ---------------- 2) ARCTIC MINIMAL: sola hizalı giriş, yanında ince istatistik listesi, liste düzeninde oyunlar ---------------- */
   function arctic(c) {
     const n = counts(c);
     const card = (g, i, at) => `<button class="gcard gc-arc${i === 0 ? ' feat' : ''}" ${at}><span class="no">${g.no}</span>${gi(c, g)}
@@ -130,7 +115,6 @@ const Layouts = (() => {
       ${sec('bolumler', 'Bölümler', c.games)}${sec('diger', 'Diğer Oyunlar', c.explore)}${how()}${foot()}${tabs()}</div>`;
   }
 
-  /* ---------------- 3) FOOTBALL ARENA: maç günü girişi + günün oyuncusu, skor tabelası, liderler, maç kartları ---------------- */
   function arena(c) {
     const n = counts(c), d = new Date();
     const day = d.toLocaleDateString('tr-TR', { day: 'numeric' }), mon = d.toLocaleDateString('tr-TR', { month: 'long' }), wd = d.toLocaleDateString('tr-TR', { weekday: 'long' });
@@ -154,7 +138,6 @@ const Layouts = (() => {
       ${sec('bolumler', 'Bölümler', c.games)}${sec('diger', 'Diğer Oyunlar', c.explore)}${foot()}${tabs()}</div>`;
   }
 
-  /* ---------------- 4) ESPORTS DASHBOARD: yan menü, kompakt oyun merkezi, sağda canlı bilgi ---------------- */
   function dashboard(c) {
     const n = counts(c);
     const card = (g, i, at) => `<button class="gcard gc-dash" ${at}>${gi(c, g)}<span class="gc-t"><span class="ttl">${esc(g.title)}</span><span class="dsc">${esc(g.desc)}</span></span>
@@ -181,11 +164,8 @@ const Layouts = (() => {
     </div>`;
   }
 
-  /* ---------------- 5) OKUL TAHTASI: eski tek sayfa (tahta teması kendi görünümünü verir) ---------------- */
   const tahta = midnight;
 
-  /* ---------------- canlı veriler (gerçek skorlar ve arkadaşlar; sahte sayı yok) ---------------- */
-  // shortcut: haftalık özet en fazla 1000 skor kaydından hesaplanır ve 5 dk saklanır; kayıt çoğalırsa özet sunucuda tutulmalı.
   const WK_MAX = 1000;
   let wkP = null;
   function weekly() {
@@ -200,7 +180,6 @@ const Layouts = (() => {
     }).finally(() => { wkP = null; });
     return wkP;
   }
-  // firebase.js modül olarak sonradan yüklenir: hazır olunca çalıştır (önizlemede hiç yüklenmez)
   function withFE(root, fn) {
     let n = 0;
     const tick = () => { if (!root.isConnected) return; if (window.FE) return fn(window.FE); if (++n < 50 && !preview()) setTimeout(tick, 200); else fn(null); };
@@ -252,11 +231,10 @@ const Layouts = (() => {
     });
   }
 
-  /* ---------------- kurulum ve olaylar (bütün düzenlerde aynı) ---------------- */
   const RENDER = { salon, midnight, arctic, arena, dashboard, tahta };
   function home(app, c) {
     const lay = document.documentElement.dataset.layout;
-    if (lay === 'salon') return (Akis.acik() ? Akis : Petek.acik() ? Petek : Sahne).home(app, c); // ana tasarım kendi ana sayfasını kurar: sahne.js
+    if (lay === 'salon') return (Akis.acik() ? Akis : Petek.acik() ? Petek : Sahne).home(app, c);
     app.innerHTML = (RENDER[lay] || salon)(c);
     const root = app.firstElementChild, nav = root.querySelector('.nav'), menu = root.querySelector('.menu-btn');
     const lists = { g: c.games, e: c.explore };
@@ -272,13 +250,11 @@ const Layouts = (() => {
     on('[data-play]', b => c.open(c.games[+b.dataset.play]));
     on('[data-lb]', () => window.Social && Social.leaderboard());
     on('[data-studio]', () => window.Studio && Studio.open());
-    // Sohbet ve arkadaşlar sağdan açılan çekmecede (firebase.js); girişsizse giriş penceresi
     const panel = t => { if (window.FE && FE.user()) FE.openPanel(t); else if (window.FE) FE.openAuth(); };
     on('[data-chat]', () => panel('chat'));
     on('[data-friends]', () => panel('friends'));
     c.mountStudio(root.querySelector('#theme'));
     if (window.renderAcct) window.renderAcct();
-    // kaydırınca üst menü sıkılaşır; görünen bölümün bağlantısı işaretlenir
     root.addEventListener('scroll', () => nav && nav.classList.toggle('scrolled', root.scrollTop > 12), { passive: true });
     const marks = [...root.querySelectorAll('.links [data-go],.dash-nav [data-go],.m-tabs [data-go]')];
     const io = new IntersectionObserver(es => es.forEach(e => {

@@ -1,17 +1,3 @@
-// Başlangıç ekranı: bütün oyunlarda birebir aynı düzen.
-//   1) Nasıl oynayacaksın?  2) İsimler (1 kırmızı, 2 mavi)  3) BAŞLA.  Zorluk, tur gibi ayarlar "Ayarlar"ın içinde kapalı durur.
-// Start.mount(root, o):
-//   o.icon, o.no, o.title, o.line     oyunun makinesi (art.js), ad, tek cümlelik anlatım
-//   o.rules                           "Nasıl oynanır?" maddeleri (HTML; dizi ya da dizi döndüren işlev)
-//   o.modes                           ['two','bot','solo','phone','online'] içinden oyunun destekledikleri
-//   o.min, o.max                      aynı ekranda en az ve en çok kaç oyuncu (varsayılan 2)
-//   o.opts                            [{ label, vals: [[değer, yazı]], val, set(v), only?: [mod], main? }]; main: ayarlara gizlenmez, hep açık durur
-//   o.invite                          çevrimiçi düello kimliği (firebase.js GAMES): arkadaş listesi ekranın içinde açılır
-//   o.online({ err, busy })           invite yoksa: "Oda kur" tuşu; o.join(kod): kodla katılma
-//   o.note(mod)                       isteğe bağlı küçük not (rekor gibi)
-//   o.ready                           Promise: hazır olana kadar Başla kapalı
-//   o.go({ mode, names })             oyunu başlat
-// İsimler bütün oyunlarda ortaktır (fe.names): bir kez yazılır, her oyunda hazır gelir.
 const Start = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $1 = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)];
@@ -26,7 +12,6 @@ const Start = (() => {
   };
   const user = () => window.FE && FE.user && FE.user();
 
-  // son: ilk oyundan önce açıldıysa "Anladım, başla" oyunu başlatır
   function rules(o, mode, son) {
     const list = typeof o.rules === 'function' ? o.rules(mode) : o.rules;
     const ov = document.createElement('div');
@@ -41,7 +26,6 @@ const Start = (() => {
     document.body.append(ov); $1('button', ov).focus();
   }
 
-  // Evet / Vazgeç sorusu (tarayıcının kendi penceresi yerine): Promise<true | false>
   function ask(title, text, yes) {
     return new Promise(done => {
       const ov = document.createElement('div');
@@ -64,7 +48,7 @@ const Start = (() => {
     if (!names[0] && user()) names[0] = user().username;
     const save = () => { ls.set(KEY, { mode, n }); ls.set('fe.names', names.slice(0, 8)); };
     const allOpts = () => (o.opts || []).filter(x => !x.only || x.only.includes(mode));
-    const opts = () => allOpts().filter(x => !x.main), mains = () => allOpts().filter(x => x.main); // main: ayar değil, asıl seçim (semt, lig); hep açık durur
+    const opts = () => allOpts().filter(x => !x.main), mains = () => allOpts().filter(x => x.main);
     const val = x => (x.vals.find(v => v[0] === x.val) || x.vals[0])[1];
     const back = () => { stop(); Home.show(o.list || 'bolumler'); };
     const stop = () => { if (off) { off(); off = null; } };
@@ -119,7 +103,6 @@ const Start = (() => {
       if (go) { go.onclick = () => (gordu() ? run() : rules(o, mode, () => { ls.set(GK, 1); run(); })); if (!ready) { go.disabled = true; go.textContent = 'Yükleniyor…'; } }
       if (invite) { const p = () => friends($1('.sx-fr', body)); p(); const f = window.FE && FE.onFriends && FE.onFriends(p); window.addEventListener('fe-auth', p); window.addEventListener('fe-invite', p); off = () => { if (f) f(); window.removeEventListener('fe-auth', p); window.removeEventListener('fe-invite', p); }; }
     }
-    // Adımlar ekrana sığmayan cihazda (telefon) her oyunun ilk açılışında bir kez pencerede gösterilir
     const GK = 'fe.rehber.' + o.icon, gordu = () => !Rehber.var(o.icon) || !!ls.get(GK, 0) || $1('.sx-in>.rh', root).offsetParent !== null;
     const err = m => { const e = $1('.sx-err', body); if (e) e.textContent = m || ''; };
     async function run() {
@@ -132,7 +115,6 @@ const Start = (() => {
       busy = false; if (b.isConnected) { b.disabled = false; b.textContent = t; }
     }
 
-    // Çevrimiçi: arkadaş listesi, her satırda davetin durumu
     function friends(el) {
       if (!el || !el.isConnected) return stop();
       if (!user()) {

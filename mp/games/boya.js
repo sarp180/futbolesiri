@@ -1,12 +1,8 @@
-// Boya Savaşı: iki kişi aynı tuvali aynı anda parmakla boyar. Boya sadece kendi renginin dokunduğu kareye yayılır, rakibin rengi de boyanır.
-// Boya deposu sınırlı, kendiliğinden dolar. Ara sıra boya bombası düşer: üstünden ilk geçen çevresini kendi rengine çevirir. Süre bitince çok alan kazanır.
-// Tuval bir kare ızgaradır (z: her kare '.', 'a' ya da 'b'); kuralı MP.boya.cek uygular: hem sunucuda hem (cevabı beklemeden) ekranda.
 (function (G) {
-  const MP = G.MP, W = 36, H = 20, N = W * H, DEPO = 80, DOL = 20, FIRCA = 1.45, PAT = 4.3; // DOL: saniyede dolan boya
+  const MP = G.MP, W = 36, H = 20, N = W * H, DEPO = 80, DOL = 20, FIRCA = 1.45, PAT = 4.3;
   const TABAN = [[3, 9.5], [W - 4, 9.5]], HARF = 'ab', mesafe = (i, x, y) => Math.hypot(i % W - x, Math.floor(i / W) - y);
-  const taban = Array.from({ length: N }, (_, i) => (mesafe(i, ...TABAN[0]) < 2.3 ? 'a' : mesafe(i, ...TABAN[1]) < 2.3 ? 'b' : '')); // kovanın çevresi rakibe geçmez
+  const taban = Array.from({ length: N }, (_, i) => (mesafe(i, ...TABAN[0]) < 2.3 ? 'a' : mesafe(i, ...TABAN[1]) < 2.3 ? 'b' : ''));
   const komsu = (z, i, h) => { const x = i % W, y = Math.floor(i / W); for (let b = Math.max(0, y - 1); b <= Math.min(H - 1, y + 1); b++) for (let a = Math.max(0, x - 1); a <= Math.min(W - 1, x + 1); a++) if (z[b * W + a] === h) return true; return false; };
-  // z: dizi; l: boyanmak istenen kareler sırayla; depo: eldeki boya → boyanan kareler
   function cek(z, s, l, depo) {
     const h = HARF[s], y = [];
     for (const i of l) { if (y.length >= depo) break; if (!(i >= 0 && i < N) || z[i] === h || (taban[i] && taban[i] !== h) || !komsu(z, i, h)) continue; z[i] = h; y.push(i); }
@@ -18,7 +14,7 @@
   MP.boya = { W, H, N, DEPO, DOL, TABAN, cek, firca, dolu, say, patlat, bos: () => taban.map(t => t || '.') };
 
   MP.def({
-    id: 'boya', title: 'Boya Savaşı', min: 2, max: 2, teams: 'off', sik: true, // sik: çok sık hamle gelir, sunucu depoya seyrek yazar
+    id: 'boya', title: 'Boya Savaşı', min: 2, max: 2, teams: 'off', sik: true,
     settings: { time: { def: 45, opts: [30, 45, 60] } },
     rules: cfg => [
       'Tuval ortaktır. Parmağını <b>kendi renginden</b> başlat, sürükle, boyan yayılsın.',
@@ -46,7 +42,7 @@
           const n = st.id.map((_, s) => say(st.z, s)), y = n.map(x => Math.round(x * 100 / N)); if (y[0] === y[1] && n[0] !== n[1]) y[n[0] > n[1] ? 0 : 1]++;
           st.stage = 'son'; st.id.forEach((id, s) => MP.addScore(ctx, id, y[s])); st.deadline = ctx.now + 3200; return;
         }
-        if (!st.bom) { let x, y, t = 0; do { x = 7 + Math.floor(ctx.rnd() * (W - 14)); y = 2 + Math.floor(ctx.rnd() * (H - 4)); } while (++t < 30 && Math.abs(x - (W - 1) / 2) > 7); st.bom = { x, y }; } // ikisine de benzer uzaklıkta
+        if (!st.bom) { let x, y, t = 0; do { x = 7 + Math.floor(ctx.rnd() * (W - 14)); y = 2 + Math.floor(ctx.rnd() * (H - 4)); } while (++t < 30 && Math.abs(x - (W - 1) / 2) > 7); st.bom = { x, y }; }
         st.sonra = Infinity;
       } else { st.over = true; st.deadline = 0; return; }
       st.deadline = Math.min(st.bit, st.sonra || Infinity);
@@ -56,9 +52,8 @@
     result(st, ctx) { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { x.alt = `Tuvalin %${x.pts}’i · ${st.stats[x.id].bom} bomba`; }); return r; },
   });
 
-  if (!MP.saha) return; // sunucu: arayüz yok
+  if (!MP.saha) return;
 
-  /* ---------------- ekran ---------------- */
   const RENK = ['#ff4f5e', '#3f8cff'], KOYU = ['#c22a3c', '#1f5fc4'];
   MP.ui.boya = {
     mount(el, api) {
@@ -66,7 +61,6 @@
       let v = null, z = null, raf = 0, evs = 0, ip = null, kuy = [[], []], gon = [0, 0], yer = [0, 1], D = { cs: 1, ox: 0, oy: 0, dik: false };
       const kare = e => { const r = cv.getBoundingClientRect(), k = cv.width / r.width, X = ((e.clientX - r.left) * k - D.ox) / D.cs - .5, Y = ((e.clientY - r.top) * k - D.oy) / D.cs - .5; return D.dik ? [Y, X] : [X, Y]; };
       const depo = s => { const d = v.g.depo[F.P[s].id]; return d ? Math.max(0, dolu(d, api.now()) - kuy[s].length) : 0; };
-      // parmak kimin? Aynı ekranda başladığı renge (yoksa en yakın renge) bakılır
       function sahip(x, y) {
         const b = F.ben(v); if (!F.local) return b;
         let en = 4, s = -1; for (let i = 0; i < N; i++) if (z[i] !== '.') { const m = mesafe(i, x, y); if (m < en) { en = m; s = HARF.indexOf(z[i]); } } return s;
@@ -85,7 +79,7 @@
       cv.addEventListener('pointermove', e => { const p = parmak.get(e.pointerId); if (p && v.g.stage === 'play') boya(p, ...kare(e)); });
       const kalk = e => { const p = parmak.get(e.pointerId); if (p) { parmak.delete(e.pointerId); yolla(p.s, true); } }; cv.addEventListener('pointerup', kalk); cv.addEventListener('pointercancel', kalk);
 
-      function leke(s, now) { // bir oyuncunun bütün boyası tek parça gibi görünür
+      function leke(s, now) {
         c.beginPath(); const cs = D.cs, R = cs * .64;
         for (let i = 0; i < N; i++) if (z[i] === HARF[s]) {
           const X = D.ox + ((D.dik ? Math.floor(i / W) : i % W) + .5) * cs, Y = D.oy + ((D.dik ? i % W : Math.floor(i / W)) + .5) * cs, t = dog.get(i), u = t ? Math.min(1, (now - t) / 170) : 1; if (u === 1 && t) dog.delete(i);
@@ -105,7 +99,6 @@
         for (let i = sicra.length - 1; i >= 0; i--) { const s = sicra[i], u = (now - s.t) / 620; if (u >= 1) { sicra.splice(i, 1); continue; } const [X, Y] = nok(s.x, s.y); c.strokeStyle = '#fff'; c.globalAlpha = 1 - u; c.lineWidth = cs * (1 - u) * .8; c.beginPath(); c.arc(X, Y, cs * (1 + PAT * 1.15 * (1 - (1 - u) ** 3)), 0, 7); c.stroke(); c.globalAlpha = 1; }
         parmak.forEach(p => { const [X, Y] = nok(p.x, p.y); c.strokeStyle = p.az ? '#10201d' : '#fff'; c.lineWidth = 3 * k; c.beginPath(); c.arc(X, Y, cs * 1.5, 0, 7); c.stroke(); });
         c.restore();
-        // depo ve alan çubukları
         F.P.forEach((x, s) => { if (!x.id) return; const d = depo(s) / DEPO; x.d.hidden = false; x.d.style.setProperty('--u', d.toFixed(3)); x.d.classList.toggle('az', d < .12); });
         kuy.forEach((l, s) => { if (l.length) yolla(s); });
       }
@@ -113,14 +106,14 @@
       return {
         update(nv) {
           v = nv; const g = v.g, once = z; z = g.z.split(''); const t = performance.now();
-          benim.forEach((b, i) => { if (z[i] === HARF[b.s] || t - b.t > (F.local ? 60 : 600)) benim.delete(i); else z[i] = HARF[b.s]; }); // sunucuya henüz varmamış kendi boyam
+          benim.forEach((b, i) => { if (z[i] === HARF[b.s] || t - b.t > (F.local ? 60 : 600)) benim.delete(i); else z[i] = HARF[b.s]; });
           if (once) z.forEach((h, i) => { if (h !== once[i] && !dog.has(i)) dog.set(i, t); });
           if (g.ev && g.ev.id !== evs) { evs = g.ev.id; sicra.push(Object.assign({ t }, g.ev)); yer = g.ev.s ? [0, 1] : [1, 0]; }
           F.sync(v, () => ''); F.P.forEach((x, s) => { if (x.id) x.p.textContent = '%' + Math.round(say(z, s) * 100 / N); });
           say3.set(g.stage === 'hazir' ? g.bit : 0); F.clock.set(g.stage === 'play' ? g.bit : 0, v.cfg.time * 1000);
           if (g.stage === 'son') { const n = [say(z, 0), say(z, 1)], b = n[0] === n[1] ? null : v.players.filter(p => !p.spec)[n[0] > n[1] ? 0 : 1]; F.yaz(b ? `${b.name} kazandı!` : 'Berabere!', 'Süre doldu'); parmak.clear(); }
           else F.yaz(g.bom ? 'Bombayı kap!' : 'Tuvali boya', g.bom ? 'Üstünden ilk geçen patlatır' : 'Kendi renginden başla, sürükle');
-          if (g.stage === 'play' && !ip && api.role !== 'display') { ip = true; requestAnimationFrame(() => requestAnimationFrame(() => MP.elIp(F.kok.querySelector('.sh-f'), 'git', 'Kendi renginden başla, sürükle', (F.local ? [0, 1] : [Math.max(0, F.ben(v))]).map(s => nok(...TABAN[s]).map(q => q * cv.clientWidth / (cv.width || 1)))))); } // yerler ilk çizimden sonra belli olur
+          if (g.stage === 'play' && !ip && api.role !== 'display') { ip = true; requestAnimationFrame(() => requestAnimationFrame(() => MP.elIp(F.kok.querySelector('.sh-f'), 'git', 'Kendi renginden başla, sürükle', (F.local ? [0, 1] : [Math.max(0, F.ben(v))]).map(s => nok(...TABAN[s]).map(q => q * cv.clientWidth / (cv.width || 1)))))); }
         },
         destroy() { cancelAnimationFrame(raf); say3.stop(); F.clock.stop(); },
       };

@@ -1,13 +1,10 @@
-// 39 oyunun ve topun modelleri. Her model yaklaşık 1,25 yarıçaplı bir küreye sığar, önü +z'ye bakar. Aletler: alet.js
-import * as T from './three.js?v=20261230b';
-import { Yap, M, D, cok, daire, delik, dort, yildiz, yuv, kalp, kalkan, isaret } from './alet.js?v=20261230b';
+import * as T from './three.js?v=20261231a';
+import { Yap, M, D, cok, daire, delik, dort, yildiz, yuv, kalp, kalkan, isaret } from './alet.js?v=20261231a';
 
 const { sin, cos, PI, abs, max, min, hypot, floor } = Math, IKI = PI * 2;
 const don = (n, f) => { for (let i = 0; i < n; i++) f(i, i / n * IKI); };
-// tekrar üretilebilir rastgele: model her açılışta aynı kurulur
 const zar = s => () => { s = s * 16807 % 2147483647; return s / 2147483647; };
 
-// dikişli futbol topu: 32 panelin her biri ayrı, hafif bombeli; aralarından koyu dikiş görünür
 function futbolTopu(k, R, p, r) {
   const G = (1 + Math.sqrt(5)) / 2, v = [];
   for (const [a, b, c] of [[0, 1, 3 * G], [1, 2 + G, 2 * G], [G, 2, 2 * G + 1]]) for (const x of a ? [1, -1] : [1]) for (const y of [1, -1]) for (const z of [1, -1]) { const q = [a * x, b * y, c * z]; v.push(q, [q[1], q[2], q[0]], [q[2], q[0], q[1]]); }
@@ -26,7 +23,6 @@ function futbolTopu(k, R, p, r) {
     bes.forEach(o => panel(o, 5, ['#23222f', .3])); alti.forEach(o => panel(new T.Vector3(...o).normalize(), 6, ['#fbfaf6', .3]));
   });
 }
-// madeni para: tırtıllı kenar, iki yanda çember ve ₺
 function para(k, p, r, s = .27) { k.grup(p, r, s, () => { k.sil('altin', 1, .26, 0, 0, { b: .05, n: 36 }); don(36, (i, a) => k.kutu('altin', [.03, .2, .05], .01, [cos(a), 0, sin(a)], [0, -a, 0])); for (const y of [.13, -.13]) k.halka('altin', .8, .035, [0, y, 0], [PI / 2, 0, 0], IKI, 6); k.grup([0, .14, 0], [-PI / 2, 0, 0], 1, () => isaret(k, 'altin', 'tl', [0, 0, 0], .95, .08)); }); }
 const vida = (k, p, r = [PI / 2, 0, 0], s = .05, m = 'celik') => k.grup(p, r, s, () => { k.sil(m, 1, .7, 0, 0, { b: .3, n: 14 }); k.kutu('koyu', [1.3, .16, .24], .04, [0, .34, 0]); });
 
@@ -61,7 +57,7 @@ export const MODEL = {
   grid(k) {
     k.grup(0, [-.25, 0, 0], 1, () => {
       k.kutu('gece', [2.3, 2.3, .26], .15); k.kutu(['#3a4078', .3], [2.14, 2.14, .06], .06, [0, 0, .12]);
-      const o = 'x.o ox .x'.replace(' ', '').replace(' ', ''); // sıra: soldan sağa, yukarıdan aşağı
+      const o = 'x.o ox .x'.replace(' ', '').replace(' ', '');
       for (let i = 0; i < 9; i++) { const x = (i % 3 - 1) * .7, y = (1 - floor(i / 3)) * .7; k.kutu('sut', [.62, .62, .16], .07, [x, y, .17]); const h = 'xoo-x-o-x'[i]; k.grup([x, y, .28], 0, 1, () => { if (h === 'x') { for (const s of [1, -1]) k.grup(0, [0, 0, s * PI / 4], 1, () => k.kutu('kirmizi', [.5, .135, .11], .055)); } if (h === 'o') { k.halka('mavi', .165, .066, 0, 0, IKI, 14); } }); }
       for (const s of [1, -1]) for (const t of [1, -1]) vida(k, [s * 1.045, t * 1.045, .13], [PI / 2, 0, 0], .04);
       k.cub('altin', [-.98, .98, .37], [.98, -.98, .37], .035);
@@ -71,14 +67,10 @@ export const MODEL = {
   kedi(k) {
     const t = ['#f5892f', .55], k2 = ['#c95d12', .55], ak = ['#fff3e2', .55];
     k.grup([0, .06, 0], 0, 1, () => {
-      // minder
       k.sil(['#7a5cf0', .6], 1.22, .3, [0, -.93, 0], 0, { b: .15, n: 56 }); k.halka('sari', 1.21, .035, [0, -.93, 0], [PI / 2, 0, 0], IKI, 8); don(10, (i, a) => k.kure(['#6a4ae0', .6], .055, [.95 * cos(a), -.775, .95 * sin(a)], [1, .5, 1], 0, 10));
-      // gövde
       k.kure(t, 1, [.38, -.36, -.1], [.82, .52, .66]); k.kure(t, .42, [.78, -.52, .22], [1, .82, 1]); for (const [x, s] of [[.2, .94], [.46, 1], [.72, .92], [.94, .74]]) k.halka(k2, .5 * s, .045, [x, -.36, -.1], [0, PI / 2, 0], PI, 8);
       k.boru(t, [[1.12, -.62, -.1], [1.24, -.66, .3], [1.0, -.68, .66], [.5, -.68, .84], [.12, -.66, .86]], .125, { n: 40 }); k.kure(ak, .135, [.1, -.655, .865], [1.3, 1, 1]); for (const q of [[1.2, -.65, .4], [.86, -.68, .73], [.56, -.68, .83]]) k.kure(k2, .131, q, [.4, 1.02, 1.02], [0, q[0] > 1 ? 1.5 : .5, 0], 16);
-      // patiler
       for (const x of [-.62, -.22]) { k.kure(ak, .15, [x, -.7, .62], [1, .72, 1.25]); for (const d of [-.05, .05]) k.cub(k2, [x + d, -.66, .795], [x + d, -.71, .8], .011, .011, 6); }
-      // baş
       k.grup([-.42, -.02, .3], [.1, .18, .12], 1, () => {
         k.kure(t, .6, 0, [1.12, .92, .92], 0, 36); k.kure(ak, .27, [-.13, -.2, .42], [1, .8, .75]); k.kure(ak, .27, [.13, -.2, .42], [1, .8, .75]);
         for (const s of [1, -1]) {
@@ -89,7 +81,6 @@ export const MODEL = {
         k.cub(k2, [0, .52, .2], [0, .35, .45], .04, .035, 8); k.kure('pembe', .055, [0, -.12, .625], [1.25, .85, .8], 0, 14);
         k.halka('kirmizi', .37, .05, [.06, -.42, -.02], [PI / 2 - .3, 0, 0], IKI, 10); k.kure('altin', .085, [-.02, -.56, .33], 1, 0, 18); k.kutu('kahve', [.1, .014, .03], .005, [-.02, -.575, .41]);
       });
-      // balık
       k.grup([-.52, -.76, 1.05], [0, .3, .06], 1, () => { k.kure('gok', .2, 0, [1.5, .82, .55]); k.grup([.36, 0, 0], 0, 1, () => { k.lev('mavi', yuv([[-.1, 0], [.14, .16], [.09, 0], [.14, -.16]], .04), .06, .02); }); k.lev('mavi', yuv([[-.1, 0], [.02, .12], [.12, 0]], .03), .05, .02, [.02, .15, 0]); k.kure('sut', .045, [-.18, .04, .09], [1, 1, .6], 0, 12); k.kure('kara', .024, [-.185, .04, .115], 1, 0, 10); k.halka('mavi', .1, .012, [-.1, 0, .045], [0, .5, PI / 2 + 2.2], 1.9, 6); });
       for (const [x, y, s] of [[.28, .72, .34], [.62, .98, .24]]) isaret(k, 'buz', 'z', [x, y, .2], s, .11, [0, 0, -.12]);
     });
@@ -117,9 +108,7 @@ export const MODEL = {
         k.grup([s * .32, -1.02, .34], [0, s * .22, 0], 1, () => { k.kure('turuncu', .22, 0, [1, .42, 1.25]); for (const d of [-.12, 0, .12]) k.kure('turuncu', .085, [d, -.01, .24], [.8, .7, 1.3], 0, 14); });
       }
       k.grup([0, .3, .52], [PI / 2, 0, 0], 1, () => { k.torna('turuncu', [[.001, .3], [.03, .29], [.1, .12], [.14, 0], [.001, -.02]], [0, 0, -.02], 0, 20); k.torna(['#e8620c', .3], [[.001, .2], [.03, .19], [.09, .06], [.11, 0], [.001, -.02]], [0, 0, .06], 0, 20); });
-      // bere
       k.torna('kirmizi', [[.001, .5], [.1, .49], [.3, .4], [.46, .22], [.54, 0], [.001, 0]], [0, .74, -.02], [-.12, 0, .08], 40); don(26, (i, a) => k.cub('ak', [.555 * cos(a), .7, .555 * sin(a) - .02], [.545 * cos(a), .86, .545 * sin(a) - .02], .062, .062, 8)); k.kure('ak', .17, [.0, 1.3, -.08], 1, 0, 14); { const r = zar(3); for (let i = 0; i < 40; i++) { const a = r() * IKI, b = Math.acos(2 * r() - 1); k.kure('ak', .055, [.145 * sin(b) * cos(a), 1.3 + .145 * cos(b), -.08 + .145 * sin(b) * sin(a)], 1, 0, 7); } }
-      // atkı
       k.halka('kirmizi', .6, .13, [0, .13, .0], [PI / 2 - .1, 0, 0], IKI, 14); don(11, (i, a) => k.halka('ak', .132, .016, [.6 * cos(a), .13 - .06 * sin(a), .6 * sin(a)], [0, -a, 0], IKI, 6)); k.grup([.34, -.2, .66], [-.22, .3, .12], 1, () => { k.kutu('kirmizi', [.24, .56, .09], .04); for (const y of [-.06, -.18]) k.kutu('ak', [.245, .05, .095], .02, [0, y, 0]); for (let i = 0; i < 5; i++) k.cub('kirmizi', [-.09 + i * .045, -.27, 0], [-.09 + i * .045, -.36, 0], .018, .014, 6); });
     });
   },
@@ -128,11 +117,9 @@ export const MODEL = {
     k.grup([0, -.24, 0], 0, 1, () => {
       k.kure('sari', 1, 0, 1, 0, 52);
       for (const s of [1, -1]) { k.kure('kara', .13, [s * .34, .24, .885], [1, 1.5, .42], [-.22, s * .35, 0], 20); k.kure('sut', .04, [s * .34 + .04, .33, .945], [1, 1, .5], 0, 10); k.boru('kahve', [[s * .5, .5, .73], [s * .36, .6, .75], [s * .2, .55, .82]], .038, { n: 18 }); k.kure('turuncu', .17, [s * .62, -.06, .76], [1, .7, .2], [0, s * .68, 0], 18); }
-      // ağız: kürenin üstüne oturan koyu hilal, dişler ve dil
       const y = (a, b, ic = 0) => { const X = a * .56 * cos(ic), q = [X, b]; const z = Math.sqrt(max(0, 1.0 - q[0] * q[0] - q[1] * q[1])); return [q[0], q[1], z]; };
       const ag = (m, ust, alt, h, w = .58) => k.yuzey(m, (u, v) => { const x = (1 - u * 2) * w, e = Math.sqrt(max(0, 1 - (x / w) ** 2)), Y = ust + (alt * e + .05 * (1 - e * e)) * v + .05 * (x / w) ** 2, z = Math.sqrt(max(.01, h * h - x * x - Y * Y)); return [x, Y, z]; }, 30, 12);
       ag(['#5a1226', .4], -.13, -.5, 1.012); ag('sut', -.14, -.13, 1.03, .52); k.grup(0, 0, 1, () => k.yuzey(['#ff5872', .35], (u, v) => { const a = -u * IKI, r = v, x = .3 * r * cos(a), Y = -.52 + .1 * r * sin(a); return [x, Y, Math.sqrt(max(.01, 1.03 ** 2 - x * x - Y * Y)) + .03 * (1 - r * r)]; }, 24, 5));
-      // taç
       k.grup([.07, .84, 0], [0, 0, -.13], 1, () => {
         k.yuzey('altin', (u, v) => { const a = u * IKI, t = abs((u * 7 % 1) - .5) * 2, h = .16 + .36 * t, r = .56 + .05 * v; return [r * cos(a), h * v, r * sin(a)]; }, 84, 4); k.yuzey('altin', (u, v) => { const a = -u * IKI, t = abs(((1 - u) * 7 % 1) - .5) * 2, h = .16 + .36 * t, r = .5 + .06 * v; return [r * cos(a), h * v, r * sin(a)]; }, 84, 4);
         k.halka('altin', .56, .05, [0, .02, 0], [PI / 2, 0, 0], IKI, 10); k.halka('altin', .572, .028, [0, .15, 0], [PI / 2, 0, 0], IKI, 8); don(7, (i, a) => { const b = a + 0; k.kure(i % 2 ? 'mavi' : 'kirmizi', .062, [.622 * cos(b), .55, .622 * sin(b)], 1, 0, 14); }); don(14, (i, a) => k.kure(['kirmizi', 'buz', 'yesil'][i % 3], .045, [.59 * cos(a), .085, .59 * sin(a)], [1, 1, 1], 0, 10)); k.kure(['#b3142c', .7], .5, [0, .0, 0], [1, .5, 1], 0, 24);
@@ -143,7 +130,6 @@ export const MODEL = {
   klon(k) {
     const yuz = (m, s, p, r, kor) => k.grup(p, r, s, () => { k.kure(m, 1, 0, 1, 0, 40); for (const e of [1, -1]) { k.kure('sut', .27, [e * .32, .2, .8], [.95, 1.2, .55], [-.1, e * .3, 0], 20); k.kure('kara', .115, [e * .32 + .06, .2, .955], [1, 1.1, .5], 0, 14); k.kure('sut', .036, [e * .32 + .1, .26, 1.0], 1, 0, 8); if (kor) k.boru('bordo', [[e * .16, .57, .82], [e * .32, .62, .78], [e * .48, .52, .74]], .045, { n: 12 }); } if (kor) { k.kure('bordo', .16, [0, -.32, .9], [1.25, .85, .3], [.3, 0, 0], 18); k.kure('gul', .1, [0, -.38, .93], [1, .5, .3], [.35, 0, 0], 12); } else k.boru('bordo', [[-.18, -.36, .93], [0, -.28, .96], [.18, -.36, .93]], .04, { n: 12 }); });
     yuz(['#ff9aa5', .3], .5, [-.5, -.18, -.14], [0, .5, 0]); yuz(['#ffc6cb', .3], .36, [-1.0, .06, -.4], [0, .5, 0]); yuz('kirmizi', .68, [.34, -.1, .22], [0, .42, 0], 1);
-    // kaçan topun ayakları ve teri
     k.grup([.34, -.1, .22], [0, .42, 0], 1, () => { for (const [x, z, a] of [[-.26, .2, .5], [.3, -.1, -.4]]) { k.cub('kirmizi', [x, -.6, z], [x, -.8, z], .06); k.kure('sut', .16, [x, -.86, z + .08], [.85, .55, 1.4], [a, 0, 0], 18); k.kure('mavi', .1, [x, -.8, z], [1, .5, 1], 0, 12); } });
     for (const [x, y, s] of [[-.12, .72, .07], [-.3, .52, .05], [.02, .92, .045]]) k.kure('buz', s, [x, y, .3], [.75, 1.3, .75], [0, 0, .6], 12);
     for (const [x, y, u] of [[-1.24, .5, .4], [-1.12, -.55, .5], [-.5, -.82, .36]]) k.cub('ak', [x, y, -.1], [x + u, y, -.1], .022, .03, 8);
@@ -159,7 +145,6 @@ export const MODEL = {
           k.kure(m, .3, [s * .06, .16, -.12], [1.15, .95, .85]); for (let i = 0; i < 4; i++) { const x = s * (.3 - i * .175); k.boru(m, [[x, .22, -.05], [x, .27, .15], [x, .12, .28], [x, -.08, .25], [x, -.19, .1]], .088, { n: 26, k: 12 }); k.cub(kk, [x - .03, .24, .18], [x + .03, .24, .18], .02, .02, 6); }
           k.boru(m, [[s * .06, .18, -.1], [-s * .22, .28, .1], [-s * .3, .2, .3]], .095, { n: 20, k: 12 }); k.grup([s * .4, .2, -.16], [0, 0, -s * 1.2], 1, () => { k.sil('sut', .235, .17, 0, 0, { b: .06 }); k.halka(m, .236, .022, [0, .0, 0], [PI / 2, 0, 0], IKI, 6); });
         }); }
-      // ortadaki kurdele
       k.sil('sari', .23, .2, [0, -.1, 0], [0, 0, PI / 2], { b: .06 }); k.kure('sari', .12, [0, -.1, .24], [1.1, .9, .7], 0, 16); for (const s of [1, -1]) { k.grup([s * .1, -.42, .24], [0, 0, s * .22], 1, () => k.lev('sari', yuv([[-.11, .3], [.11, .3], [.13, -.3], [0, -.2], [-.13, -.3]], .02), .05, .02)); k.halka('sari', .13, .05, [s * .19, -.03, .24], [.3, s * .5, 0], IKI, 8); }
     });
   },
@@ -208,7 +193,6 @@ export const MODEL = {
   },
 
   link(k) {
-    // iki yarısı iki takımın renginde bir futbolcu, iki elinde iki kulübün arması
     const yari = (q, sol, sag, p) => { k.torna(sol, q, p, 0, 24, PI, PI); k.torna(sag, q, p, 0, 24, 0, PI); };
     k.sil('gece', .8, .14, [0, -1.1, 0], 0, { b: .05, n: 48 }); k.sil('altin', .82, .035, [0, -1.05, 0], 0, { b: .01, n: 48 });
     k.grup([0, 0, 0], 0, [1, 1, .74], () => { yari([[.001, .28], [.14, .28], [.3, .2], [.44, .06], [.47, -.1], [.44, -.4], [.42, -.72], [.4, -1.02], [.001, -1.02]], 'kirmizi', 'mavi'); }); k.cub('sut', [0, .14, .24], [0, -1.0, .3], .02, .02, 8); k.halka('sut', .155, .04, [0, .27, .01], [PI / 2 - .15, 0, 0], IKI, 8);
@@ -241,10 +225,8 @@ export const MODEL = {
     k.grup([0, .02, 0], 0, 1.02, () => {
       k.sil('ahsap', 1.18, .12, [0, -1.12, 0], 0, { b: .04, n: 56 }); k.halka('kahve', .95, .014, [0, -1.06, 0], [PI / 2, 0, 0], IKI, 6);
       k.torna(ek, [[.001, .15], [.82, .15], [.96, .09], [.99, -.02], [.92, -.14], [.75, -.18], [.001, -.18]], [0, -.86, 0], 0, 48); k.sil('krem', .9, .05, [0, -.71, 0], 0, { b: .02, n: 40 });
-      // marul: dalgalı kenar
       k.yuzey(['#58c232', .5], (u, v) => { const a = u * IKI, R = v * (1.06 + .05 * sin(a * 9)); return [R * cos(a), -.64 + (v > .7 ? (v - .7) * 3.3 * .1 * sin(a * 13) : 0) - max(0, v - .85) * .5, R * sin(a)]; }, 130, 7); k.yuzey(['#3f9e24', .5], (u, v) => { const a = -u * IKI, R = v * (1.04 + .05 * sin(a * 9)); return [R * cos(a), -.67 + (v > .7 ? (v - .7) * 3.3 * .1 * sin(a * 13) : 0) - max(0, v - .85) * .5, R * sin(a)]; }, 130, 7);
       k.torna(['#6b3518', .75], [[.001, .13], [.86, .13], [.97, .06], [.98, -.05], [.9, -.13], [.001, -.13]], [0, -.47, 0], 0, 48); for (let i = 0; i < 70; i++) { const a = r() * IKI, y = (r() - .5) * .18; k.kure(i % 3 ? ['#7d4422', .75] : ['#54270f', .75], .05 + r() * .035, [.95 * cos(a), -.47 + y, .95 * sin(a)], [1, .7, 1], 0, 7); }
-      // peynir: dört köşesi aşağı sarkar
       for (const s of [1, 0]) k.yuzey(['#ffb81f', .3], (u, v) => { const x = (s ? u : 1 - u) * 2 - 1, z = 1 - v * 2, d = hypot(x, z) * .86, d2 = max(0, d - .84); return [x * .86 - Math.sign(x) * d2 * .3, -.315 + (s ? 0 : -.035) - d2 * 1.05, z * .86 - Math.sign(z) * d2 * .3]; }, 26, 26, 0, [0, PI / 4 + .2, 0]);
       for (const [x, z] of [[.42, .38], [-.44, .36], [.02, -.46]]) { k.sil(['#e2331f', .25], .5, .11, [x, -.21, z], 0, { b: .04, n: 32 }); k.halka(['#ff7a62', .25], .36, .03, [x, -.16, z], [PI / 2, 0, 0], IKI, 6); }
       for (const [x, z] of [[.4, -.2], [-.36, .1], [.1, .46]]) for (const R of [.42, .3]) k.halka(['#e6c4ee', .25], R, .035, [x, -.12, z], [PI / 2, 0, 0], IKI, 8);
@@ -256,13 +238,11 @@ export const MODEL = {
   shield(k) {
     k.grup([0, .1, 0], 0, 1.02, () => {
       const W = .98, H = 1.12; k.lev('altin', kalkan(W, H), .3, .09); const ic = kalkan(W - .11, H - .13); k.lev('gece', ic, .36, .02);
-      // dört bölme: kırmızı, sarı, lacivert, mavi
       const b = (m, sx, sy) => { const s = new T.Shape(), w = W - .15, h = H - .18; if (sy > 0) { s.moveTo(0, .02); s.lineTo(sx * w, .02); s.lineTo(sx * w, h * .8); s.quadraticCurveTo(sx * w * .45, h * .8, 0, h); } else { s.moveTo(0, -.02); s.lineTo(sx * w, -.02); s.bezierCurveTo(sx * w * .98, -h * .55, sx * w * .45, -h * .82, 0, -h); } s.closePath(); const p = new T.Shape(s.getPoints(16).filter((q, i, l) => !i || q.distanceTo(l[i - 1]) > 1e-4)); k.lev(m, p, .42, .025, [sx * .02, 0, 0]); };
       b('kirmizi', -1, 1); b('sari', 1, 1); b('ak', -1, -1); b('mavi', 1, -1);
       for (const x of [-.6, -.36]) k.kutu('kirmizi', [.09, .5, .05], .02, [x, -.32, .2]); futbolTopu(k, .36, [0, .02, .26], [.3, .4, 0]); k.halka('altin', .4, .045, [0, .02, .22], 0, IKI, 12);
       for (const [x, y, s] of [[-.45, .53, .17], [.45, .53, .17]]) k.lev(x < 0 ? 'altin' : 'kirmizi', yildiz(s, .5), .1, .03, [x, y, .22]);
       for (const [x, y] of [[-.86, .82], [.86, .82], [0, -1.02], [0, 1.03], [-.9, 0], [.9, 0]]) k.kure('altin', .05, [x, y, .15], 1, 0, 12);
-      // kurdele
       k.yuzey('kirmizi', (u, v) => { const x = (u * 2 - 1) * 1.12; return [x, -.86 + .26 * v + .16 * x * x, .32 - .14 * x * x]; }, 30, 3); k.yuzey(['#b31529', .4], (u, v) => { const x = (1 - u * 2) * 1.12; return [x, -.86 + .26 * v + .16 * x * x, .29 - .14 * x * x]; }, 30, 3); for (const s of [1, -1]) k.lev(['#b31529', .4], yuv([[s * .8, -.66], [s * 1.28, -.5], [s * 1.18, -.36], [s * 1.3, -.2], [s * .84, -.4]], .02), .04, .01, [0, -.03, .02]); for (const x of [-.4, 0, .4]) k.lev('altin', yildiz(.09, .5), .04, .01, [x, -.73 + .16 * x * x, .34 - .14 * x * x]);
     });
   },
@@ -288,19 +268,16 @@ export const MODEL = {
   pin(k) {
     k.grup([0, .02, 0], 0, 1, () => {
       const y = -.92; k.sil(['#8a5a34', .7], 1.2, .2, [0, y - .12, 0], 0, { b: .08, n: 60 }); k.sil('cim', 1.2, .08, [0, y, 0], 0, { b: .03, n: 60 });
-      // deniz parçası, yollar, binalar
       const d = new T.Shape(); d.moveTo(1.17 * cos(.2), 1.17 * sin(.2)); d.absarc(0, 0, 1.17, .2, 1.45, false); d.bezierCurveTo(.2, .8, .5, .75, .62, .5); d.bezierCurveTo(.75, .3, .9, .35, 1.17 * cos(.2), 1.17 * sin(.2)); k.lev(['#3f9df2', .12], d, .03, .008, [0, y + .042, 0], [-PI / 2, 0, 0]); 
       const yol = (a, b, w = .2) => { const u = hypot(b[0] - a[0], b[1] - a[1]), t = Math.atan2(b[1] - a[1], b[0] - a[0]); k.grup([(a[0] + b[0]) / 2, y + .045, (a[1] + b[1]) / 2], [0, -t, 0], 1, () => { k.kutu('yol', [u, .02, w], .008); const n = floor(u / .16); for (let i = 0; i < n; i++) k.kutu('ak', [.08, .006, .018], .002, [(i - (n - 1) / 2) * .16, .012, 0]); }); };
       yol([-1.14, .18], [1.13, .3]); yol([-.32, -1.1], [.12, 1.16]); yol([-.05, .22], [.72, .88], .15);
       const ev = (x, z, w, h, m, r = 0) => k.grup([x, y + .04, z], [0, r, 0], 1, () => { k.kutu(m, [w, h, w], .02, [0, h / 2, 0]); for (let i = 0; i < floor(h / .13); i++) for (const s of [-.22, .22]) { k.kutu(['#bfe6ff', .15], [w * .24, .06, .02], .005, [s * w, .08 + i * .13, w / 2]); k.kutu(['#bfe6ff', .15], [.02, .06, w * .24], .005, [w / 2, .08 + i * .13, s * w]); } });
       ev(-.68, -.42, .3, .5, 'ak'); ev(-.62, .56, .26, .34, 'turuncu', .1); ev(-.98, -.12, .2, .28, 'sari'); ev(.5, .52, .001, .001, 'ak'); k.grup([.42, y + .04, 1.0], [0, .4, 0], 1, () => { k.kutu('ak', [.24, .16, .2], .015, [0, .08, 0]); k.lev('kirmizi', cok([[-.15, 0], [.15, 0], [0, .13]]), .24, .01, [0, .15, 0], [0, 0, 0]); });
       for (const [x, z, s] of [[-.95, .42, 1], [-.36, .98, .9], [.78, .56, .9], [-.42, -.86, 1], [-.9, -.62, .8]]) { k.sil('kahve', .025, .14, [x, y + .1, z], 0, { b: .01, n: 10 }); k.kure('cim2', .11 * s, [x, y + .24, z], [1, 1.15, 1], 0, 12); k.kure('cim', .07 * s, [x + .05, y + .3, z + .04], 1, 0, 10); }
-      // iğne
       k.grup([.02, 0, .08], 0, 1, () => {
         const q = [[.001, -.88]]; for (let i = 0; i <= 20; i++) { const t = i / 20, a = -1.12 + t * (PI / 2 + 1.12); if (!i) q.push([.02, -.86], [.12, -.52], [.24, -.16]); q.push([.55 * cos(a), .68 + .55 * sin(a)]); } k.torna('kirmizi', q.reverse(), 0, 0, 48); for (const s of [1, -1]) k.grup([0, .68, 0], [0, s > 0 ? 0 : PI, 0], 1, () => { k.sil('sut', .37, .14, [0, 0, .47], [PI / 2, 0, 0], { b: .05, n: 40 }); k.sil('gece', .29, .12, [0, 0, .51], [PI / 2, 0, 0], { b: .03, n: 36 }); k.kure(['#1b4fd1', .06], .23, [0, 0, .53], [1, 1, .55], 0, 26); k.kure(['#0b1030', .05], .12, [0, 0, .61], [1, 1, .5], 0, 20); k.kure('sut', .045, [-.08, .1, .635], [1.2, .8, .5], [0, 0, .7], 10); });
         k.kure(['#ff8b98', .15], .1, [-.33, .98, .27], [1.3, .7, .4], [-.4, -.6, .7], 12); k.halka('ak', .24, .022, [0, -.875, 0], [PI / 2, 0, 0], IKI, 8);
       });
-      // 360° oku
       k.grup([.02, .1, .08], [.16, 0, .06], 1, () => { const R = .82, p = []; for (let i = 0; i <= 40; i++) { const a = 1.95 + i / 40 * 5.0; p.push([R * cos(a), 0, R * sin(a)]); } k.boru('mavi', p, .038, { n: 90 }); const a = 6.95; k.grup([R * cos(a), 0, R * sin(a)], [0, -a, 0], 1, () => k.grup(0, [PI / 2, 0, 0], 1, () => k.torna('mavi', [[.001, .26], [.02, .25], [.12, .02], [.1, 0], [.001, 0]], 0, 0, 20))); });
     });
   },
@@ -308,10 +285,8 @@ export const MODEL = {
   eye(k) {
     k.grup([0, .26, 0], 0, 1, () => {
       const R = .88; k.kure('sut', R, 0, 1, 0, 48);
-      // iris: küre üstünde halkalar
       const kap = (m, a0, a1, r2) => k.yuzey(m, (u, v) => { const a = -u * IKI, t = a0 + (a1 - a0) * v; return [r2 * sin(t) * cos(a), r2 * sin(t) * sin(a), r2 * cos(t)]; }, 44, 5);
       k.grup(0, [.04, .08, 0], 1, () => { kap(['#1646a8', .15], .0, .53, R + .012); kap(['#2f79f5', .15], .0, .48, R + .02); kap(['#74c6ff', .15], .0, .33, R + .024); don(32, (i, a) => { const t0 = .27, t1 = .455, q = t => [(R + .03) * sin(t) * cos(a), (R + .03) * sin(t) * sin(a), (R + .03) * cos(t)]; k.cub(i % 2 ? '#8fd4ff' : '#1a55c9', q(t0), q(t1), .012, .008, 5); }); kap(['#0d0d18', .1], 0, .235, R + .045); k.kure('sut', .085, [.17, .19, R - .02], [1, 1, .4], [-.2, .2, 0], 16); k.kure('sut', .04, [-.13, -.13, R + .02], [1, 1, .4], 0, 12); });
-      // göz kapağı ve kirpikler
       k.grup(0, [-.36, 0, 0], 1, () => {
         const ke = (a, r = .985) => [r * sin(1.2) * cos(a), r * cos(1.2), r * sin(1.2) * sin(a)]; k.yuzey(['#ff8a5c', .4], (u, v) => { const a = u * IKI, t = v * 1.2; return [.985 * sin(t) * cos(a), .985 * cos(t), .985 * sin(t) * sin(a)]; }, 56, 14); k.boru(['#e06a3c', .4], Array.from({ length: 40 }, (_, i) => ke(i / 40 * IKI, .97)), .055, { n: 90, kapali: true });
         for (let i = 0; i < 7; i++) { const a = PI / 2 + (i - 3) * .27, p = ke(a); k.boru('kara', [p, [p[0] * 1.13, p[1] + .09, p[2] * 1.17], [p[0] * 1.3, p[1] + .32, p[2] * 1.24]], .026, { n: 12, k: 7 }); }
@@ -339,7 +314,6 @@ export const MODEL = {
   },
 
   ask(k) {
-    // üstü örtülü gizli futbolcu büstü: koyu siluet, önünde soru işareti
     const g = ['#343966', .4], a = ['#454b80', .36];
     k.sil('sari', 1.0, .16, [0, -1.18, 0], 0, { b: .06, n: 56 }); k.sil('altin', .84, .08, [0, -1.07, 0], 0, { b: .03, n: 48 }); 
     k.grup([0, 0, 0], 0, [1, 1, .62], () => k.torna(g, [[.001, .16], [.2, .14], [.42, .04], [.72, -.1], [.9, -.32], [.98, -.6], [.98, -1.02], [.001, -1.02]], 0, 0, 48)); for (const s of [1, -1]) k.kure(g, .34, [s * .72, -.5, 0], [1, 1.25, 1]); k.lev(a, cok([[-.24, .12], [0, -.28], [.24, .12], [.16, .14], [0, -.12], [-.16, .14]]), .1, .03, [0, -.06, .42], [-.32, 0, 0]);
@@ -350,20 +324,17 @@ export const MODEL = {
 
   orbit(k) {
     const R = .74; k.grup(0, [0, 0, -.3], 1, () => {
-      // kuşaklı gezegen
       const c = ['#ff9b3d', '#ffc36b', '#f57a2a', '#ffd596', '#ff8a35', '#ffb454', '#e96a22', '#ffc977', '#ff9340']; for (let i = 0; i < 9; i++) k.yuzey([c[i], .4], (u, v) => { const a = -u * IKI, t0 = i / 9 * PI, t1 = (i + 1) / 9 * PI, w = q => q <= 0 || q >= 9 ? 0 : .045 * sin(a * 5 + q * 2), t = (t0 + w(i)) * (1 - v) + (t1 + w(i + 1)) * v; return [R * sin(t) * cos(a), R * cos(t), R * sin(t) * sin(a)]; }, 52, 4); k.kure('#d9551a', .16, [.24, -.2, .645], [1.4, .8, .3], [.27, .34, 0], 20);
       for (const [a, b, m] of [[.96, 1.06, 'altin'], [1.08, 1.24, ['#ffdf9e', .35]], [1.27, 1.33, 'altin']]) k.grup(0, [.22, 0, 0], 1, () => k.torna(m, [[a, .014], [b, .014], [b + .008, 0], [b, -.014], [a, -.014], [a - .008, 0], [a, .014]], 0, 0, 80));
     });
     k.grup([.86, .92, .2], 0, 1, () => { k.kure(['#cfd4e2', .6], .21, 0, 1, 0, 26); for (const [x, y, z, s] of [[.05, .08, .185, .06], [-.09, -.03, .18, .04], [.06, -.1, .17, .045]]) k.halka(['#aab0c4', .6], s, .016, [x, y, z], [-y * 4, x * 4, 0], IKI, 8); });
     k.grup([-1.02, -.62, .5], [.2, .4, .5], .9, () => { k.kutu('ak', [.2, .24, .2], .04); k.kutu('altin', [.21, .1, .21], .02); for (const s of [1, -1]) { k.cub('celik', [s * .1, 0, 0], [s * .18, 0, 0], .018); k.kutu('mavi', [.3, .2, .025], .008, [s * .33, 0, 0]); for (const x of [.25, .33, .41]) k.kutu('buz', [.012, .19, .03], .003, [s * x, 0, 0]); } k.cub('celik', [0, .12, 0], [0, .24, 0], .012); k.kure('kirmizi', .03, [0, .26, 0], 1, 0, 10); });
-    // roket ve bükülen izi
     k.grup([-.82, .86, .3], [0, 0, .85], .95, () => { k.torna('ak', [[.001, .42], [.05, .36], [.12, .2], [.145, 0], [.12, -.2], [.001, -.2]], 0, 0, 26); k.torna('kirmizi', [[.001, .43], [.05, .37], [.095, .26], [.001, .26]], 0, 0, 26); k.sil('gok', .06, .06, [0, .08, .125], [PI / 2, 0, 0], { b: .02, n: 18 }); don(3, (i, a) => k.grup(0, [0, a + .5, 0], 1, () => k.lev('kirmizi', yuv([[.1, 0], [.25, -.16], [.24, -.3], [.09, -.18]], .02), .04, .01))); k.torna('ates', [[.001, -.18], [.08, -.2], [.05, -.36], [.001, -.5]], 0, 0, 16); }); for (let i = 0; i < 6; i++) { const t = i / 5; k.kure('kor', .036 - t * .02, [-.42 + .3 * t + .22 * t * t, 1.2 - .02 * t - .2 * t * t, .3], 1, 0, 8); }
   },
 
   sort(k) {
     const kat = (x, h, m, a, n) => k.grup([x, -1.18, 0], 0, 1, () => { k.kutu(m, [.8, h, .84], .06, [0, h / 2, 0]); k.kutu(a, [.86, .09, .9], .035, [0, h, 0]); k.kutu(a, [.56, min(.56, h - .2), .05], .05, [0, h / 2, .42]); isaret(k, 'sut', n, [0, h / 2, .48], .4, .1); });
     kat(-.83, .72, 'gok', 'mavi', '2'); kat(0, 1.08, 'sari', 'altin', '1'); kat(.83, .52, 'turuncu', ['#d95b08', .3], '3');
-    // kupa
     k.grup([0, .02, 0], 0, 1, () => { k.sil('kara', .26, .14, [0, -.02, 0], 0, { b: .04 }); k.torna('altin', [[.001, 1.0], [.4, 1.0], [.42, .97], [.4, .8], [.34, .56], [.2, .4], [.075, .34], [.055, .24], [.1, .14], [.2, .1], [.21, .05], [.001, .05]], 0, 0, 44); k.halka('altin', .4, .03, [0, .98, 0], [PI / 2, 0, 0], IKI, 10); k.sil('#c98a12', .36, .02, [0, .985, 0]); for (const s of [1, -1]) k.boru('altin', [[s * .38, .88, 0], [s * .6, .88, 0], [s * .6, .62, 0], [s * .3, .5, 0]], .042, { n: 26 }); k.lev('sut', yildiz(.17, .5), .06, .02, [0, .74, .375], [-.12, 0, 0]); });
     for (const [x, y, m, s] of [[-.83, -.24, 'celik', .22], [.83, -.44, '#d08a4a', .2]]) { k.grup([x, y, 0], 0, 1, () => { k.sil(m === 'celik' ? 'celik' : [m, .25, .9], s, .07, [0, 0, 0], [PI / 2, 0, 0], { b: .02, n: 32 }); k.lev(m === 'celik' ? 'sut' : 'krem', yildiz(s * .55, .5), .1, .02); }); }
   },
@@ -380,12 +351,9 @@ export const MODEL = {
   map(k) {
     k.grup([0, .02, 0], 0, [1.02, 1.02, .86], () => {
       k.sil('gece', 1.24, .12, [0, -.62, 0], 0, { b: .04, n: 72 }); k.torna(['#e9ecf4', .4], [[1.2, -.56], [1.27, -.1], [1.25, .16], [1.2, .16], [1.21, -.1], [1.14, -.56]], 0, 0, 80); don(28, (i, a) => k.grup([1.225 * cos(a), -.14, 1.225 * sin(a)], [0, -a, 0], 1, () => { k.kutu('kirmizi', [.06, .6, .06], .02, [0, -.06, 0]); }));
-      // tribün: sıra sıra koltuk, bloklara göre renk
       for (let s = 0; s < 8; s++) { const r = .73 + s * .058, y = -.52 + s * .088; k.torna(['#cfd4e0', .6], [[r, y], [r + .07, y], [r + .07, y - .1], [r, y - .1]].reverse(), 0, 0, 72); const n = 52 + s * 4; for (let i = 0; i < n; i++) { const a = (i + .5) / n * IKI, b = floor(a / IKI * 12); if (abs((a / IKI * 12) % 1 - .5) > .455) continue; k.kutu(s === 4 ? 'ak' : b % 2 ? 'kirmizi' : 'sari', [.032, .06, .066], .008, [(r + .035) * cos(a), y + .03, (r + .035) * sin(a)], [0, -a, 0]); } }
-      // çim, çizgiler, kaleler
       for (let i = 0; i < 9; i++) { const x = -.66 + i * .147, z = Math.sqrt(max(0, .72 ** 2 - (abs(x) + .073) ** 2)); if (z > .05) k.kutu(i % 2 ? 'cim' : 'cim2', [.148, .03, z * 2], .001, [x + .073 - .0735 + .0, -.545, 0]); } k.sil('cim2', .72, .02, [0, -.565, 0], 0, { n: 60 });
       const c = (w, d, x, z) => k.kutu('sut', [w, .006, d], .001, [x, -.528, z]); c(1.08, .014, 0, .38); c(1.08, .014, 0, -.38); c(.014, .77, -.54, 0); c(.014, .77, .54, 0); c(.014, .77, 0, 0); k.halka('sut', .13, .007, [0, -.528, 0], [PI / 2, 0, 0], IKI, 6); for (const s of [1, -1]) { c(.014, .4, s * .37, 0); c(.17, .014, s * .455, .2); c(.17, .014, s * .455, -.2); k.boru('sut', [[s * .54, -.53, .09], [s * .54, -.45, .09], [s * .54, -.45, -.09], [s * .54, -.53, -.09]], .01, { duz: true, n: 24, k: 6 }); }
-      // çatı ve ışıklar
       k.torna('ak', [[1.13, .3], [1.27, .23], [1.31, .17], [1.29, .14], [1.24, .19], [1.12, .26]], 0, 0, 80); don(28, (i, a) => k.cub('kirmizi', [1.14 * cos(a), .295, 1.14 * sin(a)], [1.29 * cos(a), .2, 1.29 * sin(a)], .014, .014, 6));
       for (const a of [.7, 2.44, 3.84, 5.58]) k.grup([1.24 * cos(a), .1, 1.24 * sin(a)], [0, -a - PI / 2, 0], 1, () => { k.cub('celik', [0, 0, 0], [0, .62, 0], .026, .02, 8); k.grup([0, .7, 0], [.35, 0, 0], 1, () => { k.kutu('gece', [.34, .2, .05], .02); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) k.sil('isik', .032, .03, [-.12 + i * .08, -.045 + j * .09, .03], [PI / 2, 0, 0], { b: .008, n: 12 }); }); });
     });
@@ -405,7 +373,6 @@ export const MODEL = {
   search(k) {
     k.grup([-.2, .26, 0], 0, 1, () => {
       k.halka('altin', .8, .11, 0, 0, IKI, 20); for (const z of [.07, -.07]) k.halka('kahve', .72, .03, [0, 0, z], 0, IKI, 10); k.sil(['#d7f1ff', .06], .72, .04, [0, 0, -.06], [PI / 2, 0, 0], { b: .01, n: 56 }); don(8, (i, a) => vida(k, [.8 * cos(a + .2), .8 * sin(a + .2), .105], [PI / 2, 0, a], .035));
-      // camın içindeki arma
       k.grup([0, -.02, .06], 0, 1, () => { k.lev('altin', kalkan(.43, .5), .16, .05); const y = (m, s) => { const S = new T.Shape(); S.moveTo(0, -.4); S.lineTo(0, .42); S.quadraticCurveTo(s * .16, .34, s * .35, .35); S.lineTo(s * .35, .01); S.bezierCurveTo(s * .34, -.22, s * .16, -.33, 0, -.4); k.lev(m, new T.Shape(S.getPoints(12)), .22, .02); }; y('mavi', -1); y('sari', 1); isaret(k, 'sut', 'soru', [0, 0, .17], .44, .12); });
       k.boru('sut', Array.from({ length: 9 }, (_, i) => { const a = 2.0 + i * .1; return [.6 * cos(a), .6 * sin(a), .02]; }), .024, { n: 20 });
     });
@@ -436,7 +403,6 @@ export const MODEL = {
 
   pen(k) {
     k.kutu(['#e4ddcf', .7], [1.86, .05, 1.5], .02, [-.1, -1.08, .1], [0, .12, 0]); k.kutu('sut', [1.8, .03, 1.44], .012, [-.1, -1.045, .1], [0, .12, 0]); for (let i = 0; i < 9; i++) { const c = cos(.12), s = sin(.12), x = -.86, z = -.52 + i * .15; k.halka('celik', .05, .014, [-.1 + x * c + z * s, -1.03, .1 - x * s + z * c], [0, .12, 0], IKI, 6); }
-    // kâğıttaki çizim: yıldız
     { const q = []; for (let i = 0; i <= 10; i++) { const a = -PI / 2 + i * PI / 5, r = i % 2 ? .19 : .42; q.push([.12 + r * cos(a), -1.02, .22 + r * sin(a)]); } k.boru('mavi', q, .024, { duz: true, n: 90, k: 7 }); }
     k.grup([-.0, .14, .06], [.16, 0, -.62], 1, () => {
       const alti = (m, r, h, y) => k.grup([0, y, 0], [PI / 2, 0, 0], 1, () => { const q = []; for (let i = 0; i < 6; i++) q.push([r * cos(i * PI / 3), r * sin(i * PI / 3)]); k.lev(m, yuv(q, .03), h, .01); });
@@ -474,5 +440,4 @@ export const MODEL = {
   },
 };
 
-// Rafta dururken baktıkları yön [yukarıdan, yandan]; burada olmayanlar için [.24, -.42]
 export const DURUS = { aci: [0, 0], map: [.72, -.5], pin: [.34, -.4], top: [.2, -.4], cal: [.16, -.36], shield: [.1, -.34], mark: [.1, -.36], grid: [.3, -.36], odd: [.2, -.4], cards: [.1, -.24], bilek: [.12, -.3], ask: [.14, -.3], smile: [.1, -.3], klon: [.1, -.25], eye: [.12, -.28], food: [.26, -.3], link: [.16, -.3], react: [.14, -.42], target: [.14, -.44], timer: [.16, -.36], ters: [.16, -.34], scale: [.16, -.3], search: [.14, -.32], four: [.2, -.4], kedi: [.3, -.3], orbit: [.3, -.2], pen: [.34, -.3] };

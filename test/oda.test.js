@@ -1,7 +1,5 @@
-// Çevrimiçi oda oyunları (mp/games/kapis-oda.js, pembe-oda.js): kurallar, gizlilik, süre, kaydet/yükle, sunucuda çalışma.
-// Çalıştır: node test/oda.test.js
 const assert = require('assert'), fs = require('fs'), path = require('path');
-for (const f of ['mp/core', 'mp/quiz', 'kapis', 'logo', 'podyum', 'bilek', 'mp/games/kapis-oda', 'mp/games/pembe-oda']) require('../' + f + '.js'); // window yok: sunucudaki gibi
+for (const f of ['mp/core', 'mp/quiz', 'kapis', 'logo', 'podyum', 'bilek', 'mp/games/kapis-oda', 'mp/games/pembe-oda']) require('../' + f + '.js');
 const { MP } = globalThis, P = globalThis.Podyum;
 let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const mk = (game, cfg = {}, n = 2) => {
@@ -11,11 +9,9 @@ const mk = (game, cfg = {}, n = 2) => {
 const score = (r, id) => r.find(id).score, reload = r => MP.Room.load(JSON.parse(JSON.stringify(r.save())), rnd), nx = r => r.tick(r.deadline());
 const small = (r, id) => assert.ok(JSON.stringify(r.view(id, 0)).length < 12000, r.game + ': görünüm küçük kalır');
 
-/* ---- ayarlar tek ekrandaki oyunla aynı ---- */
 for (const [id, o] of [['dort', Kapis.dort], ['hafiza', Kapis.hafiza]]) assert.ok(o.mount && MP.games[id]);
 for (const g of Object.values(MP.games)) { assert.ok(g.title && g.max >= 2); assert.ok(g.rules(MP.cfg(g)).every(s => s && !/undefined/.test(s)), g.id); for (const [k, s] of Object.entries(g.settings)) assert.ok((s.opts || MP.SET[k].opts).includes(s.def), g.id + '.' + k); }
 
-/* ---- Dört Taş ---- */
 {
   let { r, ids } = mk('dort', { win: 2 }); let now = 1000, g = 0;
   while (r.phase === 'play') {
@@ -27,10 +23,9 @@ for (const g of Object.values(MP.games)) { assert.ok(g.title && g.max >= 2); ass
   }
   assert.strictEqual(r.phase, 'over'); assert.ok(r.result.rows.length === 2);
   ({ r, ids } = mk('dort', { win: 1 })); const t = r.state.turn; nx(r); assert.strictEqual(r.state.turn, 1 - t, 'süre dolunca taş kendiliğinden düşer'); assert.strictEqual(r.state.b.filter(x => x >= 0).length, 1);
-  while (r.phase === 'play') nx(r); // hiç dokunulmasa da biter
+  while (r.phase === 'play') nx(r);
 }
 
-/* ---- Hafıza: kapalı kart kimseye gitmez ---- */
 {
   let { r, ids } = mk('hafiza', { n: 20 }, 3); const all = [...new Set(r.state.deck)]; assert.strictEqual(all.length, 10); let now = 10;
   assert.ok(all.every(i => Logo.SIRA[i] !== Logo.SIRA[i].toLowerCase()), 'kareye yakın logolar');
@@ -47,7 +42,6 @@ for (const g of Object.values(MP.games)) { assert.ok(g.title && g.max >= 2); ass
   ({ r } = mk('hafiza')); let n = 0; while (r.phase === 'play') { nx(r); assert.ok(++n < 20, 'herkes bırakınca biter'); }
 }
 
-/* ---- Refleks: cihazda ölçülen süre, internet hızı sonucu değiştirmez ---- */
 {
   let { r, ids: [a, b] } = mk('refleks', { win: 3, trap: true }); let g = r.state.go; assert.ok(g >= 2000 && r.deadline() > g);
   assert.ok(r.cmd(a, { t: 'bas', ms: 0 }, g).err); assert.ok(r.cmd(a, { t: 'bas', ms: 1.5 }, g).err); assert.ok(r.cmd(a, { t: 'bas', ms: 9999 }, g).err);
@@ -59,7 +53,6 @@ for (const g of Object.values(MP.games)) { assert.ok(g.title && g.max >= 2); ass
   let n = 0; while (r.phase === 'play') { nx(r); assert.ok(++n < 30); }
 }
 
-/* ---- Renk Avı ---- */
 {
   let { r, ids: [a, b] } = mk('renk', { win: 5 }, 3); let now = 10;
   for (let i = 0; i < 5; i++) {
@@ -71,7 +64,6 @@ for (const g of Object.values(MP.games)) { assert.ok(g.title && g.max >= 2); ass
   assert.strictEqual(r.phase, 'over'); assert.strictEqual(r.result.winner, a); assert.ok(r.cmd(a, { t: 'bul', k: 1, r: 1 }, now).err);
 }
 
-/* ---- Halat Çekme ---- */
 {
   let { r, ids: [a, b] } = mk('halat', { time: 60 }); const dogru = p => r.state.q[p].c.indexOf(r.state.q[p].a);
   assert.ok(!('a' in r.view(a, 0).g.q), 'cevap gitmez'); assert.notStrictEqual(JSON.stringify(r.view(a, 0).g.q), JSON.stringify(r.view(b, 0).g.q));
@@ -83,7 +75,6 @@ for (const g of Object.values(MP.games)) { assert.ok(g.title && g.max >= 2); ass
   ({ r, ids: [a, b] } = mk('halat')); r.cmd(a, { t: 'cvp', k: r.state.q[a].c.indexOf(r.state.q[a].a), no: 0 }, 1); nx(r); nx(r); assert.strictEqual(r.result.winner, a, 'süre bitince halat kimdeyse');
 }
 
-/* ---- Gerçek Logo: logolar sırasıyla seçilir, veri dosyasıyla aynı kalmalı ---- */
 {
   globalThis.window = globalThis; (0, eval)(fs.readFileSync(path.join(__dirname, '../logo-data.js'), 'utf8')); delete globalThis.window;
   const h = { araba: 'a', giyim: 'g', yemek: 'y', teknoloji: 't', uygulama: 'u', oyun: 'o', diger: 'd' };
@@ -98,7 +89,6 @@ for (const g of Object.values(MP.games)) { assert.ok(g.title && g.max >= 2); ass
   assert.strictEqual(seen.size, 5); assert.strictEqual(r.result.winner, a); assert.strictEqual(score(r, b), 0);
 }
 
-/* ---- Podyum ---- */
 {
   let { r, ids: [a, b] } = mk('podyum', { tur: 3 }); let now = 1; small(r, a);
   const bul = (t, f = () => true) => r.state.w.findIndex((p, k) => p.t === t && !P.elbise(p) && f(p, k) && !r.state.giy.some(g => Object.values(g).includes(k)));
@@ -118,7 +108,6 @@ for (const g of Object.values(MP.games)) { assert.ok(g.title && g.max >= 2); ass
   let n = 0; while (r.phase === 'play') { nx(r); assert.ok(++n < 20); }
 }
 
-/* ---- Kanka Bilekliği ---- */
 {
   let { r, ids: [a, b] } = mk('bilek', { n: 8, dusun: 4 }); const qs = new Set();
   for (let i = 0; i < 8; i++) {
@@ -133,7 +122,6 @@ for (const g of Object.values(MP.games)) { assert.ok(g.title && g.max >= 2); ass
   assert.strictEqual(r.phase, 'over'); assert.strictEqual(qs.size, 8); assert.strictEqual(r.result.l.filter(x => x.dugum).length, 2); assert.strictEqual(r.result.bildi[0] + r.result.bildi[1], 6); assert.deepStrictEqual(r.result.sordu, [4, 4]);
 }
 
-/* ---- oda sunucusu bütün oyunları tanır ---- */
 import('../worker/rooms.js').then(() => {
   const ui = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'), all = [...ui.matchAll(/MP\.open\(root, '(\w+)'/g)].map(m => m[1]).concat(['logo', 'halat', 'refleks', 'renk', 'dort', 'hafiza', 'podyum', 'bilek']);
   all.forEach(id => assert.ok(MP.games[id], id)); assert.ok(all.length >= 19);

@@ -1,13 +1,7 @@
-// Gökdelen: kat sağa sola kayar, dokununca iner. Alttaki kattan taşan kısım kesilir, kat gittikçe daralır.
-// Tam oturtan daralmaz; üst üste üç kez tam oturtunca kat yeniden genişler. Boşa düşen kat kuleyi sarsar: en üstteki katlar yıkılır.
-// Hedef kata ilk ulaşan kazanır (süre biterse yüksek olan). Tek başına: hedef yok, ilk boşa düşen katta biter.
-// Kayan katın yeri ekranda hesaplanır (yer(t, kat)); sunucuya sadece indiği yer gelir, kesme ve yıkılma burada yapılır.
 (function (G) {
-  const MP = G.MP, A = 1000, W0 = 900, TAM = 38, YIK = 4; // birim: ortadan −1000…1000; TAM: tam oturmuş sayılan kayma; YIK: boşa düşünce yıkılan kat
-  const hiz = n => Math.min(2700, 1050 + n * 38); // birim/sn
-  // n. katın, belirdikten t saniye sonraki yeri: bir soldan bir sağdan gelir
+  const MP = G.MP, A = 1000, W0 = 900, TAM = 38, YIK = 4;
+  const hiz = n => Math.min(2700, 1050 + n * 38);
   function kay(t, n) { const u = hiz(n) * t % (4 * A), x = u < 2 * A ? u - A : 3 * A - u; return n % 2 ? -x : x; }
-  // p = { n: kat sayısı, x, w: en üst kat, kat: son katlar [[x, w]…], per: üst üste tam, tam } → olay
   function birak(p, v, tek) {
     const d = v - p.x, ev = { id: (p.ev ? p.ev.id : 0) + 1, v, w: p.w };
     if (Math.abs(d) <= TAM) { p.per++; p.tam++; if (p.per >= 3) p.w = Math.min(W0, p.w + 70); ev.t = 'tam'; ev.per = p.per; }
@@ -41,7 +35,7 @@
       const p = st.P[pid];
       if (a.t !== 'birak' || !p) return { err: 'geçersiz' };
       if (st.stage !== 'play') return { err: st.stage === 'hazir' ? 'Başlamadı' : 'Oyun bitti' };
-      if (!Number.isInteger(a.v) || Math.abs(a.v) > A || a.s !== p.s) return { err: 'geçersiz' }; // s: kaçıncı bırakış (aynı kat iki kez inmesin)
+      if (!Number.isInteger(a.v) || Math.abs(a.v) > A || a.s !== p.s) return { err: 'geçersiz' };
       const once = p.n, ev = birak(p, a.v, st.tek), s = st.stats[pid]; p.s++;
       if (ev.t === 'tam') s.tam++; s.en = Math.max(s.en, p.n);
       MP.addScore(ctx, pid, p.n - once);
@@ -58,11 +52,10 @@
     result(st, ctx) { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { x.alt = st.tek ? `${x.tam} katı tam oturttun` : `${x.pts}. kat · ${x.tam} tam oturan`; }); return r; },
   });
 
-  if (!MP.pano) return; // sunucu: arayüz yok
+  if (!MP.pano) return;
 
-  /* ---------------- ekran ---------------- */
-  const KAT = 165, EN = 2300; // bir katın boyu ve görünen en (birim)
-  const rs = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }; // sabit rastgele: pencere, yıldız
+  const KAT = 165, EN = 2300;
+  const rs = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
   const karis = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), GOK = [[0, [26, 44, 82], [214, 116, 92]], [12, [16, 28, 66], [92, 74, 140]], [26, [9, 14, 42], [34, 44, 104]], [45, [4, 6, 20], [12, 16, 48]]];
   MP.ui.kule = {
     mount(el, api) {
@@ -74,11 +67,10 @@
         x.vur = () => {
           if (!v || v.g.stage !== 'play' || !x.p || performance.now() - x.t0 < 120) return;
           const s = x.p.s, pos = Math.round(Math.max(-A, Math.min(A, kay((performance.now() - x.t0) / 1000, x.p.n))));
-          if (F.send(x, { t: 'birak', v: pos, s }) !== false && x.p.s === s) { birak(x.p, pos, v.g.tek); x.p.s++; x.kendi = performance.now(); olay(x); } // cevabı beklemeden indir
+          if (F.send(x, { t: 'birak', v: pos, s }) !== false && x.p.s === s) { birak(x.p, pos, v.g.tek); x.p.s++; x.kendi = performance.now(); olay(x); }
         };
         cv.style.touchAction = 'none'; cv.addEventListener('pointerdown', e => { if (e.button && e.pointerType === 'mouse') return; e.preventDefault(); x.vur(); });
       });
-      // Klavye: tek oyuncuda boşluk; aynı ekranda A ve L
       const key = e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,button,[contenteditable],.dlg')) return; const k = e.key.toLowerCase(), x = F.local ? { a: F.P[0], l: F.P[1] }[k] : k === ' ' ? F.P[0] : null; if (x) { e.preventDefault(); x.vur(); } };
       document.addEventListener('keydown', key);
       function olay(x) {
@@ -90,7 +82,7 @@
         x.dus = x.dus.slice(-10);
       }
       const renk = (i, n, l = 0) => `hsl(${((i ? 214 : 352) + n * 7) % 360} 62% ${56 + l}%)`;
-      function blok(c, i, n, x, y, w, s) { // x: orta, y: alt kenar (piksel); s: birim → piksel
+      function blok(c, i, n, x, y, w, s) {
         const W = w * s, H = KAT * s, X = x - W / 2, Y = y - H; c.fillStyle = renk(i, n); c.fillRect(X, Y, W, H); c.fillStyle = renk(i, n, 13); c.fillRect(X, Y, W, H * .16); c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(X, y - H * .1, W, H * .1);
         const a = 118 * s, k = Math.floor((W - a * .4) / a), b0 = x - (k - 1) * a / 2; for (let j = 0; j < k; j++) { c.fillStyle = rs(n, j) > .42 ? '#ffe9ae' : 'rgba(10,18,34,.5)'; c.fillRect(b0 + j * a - a * .25, Y + H * .34, a * .5, H * .38); }
       }
@@ -98,7 +90,6 @@
         const { c, cv, p } = x, r = cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width * k), h = Math.round(r.height * k), now = performance.now();
         if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
         const s = Math.min(w / EN, h / (KAT * 8)), n = p ? p.n : 0, hf = h / (KAT * s); x.cam += (n - x.cam) * (MP.sakin() ? 1 : .12); const cam = Math.max(0, x.cam - Math.max(1.5, hf * .42)), Y = f => h - (f - cam) * KAT * s - KAT * s * .7, i = +x.r.dataset.s || 0, g = v && v.g, cx = w / 2;
-        // gökyüzü: yükseldikçe gece, sonra uzay
         let j = 0; while (j < GOK.length - 2 && x.cam > GOK[j + 1][0]) j++; const t = Math.min(1, Math.max(0, (x.cam - GOK[j][0]) / (GOK[j + 1][0] - GOK[j][0]))), gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, `rgb(${karis(GOK[j][1], GOK[j + 1][1], t)})`); gr.addColorStop(1, `rgb(${karis(GOK[j][2], GOK[j + 1][2], t)})`); c.fillStyle = gr; c.fillRect(0, 0, w, h);
         c.fillStyle = '#fff0cc'; c.globalAlpha = Math.min(1, Math.max(.12, x.cam / 26)); for (let q = 0; q < 46; q++) { const yy = (rs(q, 2) * h * 1.6 + cam * KAT * s * .12) % (h * 1.1); c.fillRect(rs(q, 1) * w, yy, 1 + rs(q, 3) * 2 * k, 1 + rs(q, 3) * 2 * k); } c.globalAlpha = 1;
         const ay = Y(38) * .5 + h * .1; if (ay > -h * .2 && ay < h * 1.2) { c.fillStyle = '#f3e6c0'; c.beginPath(); c.arc(w * .8, ay, w * .085, 0, 7); c.fill(); c.fillStyle = '#d9c998'; [[-.03, -.02, .018], [.03, .015, .024], [-.012, .04, .012]].forEach(([a, b, q]) => { c.beginPath(); c.arc(w * (.8 + a), ay + w * b, w * q, 0, 7); c.fill(); }); }
@@ -107,7 +98,6 @@
         if (!p) return;
         const L = p.kat, b0 = p.n - L.length + 1; if (b0 <= 0) blok(c, i, 0, cx, zy + KAT * s * .02, W0 * 1.16, s);
         L.forEach(([bx, bw], q) => { const f = b0 + q; if (f <= 0) return; const y = Y(f - 1); if (y > -KAT * s && y < h + KAT * s * 2) blok(c, i, f, cx + bx * s, y, bw, s); });
-        // hedef çizgisi
         if (g && !g.tek) { const y = Y(v.cfg.hedef); if (y > 0) { c.strokeStyle = '#ffc23d'; c.lineWidth = 3 * k; c.setLineDash([10 * k, 9 * k]); c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); c.setLineDash([]); } }
         if (now - x.par < 420) { const u = (now - x.par) / 420; c.strokeStyle = `rgba(255,240,204,${1 - u})`; c.lineWidth = (6 - 4 * u) * k; const bw = p.w * s * (1 + u * .28); c.strokeRect(cx + p.x * s - bw / 2, Y(p.n - 1) - KAT * s * (1 + u * .5), bw, KAT * s * (1 + u)); }
         x.dus = x.dus.filter(d => now - d.t < 1300); x.dus.forEach(d => { const u = (now - d.t) / 1000; c.save(); c.translate(cx + (d.x + d.s * u * 420) * s, Y(d.n - 1) - KAT * s / 2 + 2600 * u * u * s); c.rotate(d.s * u * 2.2); blok(c, i, d.n, 0, KAT * s / 2, d.w, s); c.restore(); });
@@ -126,7 +116,7 @@
           F.$('.kl-y').hidden = g.tek; F.$('.kl-y').innerHTML = g.tek ? '' : ps.map((p, i) => `<i data-s="${i % 2}" style="--y:${Math.min(1, g.P[p.id].n / v.cfg.hedef).toFixed(3)}"><b>${F.local ? i + 1 : MP.av(p.av)}</b></i>`).join('');
           F.P.forEach(x => {
             const p = x.id && g.P[x.id]; if (!p) return;
-            if (x.p && p.s < x.p.s && performance.now() - (x.kendi || 0) < 1500) return; // kendi hamlem ekranda önde
+            if (x.p && p.s < x.p.s && performance.now() - (x.kendi || 0) < 1500) return;
             const ilk = !x.p; x.p = JSON.parse(JSON.stringify(p)); if (ilk) { x.evs = p.ev ? p.ev.id : 0; x.cam = p.n; } if (ilk || bas) x.t0 = performance.now(); olay(x);
           });
         },

@@ -1,8 +1,3 @@
-// Telefonda tam ekran oyun: oyun başlarken tarayıcının çubukları gizlenir, üst şerit köşedeki iki küçük düğmeye iner (tam.css).
-//   Tam.dugme → üst şeride konan "tam ekran" düğmesi (tarayıcı desteklemiyorsa boş metin); tahtada ve bilgisayarda da çalışır
-//   data-tam taşıyan düğmeye basınca telefonda kendiliğinden tam ekrana geçilir (tarayıcı bunu sadece dokunuşla kabul eder)
-//   Tam.cik() → ana sayfaya dönünce; Tam.uyanik(true|false) → oyun sürerken ekran kararmasın
-// iPhone'da Safari sayfaya tam ekran izni vermez: site ana ekrana eklenirse çubuksuz açılır (Tam.ipucu bunu anlatır).
 const Tam = (() => {
   const kok = document.documentElement, KEY = 'fe.tam', ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
   const telefon = () => matchMedia('(max-width:600px) and (max-aspect-ratio:1/1),(max-height:500px) and (min-aspect-ratio:1/1)').matches;
@@ -15,15 +10,13 @@ const Tam = (() => {
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, ciz));
   document.addEventListener('click', e => {
     if (!var_ || !e.target.closest) return;
-    if (e.target.closest('.tam-b')) { const a = acik(); ls(KEY, a ? '0' : '1'); a ? cik() : gir(); return; } // elle kapatan bir daha kendiliğinden tam ekrana alınmaz
+    if (e.target.closest('.tam-b')) { const a = acik(); ls(KEY, a ? '0' : '1'); a ? cik() : gir(); return; }
     if (e.target.closest('[data-tam]') && telefon() && !acik() && ls(KEY) !== '0') gir();
   }, true);
   let kilit = null, istek = false;
   const al = async () => { if (!istek || kilit || document.hidden || !navigator.wakeLock) return; try { kilit = await navigator.wakeLock.request('screen'); kilit.addEventListener('release', () => { kilit = null; }); if (!istek) birak(); } catch (e) { kilit = null; } };
   const birak = () => { const k = kilit; kilit = null; if (k) k.release().catch(() => {}); };
   document.addEventListener('visibilitychange', al);
-  // Telefonun kendi klavyesi açılınca oyun, klavyenin üstünde kalan yere sığar (sitenin klavyesiyle aynı yol: vk.js, --kb).
-  // Yazı kutusu klavyenin altında kalmaz, soru da görünür. Tarayıcı sayfayı yukarı ittiyse --vvt ile geri indirilir.
   const vv = window.visualViewport; let tk = false;
   const sig = () => {
     const a = document.activeElement, yazi = a && a.matches && a.matches('#app input:not([type=range]):not([type=checkbox]),#app textarea'), h = Math.round(innerHeight - vv.height);
@@ -34,9 +27,8 @@ const Tam = (() => {
     else if (!document.querySelector('.vk:not([hidden])')) { kok.classList.remove('vk-on'); kok.style.removeProperty('--kb'); kok.style.removeProperty('--vvt'); }
   };
   if (vv) { vv.addEventListener('resize', sig); vv.addEventListener('scroll', sig); document.addEventListener('focusout', () => setTimeout(sig, 60)); }
-  // Kendi ekranını kuran oyunlar (oda dışındakiler): bölüm işaretlenir, üst şeridine tam ekran düğmesi konur
   const isle = () => {
-    ciz(); // tam ekrandayken açılan ekranın düğmesi "çık" halini gösterir
+    ciz();
     const s = document.querySelector('#app>section'), t = s && !s.matches('.sx,.mp,.pn,.tam-o,.geo-pick') && [...s.children].find(x => x.matches('.top'));
     if (!t || s.classList.contains('tam-s')) return;
     s.classList.add('tam-s'); if (Tam.dugme) t.insertAdjacentHTML('beforeend', Tam.dugme); ciz(); Tam.uyanik(true);

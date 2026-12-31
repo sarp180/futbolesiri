@@ -1,5 +1,3 @@
-// Liderlik tablosu, profil, başkasının profili ve yönetim paneli. Stil: panel.css, çerçeve çizimleri: cerceve.js.
-// Firestore işlerini firebase.js'in window.FE arayüzü yapar; Social, Soc, Clean ve cropPhoto social.js'ten gelir.
 
 const Pn = (() => {
   const P = {
@@ -14,15 +12,12 @@ const Pn = (() => {
   const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
   const n = v => Number(v || 0).toLocaleString('tr-TR');
   const none = (t, more = '') => `<div class="pn-none"><p>${t}</p>${more}</div>`;
-  // yüklenirken içeriğin yerini tutan satırlar
   const wait = (k = 8) => `<div class="pn-sk" role="status" aria-label="Yükleniyor">${'<i></i>'.repeat(k)}</div>`;
   const top = title => `<div class="top"><button class="back" type="button">${ic('back')}Ana sayfa</button><span class="crumb">${title}</span><span></span></div>`;
-  // seçenek grubu: opts = [[değer, yazı]…]
   const seg = (el, opts, cur, pick) => {
     el.innerHTML = opts.map(([v, t]) => `<button type="button" data-v="${v}" class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}">${t}</button>`).join('');
     el.querySelectorAll('button').forEach(b => b.onclick = () => pick(b.dataset.v));
   };
-  // açılır pencere / yan panel: Esc ve dışarı dokunuş kapatır, odak açan tuşa geri döner
   const layer = (cls, html, label) => {
     const from = document.activeElement, ov = document.createElement('div');
     ov.className = cls;
@@ -45,19 +40,15 @@ const Pn = (() => {
 
 const GAME_NAMES = { yemek: 'Lezzet Mezatı', takim5: '5 Takım Avı', sozluk: 'Sahte Sözlük', kariyer: 'Transfer Geçmişi', bomba: 'Futbolcu Bombası', arma: 'Arma Bulmaca', geo: 'Semt 360°', auction: 'Açık Artırma', ortak: 'Ortak Oyuncu', gizli: 'Gizli Futbolcu' };
 
-/* =========================================================
-   Liderlik tablosu: solda oyunlar, sağda ilk üç kürsüde, kalanı tabloda
-   ========================================================= */
 Social.leaderboard = function () {
   mountScreen(root => {
     const { ic, n, none, wait } = Pn;
     let alive = true, token = 0;
     const st = Object.assign({ game: 'all', mode: 'solo', scope: 'all', period: 'all', region: 'all' }, (() => { try { return JSON.parse(localStorage.getItem('fe.lbf')) || {}; } catch (e) { return {}; } })());
-    // [kimlik, ad, makinedeki resim (art.js), skorun birimi]
     const GAMES = [['all', 'Genel toplam', '', 'puan'], ['bomba', 'Futbolcu Bombası', 'bomb', 'isim'], ['arma', 'Arma Bulmaca', 'shield', 'puan'], ['geo', 'Semt 360°', 'pin', 'puan'], ['auction', 'Açık Artırma', 'gavel', 'güç'],
       ['ortak', 'Ortak Oyuncu', 'link', 'doğru'], ['gizli', 'Gizli Futbolcu', 'ask', 'puan'], ['takim5', '5 Takım Avı', 'target', 'puan'], ['yemek', 'Lezzet Mezatı', 'food', 'puan']];
-    const DUEL = ['auction', 'ortak', 'gizli', 'yemek']; // bu oyunlar sadece düello olarak kaydedilir
-    const REGIONS = Geo.REGIONS, regOf = r => r.region || 'gaziemir'; // bölge alanı gelmeden önceki kayıtlar Gaziemir'di
+    const DUEL = ['auction', 'ortak', 'gizli', 'yemek'];
+    const REGIONS = Geo.REGIONS, regOf = r => r.region || 'gaziemir';
     if (!GAMES.some(g => g[0] === st.game)) st.game = 'all';
     root.innerHTML = `<section class="pn sr">${Pn.top('Liderlik tablosu')}
       <div class="sr-w">
@@ -94,7 +85,6 @@ Social.leaderboard = function () {
       $('#tr', root).hidden = st.game !== 'geo';
       Pn.seg($('#tr', root), [['all', 'Bütün semtler']].concat(REGIONS.map(r => [r.id, r.name])), st.region, pick('region'));
     }
-    // Semt 360°: her semtin bu haftaki 1.si (tek kişilik en iyi skor)
     async function champs(fe, my) {
       const el = $('#ch', root);
       if (st.game !== 'geo') { el.hidden = true; return; }
@@ -126,7 +116,6 @@ Social.leaderboard = function () {
         const allow = new Set(fe.friends().map(f => f.uid).concat(me.uid));
         rows = rows.filter(r => allow.has(r.uid));
       }
-      // kişi başına topla
       const by = new Map();
       for (const r of rows) {
         const a = by.get(r.uid) || { uid: r.uid, username: r.username, best: 0, pts: 0, wins: 0, pb: 0, games: 0 };
@@ -140,7 +129,6 @@ Social.leaderboard = function () {
         const b = tb.querySelector('button'); if (b) b.onclick = () => pick('period')('all');
         return;
       }
-      // ilk sütun sıralama ölçütü; tekrar eden bilgi gösterilmez
       const unit = GAMES.find(g => g[0] === st.game)[3];
       const main = duel ? [a => a.wins, 'galibiyet'] : isAll ? [a => a.pts, 'puan'] : [a => a.best, unit];
       const COLS = (duel ? [['Puan', a => a.pts], ['Düello', a => a.games]] : [...(isAll ? [] : [['Toplam puan', a => a.pts]]), ['Rekor', a => a.pb], ['Oyun', a => a.games]]);
@@ -161,9 +149,6 @@ Social.leaderboard = function () {
   });
 };
 
-/* =========================================================
-   Kendi profilin: solda kimlik, sağda çerçeveler / bilgiler / hesap
-   ========================================================= */
 Social.profile = function () {
   mountScreen(root => {
     const { ic, n } = Pn, esc = Soc.esc;
@@ -199,7 +184,6 @@ Social.profile = function () {
       Pn.seg($('#pt', root), TABS, tab, v => { tab = v; draw(); });
       ({ frames, info, acc })[tab]($('#pb', root), me, ph, st);
       fe.paint(pw);
-      // Fotoğraf seç → yerleştir (kaydır/yakınlaştır) → kaydet. Mevcut fotoğraf da yeniden yerleştirilebilir.
       const place = async src => {
         try {
           const url = await cropPhoto(src);
@@ -215,7 +199,6 @@ Social.profile = function () {
       if (ph) {
         $('#repos', root).onclick = () => place(ph);
         $('#rmph', root).onclick = async () => { try { await fe.saveProfile({ photo: '' }); msg('Fotoğraf kaldırıldı.'); draw(); } catch (x) { msg('Kaldırılamadı.', true); } };
-        // Eski sürümde yüklenen fotoğraflar 160–320 px saklandı; büyütünce bulanık görünür
         const t = new Image();
         t.onload = () => { if (alive && t.naturalWidth < 600 && !note) msg('Fotoğrafın düşük çözünürlüklü. Keskin görünmesi için yeniden yükle.'); };
         t.src = ph;
@@ -224,7 +207,6 @@ Social.profile = function () {
       const admo = $('#admo', root); if (admo) admo.onclick = () => Social.admin();
       leave('#out', () => fe.signOut());
     }
-    // Çıkış / hesap değiştir: oyun verisi önce hesaba yazılır, sonra çıkılır
     function leave(id, fn) {
       $(id, root).onclick = async e => {
         const b = e.currentTarget, t = b.querySelector('span'), old = t.textContent;
@@ -245,7 +227,6 @@ Social.profile = function () {
           ${has(f) ? `<button class="big ${worn === f.id ? '' : 'ghost'}" type="button" data-f="${f.id}" ${worn === f.id ? 'disabled' : ''}>${worn === f.id ? ic('check') + 'Takılı' : 'Tak'}</button>`
             : `<p>${ic('lock')}${esc(f.need)}</p>${got === null ? '' : `<span class="pg" role="img" aria-label="${got} / ${f.req.n}"><i style="width:${got / f.req.n * 100}%"></i></span><small>${n(got)} / ${n(f.req.n)}</small>`}`}</li>`;
       };
-      // Seri kartı: üst üste kaç gün, sıradaki çerçeve ve ona kalan gün
       const gun = (st || me).streak || 0, sira = all.find(f => f.req && f.req.k === 'streak' && f.req.n > gun && !has(f));
       const kart = `<section class="sk-k">${sira ? `<i class="av xl" data-f="${sira.id}" data-r="${Cerceve.renk(me.uid)}">${ph ? '' : esc(me.username[0].toUpperCase())}</i>` : ''}
         <div><h2>${gun > 1 ? gun + ' gündür üst üste buradasın' : 'Giriş serin başladı'}</h2>
@@ -276,7 +257,6 @@ Social.profile = function () {
       $('#bf', root).onsubmit = e => { e.preventDefault(); save({ bio: $('#bio', root).value.replace(/\s+/g, ' ').trim().slice(0, 160), noZoom: !zoom.checked }); };
       zoom.onchange = () => save({ noZoom: !zoom.checked });
       $('#mine', root).onclick = () => Social.user(me.uid);
-      // Ad değiştirme geri alınamaz: ikinci basışta onay
       let armed = '';
       const nn = $('#nn', root), nb = $('#nb', root);
       nn.oninput = () => { armed = ''; nb.textContent = 'Değiştir'; say('#nm', ''); };
@@ -315,10 +295,6 @@ Social.profile = function () {
   });
 };
 
-/* =========================================================
-   Başkasının profili (açılır pencere: düello ekranını kapatmaz) ve fotoğraf büyütme.
-   Sohbette, liderlikte, arkadaş listesinde, semt birincilerinde bir avatara ya da ada dokununca açılır.
-   ========================================================= */
 function zoomPhoto(src, name) {
   if (!window.FE || !FE.okPhoto(src)) return;
   document.querySelector('.zoom')?.remove();
@@ -328,7 +304,7 @@ function zoomPhoto(src, name) {
 Social.user = async function (uid) {
   const fe = await Soc.fe();
   if (!fe) return;
-  if (!fe.user()) return fe.openAuth(); // profiller giriş yapanlara açık
+  if (!fe.user()) return fe.openAuth();
   document.querySelector('.uvd')?.remove();
   const { ic, n, none } = Pn, esc = Soc.esc;
   const { ov, box, close } = Pn.layer('dlg uvd', `<div class="dlg-b uk">${Pn.wait(4)}</div>`, 'Oyuncu profili');
@@ -341,7 +317,6 @@ Social.user = async function (uid) {
   if (!u) return fail('Kullanıcı bulunamadı.');
   const state = fe.friendState(uid), self = state === 'self', ph = fe.okPhoto(u.photo) ? u.photo : '';
   const canZoom = !!ph && (self || !u.noZoom);
-  // kazanılmış (kilitli) çerçeveler; en üstte Semt Allahı
   const won = fe.FRAMES.filter(f => f.need && (u.unlocked || []).includes(f.id)).sort((a, b) => (b.title ? 1 : 0) - (a.title ? 1 : 0));
   const by = {};
   let wins = 0, duels = 0;
@@ -378,7 +353,6 @@ Social.user = async function (uid) {
     msg('Mesajlaşmak için önce arkadaş ekle.');
   }
 };
-// Bir avatara ya da ada dokununca o kişinin profili açılır (arkadaş satırında ada dokunmak sohbeti açar, avatara dokunmak profili)
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('.av[data-uid], .un[data-nuid]');
   if (!t || t.closest('.uk, .pr, .yn, .yn-ov, .acct-pill, .zoom') || (t.matches('.un') && t.closest('.fx-open'))) return;
@@ -388,10 +362,6 @@ document.addEventListener('click', e => {
   Social.user(uid);
 }, true);
 
-/* =========================================================
-   Yönetim paneli (sadece yönetici hesabında görünür; yetkiyi Firestore kuralları sunucuda denetler).
-   Üstte özet, son 14 günün oyunları ve duyuru; altta kullanıcı tablosu. Satıra dokununca yan panel açılır, bütün işlemler orada.
-   ========================================================= */
 Social.admin = function () {
   mountScreen(root => {
     const { ic, n, none } = Pn, esc = Soc.esc, DAY = 864e5;
@@ -415,7 +385,6 @@ Social.admin = function () {
       fe = await Soc.fe();
       if (!alive) return;
       if (!fe || !fe.isAdmin || !fe.isAdmin()) { aw.innerHTML = none('Bu sayfa sadece yöneticiye açık.'); return; }
-      // Üç kaynak ayrı yüklenir: biri hata verirse panel yine açılır, hangisinin neden olmadığı yazılır
       fails = [];
       const part = (name, p) => p.catch(e => { console.error('Yönetim: ' + name, e); fails.push(name + ' (' + (e.code || e.message) + ')'); return null; });
       const [u, sc, b] = await Promise.all([part('kullanıcılar', fe.admin.users()), part('skorlar', fe.admin.scores()), part('engeller', fe.admin.bans())]);
@@ -424,7 +393,6 @@ Social.admin = function () {
       for (const r of scores) { if (!byUser.has(r.uid)) byUser.set(r.uid, []); byUser.get(r.uid).push(r); }
       draw();
     }
-    // son 14 günün oyun sayısı (yerel güne göre)
     function days() {
       const start = new Date(); start.setHours(0, 0, 0, 0);
       const out = Array.from({ length: 14 }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() - 13 + i); return { d, n: 0 }; });
@@ -487,7 +455,6 @@ Social.admin = function () {
       ul.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; st.dir = st.sort === k ? -st.dir : k === 'name' ? 1 : -1; st.sort = k; table(); $(`[data-k="${k}"]`, root).focus(); });
       ul.querySelectorAll('tbody tr').forEach(r => r.onclick = () => { r.querySelector('button').focus({ preventScroll: true }); person(users.find(u => u.uid === r.dataset.u)); });
     }
-    // Kullanıcı yan paneli: hesap bilgisi, işlemler, oyun oyun özet, oyun geçmişi (panelin yüklediği skorlardan; ek okuma yok)
     function person(u) {
       const rows = (byUser.get(u.uid) || []).slice().sort((x, y) => ms(y.at) - ms(x.at)), s = sum(u);
       const GN = r => esc(GAME_NAMES[r.game] || r.game), reg = r => (r.region ? ', ' + esc((Geo.REGIONS.find(x => x.id === r.region) || { name: r.region }).name) : '');
@@ -526,7 +493,6 @@ Social.admin = function () {
         if (open) say(open);
       }
       const say = (t, bad) => { $('#ya', box).innerHTML = `<p class="pn-msg ${bad ? 'bad' : ''}" role="status">${esc(t)}</p>`; };
-      // işlem kutusu: açıklama + onay. go() hata verirse kutu açık kalır ve sebep yazılır
       function ask(html, yes, go, danger) {
         const el = $('#ya', box);
         el.innerHTML = `<form class="yn-fo ${danger ? 'del' : ''}">${html}<div class="pr-a"><button class="big" type="submit">${yes}</button><button class="big ghost" type="button">Vazgeç</button></div><p class="pn-msg bad" role="alert"></p></form>`;
@@ -551,7 +517,6 @@ Social.admin = function () {
           });
           fo.querySelectorAll('.av').forEach(i => Cerceve.giy(i, { photo: ph, frame: i.dataset.f }));
         },
-        // Çerçeve, ünvan, fotoğraf ve hakkında yazısını geri al; kendi hesabında da çalışır
         take() {
           const own = new Set(u.unlocked || []), list = fe.FRAMES.filter(f => f.id && own.has(f.id)).sort((a, b) => (b.title ? 1 : 0) - (a.title ? 1 : 0));
           const ph = fe.okPhoto(u.photo) ? u.photo : '', ek = [[ph, 'photo', 'Profil fotoğrafı'], [u.bio, 'bio', 'Hakkında yazısı']].filter(x => x[0]);

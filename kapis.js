@@ -1,8 +1,3 @@
-// Futbol dışı kapışma oyunları: tek ekranda iki kişi (solda 1 kırmızı, sağda 2 mavi) ya da tek başına.
-// İnternet, oda ya da hazır soru listesi gerekmez; sorular her turda sıfırdan üretilir, bu yüzden tekrara düşmez.
-//   Kapis.game(tanım) → { mount(root) }: ortak başlangıç ekranı (start.js) + sahne + sonuç ekranı. Gerçek Logo (logo.js) da bunu kullanır.
-//   Kapis.halat, refleks, renk, dort, hafiza → oyunların kendisi (index.html EXPLORE listesinde)
-// Görünüm: play.css (.duo iskeleti mp/duo.js ile ortak, .kp-… bu dosyanın).
 const Kapis = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -10,9 +5,6 @@ const Kapis = (() => {
   const between = (a, b) => a + rnd(b - a + 1);
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  /* ---------- sahne ----------
-     o: { title, names, cls, center, solo } → iki yan panel + orta alan. solo'da yan panel yok, puan üst şeritte.
-     Bütün zamanlayıcılar sahneye bağlı: oyundan çıkınca hepsi durur. */
   function stage(root, o) {
     let alive = true, clock = null; const ts = new Set(), offs = [];
     const side = i => o.solo ? '' : `<section class="du-p" data-s="${i}"><header>${Art.who(i + 1)}<b class="du-n">${esc(o.names[i])}</b><strong class="du-s">0</strong></header><div class="du-b"></div><p class="du-st" aria-live="polite"></p></section>`;
@@ -33,7 +25,6 @@ const Kapis = (() => {
       st(i, text, kind) { if (!P[i]) return; P[i].st.textContent = text || ''; P[i].st.className = 'du-st ' + (kind || ''); },
       turn(i) { P.forEach((p, k) => p.r.classList.toggle('on', k === i)); },
       stop() { alive = false; ts.forEach(clearTimeout); offs.forEach(f => f()); if (clock) clock.stop(); },
-      // Sonuç: iki kişide puanlar yan yana, tek başına büyük sayı + rekor. win: 0 | 1 | -1 (berabere). html: oyunun kendi sonucu
       end(r) {
         ts.forEach(clearTimeout); ts.clear(); if (clock) { clock.stop(); clock = null; }
         const two = `<h2 class="mp-win">${r.win < 0 ? 'Berabere!' : esc(o.names[r.win]) + ' kazandı!'}</h2><div class="du-end">${[0, 1].map(i => `<div data-s="${i}" class="${r.win === i ? 'win' : ''}"><b>${esc(o.names[i])}</b><strong>${esc(r.scores ? r.scores[i] : '')}</strong><small>${esc((r.subs || [])[i] || '')}</small></div>`).join('')}</div>`;
@@ -48,15 +39,12 @@ const Kapis = (() => {
     return S;
   }
 
-  // Dokunma: parmak değer değmez çalışır (tahtada iki kişi aynı anda basabilir), klavyeyle de seçilir. el içindeki seçiciye uyan tuşlar için.
   function dokun(S, el, sel, fn) {
     const hit = e => { const b = e.target.closest(sel); return b && el.contains(b) && !b.disabled ? b : null; };
     S.on(el, 'pointerdown', e => { const b = !e.button && hit(e); if (b) { e.preventDefault(); fn(b); } });
     S.on(el, 'click', e => { const b = !e.detail && hit(e); if (b) fn(b); });
   }
 
-  /* Çevrimiçi: d.oda = { id: MP oyunu, cfg(cfg) } varsa başlangıç ekranına "Çevrimiçi" eklenir; kuralları ve ekranı mp/games/kapis-oda.js, pembe-oda.js.
-     d: { id, no, icon, title, line, list (dönülecek bölüm; varsayılan 'diger'), modes, rules(cfg), cfg, opts(cfg), note(mod, cfg), ready?, center(solo), cls, run(S, cfg, mode) } */
   function game(d) {
     return {
       mount(root) {
@@ -66,7 +54,7 @@ const Kapis = (() => {
         const home = () => { quit(); Home.show(d.list || 'diger'); };
         const gir = (code, o) => { quit(); off = MP.gir(root, code, Object.assign({ back: setup }, o)); };
         function setup() {
-          quit(); document.documentElement.classList.toggle('pembe', pembe); // başka oyunun odasından dönülmüş olabilir
+          quit(); document.documentElement.classList.toggle('pembe', pembe);
           off = Start.mount(root, {
             icon: d.icon, no: d.no, title: d.title, line: d.line, list: d.list || 'diger', modes: oda ? [...d.modes, 'online'] : d.modes, ready: d.ready && d.ready(),
             rules: m => (m === 'online' ? oda.rules(MP.cfg(oda, d.oda.cfg ? d.oda.cfg(cfg) : cfg)) : d.rules(cfg, m)), note: d.note && (m => d.note(m, cfg)),
@@ -90,7 +78,6 @@ const Kapis = (() => {
   const four = items => `<div class="kp-4">${items.map((t, i) => `<button type="button" class="qz-c" data-i="${i}">${t}</button>`).join('')}</div>`;
   const LEVEL = ['level', 'Zorluk', [[1, 'Kolay'], [2, 'Orta'], [3, 'Zor']]];
 
-  /* ---------- Halat Çekme: doğru işlem ipi kendi tarafına çeker ---------- */
   const OPS = {
     topla: l => { const m = [20, 100, 400][l - 1], a = between(l * 2, m), b = between(2, m); return Math.random() < .5 ? [`${a} + ${b}`, a + b] : a >= b ? [`${a} − ${b}`, a - b] : [`${b} − ${a}`, b - a]; },
     carp: l => { const a = between(2, [6, 10, 15][l - 1]), b = between(2, [6, 10, 12][l - 1]); return Math.random() < (l === 1 ? .25 : .4) ? [`${a * b} ÷ ${a}`, b] : [`${a} × ${b}`, a * b]; },
@@ -128,7 +115,6 @@ const Kapis = (() => {
     },
   });
 
-  /* ---------- Refleks: sadece yeşilde bas ---------- */
   const TRAP = [['#ff8a1f', 'Turuncu'], ['#8b5cf6', 'Mor'], ['#2f7fe8', 'Mavi'], ['#e8c61f', 'Sarı'], ['#e8589f', 'Pembe']];
   const refleks = game({
     id: 'refleks', oda: { id: 'refleks' }, no: '20', icon: 'react', title: 'Refleks', line: 'Işık yeşil yanınca ilk basan alır. Erken basma!', modes: ['two', 'solo'], cls: 'kp-ref',
@@ -167,7 +153,6 @@ const Kapis = (() => {
         if (solo) { st = 'idle'; tries.push(ms); show('done', ms + ' ms', round < TRIES ? 'Sıradaki geliyor' : ''); return next(1500); }
         first = i; st = 'late'; pts[i]++; S.score(i, pts[i]); S.st(i, `${ms} ms`, 'ok'); show('done', S.names[i], `${ms} ms`); next(2000);
       };
-      // pointerdown: parmak ekrana değer değmez sayılır, iki kişi aynı anda basabilir
       const bind = (el, i) => { S.on(el, 'pointerdown', e => { e.preventDefault(); press(i); }); S.on(el, 'click', e => { if (!e.detail) press(i); }); };
       if (solo) bind(lamp, 0);
       else S.P.forEach((p, i) => { p.b.innerHTML = '<button type="button" class="du-buzz">BAS</button>'; bind(p.b.firstChild, i); });
@@ -175,8 +160,6 @@ const Kapis = (() => {
     },
   });
 
-  /* ---------- Renk Avı: tonu farklı kareyi bul ---------- */
-  // Tahta: turlar ilerledikçe kareler çoğalır, ton farkı azalır. odd: farklı karenin numarası
   const tahta = (round, level) => {
     const n = Math.min(7, 3 + Math.floor((round - 1) / 3) + (level > 2 ? 1 : 0)), diff = Math.max([7, 5, 3.4][level - 1], [22, 16, 11][level - 1] - round * [.8, .8, .7][level - 1]);
     const h = rnd(360), s = between(45, 75), l = between(42, 62), up = Math.random() < .5 ? 1 : -1;
@@ -226,14 +209,12 @@ const Kapis = (() => {
     },
   });
 
-  /* ---------- Dört Taş ---------- */
   const COLS = 7, ROWS = 6;
   const LINES = (() => { const l = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) { const x = [0, 1, 2, 3].map(k => [r + dr * k, c + dc * k]); if (x.every(([a, b]) => a >= 0 && a < ROWS && b >= 0 && b < COLS)) l.push(x.map(([a, b]) => a * COLS + b)); } return l; })();
   const c4 = {
     drop(b, c) { for (let r = ROWS - 1; r >= 0; r--) if (b[r * COLS + c] < 0) return r * COLS + c; return -1; },
     line: b => LINES.find(l => b[l[0]] >= 0 && l.every(i => b[i] === b[l[0]])) || null,
     value(b, me) { let v = 0; for (const l of LINES) { let a = 0, o = 0; for (const i of l) if (b[i] === me) a++; else if (b[i] >= 0) o++; if (!o) v += [0, 1, 6, 40][a] || 0; else if (!a) v -= [0, 1, 6, 48][o] || 0; } for (let r = 0; r < ROWS; r++) v += b[r * COLS + 3] === me ? 3 : 0; return v; },
-    // alfa-beta araması; order: ortadaki sütunlar önce
     search(b, me, depth, a = -1e9, z = 1e9, who = me) {
       if (c4.line(b)) return [who === me ? -1e6 - depth : 1e6 + depth, -1];
       const moves = [3, 2, 4, 1, 5, 0, 6].filter(c => b[c] < 0);
@@ -275,7 +256,6 @@ const Kapis = (() => {
     },
   });
 
-  /* ---------- Hafıza Kartları: kartların yüzünde logolar (logo-data.js) ---------- */
   const hafiza = game({
     id: 'hafiza', oda: { id: 'hafiza' }, no: '23', icon: 'cards', title: 'Hafıza Kartları', line: 'Aynı logoyu saklayan iki kartı bul.', modes: ['two', 'solo'], cls: 'kp-haf', main: 'n',
     cfg: { n: 20 }, ready: () => Logo.load(),
@@ -308,4 +288,4 @@ const Kapis = (() => {
 
   return { game, stage, dokun, best, four, shuffle, pick, rnd, between, esc, halat, refleks, renk, dort, hafiza, _t: { sum, c4, tahta, kareler, TRAP, ROPE, C4 } };
 })();
-globalThis.Kapis = Kapis; // oda sunucusu da (worker/rooms.js) bu dosyadaki üretimleri kullanır
+globalThis.Kapis = Kapis;

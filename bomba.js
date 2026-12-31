@@ -1,23 +1,17 @@
-// Futbolcu Bombası — son harften yeni futbolcu türet, bomba elinde patlamasın
-// İsim havuzu (bomba-data.js, ~31 bin futbolcu) yalnızca oyun açıldığında yüklenir.
-// index.html içindeki $, Store, Home ve FB'yi; firebase.js'in window.FE (liderlik tablosu) arayüzünü kullanır.
-// Can göstergesi (çevrimiçi bomba da kullanır): kalan canlar dolu kalp, gidenler çizgi kalp
 window.canlar = (n, t) => { n = Math.max(0, n); return `<em role="img" aria-label="${n} can">${Array.from({ length: Math.max(n, t) }, (_, i) => `<svg viewBox="0 0 24 24"${i < n ? '' : ' class="bos"'}><path d="M12 20.5 3.9 12.6a5.1 5.1 0 0 1 0-7.3 5.2 5.2 0 0 1 7.3 0l.8.8.8-.8a5.2 5.2 0 0 1 7.3 0 5.1 5.1 0 0 1 0 7.3z"/></svg>`).join('')}</em>`; };
 const Bomb = (() => {
-  const TYPE_MAX = 4000;          // yazmaya başlayınca süre en fazla bu kadar donar (ms)
-  const MIN_START = 5;            // bir harfle başlayan bu kadardan az isim varsa bir önceki harfe geçilir
+  const TYPE_MAX = 4000;
+  const MIN_START = 5;
   const PARTICLES = new Set(['van', 'von', 'de', 'di', 'da', 'del', 'della', 'dos', 'das', 'der', 'den', 'le', 'la', 'el', 'al', 'ben', 'mac', 'mc', 'ter', 'ten', 'du', 'do']);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
-  // Türkçe ve diğer aksanlı harfleri sadeleştir: İ/ı→I, Ş→S, Ç→C, Ğ→G, Ü→U, Ö→O, é→E, ñ→N, ø→O, ß→SS, æ→AE…
   const norm = x => String(x)
     .replace(/[ıİ]/g, 'i').replace(/ß/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe').replace(/[øØ]/g, 'o')
     .replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/[þÞ]/g, 'th')
     .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z]/g, '').toUpperCase();
   const lastLetter = key => key.slice(-1);
 
-  /* ---------- isim dizini ---------- */
   let dataP = null, IDX = null;
   function loadData() {
     return dataP || (dataP = new Promise((ok, no) => {
@@ -32,15 +26,11 @@ const Bomb = (() => {
   function build() {
     if (IDX) return IDX;
     const { names, famous } = window.BOMB_DATA;
-    const map = new Map();        // anahtar → isim sırası (küçük = daha tanınmış)
+    const map = new Map();
     const add = (k, i) => { if (k.length >= 3 && !map.has(k)) map.set(k, i); };
     const all = names.slice();
-    // sitenin diğer oyunlarındaki futbolcular da kabul edilsin
     const have = new Set(all);
     if (window.FB) FB.all.forEach(f => { if (!have.has(f.name)) all.push(f.name); });
-    // Çok yaygın bir ÖN İSİM (Arda, Cristiano, Emre, David…) tek başına kabul edilmez: listede o adı soyadı olarak
-    // taşıyan nadir biri olsa bile (Alp Arda, Domenico Cristiano) yazan kişi ön ismi kastediyor. Tam ad yazılırsa kabul.
-    // Ölçüt: ön isim olarak en az 3 kez ve soyadı olarak geçtiğinin 3 katından fazla; tek isimli oyuncular (Ronaldo, Pedro) hariç.
     const first = {}, last = {}, full = new Set();
     all.forEach(n => {
       full.add(norm(n));
@@ -53,31 +43,26 @@ const Bomb = (() => {
       const t = n.split(/\s+/).filter(Boolean);
       if (t.length > 1) {
         const sur = norm(t[t.length - 1]);
-        if (!givenName(sur)) add(sur, i);                                // soyadı: "Ronaldo"
-        if (PARTICLES.has(t[t.length - 2].toLowerCase())) add(norm(t.slice(-2).join('')), i); // "van Dijk", "De Bruyne"
+        if (!givenName(sur)) add(sur, i);
+        if (PARTICLES.has(t[t.length - 2].toLowerCase())) add(norm(t.slice(-2).join('')), i);
       }
     });
-    // (Eskiden Günün Oyuncusu'nun kelime listesi de eklenirdi; o liste ön isimleri de içerdiği için "Arda" geçiyordu.)
-    // her harfle başlayan isim sayısı (çok az olan harflerde bir önceki harfe geçilir)
     const starts = {};
     for (const k of map.keys()) starts[k[0]] = (starts[k[0]] || 0) + 1;
-    // tanınmış isimler: bot ve açılış için. Harfe göre gruplu.
     const fam = {};
     for (let i = 0; i < famous; i++) { const k = norm(names[i]); (fam[k[0]] = fam[k[0]] || []).push(i); }
     IDX = { map, all, starts, fam, famous, givenName: k => !map.has(k) && (first[k] || 0) >= 3 };
     return IDX;
   }
-  // Sıradaki harf: son harf; o harfle neredeyse hiç isim yoksa bir öncekine bakılır.
   function nextLetter(key) {
     for (let i = key.length - 1; i >= 0; i--) if ((IDX.starts[key[i]] || 0) >= MIN_START) return key[i];
     return 'A';
   }
-  // Bot/açılış için: harfe uyan, kullanılmamış, bıraktığı harf de "adil" olan tanınmış bir isim
   function famousFor(letter, used) {
     const list = (IDX.fam[letter] || []).filter(i => !used.has(norm(IDX.all[i])));
     if (!list.length) return null;
     const fair = list.filter(i => (IDX.fam[lastLetter(norm(IDX.all[i]))] || []).length >= 15);
-    const pool = (fair.length ? fair : list).slice(0, 220); // en tanınmış ilk 220 arasından
+    const pool = (fair.length ? fair : list).slice(0, 220);
     return IDX.all[pick(pool)];
   }
   function seedName(used) {
@@ -86,7 +71,6 @@ const Bomb = (() => {
     return 'Cristiano Ronaldo';
   }
 
-  /* ---------- ses (Web Audio) ---------- */
   let AC = null;
   let muted = false;
   try { muted = localStorage.getItem('fe.bombMute') === '1'; } catch (e) {}
@@ -103,7 +87,6 @@ const Bomb = (() => {
     v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.05 + heat * 0.05, t + 0.004); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
     o.connect(v).connect(AC.destination); o.start(t); o.stop(t + 0.05);
   }
-  // kalp atışı: tik + "lub-dub"; ısındıkça sesler güçlenir
   function beat(heat) {
     if (muted || !audio()) return;
     const t = AC.currentTime + 0.01;
@@ -143,7 +126,6 @@ const Bomb = (() => {
     o.connect(v).connect(AC.destination); o.start(t); o.stop(t + 0.25);
   }
 
-  /* ---------- bomba görseli ---------- */
   const BOMB_SVG = `
     <svg class="bm-svg" viewBox="0 0 220 220" aria-hidden="true">
       <defs>
@@ -163,16 +145,13 @@ const Bomb = (() => {
   const lerp = (a, b, t) => a + (b - a) * t;
   const mix = (c1, c2, t) => '#' + [0, 2, 4].map(i => Math.round(lerp(parseInt(c1.substr(i, 2), 16), parseInt(c2.substr(i, 2), 16), t)).toString(16).padStart(2, '0')).join('');
 
-  // firebase.js bir modül olarak sayfadan sonra yüklenir: liderlik tablosu için hazır olmasını bekle (en fazla 8 sn)
   const waitFE = () => new Promise(ok => {
     const t0 = Date.now();
     const f = () => { if (window.FE) return window.FE.ready().then(() => ok(window.FE)); if (Date.now() - t0 > 8000) return ok(null); setTimeout(f, 150); };
     f();
   });
 
-  /* ---------- oyun ---------- */
   return {
-    // Çevrimiçi düello (social.js) aynı isim havuzunu, bombayı ve sesleri kullanır
     lib: { loadData, norm, idx: () => IDX, nextLetter, seedName, famousFor, BOMB_SVG, mix, lerp, sound: { beat, boom, chime, buzz } },
     mount(root) {
       let alive = true, raf = 0, timers = [];
@@ -180,9 +159,8 @@ const Bomb = (() => {
       const toList = () => Home.show('bolumler');
       const saved = Object.assign({ mode: 'sinif', count: 2, lives: 3, time: 15, names: [] }, Store.get('bombcfg', {}));
       let cfg = saved;
-      let G = null; // oyun durumu
+      let G = null;
 
-      /* ----- kurulum ekranı ----- */
       let stopS = null;
       function setup() {
         const save = () => Store.set('bombcfg', cfg);
@@ -198,7 +176,6 @@ const Bomb = (() => {
         });
       }
 
-      /* ----- oyun ----- */
       function start() {
         const solo = cfg.mode === 'tek';
         const players = solo
@@ -238,7 +215,6 @@ const Bomb = (() => {
         const inp = $('#bi', root);
         $('#bf', root).onsubmit = e => { e.preventDefault(); submit(); };
         inp.addEventListener('input', onType);
-        // ilk isim
         const first = seedName(G.used);
         accept(first, norm(first), null, true);
         G.turn = 0;
@@ -251,13 +227,11 @@ const Bomb = (() => {
           const hearts = p.lives === Infinity ? '' : canlar(p.lives, G.solo ? 1 : cfg.lives);
           return `<div class="bm-p ${i === G.turn ? 'on' : ''} ${p.lives <= 0 ? 'out' : ''}"><span>${esc(p.name)}</span>${hearts}</div>`;
         }).join('');
-        $('#ch', root).textContent = G.solo ? G.score : G.chain.filter(c => !c.seed).length; // açılış isimleri sayılmaz
+        $('#ch', root).textContent = G.solo ? G.score : G.chain.filter(c => !c.seed).length;
       }
 
-      // Kabul edilen ismi zincire ekle; sıradaki harfi belirle
       function accept(display, key, who, isSeed) {
         G.used.add(key);
-        // ad soyad tam yazıldıysa listedeki doğru yazımı göster (aksanlarıyla); sadece soyadı yazıldıysa onu baş harfleri büyük göster
         const i = IDX.map.get(key);
         if (i >= 0 && norm(IDX.all[i]) === key) display = IDX.all[i];
         else display = display.replace(/(^|[\s-])(\S)/g, (m, s, c) => s + c.toLocaleUpperCase('tr'));
@@ -265,7 +239,6 @@ const Bomb = (() => {
         G.letter = nextLetter(key);
         G.chain.push({ name: display, who, seed: !!isSeed });
         const ln = $('#ln', root), lk = $('#lk', root);
-        // son harfi vurgula
         const L = G.letter; let pos = -1;
         for (let k = display.length - 1; k >= 0; k--) { if (norm(display[k]) === L) { pos = k; break; } }
         ln.innerHTML = pos >= 0 ? esc(display.slice(0, pos)) + '<mark>' + esc(display[pos]) + '</mark>' + esc(display.slice(pos + 1)) : esc(display);
@@ -276,7 +249,6 @@ const Bomb = (() => {
         $('#bc', root).innerHTML = G.chain.slice(-9).map(c => `<span class="${c.seed ? 'seed' : ''}">${esc(c.name)}</span>`).join('');
       }
 
-      /* ----- tur, süre ve donma ----- */
       let left = 0, last = 0, frozen = false, typeUsed = 0, lastKey = 0, nextBeat = 0, busy = false;
       function current() { return G.players[G.turn]; }
       function startTurn() {
@@ -299,7 +271,6 @@ const Bomb = (() => {
         $('#tn', root).innerHTML = 'Bomba <b>' + esc(p.name) + '</b> elinde';
         inp.focus({ preventScroll: true });
         last = performance.now(); nextBeat = last;
-        // Sayaç zaman damgasıyla ilerler (setInterval): sekme arka plana geçse de süre doğru akar.
         clearInterval(raf); raf = setInterval(() => loop(performance.now()), 50);
       }
       function onType() {
@@ -307,15 +278,14 @@ const Bomb = (() => {
         const v = $('#bi', root).value;
         lastKey = performance.now();
         $('#bi', root).classList.remove('bad');
-        if (!v.trim()) { frozen = false; }             // silindiyse süre yeniden akar
-        else if (typeUsed < TYPE_MAX) frozen = true;     // yazmaya başlayınca süre durur
+        if (!v.trim()) { frozen = false; }
+        else if (typeUsed < TYPE_MAX) frozen = true;
       }
       function loop(now) {
         if (!alive || busy) { clearInterval(raf); return; }
         const dt = Math.min(1000, now - last); last = now;
         if (frozen) {
           typeUsed += dt;
-          // 4 sn yazma hakkı bitti ya da 4 sn boyunca yeni harf girilmedi: süre yeniden akar
           if (typeUsed >= TYPE_MAX || now - lastKey >= TYPE_MAX) { frozen = false; typeUsed = TYPE_MAX; msg('Yazma süresi doldu, bomba yeniden yanıyor!', 'warn'); }
         } else {
           left -= dt;
@@ -348,7 +318,7 @@ const Bomb = (() => {
         const inp = $('#bi', root);
         inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad');
         msg(t, 'no'); buzz();
-        inp.value = ''; frozen = false; typeUsed = 0; // yanlış gönderim: süre akmaya devam eder, yeni deneme için 4 sn hakkı yenilenir
+        inp.value = ''; frozen = false; typeUsed = 0;
         inp.focus({ preventScroll: true });
       }
       function submit() {
@@ -360,7 +330,6 @@ const Bomb = (() => {
         if (key[0] !== G.letter) return reject(G.letter + ' ile başlamalı!');
         if (!IDX.map.has(key)) return reject(IDX.givenName(key) ? 'Sadece ön isim olmaz, soyadını da yaz!' : 'Listede yok!');
         if (G.used.has(key)) return reject('Bu isim zaten söylendi!');
-        // doğru
         busy = true; clearInterval(raf);
         chime();
         const p = current();
@@ -375,7 +344,7 @@ const Bomb = (() => {
       }
       function botMove() {
         const n = famousFor(G.letter, G.used);
-        if (!n) { // bot bulamazsa pes eder; bomba yeni isimle oyuncuya döner
+        if (!n) {
           msg('Bot ' + G.letter + ' ile isim bulamadı, pas! +1 bonus', 'ok'); G.score++;
           const s = seedName(G.used); accept(s, norm(s), null, true);
         } else {
@@ -402,7 +371,6 @@ const Bomb = (() => {
           b.hidden = true; $('#stage', root).classList.remove('shake');
           const rest = G.players.filter(x => x.lives > 0 && !x.bot);
           if (G.solo || rest.length <= 1) return finish(rest[0]);
-          // bomba yeni bir isimle (yeni harfle) sıradaki oyuncuya geçer
           const s = seedName(G.used); accept(s, norm(s), null, true);
           G.turn = nextAlive(G.turn);
           startTurn();
@@ -418,7 +386,7 @@ const Bomb = (() => {
           record = G.score > st.best;
           st.games++; if (record) { st.best = G.score; st.bestAt = Date.now(); }
           st.history = [{ s: G.score, t: cfg.time, at: Date.now() }].concat(st.history).slice(0, 20);
-          Store.set('bomb', st); // giriş yapılmışsa hesaba da yazılır
+          Store.set('bomb', st);
           let lbText = 'Giriş yaparsan rekorun liderlik tablosuna yazılır.';
           const fe = await waitFE();
           if (fe && fe.user()) {

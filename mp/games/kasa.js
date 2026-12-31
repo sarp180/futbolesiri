@@ -1,7 +1,3 @@
-// Kasa Soygunu: iki kişilik akıl okuma. Hırsız beş kasadan birine girer, bekçi birinin önünde bekler; aynı kasayı seçerlerse para bekçinin.
-// Tur: söz (hırsız "şuna gireceğim" der, doğru ya da yalan) → aynı ekranda 3-2-1 sayılır → seçim (ikisi aynı anda, gizli) → açılış. Her tur roller değişir.
-// Kopya önlemi: kasalar iki oyuncuda farklı sırada durur, basılan kasa işaretlenmez; aynı ekranda biri basınca ötekine bir saniye kalır.
-// Gizlilik: seçimler açılışa kadar kimseye gitmez. Kasalar değerleriyle bilinir (bir turda hepsi farklı).
 (function (G) {
   const MP = G.MP, SAY = 3000, SON = 1000, AC = 6200;
   const PARA = [[10, 20, 30, 40, 50], [10, 15, 25, 40, 60], [20, 25, 30, 35, 50], [5, 10, 20, 45, 70], [15, 20, 30, 50, 55], [30, 35, 40, 45, 50], [10, 20, 25, 30, 80]];
@@ -13,7 +9,7 @@
     Object.assign(st, { stage: 'soz', h: ctx.players[h].id, b: ctx.players[b].id, kat, kasa: PARA[d].map(v => v * kat), soz: null, ans: {}, son: null, sira: {}, deadline: ctx.now + SURE.soz });
     const ilk = st.sira[st.h] = MP.shuffle(st.kasa, ctx.rnd); let l, t = 0; do l = MP.shuffle(st.kasa, ctx.rnd); while (l.some((v, i) => v === ilk[i]) && ++t < 80); st.sira[st.b] = l;
   }
-  const secim = (st, ctx) => { const y = ctx.room.local; st.stage = 'sec'; st.ac = ctx.now + (y ? SAY : 0); st.deadline = st.ac + (y ? SURE.bas : SURE.sec); }; // ac: seçimin başladığı an
+  const secim = (st, ctx) => { const y = ctx.room.local; st.stage = 'sec'; st.ac = ctx.now + (y ? SAY : 0); st.deadline = st.ac + (y ? SURE.bas : SURE.sec); };
   function ac(st, ctx) {
     const { h, b } = st, v = st.ans[h], w = st.ans[b], H = st.stats[h], B = st.stats[b];
     const yaka = v != null && v === w, al = v == null ? 0 : v;
@@ -40,7 +36,7 @@
       if (!st.stats[pid]) return { err: 'geçersiz' };
       if (a.t === 'soz') {
         if (st.stage !== 'soz' || pid !== st.h || !(a.v === 0 || st.kasa.includes(a.v))) return { err: 'geçersiz' };
-        st.soz = a.v || null; secim(st, ctx); return { ok: true }; // 0: sessiz kaldı
+        st.soz = a.v || null; secim(st, ctx); return { ok: true };
       }
       if (a.t !== 'sec') return { err: 'geçersiz' };
       if (st.stage !== 'sec') return { err: 'Şimdi seçilmez' };
@@ -66,10 +62,8 @@
     result(st, ctx) { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { x.alt = `${x.soz ? `${x.soz} sözün ${x.yalan} tanesi yalan` : 'Hiç söz vermedi'} · ${x.ok} yakalama`; }); return r; },
   });
 
-  if (!MP.pano) return; // sunucu: arayüz yok
+  if (!MP.pano) return;
 
-  /* ---------------- ekran ---------------- */
-  // Kasa kapağı; açık: içi altın dolu
   const kapi = (d, acik) => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="88" rx="12" fill="#8c98a6"/><rect x="12" y="12" width="76" height="72" rx="7" fill="${acik ? '#0c1413' : '#5d6978'}"/>${acik
     ? `<path d="M18 80h64l-9-16H27zM30 62h40l-7-14H37z" fill="#ffc23d"/><path d="M27 64h46M37 48h26" stroke="#fff0cc" stroke-width="3"/>`
     : `<circle cx="50" cy="48" r="25" fill="#75828f" stroke="#3b4550" stroke-width="4"/><g class="ks-kol"><path d="M50 26v44M28 48h44" stroke="#dfe6ec" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="48" r="8" fill="#dfe6ec"/></g><path d="M12 30h7M12 66h7" stroke="#3b4550" stroke-width="7"/>`}<path d="M16 92v5M84 92v5" stroke="#5d6978" stroke-width="8" stroke-linecap="round"/><text x="50" y="${acik ? 40 : 54}" class="ks-d" text-anchor="middle">${acik ? d : ''}</text></svg>`;
@@ -86,7 +80,7 @@
           const g = v && v.g, n = +b.dataset.v; if (!g || !x.id) return;
           if (g.stage === 'soz' && x.id === g.h) { F.send(x, { t: 'soz', v: n }); return; }
           if (g.stage !== 'sec' || !n || api.now() < g.ac || g.done.includes(x.id) || x.bekle === 'r' + g.round) return;
-          if (F.send(x, { t: 'sec', v: n }) === false) return; x.bekle = 'r' + g.round; paint(x); // bütün kasalar birlikte kapanır
+          if (F.send(x, { t: 'sec', v: n }) === false) return; x.bekle = 'r' + g.round; paint(x);
         });
       });
       const nm = id => MP.esc((v.players.find(p => p.id === id) || {}).name || '?');

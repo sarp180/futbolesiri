@@ -1,12 +1,9 @@
-// Kızlara özel oyunlar (podyum.js, bilek.js): defileler çözülebilir ve dengeli, puanlama doğru, sorular düzgün ve tekrarsız.
-// Çalıştır: node test/pembe.test.js
 const assert = require('assert'), fs = require('fs'), path = require('path');
 globalThis.window = globalThis;
 const store = {}; globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
 for (const f of ['kapis.js', 'podyum.js', 'bilek.js']) (0, eval)(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
 const P = Podyum, B = Bilek, p = (t, s, r, d = 'duz') => ({ t, s, r, d });
 
-/* ---- Podyum: puanlama ---- */
 {
   const l = [p('ust', 'gomlek', 'pembe', 'puan'), p('alt', 'klos', 'pembe'), p('ayk', 'bot', 'siyah'), p('aks', 'sapka', 'mavi')];
   const n = q => P.puan(l, q);
@@ -21,7 +18,6 @@ const P = Podyum, B = Bilek, p = (t, s, r, d = 'duz') => ({ t, s, r, d });
   assert.strictEqual(P.puan(l.slice(0, 2), { k: 'cok', r: 'pembe' }, 2), 6, 'eksik parça 2 puan götürür');
 }
 
-/* ---- Podyum: her defilede 30 puanlık kombin var, ikinciye de iyi kombin kalıyor, rastgele giydiren kazanamıyor ---- */
 {
   let son = '', ort = 0; const N = 150, tur = new Set(), dolap = new Set();
   for (let i = 0; i < N; i++) {
@@ -37,14 +33,12 @@ const P = Podyum, B = Bilek, p = (t, s, r, d = 'duz') => ({ t, s, r, d });
   assert.ok(ort / N < 19, 'rastgele giydirmek fazla puan getiriyor: ' + ort / N);
 }
 
-/* ---- Podyum: bütün parçalar çizilir, desen kimlikleri tanımlı ---- */
 for (const s of Object.keys(P.PARCA)) for (const d of Object.keys(P.DESEN)) {
   const x = p(P.PARCA[s][0], s, 'mor', d), svg = P.ikon(x) + P.manken(P.model(), { [x.t]: x });
   assert.ok(!/undefined|NaN/.test(svg), s); for (const [, id] of svg.matchAll(/url\(#([\w-]+)\)/g)) assert.ok(P.DEFS.includes(`id="${id}"`), id);
   assert.ok(P.ad(x).startsWith('Mor') && P.TUR[P.PARCA[s][2]], s);
 }
 
-/* ---- Kanka Bilekliği: soru bankası ve tekrar etmeme ---- */
 assert.ok(B.SORU.length >= 75, 'soru sayısı ' + B.SORU.length); assert.strictEqual(new Set(B.SORU.map(s => s.q)).size, B.SORU.length, 'aynı soru iki kez');
 for (const s of B.SORU) { assert.ok(s.q.startsWith('{ad} ') && s.q.endsWith('?'), s.q); assert.ok(s.c.length >= 4 && new Set(s.c).size === s.c.length && s.c.every(c => c && c.length <= 26), s.q); }
 {
@@ -52,7 +46,6 @@ for (const s of B.SORU) { assert.ok(s.q.startsWith('{ad} ') && s.q.endsWith('?')
   assert.strictEqual(new Set(uc.flat()).size, 56, 'art arda dört oyunda soru tekrar etti');
   B.sorular(16).forEach(s => assert.strictEqual(new Set(s.c).size, 4));
 }
-/* ---- Kanka Bilekliği: boncuklar ve bitmiş bileklik ---- */
 for (const altin of [false, true]) for (let i = 0; i < 50; i++) { const u = B.uclu(altin); assert.strictEqual(new Set(u.map(x => x.s)).size, 3); u.forEach(x => assert.ok(!/undefined|NaN/.test(B.boncuk(x, 20)))); }
 {
   const l = Array.from({ length: 16 }, (_, i) => i % 3 ? B.uclu(false)[0] : { dugum: true }), h = B.halka(['Ayşe<b>', 'İpek Su'], l);

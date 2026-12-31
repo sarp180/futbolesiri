@@ -1,25 +1,15 @@
-// Soru turlu beş oyun: kurallar (sunucu + tek ekran) ve görünüm (sadece tarayıcı) aynı dosyada; motor mp/quiz.js, arayüz mp/quiz-ui.js.
-//   arena  Futbol Bilgi Arenası — 4 şık, herkes aynı anda; doğru + hızlı = çok puan. Kategori ve zorluk seçilir, soru tekrar etmez.
-//   emoji  Emoji Futbolcu       — emojilerden futbolcuyu yaz; ilk doğru bilen alır, yanlış yapan o soruda kilitlenir.
-//   xy     Futbolcu X mi Y mi   — iki futbolcu, bir ölçüt; doğru seçimde seri bonusu.
-//   bul    Takımını Bul         — kulüpler eskiden yeniye tek tek açılır; az ipucuyla bilen çok puan alır.
-//   harita Futbol Haritası      — kulübün stadını haritada işaretle; yakın tahmin çok puan.
-// Veri: mp/facts.js (FACTS), mp/career-data.js (CAREER_DATA), mp/pdb.js (PDB).
 (function (G) {
   const MP = G.MP, R = MP.R, F = G.FACTS, PDB = G.PDB, esc = MP.esc;
-  const ui = (id, o) => { if (MP.quizUI) MP.quizUI(id, o); }; // sunucuda arayüz yok
+  const ui = (id, o) => { if (MP.quizUI) MP.quizUI(id, o); };
   const LV = { kolay: 1, orta: 2, zor: 3 };
-  // zorluğa göre havuz: önce tam o seviye, biterse kolaydan zora doğru diğerleri (soru asla tekrar etmez)
   const byLevel = (list, lv, used, key) => {
     const free = list.filter(x => !used.includes(key(x)));
     const same = free.filter(x => x.sv === LV[lv]);
     return same.length ? same : free;
   };
-  // futbolcu cevabı: PDB'nin bildiği yazımlar (tam ad, soyadı, takma ad, 7+ harfte tek harf hatası)
   const isPlayer = (typed, name) => PDB.resolve(typed).some(p => p.name === name);
   const named = typed => { const c = PDB.resolve(typed); return c.length ? c[0].name : ''; };
 
-  /* ---------------- Futbol Bilgi Arenası ---------------- */
   const KAT = { hepsi: 'Hepsi', dunya: 'Dünya futbolu', turk: 'Türk futbolu', kulup: 'Kulüpler', efsane: 'Efsaneler', turnuva: 'Turnuvalar' };
   const quizPool = cfg => F.QUIZ.map((q, i) => Object.assign({ i }, q)).filter(q => cfg.kat === 'hepsi' || q.kat === cfg.kat);
   MP.quiz({
@@ -50,7 +40,6 @@
     sol: s => `<b>${esc(s.text)}</b>`,
   });
 
-  /* ---------------- Emoji Futbolcu ---------------- */
   MP.quiz({
     id: 'emoji', title: 'Emoji Futbolcu', mode: 'first',
     settings: { rounds: { def: 10, opts: [5, 10, 15] }, time: { def: 30, opts: [20, 30, 45] }, level: { def: 'kolay' }, reveal: { def: true } },
@@ -72,7 +61,6 @@
       return { r: n ? R.NO : R.BAD, shown: n || 'Futbolcu bulunamadı' };
     },
   });
-  // Windows bayrak emojisini çizmez, yerine iki harf yazar (FR): bayraklar resim olarak konur
   const emo = s => esc(s).replace(/[\u{1F1E6}-\u{1F1FF}]{2}/gu, m => { const k = [...m].map(c => String.fromCharCode(c.codePointAt(0) - 0x1F1E6 + 97)).join(''); return `<img class="emo-f" src="https://flagcdn.com/w160/${k}.png" alt="${m}" draggable="false">`; });
   ui('emoji', {
     cls: 'qz-emoji', kind: 'text', mode: 'first',
@@ -81,10 +69,8 @@
     sol: s => `<b>${esc(s.text)}</b>`,
   });
 
-  /* ---------------- Futbolcu X mi Y mi ---------------- */
   const clubsOf = r => new Set(r[3]).size;
   const XK = {
-    // ara: iki futbolcu arasındaki en küçük fark; yakın değerler yazı turaya döner
     yas: { t: 'Hangisi daha önce doğdu?', ara: 3, v: p => p.born, fmt: v => v + ' doğumlu', big: false },
     genc: { t: 'Hangisi daha genç?', ara: 3, v: p => p.born, fmt: v => v + ' doğumlu', big: true },
     bdo: { t: 'Hangisi daha çok Ballon d\'Or kazandı?', v: p => p.bdo, fmt: v => v + ' Ballon d\'Or', big: true },
@@ -131,7 +117,6 @@
     sol: (s, v) => `<div class="xy-sol"><span>${esc(v.g.pub.a)}: <b>${esc(s.a)}</b></span><span>${esc(v.g.pub.b)}: <b>${esc(s.b)}</b></span></div>`,
   });
 
-  /* ---------------- Takımını Bul ---------------- */
   const careers = lv => G.CAREER_DATA.filter(r => new Set(r[3]).size >= 3 && (lv === 'zor' ? r[2] >= 2 : lv === 'orta' ? r[2] <= 2 : r[2] === 1));
   const accepts = (r, typed) => {
     const N = PDB.norm, t = N(typed), p = r[0].split(' ');
@@ -153,7 +138,7 @@
       const pool = careers(ctx.cfg.level).filter(r => !st.used.includes(r[0]));
       const r = MP.pickOne(pool.length ? pool : G.CAREER_DATA.filter(x => !st.used.includes(x[0])), ctx.rnd);
       st.used.push(r[0]);
-      const cl = r[3].filter((c, i) => c !== r[3][i - 1]); // arka arkaya aynı kulüp tek ipucu
+      const cl = r[3].filter((c, i) => c !== r[3][i - 1]);
       return { pub: { n: cl.length + 1 }, clues: cl.map(c => ({ t: 'club', v: c })).concat({ t: 'nat', v: r[1] }), sol: { text: r[0] }, row: r };
     },
     check: (q, v) => {
@@ -164,7 +149,6 @@
     },
     pts: ({ clue }) => Math.max(250, 1000 - 150 * (clue - 1)),
   });
-  // kulüp arması ve bayrak (FDB sayfada const; sunucuda yok)
   const pic = (c, bos) => { const src = typeof FDB !== 'undefined' ? (c.t === 'club' ? FDB.crest(c.v) : FDB.flag(c.v)) : ''; return src ? `<img src="${src}" alt="" loading="lazy" draggable="false">` : bos ? '' : `<i>${esc(c.v.slice(0, 2))}</i>`; };
   ui('bul', {
     cls: 'qz-bul', kind: 'text', mode: 'clue', unit: 'Futbolcu',
@@ -173,11 +157,9 @@
     sol: s => `<b>${esc(s.text)}</b>`,
   });
 
-  /* ---------------- Futbol Haritası ---------------- */
   const BOLGE = { tr: 'Türkiye', eu: 'Avrupa', karisik: 'Karışık' };
   const places = b => F.PLACES.filter(p => b === 'karisik' || p.b === b);
   const km = (a, b) => { const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
-  // tam puan 15 km içinde; Türkiye'de 500 km, Avrupa'da 1500 km uzakta puan biter
   MP.harita = { km, score: (d, b) => (d <= 15 ? 1000 : Math.max(0, Math.round(1000 * (1 - d / (b === 'tr' ? 500 : 1500))))) };
   MP.quiz({
     id: 'harita', title: 'Futbol Haritası', mode: 'all', turns: true, revMs: 7000,
@@ -207,20 +189,17 @@
     tag: g => BOLGE[g.pub.b],
     q: p => `<div class="map-q">${pic({ t: 'club', v: p.club }, true)}<b>${esc(p.club)}</b><span>stadı nerede?</span></div>`,
     sol: (s, v) => `<b>${esc(s.club)}</b>` + (v.me !== 'L' && v.g.ans[v.me] ? ` · senin tahminin ${esc(v.g.ans[v.me].shown)} uzakta` : ''),
-    // harita bileşeni: tahtada ve telefonda aynı; tur sonunda gerçek yer + bütün tahminler
     kind(box, send) {
       box.innerHTML = '<div class="map-w"><div class="map-m"></div><p class="map-l">Harita yükleniyor…</p></div><button class="big" type="button" disabled>Tahmini gönder</button>';
       const btn = box.querySelector('button');
       let L = null, map = null, layer = null, pick = null, last = '', can = false;
-      // iğne rengi: iki kişilik oyunda oyuncunun kendi rengi (1 kırmızı, 2 mavi)
       const color = id => ['#ff4f5e', '#3f8ff7'][cur.players.findIndex(p => p.id === id)] || '#ff4f5e';
       const BOX = { tr: [[35.8, 25.6], [42.2, 44.9]], eu: [[35, -10.5], [60.5, 31]], karisik: [[35, -10.5], [60.5, 45]] };
       const ready = typeof Geo !== 'undefined' && Geo.leaflet ? Geo.leaflet() : Promise.reject(new Error('Harita yüklenemedi'));
       ready.then(l => {
-        if (!box.isConnected) return; // harita yüklenirken oyundan çıkıldı
+        if (!box.isConnected) return;
         L = l;
         map = L.map(box.querySelector('.map-m'), { zoomControl: true, attributionControl: true, worldCopyJump: true });
-        // yazısız altlık: şehir adları tahmini kolaylaştırmasın
         Harita.layer(map, { labels: false });
         layer = L.layerGroup().addTo(map);
         box.querySelector('.map-l').remove();

@@ -1,9 +1,7 @@
-// Atölye: ışık, malzeme ve model deposu. Bütün modeller aynı ışıkta, aynı malzemeyle çizilir.
-import * as T from './three.js?v=20261230b';
-import { Yap } from './alet.js?v=20261230b';
-import { MODEL } from './modeller.js?v=20261230b';
+import * as T from './three.js?v=20261231a';
+import { Yap } from './alet.js?v=20261231a';
+import { MODEL } from './modeller.js?v=20261231a';
 
-// Stüdyo ışığı: yumuşak kutularla kurulan küçük sahne, yansıma haritasına çevrilir
 export function isikKutusu(rend) {
   const s = new T.Scene(), oda = new T.Mesh(new T.BoxGeometry(20, 14, 20), new T.MeshBasicMaterial({ color: new T.Color(.74, .76, .82), side: T.BackSide })); s.add(oda);
   const kutu = (g, p, w, h, bak = [0, 0, 0]) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(g[0], g[1], g[2]), side: T.DoubleSide })); m.position.set(...p); m.lookAt(...bak); s.add(m); };
@@ -11,7 +9,6 @@ export function isikKutusu(rend) {
   const p = new T.PMREMGenerator(rend), t = p.fromScene(s, .035).texture; p.dispose(); s.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); return t;
 }
 
-// Pürüz, metallik ve ışıma köşe verisinden gelir (alet.js, "pm")
 export function malzeme() {
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1 });
   m.onBeforeCompile = s => {
@@ -23,7 +20,6 @@ export function malzeme() {
 
 const depo = {};
 export function model(ad) { if (!depo[ad]) { const k = new Yap(); MODEL[ad](k); depo[ad] = sigdir(k.bitir()); } return depo[ad]; }
-// Modeli ortalar ve hepsi yan yana aynı irilikte görünecek kadar büyütür
 function sigdir(g) {
   g.computeBoundingBox(); const b = g.boundingBox, c = b.getCenter(new T.Vector3()), y = b.getSize(new T.Vector3()).multiplyScalar(.5), p = g.attributes.position, v = new T.Vector3(); let r = 0;
   for (let i = 0; i < p.count; i++) r = Math.max(r, v.fromBufferAttribute(p, i).sub(c).length()); const s = 1.12 / (.5 * r + .5 * Math.max(y.x, y.y)); g.translate(-c.x, -c.y, -c.z); g.scale(s, s, s); g.boundingSphere = new T.Sphere(new T.Vector3(), r * s); return g;

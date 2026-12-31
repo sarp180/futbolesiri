@@ -1,9 +1,3 @@
-/* =========================================================
-   PETEK: koyu tasarım (html[data-layout="salon"][data-sahne="petek"], sayfası petek.js)
-   Ana sayfa bir topun yüzeyi: 39 altıgen parça, dikişlerin altından ışık sızar. Parça dokunulunca oyunun renginde yanar (--r).
-   İç ekranlar Sahne'nin kurallarını kullanır; altıgen nesnenin arkasında dev zemin olarak sürer.
-   Yazılar: Saira (başlık ve parça adları, eni ayarlanır) ve Onest (metin). Zemin renksiz kömür: renk yalnız oyunlardan gelir.
-   ========================================================= */
 :root[data-sahne="petek"]{--serif:'Saira','Onest',system-ui,sans-serif;--pk:#e9e8ee;--pk-m:#f7f6fa;--pk-y1:#fff;--pk-y2:#f6f5f9;--pk-c:rgba(23,18,46,.13);--pk-d:.2;--pk-k:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cpath d='M40.5 5.500Q50 0 59.500 5.500L90.500 23.400Q100 28.900 100 39.900V75.600Q100 86.600 90.500 92.100L59.500 110Q50 115.470 40.500 110L9.500 92.100Q0 86.600 0 75.600V39.900Q0 28.900 9.500 23.400Z'/%3E%3C/svg%3E") center/contain no-repeat}
 :root[data-sahne="petek"][data-layout="salon"][data-font="salon"]{--serif:'Saira','Onest',system-ui,sans-serif}
 :root[data-sahne="petek"][data-layout="salon"][data-theme="dark"]{--k:#f6f4ef;--mute:#b9b6bf;--kr:240,238,246;--svy:240,238,246;--edge:240,238,246;--tus-s:#2a2834;--kutu:#0b0b0f;--alan:#0b0b0f;--karo:#0b0b0f;--kontur:#0b0b0f;--delik:#09090c;--gece:#08080b;--pasif:#2a2a33;--pasif-y:#a3a0ac;--yer:#9a97a4;
@@ -13,7 +7,6 @@
 .lay-petek button{font-family:inherit;touch-action:manipulation}.lay-petek [hidden]{display:none!important}
 .pk-tanim{position:absolute;width:0;height:0}.pk-y1{stop-color:var(--pk-y1)}.pk-y2{stop-color:var(--pk-y2)}
 
-/* ---------------- üst çubuk ---------------- */
 .lay-petek .s-lg{font:800 calc(var(--u)*1.5)/1 var(--serif);font-stretch:92%;min-height:48px}.lay-petek .s-lg b{font-weight:800}.lay-petek .s-lg img{transition:opacity .2s}
 .lay-petek .s-hd .s-kp.s-kp{display:grid}
 .pk-s{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px}
@@ -23,7 +16,6 @@
 .pk-b button.on{color:var(--pk)}.pk-b button:active{transform:scale(.96)}
 .pk-b small{margin-left:.5em;font:600 .86em/1 var(--disp);font-variant-numeric:tabular-nums;opacity:.72}
 
-/* ---------------- yüzey ---------------- */
 .pk-r{position:absolute;inset:0;z-index:2;overflow:hidden;touch-action:none;cursor:default}
 .kayar .pk-r{overflow-y:auto;touch-action:pan-y;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;overflow-anchor:none}.pk-r::-webkit-scrollbar{display:none}
 .tutuyor .pk-r{cursor:grabbing}
@@ -39,12 +31,9 @@
 .pk-n b{position:absolute;left:8%;right:8%;top:59.500%;height:25%;display:grid;place-items:center;text-align:center;font:650 max(12px,calc(var(--w)*.101))/1.04 var(--serif);font-stretch:80%;text-wrap:balance;opacity:var(--n,1);transition:color .12s}
 .pk-n.yak b{color:#17122e}
 .pk-n:focus-visible .pk-z{stroke:var(--k);stroke-width:4}
-/* yanan parçanın ışığı dikiş aralarından sızar */
 .pk-isi{position:absolute;z-index:1;left:0;top:0;width:calc(var(--ge,170px)*4.600);height:calc(var(--ge,170px)*4.600);margin:calc(var(--ge,170px)*-2.300) 0 0 calc(var(--ge,170px)*-2.300);background:radial-gradient(closest-side,var(--r,#fff),color-mix(in srgb,var(--r,#fff) 36%,transparent) 42%,transparent);opacity:0;pointer-events:none}
 [data-theme="light"] .pk-isi{filter:saturate(1.5)}
-/* paslaşan top */
 .pk-tp{position:absolute;z-index:8;left:0;top:0;width:var(--b,48px);height:var(--b,48px);margin:calc(var(--b,48px)*-.5) 0 0 calc(var(--b,48px)*-.5);pointer-events:none}.pk-tp img{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
-/* alt köşeler: solda dokunulan oyunun anlatımı, sağda rastgele oyun */
 .pk-an{position:absolute;z-index:4;left:calc(var(--u)*1.600);bottom:calc(var(--u)*1.500);margin:0;max-width:min(60%,44em);display:grid;font-size:max(14.500px,calc(var(--u)*.940));line-height:1.3;color:var(--mute);pointer-events:none}
 .pk-an>span{grid-area:1/1;align-self:end;text-wrap:pretty}.pk-an b{display:block;margin-bottom:.15em;font:750 1.16em/1.1 var(--serif);font-stretch:86%;color:var(--k)}
 .kose .pk-an{max-width:calc(var(--ko,180px) - var(--u)*1.500)}
@@ -52,14 +41,12 @@
 .pk-ne img{width:1.9em;height:1.9em;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}.pk-ne:is(:active,.basili){transform:scale(.95)}
 @media (hover:hover){.pk-ne:hover img{transform:rotate(200deg)}}
 
-/* ---------------- açılış ---------------- */
 .pk-kr{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle at 34% 26%,#4b4b5a,#101016 70%);z-index:0}
 .topta :is(.s-hd,.pk-an,.pk-ne){opacity:0;pointer-events:none}.topta .pk-n{pointer-events:none;will-change:transform}
 .topta .pk-i{overflow:visible}
 .aciliyor :is(.s-hd,.pk-an,.pk-ne){opacity:1;transition:opacity .5s .5s}
 .topta:not(.aciliyor) .pk-n{--n:0}
 
-/* ---------------- ekran geçişleri: altıgen pencere ---------------- */
 :is(.pk-ac,.pk-kapa)::view-transition-group(root){animation:none}
 :is(.pk-ac,.pk-kapa)::view-transition-image-pair(root){isolation:auto}
 :is(.pk-ac,.pk-kapa):is(::view-transition-old(root),::view-transition-new(root)){animation:none;mix-blend-mode:normal}
@@ -69,7 +56,6 @@
 .pk-kapa::view-transition-new(root){animation:pkGel .42s cubic-bezier(.2,.7,.2,1) both}
 @keyframes pkGeri{to{transform:scale(1.050);filter:brightness(.5)}}@keyframes pkGel{from{transform:scale(1.050);filter:brightness(.5)}}
 
-/* ---------------- dar ekranlar ---------------- */
 @media (max-width:1180px){
   .lay-petek .s-hd{height:auto;min-height:0;flex-wrap:wrap;row-gap:4px;padding-block:8px 4px}
   .pk-s{position:static;transform:none;order:3;flex:1 0 100%;justify-content:center}
@@ -88,16 +74,12 @@
 @media (prefers-reduced-motion:reduce){.lay-petek *{animation:none!important;transition:none!important}.home.lay-petek{animation:akBelir .3s}}
 [data-anim="off"] .lay-petek *{animation:none!important;transition:none!important}
 
-/* =========================================================
-   İÇ EKRANLAR
-   ========================================================= */
 :root[data-sahne="petek"][data-layout="salon"] body{background:radial-gradient(80% 70% at 50% 30%,var(--ca),var(--c) 70%)}
 :root[data-sahne="petek"][data-layout="salon"][data-font] :is(.big,.back,.sbtn,.tools button,.seg button,.fx-inv,.rm-ct){border-radius:16px}
 :root[data-sahne="petek"][data-layout="salon"][data-font] .top .crumb{font-stretch:92%;font-weight:750}
 :root[data-sahne="petek"] :is(.a-big,.a-win,.mp-win,.hero-t,.dlg-t,.gp-head h1){font-stretch:90%;font-weight:800}
 :root[data-sahne="petek"] .s-zm{display:none}
 :root[data-sahne="petek"] .s-va{color:var(--k);display:grid;align-content:center;margin:0;font-weight:800;font-stretch:88%;letter-spacing:-.015em;line-height:.96;white-space:normal;text-wrap:balance;font-size:clamp(28px,min(calc(var(--ah)*.66),10vw),88px)}
-/* nesnenin arkasında ana sayfadaki parça: aynı altıgen, aynı renk, dev boy */
 :root[data-sahne="petek"][data-layout="salon"] .s-vt::before{content:"";position:absolute;z-index:0;left:50%;top:50%;height:100%;aspect-ratio:100/115.470;transform:translate(-50%,-50%);background:linear-gradient(color-mix(in srgb,var(--v0) 88%,#fff),var(--v0) 60%);-webkit-mask:var(--pk-k);mask:var(--pk-k)}
 :root[data-sahne="petek"] .s-vt .s-gl{z-index:1;top:75%;background:radial-gradient(closest-side,rgba(10,6,24,.42),transparent)}
 :root[data-sahne="petek"][data-layout="salon"][data-font] .sx-go{border-radius:20px!important;font-stretch:104%;font-weight:800!important}
@@ -113,13 +95,11 @@
 }
 @media (max-height:500px) and (min-aspect-ratio:1/1){:root[data-sahne="petek"] .s-va{font-size:clamp(22px,min(8.400vh,3.700vw),36px)}}
 
-/* Tasarım Stüdyosu'ndaki küçük resim: üç sıra altıgen, biri yanık */
 .lt-petek.lt-petek{background:radial-gradient(70% 80% at 50% 55%,#24242e,#0b0b0f)}
 .lt-petek.lt-petek :is(.lt-nav,.lt-hero b,.lt-stats,.lt-side,.lt-rail){display:none}
 .lt-petek.lt-petek .lt-hero{left:0;right:0;top:0;width:auto;height:100%;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cg fill='%2332323f'%3E%3Cpath id='a' d='M60 27l11.300 6.500v13L60 53l-11.300-6.500v-13z' fill='%23ffb35c'/%3E%3Cpath d='M85 27l11.300 6.500v13L85 53l-11.300-6.500v-13zM35 27l11.300 6.500v13L35 53l-11.300-6.500v-13zM47.500 5.300l11.300 6.500v13l-11.300 6.500-11.300-6.500v-13zM72.500 5.300l11.300 6.500v13l-11.300 6.500-11.300-6.500v-13zM47.500 48.700l11.300 6.500v13l-11.300 6.500-11.300-6.500v-13zM72.500 48.700l11.300 6.500v13l-11.300 6.500-11.300-6.500v-13z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 .lt-petek.lt-petek .lt-cards{display:none}
 
-/* iç ekranların tablet ve telefon ölçüleri */
 @media (max-height:500px) and (min-aspect-ratio:1/1){
   :root[data-sahne="petek"][data-layout="salon"] .sx .sx-in{position:static}:root[data-sahne="petek"] .sx{position:relative}
   :root[data-sahne="petek"][data-layout="salon"] .sx .sx-in:has(.s-vt) .sx-l .sx-how:not(.x){top:var(--nt,10px);min-height:48px}

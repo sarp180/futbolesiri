@@ -1,10 +1,5 @@
-// Blok Savaşı: 8×8 tahta, üç parçalık tepsi. Parçayı sürükle bırak, dolan satır ya da sütun silinir.
-// Herkese aynı parçalar aynı sırayla gelir. Birden çok sıra silen ya da art arda silen, rakibine moloz (gri kare) yollar.
-// Yeri kalmayanın tahtası patlar: puan kaybeder, boş tahtayla sürdürür. Süre bitince puanı çok olan kazanır. Tek başına: süre yok, yer bitince biter.
-// Kurallar burada (sunucuda ve ekranda aynı): ekran parçayı bırakır bırakmaz kendi hesaplar, sunucunun cevabı gelince onu esas alır.
 (function (G) {
   const MP = G.MP, N = 8, CEZA = 40;
-  // şekil, renk, gelme ağırlığı
   const SEK = [
     ['x', 1, 2], ['xx', 2, 3], ['x/x', 2, 3], ['xxx', 3, 4], ['x/x/x', 3, 4], ['xxxx', 4, 3], ['x/x/x/x', 4, 3], ['xxxxx', 5, 2], ['x/x/x/x/x', 5, 2],
     ['xx/xx', 6, 6], ['xxx/xxx/xxx', 7, 3], ['xxx/xxx', 6, 3], ['xx/xx/xx', 6, 3],
@@ -18,7 +13,6 @@
 
   const sigar = (b, s, x, y) => x >= 0 && y >= 0 && x + SEK[s].w <= N && y + SEK[s].h <= N && SEK[s].k.every(([i, j]) => !b[(y + j) * N + x + i]);
   const yer = (b, s) => { for (let y = 0; y <= N - SEK[s].h; y++) for (let x = 0; x <= N - SEK[s].w; x++) if (sigar(b, s, x, y)) return true; return false; };
-  // → { b: yeni tahta, sira: silinen satır + sütun sayısı, sil: silinen kareler }
   function koy(b, s, x, y) {
     b = b.slice(); SEK[s].k.forEach(([i, j]) => { b[(y + j) * N + x + i] = SEK[s].renk; });
     const sil = new Set(); let sira = 0;
@@ -27,10 +21,9 @@
     return { b, sira, sil: [...sil] };
   }
   const puan = (hucre, sira, kom, bos) => hucre + (sira ? 5 * sira * (sira + 1) * Math.min(kom, 5) : 0) + (bos ? 50 : 0);
-  // Bir hamlenin bütün etkisi (tahta, tepsi, kombo, puan); moloz ve yeni tepsi ayrı
   function oyna(p, i, x, y) {
     const s = p.t[i], r = koy(p.b, s, x, y); p.b = r.b; p.t = p.t.map((v, j) => (j === i ? -1 : v)); p.n++;
-    if (r.sira) { p.kom++; p.bos = 0; } else if (++p.bos >= 3) p.kom = 0; // üç hamle silemeyen komboyu kaybeder
+    if (r.sira) { p.kom++; p.bos = 0; } else if (++p.bos >= 3) p.kom = 0;
     const al = puan(SEK[s].k.length, r.sira, p.kom, r.sira && r.b.every(c => !c));
     p.ev = { id: (p.ev ? p.ev.id : 0) + 1, sira: r.sira, sil: r.sil, al, kom: r.sira ? p.kom : 0 };
     return al;
@@ -38,7 +31,6 @@
   MP.blok = { SEK, N, sigar, yer, koy, oyna, cek };
 
   function tepsi(st, ctx, p) {
-    // Aynı sıra herkese aynı gelir. Tek başına oynarken en az biri sığacak bir tepsi aranır
     let l = st.seri[p.k];
     if (!l) { for (let t = 0; t < 30; t++) { l = [cek(ctx.rnd), cek(ctx.rnd), cek(ctx.rnd)]; if (!st.tek || l.some(s => yer(p.b, s))) break; } st.seri[p.k] = l; }
     p.t = l.slice(); p.k++;
@@ -50,7 +42,6 @@
     const kayip = Math.min(CEZA, Math.max(0, ctx.room.find(id).score)); MP.addScore(ctx, id, -kayip);
     p.b = Array(N * N).fill(0); p.kom = 0; p.bos = 0; p.pat = { id: (p.pat ? p.pat.id : 0) + 1, kayip };
   }
-  // Moloz boş karelere düşer; bir sırayı tamamlayacak kareye konmaz
   function moloz(st, ctx, id, n, kim) {
     const p = st.P[id]; let kondu = 0;
     for (const c of MP.shuffle(p.b.map((v, i) => (v ? -1 : i)).filter(i => i >= 0), ctx.rnd)) {
@@ -87,7 +78,7 @@
       const al = oyna(p, a.i, a.x, a.y), { sira, kom } = p.ev, s = st.stats[pid];
       MP.addScore(ctx, pid, al); s.sil += sira; s.kom = Math.max(s.kom, kom);
       if (!st.tek && sira) {
-        const n = Math.min(8, (sira - 1) * 2 + Math.max(0, kom - 1)), r = ctx.players.filter(q => q.id !== pid).sort((x, y) => ctx.room.find(y.id).score - ctx.room.find(x.id).score)[0]; // çok kişide en önde olana gider
+        const n = Math.min(8, (sira - 1) * 2 + Math.max(0, kom - 1)), r = ctx.players.filter(q => q.id !== pid).sort((x, y) => ctx.room.find(y.id).score - ctx.room.find(x.id).score)[0];
         if (n && r) { const k = moloz(st, ctx, r.id, n, pid); s.mol += k; p.ev.mol = k; if (tikali(st.P[r.id])) patla(st, ctx, r.id); }
       }
       if (p.t.every(v => v < 0)) tepsi(st, ctx, p);
@@ -104,9 +95,8 @@
     result(st, ctx) { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { x.alt = `${x.sil} sıra sildi` + (st.tek ? ` · en uzun kombo ${x.kom}` : ` · ${x.mol} moloz yolladı`); }); return r; },
   });
 
-  if (!MP.pano) return; // sunucu: arayüz yok
+  if (!MP.pano) return;
 
-  /* ---------------- ekran: 80×112 alan; üstte tahta (kare 10), altta tepsi ---------------- */
   const RENK = ['', '#ffc23d', '#ff7a5c', '#6fe39b', '#5cb8ff', '#c4a2ff', '#ff8fc4', '#4fd6c4', '', '#7b8794'];
   const kare = (x, y, c, k = 10, more = '') => `<g ${more}><rect x="${(x + k * .04).toFixed(2)}" y="${(y + k * .04).toFixed(2)}" width="${k * .92}" height="${k * .92}" rx="${k * .16}" fill="${RENK[c]}"/><path d="M${(x + k * .2).toFixed(2)} ${(y + k * .2).toFixed(2)}h${k * .6}" stroke="#fff" stroke-opacity="${c === 9 ? .12 : .5}" stroke-width="${k * .1}" stroke-linecap="round"/>${c === 9 ? `<path d="M${x + k * .32} ${y + k * .4}l${k * .36} ${k * .36}m0-${k * .36}l-${k * .36} ${k * .36}" stroke="#4a545e" stroke-width="${k * .1}" stroke-linecap="round"/>` : ''}</g>`;
   const ZEMIN = Array.from({ length: N * N }, (_, i) => `<rect x="${i % N * 10 + .4}" y="${Math.floor(i / N) * 10 + .4}" width="9.200" height="9.200" rx="1.600" fill="var(--huc,rgba(253,246,230,.07))"/>`).join('');
@@ -134,13 +124,12 @@
           up() {
             const e = x.el; x.el = null; x.D.innerHTML = ''; if (!e) return; const h = e.h;
             if (h && free() && sigar(x.p.b, x.p.t[e.i], h.gx, h.gy)) {
-              if (F.send(x, { t: 'koy', i: e.i, x: h.gx, y: h.gy }) !== false && x.p.n === e.n0) { oyna(x.p, e.i, h.gx, h.gy); x.kendi = performance.now(); } // cevabı beklemeden göster
+              if (F.send(x, { t: 'koy', i: e.i, x: h.gx, y: h.gy }) !== false && x.p.n === e.n0) { oyna(x.p, e.i, h.gx, h.gy); x.kendi = performance.now(); }
             }
             boya(x);
           },
         });
       });
-      // Parça tepsisi tahtanın altında; yatık telefonda ve aynı telefonda iki kişi oynarken sağında durur, tahta bütün yüksekliği alır
       let yan = null;
       function yon() { const y = MP.yatik() || (F.local && MP.telDik()); if (y === yan) return; yan = y; F.P.forEach(x => { x.svg.setAttribute('viewBox', yan ? '-1 -1 114 82' : '-1 -1 82 114'); const t = x.svg.querySelector('.tp'); Object.entries(yan ? { x: 83, y: 0, width: 28, height: 80 } : { x: 0, y: 83, width: 80, height: 28 }).forEach(([k, d]) => t.setAttribute(k, d)); if (x.p) tepsiCiz(x); }); }
       yon(); window.addEventListener('resize', yon);
@@ -165,7 +154,6 @@
           F.$('.bk-q span').textContent = g.tek ? '' : 'Kombo yap, rakibine moloz yolla'; if (g.tek && g.stage !== 'son') F.rekor(v, 'Yer bitene kadar sürer');
           F.P.forEach(x => {
             const p = x.id && g.P[x.id]; if (!p) return;
-            // Kendi hamlem ekranda önde olabilir: sunucu yetişene kadar (en çok 1,5 sn) eski hali gösterme
             if (x.p && p.n < x.p.n && performance.now() - (x.kendi || 0) < 1500) return;
             const ilk = !x.p, ayni = x.p && x.p.n === p.n && x.p.b.join() === p.b.join() && x.p.t.join() === p.t.join();
             x.p = JSON.parse(JSON.stringify(p)); if (ilk) { x.evs = p.ev ? p.ev.id : 0; x.gels = p.gel ? p.gel.id : 0; x.pats = p.pat ? p.pat.id : 0; }

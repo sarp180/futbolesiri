@@ -1,6 +1,3 @@
-// 60 Saniye: bir kategori (kulüp ya da milli takım) ve süre. Herkes aynı anda uyan futbolcuları yazar; her geçerli cevap 100 puan.
-// Cevap havuzu ortak: biri söylediyse başkası (ve kendisi) bir daha kullanamaz. Kategoriler futbolcu veritabanından (PDB) üretilir,
-// zorluk kategorideki bilinen futbolcu sayısıdır (kolay: çok cevap var). Doğrulama sunucuda.
 (function (G) {
   const MP = G.MP, R = MP.R, PDB = G.PDB, esc = MP.esc;
   const MIN = { kolay: 25, orta: 12, zor: 6 };
@@ -15,13 +12,11 @@
     const c = MP.pickOne(pool.length ? pool : cats('orta'), ctx.rnd);
     st.used.push(c.t + c.v);
     Object.assign(st, { cat: c, found: [], got: {}, stage: 'play', deadline: ctx.now + ctx.cfg.time * 1000, turn: null, clock: null });
-    // Aynı ekranda tek klavye var: satranç saati. Herkesin kendi süresi olur, her turda başka biri başlar.
     if (ctx.room && ctx.room.local && ctx.players.length > 1) {
       st.clock = {}; ctx.players.forEach(p => { st.clock[p.id] = ctx.cfg.time * 1000; });
       st.turn = ctx.players[(st.round - 1) % ctx.players.length].id; st.since = ctx.now;
     }
   }
-  // Sıradaki, süresi bitmemiş oyuncu; kimse kalmadıysa tur biter
   function turn(st, ctx, from) {
     const ids = ctx.players.map(p => p.id), at = ids.indexOf(from);
     for (let k = 1; k <= ids.length; k++) { const p = ids[(at + k) % ids.length]; if (st.clock[p] > 0) { st.turn = p; st.since = ctx.now; st.deadline = ctx.now + st.clock[p]; return; } }
@@ -56,7 +51,7 @@
       else { r = cands.length ? R.NO : R.BAD; shown = cands.length ? cands[0].name + ' uymuyor' : 'Futbolcu bulunamadı'; }
       MP.tally(st, pid, r);
       MP.evt(st, { pid, r, shown });
-      if (st.turn) { // doğru: sıra geçer. yanlış: 2 sn ceza, süre kaldıysa devam
+      if (st.turn) {
         st.clock[pid] = Math.max(0, st.clock[pid] - (ctx.now - st.since) - (r === R.OK ? 0 : 2000));
         if (r === R.OK || !st.clock[pid]) turn(st, ctx, pid); else { st.since = ctx.now; st.deadline = ctx.now + st.clock[pid]; }
       }
@@ -91,7 +86,6 @@
           <div class="qz-side">${local ? '<div class="qz-who"></div>' : ''}<ol class="qz-sb"></ol></div></div></div>`;
       const $ = s => el.querySelector(s), clock = MP.clock($('#s60-clock'), api.now);
       let v = null, key = '', lastEv = 0;
-      // tek ekranda seçili oyuncu kalıcı: aynı kişi art arda yazmaya devam eder
       const who = local ? MP.whoPick($('.qz-who'), () => paint()) : null;
       const f = $('.qz-tx'), input = f && f.querySelector('input');
       const say = n => { if (!n) return; const pid = local ? who.cur : v.me; if (!pid) return api.toast('Önce kim yazıyor seç', 'bad'); api.send(Object.assign({ t: 'say', name: n }, local ? { as: pid } : {})); ac.clear(); input.focus(); };

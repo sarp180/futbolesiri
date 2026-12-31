@@ -1,28 +1,19 @@
-// Sahne: sitenin ana tasarımı. Her oyunun bir rengi ve üç boyutlu bir nesnesi var; ana sayfada, başlangıç ekranında ve oyunun içinde aynı renk sürer.
-//   Sahne.renk(simge | null)    sayfanın rengini oyuna göre kurar (sahne.css'teki --c, --hall-2, --hall-3, --ust, --nesne)
-//   Sahne.oda(oyunKimligi)      çevrimiçi odada oyun değişince rengi günceller (MP.games kimliği → simge)
-//   Sahne.home(app, c)          ana sayfa (layouts.js çağırır): dev oyun adı, dönen nesne, altta bütün oyunların rafı, ilk girişte açılış
-//   Sahne.vitrin(o)             başlangıç ekranının başlığı ve nesnesi (start.js), Sahne.vitrinKur(root, o) onu canlandırır
-// Görseller nesne/ klasöründe: i-<simge>.webp raftaki küçük resim, d-<simge>.webp nesnenin 30 karelik dönüşü (5 sütun, kare 440 px).
-// Dönüş kareleri sadece gerekince iner; bellekte yalnız son birkaç oyununki durur.
 const Sahne = (() => {
-  // Raftaki sıra da bu. Bütün renkler açık, üstlerindeki yazı hep koyu lacivert (en az 6:1 karşıtlık)
   const RENK = { kasa: '#ffb35c', boya: '#ffe27a', grid: '#ffd23f', kedi: '#7fdcc4', bomb: '#ff8a5c', penguen: '#5cc8f7', smile: '#ff9cc8', klon: '#8c9bff', rope: '#b9e85a', bolt: '#a98bff', blok: '#ffc0dc', timer: '#ffd0a1', cakmak: '#ffe08a',
     kule: '#6fb6ff', link: '#96e6b8', ters: '#ffeaa6', react: '#c4b2ff', food: '#74dcec', shield: '#ffd98a', aci: '#a7e0ff', gavel: '#ffc97a', pin: '#a8dcff', eye: '#b8f0c8', four: '#5fd9a4', mark: '#ffb8a0', ask: '#ff9f7d',
     orbit: '#9d8bff', sort: '#ffdf80', scale: '#a4e8c4', map: '#ffcdb0', cal: '#b4d0ff', search: '#ffe98f', target: '#8fd6ff', odd: '#ffd877', cards: '#9ee9da', pen: '#ffb9b0', yakin: '#bfe3ff', podyum: '#ffa3d4', bilek: '#ffd3e6' };
-  const GENEL = '#b9a8ff'; // oyunu olmayan ekranlar: profil, sıralama, yönetim, bekleme odası
+  const GENEL = '#b9a8ff';
   const ODA = { xox: 'grid', kor: 'sort', arena: 'bolt', altmis: 'timer', emoji: 'smile', xy: 'scale', bul: 'search', harita: 'map', goz: 'eye', ciz: 'pen', yorunge: 'orbit',
     halat: 'rope', refleks: 'react', renk: 'odd', dort: 'four', hafiza: 'cards', logo: 'mark', bomba: 'bomb', arma: 'shield', geo: 'pin', ortak: 'link', auction: 'gavel', gizli: 'ask', takim5: 'target', yemek: 'food' };
-  const BASLIK = { hep: 'Hepsi', dis: 'Futbol dışı' }, bolumde = (grup, bol) => bol === 'hep' || ['dis', 'pembe'].includes(grup); // grup: art.js GROUPS
+  const BASLIK = { hep: 'Hepsi', dis: 'Futbol dışı' }, bolumde = (grup, bol) => bol === 'hep' || ['dis', 'pembe'].includes(grup);
   const KS = 30, KP = 440, SUT = 5, EA = 'cubic-bezier(.22,1,.36,1)';
   const kok = document.documentElement, bekle = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const acik = () => kok.dataset.layout === 'salon';
   const durgun = () => kok.dataset.anim === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const kucuk = i => `nesne/${kok.dataset.sahne === 'petek' ? 'p' : 'i'}-${i}.webp`; // p-: ayrıntılı modellerin (uc/) durağan resmi
-  const petek = () => kok.dataset.sahne === 'petek', sade = () => kok.dataset.sahne === 'akis'; // Akış tasarımı: aynı ekranlar, daha açık renk ve daha sakin başlık (akis.js, akis.css)
+  const kucuk = i => `nesne/${kok.dataset.sahne === 'petek' ? 'p' : 'i'}-${i}.webp`;
+  const petek = () => kok.dataset.sahne === 'petek', sade = () => kok.dataset.sahne === 'akis';
 
-  /* ---------------- renk ---------------- */
   const on = h => [1, 3, 5].map(n => parseInt(h.slice(n, n + 2), 16));
   const kar = (a, b, t) => { const x = on(a), y = on(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   let simdi = null, odak = null;
@@ -31,8 +22,6 @@ const Sahne = (() => {
     if (!acik()) return;
     const ham = RENK[i] || GENEL, s = kok.style, yaz = o => { for (const k in o) s.setProperty('--' + k, o[k]); }; odak = i; simdi = RENK[i] ? i : null; let c;
     if (karanlik()) {
-      // Karanlık: ışıklar söner, oyunun rengi yalnız sahneye düşen ışıkta, başlıkta ve ana tuşta kalır
-      // [zemin, dip, yüzey, üst yüzey, basılı yüzey, oyunsuz ekranın vurgusu], g: oyunun rengi zemine ne kadar karışır
       const [z, dip, y1, y2, y3, vurgu, g] = sade() ? ['#0f1218', '#0a0c11', '#1a1e27', '#282d39', '#363c4a', '#e6ebf4', .5] : petek() ? ['#0d0d11', '#08080b', '#1a1a21', '#2a2a34', '#3a3a47', '#f2efe9', .4] : ['#0f0b1c', '#0a0716', '#1c1730', '#2b2443', '#3b325a', '#c9bcff', 1];
       c = kar(z, ham, .1 * g);
       yaz({ c, ca: kar(z, ham, .27 * g), ck: kar(dip, ham, .05 * g), 'hall-2': kar(y1, ham, .06 * g), 'hall-3': kar(y2, ham, .1 * g), ust: kar(y3, ham, .14 * g), v0: RENK[i] ? ham : vurgu });
@@ -43,10 +32,9 @@ const Sahne = (() => {
     s.setProperty('--nesne', simdi ? `url(${sade() && window.Akis && Akis.resim(i) || kucuk(i)})` : 'none'); kok.classList.toggle('s-var', !!simdi);
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c;
   }
-  addEventListener('fe:tema', () => renk(odak)); // karanlık/aydınlık değişince aynı oyunun renkleri yeniden kurulur
+  addEventListener('fe:tema', () => renk(odak));
   const oda = id => renk(ODA[id] || (RENK[id] ? id : null));
 
-  /* ---------------- dönen nesne ---------------- */
   const kareler = new Map();
   function yukle(i) {
     let k = kareler.get(i);
@@ -58,7 +46,6 @@ const Sahne = (() => {
   }
   const kucukler = new Map();
   const kucukResim = i => { let k = kucukler.get(i); if (!k) { k = new Image(); k.src = kucuk(i); kucukler.set(i, k); } return k; };
-  // Tuvalde nesneyi verilen açıya çevirir (-0,7 … 0,7 radyan); iki kare arasını yumuşatır. Kareler inene kadar küçük resim durur
   function tabla(cv) {
     const uc = petek() ? Petek.tabla(cv) : sade() && window.Akis && Akis.tabla(cv); if (uc) return uc;
     const x = cv.getContext('2d'); cv.width = cv.height = KP; let son = -1, im = null;
@@ -77,7 +64,6 @@ const Sahne = (() => {
   let fx = 0, fy = 0, px = 0, py = 0;
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; } }, { passive: true });
   const kay = () => { fx += (px - fx) * .06; fy += (py - fy) * .06; };
-  // Nesneyi parmakla çevirme: dokunup bırakmak tik(), sürüklemek döndürmek sayılır
   function cevir(el, boy, tik) {
     const d = { yaw: -.38, tut: null, adim(t, az) { const b = az ? -.38 : Math.sin(t / 1900) * .5 + fx * .5; if (d.tut) d.yaw += (d.tut.y - d.yaw) * .4; else d.yaw += (Math.max(-.7, Math.min(.7, b)) - d.yaw) * .045; } };
     el.onpointerdown = e => { d.tut = { x0: e.clientX, b: d.yaw, y: d.yaw, t: performance.now(), o: 0 }; el.setPointerCapture(e.pointerId); };
@@ -87,7 +73,6 @@ const Sahne = (() => {
     return d;
   }
 
-  /* ---------------- dev başlık: harflerin eni, satır verilen yere tam oturacak kadar açılıp kapanır ---------------- */
   let olcer = null;
   const gen = (s, st) => {
     if (!olcer) { olcer = document.createElement('span'); olcer.style.cssText = 'position:fixed;visibility:hidden;white-space:pre;font:860 100px Anybody,sans-serif;font-kerning:none;left:-9999px;top:0;pointer-events:none'; document.body.append(olcer); }
@@ -110,12 +95,11 @@ const Sahne = (() => {
   }
   const CEMBER = '<svg viewBox="0 0 390 100" fill="none" stroke="#fff" stroke-width=".9" aria-hidden="true"><ellipse cx="195" cy="50" rx="130" ry="33"/><path d="M-80 50H470"/><ellipse cx="195" cy="50" rx="2.6" ry=".8" fill="#fff"/></svg>';
   const kutu = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.width } : null; };
-  let gecis = null; // ekran değişirken nesnenin son yeri: yeni ekranda oradan uçar gelir
+  let gecis = null;
 
-  /* ---------------- ana sayfa ---------------- */
   let ev = null, sonOyun = null;
   const KUPA = '<svg viewBox="0 0 24 24" aria-hidden="true" class="ln"><path d="M6 9H4.500a2.500 2.500 0 0 1 0-5H6M18 9h1.500a2.500 2.500 0 0 0 0-5H18M4 22h16M10 14.700V17c0 .6-.5 1-1 1.200C7.800 18.800 7 20.200 7 22M14 14.700V17c0 .6.5 1 1 1.200 1.200.6 2 2 2 3.800M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>';
-  const SIRA_TUS = `<button class="s-tb" type="button" data-lb aria-label="Sıralama" title="Sıralama">${KUPA}</button>`; // yalnız telefonda, bölümlerin yanında
+  const SIRA_TUS = `<button class="s-tb" type="button" data-lb aria-label="Sıralama" title="Sıralama">${KUPA}</button>`;
   function home(app, c) {
     const eskiYer = kutu(app.querySelector('.sx .s-ob'));
     app.innerHTML = `<div class="home lay-sahne">
@@ -136,7 +120,6 @@ const Sahne = (() => {
     let sec = null, bol = 'hep', L = {}, mesgul = false, cark = 0, son = performance.now();
     const cv = cevir(ob, () => L.os, () => oyna());
 
-    /* raf */
     OYUN.forEach(o => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 's-o'; b.dataset.i = o.i; b.setAttribute('aria-label', o.t + ': ' + o.k);
       b.innerHTML = `<i><img src="${kucuk(o.i)}" alt="" draggable="false"></i><b>${esc(o.t)}</b>`; ri.append(b); o.el = b; o.im = b.firstChild;
@@ -171,7 +154,6 @@ const Sahne = (() => {
       bl.querySelectorAll('[data-b]').forEach(b => { b.classList.toggle('on', b.dataset.b === bol); b.setAttribute('aria-pressed', b.dataset.b === bol); });
     }
 
-    /* seçim: nesne raftan sahneye yay çizerek uçar, eskisi yerine döner, zemin dokunulan yerden boyanır */
     const yeri = o => { const r = o.im.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.width * 1.16 }; };
     function boya(o, x, y, hemen) {
       const k = $('.s-bg'), d = document.createElement('div'); renk(o.i); k.append(d);
@@ -209,7 +191,6 @@ const Sahne = (() => {
       u.firstChild.animate([{ transform: `translateY(${S.y - b.s / 2}px) scale(${k})`, easing: 'cubic-bezier(.3,0,.8,.7)' }, { offset: .82, transform: `translateY(${y}px) scale(1) rotate(${S.x < b.x ? 20 : -20}deg)` }, { offset: .9, transform: `translateY(${y - b.s * .1}px) scale(1.04,.96)` }, { transform: `translateY(${y}px)`, opacity: yer ? 1 : 0 }], { duration: 560, fill: 'both' }).finished.then(() => { if (sec !== o) o.el.classList.remove('on'); u.remove(); }, () => {});
     }
     const zipla = o => { const i = o.im; i.classList.remove('hop'); void i.offsetWidth; i.style.setProperty('--r', (Math.random() * 24 - 12) + 'deg'); i.classList.add('hop'); };
-    // Ne oynasak: ışık rafta gezer, gittikçe yavaşlar, birinde durur
     async function neOynasak() {
       if (mesgul) return; mesgul = true; son = performance.now(); const ben = ++cark;
       const l = olanlar().filter(o => o !== sec), o = l[Math.random() * l.length | 0];
@@ -222,7 +203,6 @@ const Sahne = (() => {
       if (L.sut) rf.scrollTop = Math.max(0, o.y - rf.clientHeight / 2 + o.im_ / 2);
       git(o);
     }
-    // Oyunu aç: raf aşağı iner, nesne başlangıç ekranındaki yerine uçar
     async function oyna() {
       if (mesgul || !sec) return; mesgul = true; const o = sec;
       if (!AZ) { root.classList.add('cik'); oy.animate([{ transform: 'none' }, { offset: .5, transform: 'scale(1.1,.86) translateY(5%)' }, { transform: 'none' }], { duration: 240 }); await bekle(230); }
@@ -235,8 +215,8 @@ const Sahne = (() => {
     $('.s-lg').onclick = () => { bol = 'hep'; rf.scrollTop = 0; diz(); if (!AZ) $('.s-lg img').animate([{ transform: 'none' }, { offset: .4, transform: 'translateY(-60%) rotate(200deg)' }, { offset: .8, transform: 'translateY(8%) scale(1.15,.85) rotate(360deg)' }, { transform: 'rotate(360deg)' }], { duration: 620, easing: 'ease-in-out' }); };
     ob.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); oyna(); } };
     root.addEventListener('pointerdown', () => {
-      son = performance.now() + 46000; // biri seçim yaptıysa sahne bir dakika kendi kendine değişmez
-      if (ri.classList.contains('secim')) { cark++; mesgul = false; ri.classList.remove('secim'); ri.querySelectorAll('.is').forEach(e => e.classList.remove('is')); } // ışık gezerken dokunan beklemez
+      son = performance.now() + 46000;
+      if (ri.classList.contains('secim')) { cark++; mesgul = false; ri.classList.remove('secim'); ri.querySelectorAll('.is').forEach(e => e.classList.remove('is')); }
     }, true);
 
     const don = t => {
@@ -247,7 +227,6 @@ const Sahne = (() => {
       const b = Math.sin(t / 900), h = $('.s-ad:not(.ck)');
       ob.style.transform = `translate(${fx * -26}px,${b * L.os * .014 + fy * -14}px)`; gl.style.transform = `translate(${fx * -14}px,0) scale(${1 - b * .05})`; if (h) h.style.transform = `translate(${fx * 22}px,${fy * 8}px)`;
     };
-    // Boştayken raftakiler zıplar; kimse dokunmuyorsa sahne kendi kendine sıradaki oyuna geçer
     if (!AZ) { const s = setInterval(() => {
       if (!canli()) return clearInterval(s);
       if (document.hidden || mesgul || !sec || document.querySelector('.dlg,.fx.open')) return;
@@ -255,13 +234,11 @@ const Sahne = (() => {
       if (performance.now() - son > 14000 && !cv.tut) { son = performance.now() - 7500; git(l[Math.random() * l.length | 0]); }
     }, 850); }
 
-    /* açılış: top düşer, seker, patlar; oyunlar içinden saçılıp raftaki yerine oturur. Sekmede bir kez; dokununca atlanır */
     async function acilis(ilk) {
       const W = L.W, H = L.H, B = Math.min(W, H) * .42, g = document.createElement('div'); g.className = 's-gr'; g.innerHTML = `<div style="left:${W / 2 - B / 2}px;top:${H * .5 - B / 2}px;width:${B}px;height:${B}px"><canvas></canvas></div>`; root.append(g); root.classList.add('acilis');
       const st = ['.s-hd', '.s-gl', '.s-ob', '.s-an', '.s-go', '.s-bl', '.s-sh'].map($); st.forEach(e => { e.style.opacity = 0; }); OYUN.forEach(o => { o.el.style.visibility = 'hidden'; });
       let atla = false; g.onpointerdown = () => { atla = true; };
       const tp = g.firstChild, K = tabla(tp.firstChild); K.sec('top'); yukle(ilk.i);
-      // büyük kareler inene kadar tuval küçük resmi çizer: açılış ağı beklemez
       const kt = kucukResim('top'); if (!kt.complete) await Promise.race([new Promise(r => { kt.onload = kt.onerror = r; }), bekle(900)]);
       if (!canli()) return; root.classList.add('basla');
       const t0 = performance.now(); (function f(t) { if (!g.isConnected) return; const k = (t - t0) / 18 / (KS - 1) % 2; K.ciz(-.7 + 1.4 * (k < 1 ? k : 2 - k)); requestAnimationFrame(f); })(t0);
@@ -278,7 +255,6 @@ const Sahne = (() => {
         u.animate([{ transform: `translateX(${X - h}px)` }, { transform: `translateX(${x - h}px)` }], { duration: sure, delay: d, easing: 'cubic-bezier(.2,.5,.5,1)', fill: 'both' });
         u.firstChild.animate([{ transform: `translateY(${Y - h}px) scale(0)`, easing: 'cubic-bezier(.15,.6,.5,1)' }, { offset: .42, transform: `translateY(${tepe - h}px) scale(1.7) rotate(${Math.random() * 300 - 150}deg)`, easing: 'cubic-bezier(.5,0,.85,.6)' }, { offset: .84, transform: `translateY(${y - h}px) scale(1.1,.86)`, easing: 'ease-out' }, { offset: .93, transform: `translateY(${y - h * 1.24}px) scale(.96,1.05)` }, { transform: `translateY(${y - h}px)` }], { duration: sure, delay: d, fill: 'both' }).finished.then(() => { e.style.opacity = ''; u.remove(); }, () => {});
       });
-      // top üst köşedeki yerine gider
       const lr = kutu($('.s-lg img')), tr = kutu(tp); a.cancel(); g.style.pointerEvents = 'none';
       tp.animate([{ transform: `translate(${tr.x - X}px,${tr.y - H / 2}px) scale(1.25)` }, { transform: `translate(${lr.x - X}px,${lr.y - H / 2}px) scale(${lr.s / B}) rotate(-360deg)` }], { duration: 760, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'both' }).finished.then(() => { st[0].style.opacity = ''; g.remove(); }, () => {});
       [6, 2, 1].forEach(k => { st[k].style.opacity = ''; });
@@ -293,14 +269,12 @@ const Sahne = (() => {
     const acil = !gordu && !AZ && !(window.Studio && Studio.preview); if (acil) root.classList.add('acilis'); setTimeout(() => document.documentElement.classList.remove('ilk'), acil ? 700 : 0);
     olc(); if (!acil) { diz(1); git(ilkOyun, { hemen: 1 }); }
     (async () => {
-      // yazı tipi gelince ölç: başlığın eni ona göre
       await Promise.race([Promise.all([document.fonts.load('860 100px Anybody', 'İŞĞ'), document.fonts.load('650 16px Onest', 'İŞĞ')]), bekle(2500)]).catch(() => {});
       if (!canli()) return;
       diz(1); requestAnimationFrame(don);
       if (acil) return acilis(ilkOyun);
       ad(sec, 1);
     })();
-    // oyundan dönünce nesne bıraktığı yerden gelir, raf aşağıdan yükselir
     if (!acil && !AZ && gordu && eskiYer) {
       oy.animate([{ transform: `translate(${eskiYer.x - L.ox}px,${eskiYer.y - L.oy}px) scale(${eskiYer.s / L.os})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.4,.1,.2,1)' });
       rf.animate([{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: EA });
@@ -308,10 +282,8 @@ const Sahne = (() => {
   }
   let zt; const yenile = ms => { clearTimeout(zt); zt = setTimeout(() => { ev && ev.boyut(); vit && vit(); }, ms); };
   addEventListener('resize', () => yenile(90));
-  // başlık yazı tipi geç gelirse (yavaş bağlantı) ilk ölçü yedek tipe göredir; gelince yeniden ölçülür
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', e => { if ([...(e.fontfaces || [])].some(f => /Anybody/.test(f.family))) yenile(0); });
 
-  /* ---------------- başlangıç ekranı: aynı sahne, nesne solda, seçimler sağda ---------------- */
   let vit = null;
   const vitrin = o => `<h1 class="s-ad hm s-va" aria-label="${esc(o.title)}"></h1>
     <div class="s-vt"><div class="s-zm">${CEMBER}</div><div class="s-gl"></div><div class="s-ob"><div class="s-ox"><div class="s-oy"><canvas></canvas></div></div></div></div>`;

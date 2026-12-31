@@ -1,8 +1,3 @@
-// Oda sunucusu (Cloudflare Worker + Durable Object): telefon kumandası ve çevrimiçi oyunlar.
-// Her oda kodu ayrı bir Durable Object: odalar birbirinden yalıtılmış, mesajlar tek sırada işlenir (aynı anda basmalarda yarış yok).
-// Oyun kuralları, süreler ve puanlar burada (mp/core.js + mp/games/*.js); istemci sadece niyet gönderir.
-// WebSocket hazırda bekletme (hibernation): bağlı kimse yazmazken ücret işlemez; durum her değişimde depoya yazılır, süreler alarmla.
-// Kurulum ve yerel deneme: worker/README.md
 import '../mp/pdb-data.js';
 import '../mp/pdb.js';
 import '../mp/core.js';
@@ -38,7 +33,7 @@ import '../mp/games/klon.js';
 const MP = globalThis.MP;
 const ORIGINS = ['https://futbolesiri.online', 'https://www.futbolesiri.online'];
 const okOrigin = o => ORIGINS.includes(o) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(o || '');
-const IDLE = 6 * 3600e3; // 6 saat kimse yoksa oda silinir
+const IDLE = 6 * 3600e3;
 
 const cors = o => ({ 'Access-Control-Allow-Origin': okOrigin(o) ? o : ORIGINS[0], 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' });
 const json = (o, status, h) => new Response(JSON.stringify(o), { status, headers: { ...h, 'Content-Type': 'application/json' } });
@@ -48,7 +43,6 @@ export default {
     const url = new URL(req.url), origin = req.headers.get('Origin') || '', h = cors(origin);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     if (origin && !okOrigin(origin)) return json({ err: 'izin yok' }, 403, h);
-    // POST /room {game, cfg, display} → {code}
     if (url.pathname === '/room' && req.method === 'POST') {
       let b; try { b = JSON.parse(await req.text()); } catch (e) { return json({ err: 'json' }, 400, h); }
       if (!b || !MP.games[b.game]) return json({ err: 'Oyun bulunamadı' }, 400, h);
@@ -60,7 +54,6 @@ export default {
       }
       return json({ err: 'Oda kurulamadı' }, 503, h);
     }
-    // GET /room/KOD → oda var mı (katılma formu) ; GET /room/KOD/ws → WebSocket
     const m = url.pathname.match(/^\/room\/([A-Z0-9]{5})(\/ws)?$/);
     if (m && req.method === 'GET') {
       if (!MP.isCode(m[1])) return json({ err: 'Kod geçersiz' }, 404, h);
@@ -117,15 +110,14 @@ export class RoomDO {
     else {
       const r = room.cmd(att.pid, m, now);
       if (r.err) ws.send(JSON.stringify({ t: 'err', msg: r.err, n: m.n }));
-      if (r.err || r.dup) return; // durum değişmedi
+      if (r.err || r.dup) return;
     }
-    this.broadcast(); // önce haber ver: depoya yazma beklenirse her hamle birkaç ms geç gider
+    this.broadcast();
     await this.persist(m.t !== 'hello' && m.t !== 'leave' && MP.games[room.game].sik);
   }
   async webSocketClose(ws) {
     const { pid } = ws.deserializeAttachment() || {};
     if (!pid || !this.room) return;
-    // aynı oyuncunun başka açık bağlantısı yoksa "bağlantısız" görünür; yeri korunur
     if (!this.ctx.getWebSockets().some(w => w !== ws && (w.deserializeAttachment() || {}).pid === pid)) this.room.conn(pid, false);
     await this.persist();
     this.broadcast();
@@ -142,7 +134,6 @@ export class RoomDO {
     if (moved) this.broadcast();
     await this.persist();
   }
-  // seyrek: saniyede çok hamle gelen oyunlarda (Boya Savaşı) durum en çok 2 saniyede bir yazılır; süre değiştiyse beklemeden
   async persist(seyrek) {
     const dl = this.room.deadline();
     if (seyrek && dl === this.dl) { if (!this.yaz) this.yaz = setTimeout(() => { this.yaz = 0; if (this.room) this.persist(); }, 2000); return; }

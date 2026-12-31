@@ -1,7 +1,3 @@
-// İki kişinin tek büyük sahada oynadığı oyunların ekran iskeleti (Boya Savaşı, Penguen Kapışması): üstte iki oyuncu ve süre, altta tuval.
-//   MP.saha(el, api, { cls }) → { P: [{ id, i, … }], cv, c, clock, sync(v), yaz(b, kucuk), ben(v) }
-//   MP.tuval(cv) → { w, h, k }: tuvali kutusuna uydurur (piksel); k: ekran pikseli → tuval pikseli
-//   MP.elIp(kutu, 'kay' | 'git' | 'bas', yazi, yer) → yer: ellerin kutudaki yerleri [[x, y]…] (yoksa ortada tek el); ilk dokunuşa kadar ne yapılacağını gösteren hareketli el; { sil() }
 (function (G) {
   const MP = G.MP;
   if (!MP.clock) return;
@@ -27,7 +23,7 @@
     return {
       q, P, cv, c: cv.getContext('2d'), clock, local, kok: el.firstElementChild, ust: q('.sh-u'),
       send: (id, m) => api.send(Object.assign({}, m, local ? { as: id } : {})),
-      ben: v => (local || api.role === 'display' ? -1 : v.players.filter(p => !p.spec).findIndex(p => p.id === v.me)), // −1: ikisi de bu ekranda ya da izleyici
+      ben: v => (local || api.role === 'display' ? -1 : v.players.filter(p => !p.spec).findIndex(p => p.id === v.me)),
       sync(v, puan) {
         v.players.filter(p => !p.spec).slice(0, 2).forEach((p, i) => {
           const x = P[i], s = puan ? puan(p) : p.score; x.id = p.id; x.r.querySelector('.sh-n').textContent = p.name; if (!local) x.r.querySelector('.pn-who').innerHTML = MP.av(p.av); x.r.classList.toggle('ben', p.id === v.me);

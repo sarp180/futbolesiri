@@ -1,28 +1,18 @@
-// Göz Kararı: her turda başka bir ölçme işi. Cetvel, saat, hesap yok; en yakın tahmin en çok puanı alır.
-// 22 iş var (K): çizgi bölme, açı, alan, nokta sayma, renk hatırlama, süre tutma, uzunluk hatırlama, denge, düşen top, tabloyu düzeltme,
-//   eşit kesme, yer hatırlama, ayna, yayın merkezi, ip, bardak, yüzde, tek kollu saat, bant, tünel, ritim, balon.
-// Son oyunlarda çıkan işler geri plana atılır (room.gozSon; aynı ekranda sayfa yenilense de hatırlanır).
-// Tur: göster (show; bazı işlerde) → yap (play) → sonuç (rev). Cevap tek sayıdır; uzaklığı ve puanı burada hesaplanır.
-// Gizlilik: s (sadece gösterme anında), a (gösterme bitince: ne sorulduğu), sol ve r (sadece sonuçta) istemciye gider; p her zaman görünür.
-// Süre tutulan işlerde (D[iş].gizli) ortadaki saatin rakamı bulanıktır: oradan sayılıp kopya çekilmesin.
 (function (G) {
   const MP = G.MP, R = MP.R;
   const int = (rnd, a, b) => a + Math.floor(rnd() * (b - a + 1));
-  const near = (d, tol) => Math.round(100 * Math.max(0, 1 - Math.max(0, Math.abs(d) - tol * .015) / tol)); // çok küçük fark tam puan sayılır
-  // make(rnd) → { p, s?, sol, r? };  d(v, q) → işaretli fark;  tol: puanın sıfırlandığı fark;  say(d) → sonuç yazısı
+  const near = (d, tol) => Math.round(100 * Math.max(0, 1 - Math.max(0, Math.abs(d) - tol * .015) / tol));
   const pct = (d, a, b) => (Math.abs(d) < 1 ? 'Tam isabet' : `%${Math.abs(Math.round(d))} ${d > 0 ? a : b}`);
-  // İki sayılı cevaplar (yer, ayna, merkez) tek sayıda taşınır: x + y·1000
   const enc = (x, y) => Math.round(x) + Math.round(y) * 1000, dec = v => [v % 1000, Math.floor(v / 1000)];
   const uzak = (v, q) => { const a = dec(v), b = dec(q.sol); return Math.hypot(a[0] - b[0], a[1] - b[1]); }, adim = d => (d < 5 ? 'Tam isabet' : `${Math.max(1, Math.round(d / 4))} adım uzakta`);
   const sn = d => (Math.abs(d) < 40 ? 'Tam isabet' : `${(Math.abs(d) / 1000).toFixed(2).replace('.', ',')} sn ${d > 0 ? 'geç' : 'erken'}`);
-  // Çokgenin x doğrusunun solunda kalan alanı (yüzde)
   const sol100 = (g, x) => {
     const alan = l => Math.abs(l.reduce((s, [a, b], i) => { const [c, d] = l[(i + 1) % l.length]; return s + a * d - c * b; }, 0)) / 2, k = [];
     g.forEach((p, i) => { const q = g[(i + 1) % g.length]; if (p[0] <= x) k.push(p); if ((p[0] <= x) !== (q[0] <= x)) k.push([x, p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0])]); });
     return k.length < 3 ? 0 : alan(k) / alan(g) * 100;
   };
-  const kap = (p, h) => p.b * h + (p.t - p.b) * h * h / 520; // yamuk bardakta h yüksekliğindeki su (bardak 260 yüksek)
-  const sis = (p, ms) => 22 + p.k * ms / 1000, PAT = 188; // balonun yarıçapı; PAT'ta patlar
+  const kap = (p, h) => p.b * h + (p.t - p.b) * h * h / 520;
+  const sis = (p, ms) => 22 + p.k * ms / 1000, PAT = 188;
   const K = {
     bol: { tol: 130, make: rnd => ({ p: { t: MP.pickOne([500, 250, 750, 333, 667, 100, 900, 0, 0, 0], rnd) || int(rnd, 12, 88) * 10, a: int(rnd, -32, 32) }, get sol() { return this.p.t; } }), d: (v, q) => v - q.sol, say: d => pct(d / 10, 'sağda', 'solda') },
     aci: { tol: 40, make: rnd => { let t; do t = int(rnd, 5, 66) * 5; while (t % 90 === 0); return { p: { t, b: int(rnd, 0, 11) * 30 }, sol: t }; }, d: (v, q) => v - q.sol, say: d => (d ? `${Math.abs(d)}° ${d > 0 ? 'fazla' : 'az'}` : 'Tam isabet') },
@@ -33,7 +23,6 @@
     },
     nokta: {
       ms: 3000, tol: 60,
-      // titretilmiş ızgara: noktalar üst üste binmez
       make: rnd => { const n = int(rnd, 24, 130), c = Math.ceil(Math.sqrt(n * 1.35)), cell = 360 / c; const xy = MP.shuffle(Array.from({ length: c * c }, (_, i) => i), rnd).slice(0, n).map(i => [Math.round(20 + (i % c + .5 + (rnd() - .5) * .5) * cell), Math.round(20 + (Math.floor(i / c) + .5 + (rnd() - .5) * .5) * cell)]); return { p: {}, s: { xy, r: Math.round(cell * .22 * 10) / 10 }, sol: n }; },
       d: (v, q) => (v / q.sol - 1) * 100, say: (d, q) => (Math.abs(d) < .5 ? 'Tam isabet' : `${Math.abs(Math.round(d / 100 * q.sol))} ${d > 0 ? 'fazla' : 'eksik'}`),
     },
@@ -47,7 +36,6 @@
     },
     top: {
       ms: 1700, tol: 110,
-      // yolun ilk yarısı görünür; kalanı sonuçta tamamlanır
       make: rnd => { const x0 = int(rnd, 18, 40), y0 = int(rnd, 190, 330), sol = int(rnd, 230, 385), top = int(rnd, 40, 120), g = 340 - top, a = Math.sqrt(y0 - top), T = a / (a + Math.sqrt(g)), at = u => { const z = (u - T) / (1 - T); return [Math.round(x0 + (sol - x0) * u), Math.round((top + (340 - top) * z * z) * 10) / 10]; }, N = 40, cut = Math.round(N * (T + (1 - T) * (.12 + rnd() * .18))), all = Array.from({ length: N + 1 }, (_, i) => at(i / N)); return { p: { xy: all.slice(0, cut + 1) }, sol, r: { xy: all.slice(cut) } }; },
       d: (v, q) => v - q.sol, say: d => (Math.abs(d) < 4 ? 'Tam isabet' : `${Math.abs(Math.round(d / 4))} adım ${d > 0 ? 'ileride' : 'geride'}`),
     },
@@ -84,7 +72,6 @@
     },
     dolu: {
       ms: 2500, tol: 38,
-      // rastgele birkaç tepe; en yüksek n kare boyanır, böylece göl gibi toplu bir leke çıkar
       make: rnd => { const n = int(rnd, 16, 128), T = Array.from({ length: 5 }, () => [rnd() * 12, rnd() * 12, 2 + rnd() * 4]), c = Array.from({ length: 144 }, (_, i) => [i, T.reduce((s, [x, y, r]) => s + Math.exp(-((i % 12 - x) ** 2 + (Math.floor(i / 12) - y) ** 2) / (r * r)), 0) + rnd() * .18]).sort((a, b) => b[1] - a[1]).slice(0, n).map(q => q[0]); return { p: {}, s: { c }, sol: Math.round(n / 1.44) }; },
       d: (v, q) => v - q.sol, say: d => (d ? `${Math.abs(d)} puan ${d > 0 ? 'fazla' : 'eksik'}` : 'Tam isabet'),
     },
@@ -109,7 +96,6 @@
   const RANGE = { bol: [0, 1000], aci: [0, 359], alan: [100, 1000], nokta: [0, 200], renk: [0, 359], sure: [1, 60000], boy: [10, 360], denge: [0, 1000], top: [0, 400], tablo: [-900, 900], kes: [0, 4000], yer: [0, 400400], ayna: [0, 400400], merkez: [0, 400400], ip: [10, 360], bardak: [0, 2600], dolu: [0, 100], saat: [0, 719], bant: [0, 400], tunel: [1, 60000], ritim: [1, 60000], balon: [1, 60000] };
   MP.goz = { K, near, RANGE, dec };
 
-  // Son oyunlarda çıkan işler: oda içinde oyundan oyuna, aynı ekranda sayfa yenilense de
   const KEY = 'fe.goz.son', SON = 19;
   const depo = {
     al() { try { const l = JSON.parse(G.localStorage.getItem(KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } },
@@ -117,7 +103,6 @@
   };
 
   function deal(st, ctx) {
-    // Bütün işler bir kez gelmeden aynısı gelmez
     if (st.kinds.length >= Object.keys(K).length) st.kinds = [];
     const room = ctx.room, son = room.gozSon || (room.local ? depo.al() : []), bos = Object.keys(K).filter(k => !st.kinds.includes(k)), yeni = bos.filter(k => !son.includes(k));
     const kind = MP.pickOne(yeni.length ? yeni : bos, ctx.rnd), m = K[kind].make(ctx.rnd);
@@ -179,12 +164,8 @@
     result(st, ctx) { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { x.alt = `${x.ok} turda en yakın`; }); return r; },
   });
 
-  if (!MP.pano) return; // sunucu: arayüz yok
+  if (!MP.pano) return;
 
-  /* ---------------- çizim: her iş 400×400 alanda ----------------
-     draw(q, v, o) → svg içi; q = { p, s, a, sol, r }; v = oyuncunun değeri (null: dokunmadı); o = { stage, t: 0–1 aşama ilerlemesi, hold, ms: kaç ms'dir basılı }
-     hold: basılı tutulan süre cevaptır; canli: basılıyken her karede çizilir; bitti(q, ms): basış kendiliğinden biter; gizli: saatin rakamı bulanık
-     move({x,y}, q, d) → yeni değer; d = { x0, y0, v0 } sürüklemenin başı */
   const ME = 'rgb(var(--pc))', OK = 'var(--dogru,#6fe39b)', INK = 'var(--ink)', DIM = 'var(--soluk,rgba(253,246,230,.28))';
   const cl = (x, a, b) => Math.max(a, Math.min(b, x)), rad = a => a * Math.PI / 180;
   const line = (x1, y1, x2, y2, c, w = 8, more = '') => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none" ${more}/>`;
@@ -284,7 +265,6 @@
       },
     },
   };
-  /* sonradan eklenen işler */
   const at2 = (m, a = 0, b = 400) => enc(cl(m.x, a, b), cl(m.y, a, b));
   const halka = (v, c) => { const [x, y] = dec(v); return `<circle cx="${x}" cy="${y}" r="25" fill="none" stroke="${c}" stroke-width="7"/><circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`; };
   const ikisi = (q, v) => (q.sol != null && v != null ? `<path d="M${dec(v).join(' ')}L${dec(q.sol).join(' ')}" stroke="${INK}" stroke-width="4" stroke-dasharray="3 11" stroke-linecap="round"/>` : '') + (v != null ? halka(v, ME) : '') + (q.sol != null ? halka(q.sol, OK) : '');
@@ -402,8 +382,7 @@
       const len = g => (g.stage === 'rev' ? 5500 : g.stage === 'show' ? MP.goz.K[g.kind].ms : v.cfg.time * 1000);
       function paint(x) {
         const g = v.g, rev = g.stage === 'rev', t = cl(1 - (g.deadline - api.now()) / len(g), 0, 1), done = !x.view && g.done.includes(x.id);
-        const val = x.view ? (rev ? (g.best ? g.ans[g.best] : g.sol) : null) /* tahta: en yakın tahmin, doğrusunun yanında */ : rev ? (x.id && g.ans[x.id] != null ? g.ans[x.id] : null) : x.val;
-        // cevap verilince işaret gizlenir: rakip bakıp kopyalayamasın
+        const val = x.view ? (rev ? (g.best ? g.ans[g.best] : g.sol) : null) : rev ? (x.id && g.ans[x.id] != null ? g.ans[x.id] : null) : x.val;
         x.svg.innerHTML = D[g.kind].draw(g, done && !rev ? null : val, { stage: g.stage, t: MP.sakin() && rev ? 1 : t, hold: x.hold, ms: x.hold ? performance.now() - x.t0 : 0 });
         if (x.view) return;
         x.ok.hidden = !!D[g.kind].hold || g.stage !== 'play'; x.ok.disabled = done || x.val == null;
@@ -411,7 +390,6 @@
         if (rev) { const r = g.got[x.id]; r ? F.st(x, `${r.say} · +${r.pts}`, r.pts >= 50 ? 'ok' : 'no') : F.st(x, ''); }
         else F.st(x, done ? 'Cevabın alındı' : '');
       }
-      // süre bitmeden az önce, ayarlanmış ama onaylanmamış değer kendiliğinden gönderilir
       const loop = () => {
         raf = requestAnimationFrame(loop);
         if (!v) return;

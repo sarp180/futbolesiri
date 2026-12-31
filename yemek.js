@@ -1,13 +1,4 @@
-// futbolesiri — Lezzet Mezatı: Açık Artırma'nın yemek hali.
-// Ortada bir yemek çıkar (ör. Hamburger); temeli (köfte, ekmek) iki tarafta da hazırdır, eklenecek 10 malzeme sırayla açık artırmaya girer. Herkes 20 ₺ ile başlar,
-// en fazla 5 malzeme alır. Kazananı yapay zeka değil SABİT PUAN TABLOSU belirler: her malzemenin lezzet puanı (1–10)
-// + birbirine yakışan ikililerin bonusu (yakışmayanların cezası). Puanlar oyun sonunda açılır.
-// Teklif/pas/dağıtım kuralları Açık Artırma ile birebir aynı (duello.js: auSettle, auGive). Tahtada (2 kişi ya da bot) ve çevrimiçi oynanır.
-// Kullanır: duello.js (Duel, auSettle, auGive, clone, stallGuard, leaveRoom, overOf), social.js (Soc, duelResult, avx), index.html ($, Home, esc).
 
-// [yemek, 'temel, …', 'malzeme puan, …', 'malzeme+malzeme bonus, …'] — malzeme adlarında virgül ve + olmaz.
-// temel: yemeği o yemek yapan şeyler (hot dog'da sosis, köfte ekmekte köfte). İki tarafta da hazır gelir, ASLA mezata çıkmaz.
-// Yeni yemek eklerken sor: "bu malzeme olmadan yemeğin adı değişir mi?" Değişiyorsa temele yaz.
 const YEMEKLER = [
   ['Hamburger', 'Dana köfte, Hamburger ekmeği', 'Cheddar 9, Karamelize soğan 8, Kıtır bacon 8, Turşu 6, Marul 4, Domates 5, Burger sos 7, Ketçap 4, Mayonez 4, Jalapeno 5, Mantar 6, Çiğ soğan 3, Haşlanmış yumurta 2, Soğan halkası 7, Füme et 8',
     'Cheddar+Karamelize soğan 4, Kıtır bacon+Cheddar 3, Mantar+Karamelize soğan 2, Turşu+Burger sos 2, Jalapeno+Cheddar 2, Haşlanmış yumurta+Burger sos -2'],
@@ -105,7 +96,6 @@ const YEMEKLER = [
 });
 
 const YM_N = 10, YM_START = 20;
-// Puan tablosu: malzeme puanları + elindeki ikililerin bonusu/cezası. Eksiye düşmez.
 function ymScore(d, fs) {
   const base = fs.reduce((t, f) => t + d.ing[f].p, 0);
   const hits = d.combo.filter(([a, b]) => fs.includes(a) && fs.includes(b));
@@ -115,7 +105,7 @@ const ymPts = (s, u) => ymScore(YEMEKLER[s.dish], s.pl[u].c.map(c => c.f)).total
 function ymWinner(s) {
   const [a, b] = s.P, pa = ymPts(s, a), pb = ymPts(s, b);
   if (pa !== pb) return pa > pb ? a : b;
-  if (s.pl[a].m !== s.pl[b].m) return s.pl[a].m > s.pl[b].m ? a : b; // puan eşitse kalan parası fazla olan
+  if (s.pl[a].m !== s.pl[b].m) return s.pl[a].m > s.pl[b].m ? a : b;
   return 'tie';
 }
 
@@ -127,7 +117,6 @@ Duel.yemek = {
       log: [], over: null, why: '' };
     return auSettle(s, ymWinner);
   },
-  // ctx.local: aynı tahtada iki kişi (ctx.bot ise üstteki oyuncu bot). Çevrimiçide tuşlar sadece sırası gelenin cihazında.
   mount(ctx) {
     const { root, room, me, opp, names, local } = ctx;
     let S = null, ended = false, shownI = -1, spinT = 0, spinning = false, finT = 0, botT = 0, botFor = '', botMax = 1;
@@ -158,7 +147,6 @@ Duel.yemek = {
       cs.style.whiteSpace = 'normal';
       cs.style.fontSize = Math.min(w * 0.17, (w * 0.86) / (len * 0.68)) + 'px';
     }
-    // Yeni malzeme: 0,8 sn bulanık malzemeler döner, sonra gerçeği açılır; bu sırada tuşlar kapalı
     function spin(st) {
       clearTimeout(spinT); spinning = true;
       card.classList.add('blur'); card.classList.remove('pop');
@@ -181,13 +169,12 @@ Duel.yemek = {
     }
     const act = (kind, inc) => room.tx(d => {
       const s = clone(d.state), who = local ? s.turn : me, other = s.P.find(u => u !== who);
-      if (s.over || !who || s.turn !== who) return null;               // sıra sende değilse sunucu da kabul etmez
+      if (s.over || !who || s.turn !== who) return null;
       if (kind === 'open') { if (s.bid) return null; s.bid = 1; s.lead = who; s.turn = other; }
       else if (kind === 'raise') { if (!s.bid || s.pl[who].m < s.bid + inc) return null; s.bid += inc; s.lead = who; s.turn = other; }
       else if (kind === 'pass') { if (!s.bid) return null; auGive(s, s.lead, s.bid, false); auSettle(s, ymWinner); }
       return { state: s };
     }).then(p => { if (!p && !ended) render(); }).catch(() => { if (!ended) render(); });
-    // Bot malzemenin puanını bilir ama hep aynı oynamasın diye biraz şaşar; combo'ları hesaba katmaz.
     function botMove(st) {
       const key = st.i + ':' + st.bid;
       if (botFor === key) return;
@@ -216,7 +203,6 @@ Duel.yemek = {
       if (!local && window.FE) FE.paint(el);
       const pb = el.querySelector('.pb');
       if (turn && !spinning && !isBot(u) && (local || u === me)) {
-        // basınca tüm tuşlar hemen kilitlenir (yanıt gelene kadar çift basış olmasın)
         const add = (txt, cls, fn, dis) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.disabled = !!dis; b.onclick = () => { pb.querySelectorAll('button').forEach(x => x.disabled = true); fn(); }; pb.append(b); };
         if (!st.bid) add('1 ₺\'den aç', 'big', () => act('open'));
         else { [1, 2, 5].forEach(inc => add('+' + inc, 'rb', () => act('raise', inc), p.m < st.bid + inc)); add('Pas', 'rb pas', () => act('pass')); }
@@ -237,7 +223,6 @@ Duel.yemek = {
         : (st.bid ? 'Teklif <b>' + st.bid + ' ₺</b> · ' + nm(st.lead) + ' önde' : nm(st.turn) + ' 1 ₺\'den açar')
           + (lastTxt ? '<br><small>Son: ' + lastTxt + '</small>' : ''));
     }
-    // Sonuç: her oyuncunun malzemeleri puanlarıyla, tutan ikililer ve toplam
     function sheet(u) {
       const st = S.state, d = D(), fs = st.pl[u].c.map(c => c.f), sc = ymScore(d, fs);
       const rows = st.pl[u].c.slice().sort((x, y) => d.ing[y.f].p - d.ing[x.f].p)
@@ -249,7 +234,7 @@ Duel.yemek = {
       if (ended) return; ended = true; guard.stop(); clearTimeout(spinT); clearTimeout(botT);
       const st = S.state, o = overOf(st, me), pm = ymPts(st, me), po = ymPts(st, opp);
       const unit = D().n + ' lezzet puanı';
-      const money = pm === po && !o.tie; // puanlar eşitse kazananı kalan para belirler: söylenmezse sonuç yanlış sanılıyor
+      const money = pm === po && !o.tie;
       if (local) {
         const w = st.over === 'tie' ? 'Berabere' : nm(st.over) + ' kazandı';
         if (window.FE && FE.user() && !ctx.bot) FE.logScore('yemek', pm, { mode: 'duel', win: o.win });
@@ -278,7 +263,6 @@ Duel.yemek = {
   },
 };
 
-// Tahtada: kurulum ekranı, sonra aynı ekranda iki kişi (ya da bota karşı). Oda yerine bellekteki sahte oda kullanılır.
 const Yemek = {
   mount(root) {
     let cfg = Object.assign({ names: ['', ''], bot: false }, Store.get('ymcfg', {}));
@@ -304,7 +288,6 @@ const Yemek = {
         tx: fn => Promise.resolve().then(() => { const p = fn(doc); if (p) { doc = Object.assign({}, doc, p); setTimeout(() => g && g.onState(doc)); } return p; }),
         update: () => Promise.resolve(),
       };
-      // a = alttaki 1. oyuncu (hesap sahibi), b = üstteki 2. oyuncu ya da bot
       g = Duel.yemek.mount({ root: $('#rg', root), room, me: 'a', opp: 'b', players: ['a', 'b'], names: { a: nm(0), b: nm(1) }, local: true, bot: cfg.bot, again: play });
       g.onState(doc);
     }

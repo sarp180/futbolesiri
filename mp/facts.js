@@ -1,10 +1,3 @@
-// Yeni oyunların sabit veri seti (tarayıcı ve oda sunucusu aynı dosyayı okur). Hepsi değişmeyen, doğrulanabilir bilgiler:
-//   PEOPLE: doğum yılı ve Ballon d'Or sayısı (2026 ödülü dahil; null = o dönemde aday olamazdı / karşılaştırmada kullanılmaz).
-//   BOY: futbolcuların boyu (cm). KUPA: kulübün Şampiyon Kulüpler / Şampiyonlar Ligi kupası (2025-26 dahil). KURULUS: kulübün kuruluş yılı.
-//   QUIZ: Futbol Bilgi Arenası soruları; ilk şık doğru, sırası oyunda karışır. kat: dunya | turk | kulup | efsane | turnuva; sv: 1 kolay · 2 orta · 3 zor.
-//   EMOJI: Emoji Futbolcu ipuçları; cevap futbolcu veritabanındaki (PDB) ad.
-//   PLACES: Futbol Haritası; kulübün stadının yaklaşık konumu (enlem, boylam). b: tr = Türkiye, eu = Avrupa.
-// Gol sayısı ve piyasa değeri gibi her hafta değişen veriler bilerek yok: sabit veriyle yanlışa düşer.
 (function (G) {
   const PEOPLE = [
     ['Lionel Messi', 1987, 8], ['Cristiano Ronaldo', 1985, 5], ['Johan Cruyff', 1947, 3], ['Michel Platini', 1955, 3], ['Marco van Basten', 1964, 3],
@@ -112,7 +105,6 @@
     Q(1, 'dunya', 'Erling Haaland hangi ülkenin milli oyuncusu?', 'Norveç', 'İsveç', 'Danimarka', 'İzlanda'),
   ];
 
-  // e: ipucu; sv: 1 kolay · 2 orta · 3 zor; a: cevap (PDB adı)
   const EMOJI = [
     ['🐐 🇦🇷 🏆', 1, 'Lionel Messi'], ['🇵🇹 7️⃣ 💪 🗣️ Siuuu', 1, 'Cristiano Ronaldo'], ['🇳🇴 🤖 🧘', 1, 'Erling Haaland'],
     ['🇪🇬 👑 🔴', 1, 'Mohamed Salah'], ['🇹🇷 🐂 🎯', 1, 'Hakan Şükür'], ['🇧🇷 😁 🕺 🪄', 1, 'Ronaldinho'], ['🇸🇪 🦁 🥋', 1, 'Zlatan Ibrahimović'],
@@ -136,7 +128,6 @@
     ['🇵🇹 😡 🧱 ⚪', 3, 'Pepe'], ['🇦🇷 💎 🎭 🐺', 3, 'Paulo Dybala'], ['🥶 🧤 🇺🇾 🟡🔴', 3, 'Fernando Muslera'], ['🎺 🦶 🇵🇹', 3, 'Ricardo Quaresma'],
   ].map(([e, sv, a]) => ({ e, sv, a }));
 
-  // [kulüp, enlem, boylam, bölge]
   const PLACES = [
     ['Galatasaray', 41.103, 28.991, 'tr'], ['Fenerbahçe', 40.988, 29.037, 'tr'], ['Beşiktaş', 41.039, 28.995, 'tr'], ['Trabzonspor', 40.996, 39.771, 'tr'],
     ['Bursaspor', 40.237, 29.004, 'tr'], ['Göztepe', 38.397, 27.065, 'tr'], ['Samsunspor', 41.284, 36.336, 'tr'], ['Konyaspor', 37.947, 32.493, 'tr'],

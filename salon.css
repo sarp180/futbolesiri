@@ -1,11 +1,4 @@
-/* =========================================================
-   OYUN SALONU: sitenin ana tasarımı (data-layout="salon"; ayar: studio.js, yerleşim: layouts.js salon(), makineler: art.js)
-   Sahne: sınıf tahtası, 2–4 metreden bakan iki kişi. Karanlık salon, ışık sadece tabelalarda, ekranlarda ve basılacak tuşta.
-   Renk görevleri: amber = basılacak ana tuş, krem = seçili / ışıklı tabela, kırmızı = 1. oyuncu, mavi = 2. oyuncu (bütün oyunlarda).
-   Makinenin gövdesi oyunun grubundan renk alır (data-c). Cam, parıltılı yazı ve mor neon yok.
-   ========================================================= */
 :root{--p1:255,86,100;--p2:74,152,255;
-  /* ortak renk sözlüğü: burada koyu düzenlerin değerleri, sahne.css'te ana tasarımınkiler */
   --pb0:#33191d;--pb1:#142741;--pcy:#0c1413;--iyi:#1c7a45;--iyi-y:var(--ink);--iyi-c:#6fe39b;--kotu:#7d2a22;--kotu-y:var(--ink);--kotu-c:#ff8f7f;--no:#ffb0a6;
   --gol:#080f0e;--ust:#2a413d;--svy:253,246,230;--vurgu:var(--cream,var(--ink));--sun-y:#1b1503;--sun-h:#ffd069;--sec:var(--cream,#fff0cc);--sec-y:#10201d;--sec-g:#bfae83;--kg:#bfae83;
   --kutu:#0a1211;--perde:rgba(4,8,8,.78);--kapali:#39433f;--kapali-y:#a3aea8;--ustu:rgba(13,22,21,.88)}
@@ -24,7 +17,6 @@
 [data-layout="salon"] :focus-visible{outline:4px solid var(--vurgu)!important;outline-offset:3px}
 [data-layout="salon"] :is(.hero-t,.a-big,.a-win,.dlg-t,.gp-head h1,.auth h3){font-family:var(--serif);font-weight:850;letter-spacing:0;word-spacing:0;text-wrap:balance}
 
-/* ---------------- tuşlar: makine düğmesi gibi, basınca içeri girer ---------------- */
 :root[data-layout="salon"][data-font] :is(.big,.rb,.p .pm button,.back,.sbtn,.seg button,.tools button){transition:transform .09s,box-shadow .09s,background-color .15s,color .15s;transform:none}
 :root[data-layout="salon"][data-font] :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl){background:var(--sun);color:var(--sun-y);box-shadow:0 5px 0 var(--sun-lo);font-weight:750}
 :root[data-layout="salon"][data-font] :is(.big:not(.ghost),.rb:not(.pas),.p .pm .pl):hover:not(:disabled){background:var(--sun-h)}
@@ -33,16 +25,13 @@
 :root[data-layout="salon"][data-font] :is(.seg button.on,.fx-tabs button.on){background:var(--sec);color:var(--sec-y);box-shadow:0 4px 0 var(--sec-g);font-weight:700}
 :root[data-layout="salon"][data-font] :is(.big,.rb,.p .pm button,.back,.sbtn,.seg button,.tools button):is(:active,.basili):not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--gol)}
 :root[data-layout="salon"][data-font] :is(.big,.rb):disabled{background:var(--hall-3);color:var(--mute);box-shadow:none;opacity:1}
-/* gönderilmiş davet: gri ve basılmaz */
 :root[data-layout="salon"][data-font] :is(.fx-inv,.fx-inv:hover):disabled{background:var(--kapali);color:var(--kapali-y);box-shadow:none;cursor:default;transform:none;filter:none}
 :root[data-layout="salon"][data-font] :is(.sx-fr,.mp-cag) .big.sm:disabled{background:var(--kapali);color:var(--kapali-y);box-shadow:none;cursor:default}
 
-/* ---------------- atari makinesi ---------------- */
 .cab{--c:#8a2a5c;--c2:#6b1d46;--v:#e2609e;position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0;text-align:center;color:var(--ink);background:none;isolation:isolate;-webkit-tap-highlight-color:transparent;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .25s}
 .cab[data-c="hizli"],[data-c="hizli"]>.cab{--c:#a83f16;--c2:#7f2d0d;--v:#ff8a4c}
 .cab[data-c="bilgi"]{--c:#17663b;--c2:#0f4a2a;--v:#35b56e}
 .cab[data-c="dis"]{--c:#13647a;--c2:#0c4959;--v:#36b6ce}
-/* ekranın yere vuran ışığı */
 .cab::after{content:"";position:absolute;z-index:-1;left:-6%;right:-6%;bottom:-20px;height:46px;border-radius:50%;background:radial-gradient(closest-side,var(--v),transparent);opacity:.2;transition:opacity .3s}
 .cab-s{position:relative;z-index:1;display:grid;place-items:center;height:clamp(66px,4.9vw,96px);margin:0 -2px;padding:4px 10px;border-radius:14px 14px 5px 5px;background:var(--cream);color:#10201d;border:4px solid var(--c);box-shadow:inset 0 -8px 0 rgba(192,124,6,.18)}
 .cab-s span{font-family:'Sofia Sans Extra Condensed','Arial Narrow',sans-serif;font-weight:900;font-size:clamp(25px,2.2vw,44px);line-height:.88;text-wrap:balance;letter-spacing:.002em}
@@ -56,7 +45,6 @@
 .bt.b2{background:rgb(var(--p2))}
 .cab-b{display:grid;place-items:center;min-height:clamp(52px,3.6vw,70px);margin:0 8px;padding:8px 12px 12px;background:var(--c2);border-bottom:8px solid #060a09;font-size:clamp(16px,1.12vw,22px);line-height:1.2;font-weight:600;color:#fff;text-wrap:balance}
 .coin{width:14px;height:40px;border-radius:4px;background:#070c0b;box-shadow:0 0 0 5px rgba(255,255,255,.12)}
-/* açılış: tabela göz kırparak, ekran çizgiden açılarak yanar */
 @keyframes signOn{0%,18%,30%{background:#4b4637;color:#1a2523}10%,24%,100%{background:var(--cream);color:#10201d}}
 @keyframes crtOn{0%{transform:scaleY(.015);filter:brightness(3)}45%{transform:scaleY(.015);filter:brightness(3)}100%{transform:none;filter:none}}
 @keyframes cabIn{from{transform:translateY(26px);opacity:0}}
@@ -68,13 +56,11 @@ button.cab:hover::after,.cab.play::after,.cab.lit::after{opacity:.55}
 button.cab:hover .joy{animation:joy .5s ease-in-out 2 alternate}
 @keyframes joy{30%{transform:translate(-5px,-4px)}70%{transform:translate(5px,-4px)}}
 button.cab:is(:active,.basili){transform:translateY(2px) scale(.985)}
-/* rastgele oyun: ışık gezerken diğerleri kararır */
 .rolling .cab{opacity:.32;transition-duration:.12s}
 .rolling .cab.lit{opacity:1;transform:translateY(-8px)}
 .rolling .cab.won{transform:translateY(-10px) scale(1.05);transition-duration:.4s}
 .rolling{pointer-events:none}
 
-/* ekrandaki çizimler: sadece .play iken oynar */
 .an{transform-box:fill-box;transform-origin:center}
 .play .an{animation:var(--k,none) 2.9s cubic-bezier(.22,1,.36,1) var(--d,0s) both}
 .play .an-pop{--k:an-pop}.play .an-in-l{--k:an-inl}.play .an-in-r{--k:an-inr}.play .an-drop{--k:an-drop}.play .an-slot{--k:an-slot}.play .an-look{--k:an-look}.play .an-flip{--k:an-flip}.play .an-draw{--k:an-draw;stroke-dasharray:1}
@@ -97,11 +83,9 @@ button.cab:is(:active,.basili){transform:translateY(2px) scale(.985)}
 @keyframes an-bob{from{transform:translateY(5px) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
 @keyframes an-turn{to{transform:rotate(360deg)}}
 
-/* oyuncu rozeti: makinedeki kolun topu */
 .pno{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;font:850 25px/1 var(--disp);font-style:normal;color:var(--pcy);background:#8fa39c;box-shadow:inset -4px -5px 0 rgba(0,0,0,.18)}
 .pno1{background:rgb(var(--p1))}.pno2{background:rgb(var(--p2))}
 
-/* ---------------- ana sayfa ---------------- */
 .lay-salon{padding:0!important}
 .lay-salon .nav-salon{position:relative;z-index:3;max-width:1760px;width:100%;margin:0 auto;padding:16px clamp(16px,2.4vw,44px);border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;top:0}
 .lay-salon .nav-salon::before,.lay-salon .nav-salon::after{display:none}
@@ -123,19 +107,16 @@ button.cab:is(:active,.basili){transform:translateY(2px) scale(.985)}
 .sa-main{max-width:1760px;margin:0 auto;padding:6px clamp(16px,2.4vw,44px) 40px;display:flex;flex-direction:column;gap:46px}
 .sa-main h2{font-family:var(--serif);font-weight:800;font-size:clamp(26px,1.9vw,38px);line-height:1;letter-spacing:0;margin:0 0 16px;color:var(--ink)}
 .cabs{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(16px,2vw,40px)}
-/* salonun zemini: makineler bunun üstünde durur */
 .cabs::before{content:"";position:absolute;z-index:-1;left:-50vw;right:-50vw;bottom:-26px;height:64px;background:#0a1110}
 .lay-salon{overflow-x:hidden}
 #diger{scroll-margin-top:24px}
 #diger .cabs{row-gap:clamp(34px,3vw,56px)}
-/* futbol dışının son iki satırında sağdaki 2×2 makinelik yer liderlerin */
 .sa-lb{grid-column:4/-1;grid-row:2/span 2;min-width:0;display:grid;grid-template-columns:1fr auto;align-content:start;background:var(--hall-2);border-radius:18px;padding:26px 28px}
 .sa-lb .lb-mini{grid-column:1/-1;grid-row:2;font-size:19px}
 .sa-lb .lb-mini li{min-height:56px;font-size:19px}
 .sa-lb .sbtn{grid-row:1;grid-column:2;min-height:46px;font-size:17px;padding:8px 18px;margin:-10px 0 14px}
 .lay-salon .foot{max-width:1760px;font-size:15px}
 
-/* ---------------- oyun ekranları: büyük yazı, dolu yüzey ---------------- */
 :root[data-layout="salon"][data-font] .top{background:none;border:0;box-shadow:none;padding:4px 0}
 :root[data-layout="salon"][data-font] .top .crumb{color:var(--ink);font-size:19px;font-weight:700;text-transform:none}
 :root[data-layout="salon"][data-font] .top :is(.back,.sbtn){min-height:48px;font-size:17px;font-weight:600;padding-inline:18px}
@@ -161,14 +142,12 @@ button.cab:is(:active,.basili){transform:translateY(2px) scale(.985)}
   .cab-v{margin:0 4px;padding:6px;border-width:0 5px}
   .cab-p{height:32px;gap:5px}.joy{width:18px;height:18px}.bt{width:10px;height:10px}
   .cab-b{margin:0 4px;font-size:14.5px;min-height:48px;padding:6px 6px 8px;border-bottom-width:6px}
-  /* tek kalan son makine ortada durur */
   .cabs>.cab:nth-child(odd):last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 7px)}
   :root[data-layout="salon"][data-font] .top .crumb{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){ .cab,.cab *{animation:none!important;transition:none!important} }
 [data-anim="off"] :is(.cab,.cab *){animation:none!important}
 
-/* stüdyodaki küçük resim */
 .lt-salon{background:#0d1615}
 .lt-salon .lt-hero{left:10px;top:9px;width:44px;height:8px;background:#ffc23d;border-radius:2px}
 .lt-salon .lt-cards{left:8px;right:8px;top:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
@@ -176,7 +155,6 @@ button.cab:is(:active,.basili){transform:translateY(2px) scale(.985)}
 .lt-salon .lt-cards b:nth-child(2){background:linear-gradient(#fff0cc 7px,#ff8a4c 7px 20px,#a83f16 20px)}.lt-salon .lt-cards b:nth-child(3){background:linear-gradient(#fff0cc 7px,#e2609e 7px 20px,#8a2a5c 20px)}.lt-salon .lt-cards b:nth-child(4){background:linear-gradient(#fff0cc 7px,#36b6ce 7px 20px,#13647a 20px)}
 .lt-salon :is(.lt-nav,.lt-hero b,.lt-stats,.lt-side,.lt-rail){display:none}
 
-/* ---------------- açılış (intro.js salon()) ---------------- */
 .introing .lay-salon :is(.cab,.cab *){animation-play-state:paused!important}
 .intro-t #app .hero-t{visibility:hidden}
 .in-salon{display:block;overflow:hidden}
@@ -199,10 +177,8 @@ button.cab:is(:active,.basili){transform:translateY(2px) scale(.985)}
 .sn-lt{position:absolute;left:50%;top:var(--F);width:110vw;height:46vh;margin:-23vh 0 0 -55vw;border-radius:50%;background:radial-gradient(closest-side,rgba(255,194,61,.34),transparent);opacity:0}
 .sn-rg{position:absolute;left:50%;top:var(--F);width:90vw;height:22vh;margin:-11vh 0 0 -45vw;border:6px solid var(--cream);border-radius:50%;opacity:0}
 @media (max-aspect-ratio:3/4){.sn-t{font-size:31vw;line-height:.86}.sn-t span{display:block}}
-/* menüdeki logo */
 .lay-salon .brand .logo{width:clamp(40px,2.7vw,54px);height:clamp(40px,2.7vw,54px);border-radius:0;background:url(favicon.svg) center/contain no-repeat;box-shadow:none}
 
-/* ---------------- giriş, arkadaşlar, sohbet ---------------- */
 :root[data-layout="salon"][data-font] :is(.dlg-b,.fx,.inv-toast,.inv-menu){background:var(--hall-2);border:0;box-shadow:0 24px 60px rgba(0,0,0,.55);-webkit-backdrop-filter:none;backdrop-filter:none}
 :root[data-layout="salon"][data-font] :is(.dlg-b,.fx,.inv-toast,.inv-menu,.auth-tabs):is(::before,::after){display:none}
 [data-layout="salon"] .dlg{background:var(--perde);-webkit-backdrop-filter:none;backdrop-filter:none}

@@ -1,11 +1,7 @@
-// Kendinden Kaç: topu parmağınla gezdir, yıldızları topla. Her yıldızda geçmişteki halin (klon) senin geçtiğin yoldan arkandan gelmeye başlar.
-// Klona çarpan üç yıldız kaybeder, klonları silinir. Her dördüncü yıldız rakibe fazladan bir klon yollar. Tek başına: ilk çarpışmada biter.
-// Hareket ve çarpışma her oyuncunun kendi ekranında hesaplanır; sunucu yıldızları, klon sayısını ve puanı tutar.
 (function (G) {
-  const MP = G.MP, A = 1000, r = 27, RK = 24, RY = 36, CEZA = 3, YOLLA = 4; // A: alanın kenarı, r: top, RK: klon, RY: yıldız
-  const gec = j => 750 + j * 480; // j. klon kaç ms geriden gelir
+  const MP = G.MP, A = 1000, r = 27, RK = 24, RY = 36, CEZA = 3, YOLLA = 4;
+  const gec = j => 750 + j * 480;
   const hash = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
-  // i. yıldızın yeri: bir öncekinden en az 300 uzakta; herkese aynı sıra
   function yer(t, i) { let o = i ? yer1(t, i - 1) : [500, 500]; for (let q = 0; q < 12; q++) { const n = [90 + hash(t, i * 13 + q) * 820, 90 + hash(t + 7, i * 13 + q) * 820]; if (Math.hypot(n[0] - o[0], n[1] - o[1]) >= 300 || q === 11) return n; } }
   const yer1 = (t, i) => [90 + hash(t, i * 13) * 820, 90 + hash(t + 7, i * 13) * 820];
   MP.klon = { gec, yer, CEZA, YOLLA };
@@ -22,7 +18,7 @@
     ],
     init(ctx) {
       const st = { stage: 'hazir', tek: ctx.players.length === 1, tohum: 1 + Math.floor(ctx.rnd() * 900), P: {}, stats: {}, deadline: ctx.now + 3000 };
-      ctx.players.forEach(p => { st.P[p.id] = { y: 0, k: 0, c: 0 }; st.stats[p.id] = Object.assign(MP.stat0(), { en: 0 }); }); return st; // y: toplanan yıldız, k: peşindeki klon, c: çarpma
+      ctx.players.forEach(p => { st.P[p.id] = { y: 0, k: 0, c: 0 }; st.stats[p.id] = Object.assign(MP.stat0(), { en: 0 }); }); return st;
     },
     act(st, ctx, pid, a) {
       const p = st.P[pid]; if (!p || !['al', 'carp'].includes(a.t)) return { err: 'geçersiz' }; if (st.stage !== 'play') return st.stage === 'son' ? { ok: true } : { err: 'Başlamadı' };
@@ -45,9 +41,8 @@
     result(st, ctx) { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { x.alt = st.tek ? `Peşinde ${st.stats[x.id].en} eski halin vardı` : `${st.P[x.id].c} kez kendine çarptı`; }); return r; },
   });
 
-  if (!MP.pano) return; // sunucu: arayüz yok
+  if (!MP.pano) return;
 
-  /* ---------------- ekran ---------------- */
   const RENK = [[255, 79, 94], [74, 152, 255]], rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   MP.ui.klon = {
     mount(el, api) {
@@ -64,7 +59,6 @@
       const kd = e => { const k = e.key.toLowerCase(); if (!TUS[k] || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable],.dlg')) return; e.preventDefault(); tus[k] = true; }, ku = e => { delete tus[e.key.toLowerCase()]; };
       document.addEventListener('keydown', kd); document.addEventListener('keyup', ku);
       const yaz = (x, m, kotu) => { x.yz.innerHTML = `<b class="${kotu ? 'kotu' : ''}">${m}</b>`; };
-      // yolun t anındaki yeri (iki örnek arası düz geçiş); yol o kadar eski değilse null
       function nerede(yol, t) { if (t < yol[0][0]) return null; let a = 0, b = yol.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (yol[m][0] <= t) a = m; else b = m - 1; } const p = yol[a], n = yol[a + 1]; if (!n) return [p[1], p[2]]; const u = (t - p[0]) / (n[0] - p[0]); return [p[1] + (n[1] - p[1]) * u, p[2] + (n[2] - p[2]) * u]; }
       function yuru(x, t, dt) {
         for (const k in tus) { const [i, dx, dy] = TUS[k]; if (F.P[i] === x) { x.hx = Math.max(r, Math.min(A - r, x.hx + dx * 950 * dt)); x.hy = Math.max(r, Math.min(A - r, x.hy + dy * 950 * dt)); } }
@@ -94,7 +88,7 @@
           F.$('.kn-q b').textContent = g.stage === 'son' ? (g.tek ? 'Kendine çarptın' : 'Süre doldu') : 'Yıldızları topla'; F.$('.kn-q span').textContent = g.stage === 'son' ? '' : 'Eski haline çarpma'; if (g.tek && g.stage !== 'son') F.rekor(v, 'Eski haline çarpma');
           F.P.forEach(x => {
             const p = x.id && g.P[x.id]; if (!p) return; if (once !== 'play' && g.stage === 'play') { sifirla(x); x.y = p.y; x.c_ = p.c; }
-            if (p.y > x.y || p.c > x.c_ || ((p.y < x.y || p.c < x.c_) && performance.now() - x.gon > 2500)) { x.y = p.y; x.c_ = p.c; x.kl.length = Math.min(x.kl.length, p.k); if (!g.tek) x.bitti = false; } // sayfa yenilendi ya da gönderim yolda kayboldu
+            if (p.y > x.y || p.c > x.c_ || ((p.y < x.y || p.c < x.c_) && performance.now() - x.gon > 2500)) { x.y = p.y; x.c_ = p.c; x.kl.length = Math.min(x.kl.length, p.k); if (!g.tek) x.bitti = false; }
             if (p.c === x.c_) { const n = p.k + (x.y - p.y); while (x.kl.length < n) { x.kl.push({ t: performance.now(), r: 1 }); if (g.stage === 'play' && !g.tek && once === 'play') yaz(x, 'Rakibinden geldi!', true); } }
           });
           if (g.stage === 'play' && !ip) { ip = true; F.P.forEach(x => { if (x.id) MP.elIp(x.b, 'kay', 'Parmağını gezdir'); }); }

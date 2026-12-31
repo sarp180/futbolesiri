@@ -1,6 +1,3 @@
-/* Pencere: açılır pencerelerin ve bildirimlerin kapanışı, telefonda alttan açılan panelin sürüklenmesi.
-   kaldir(el): el.remove() yerine kullanılır. Öğe hemen devre dışı kalır (dokunuş alttakine geçer),
-   geldiği yöne doğru kısa bir hareketle kaybolur, sonra silinir. */
 window.Pencere = (() => {
   const sakin = () => matchMedia('(prefers-reduced-motion:reduce)').matches || document.documentElement.dataset.anim === 'off';
   const CIK = 'cubic-bezier(.4,0,.8,.4)', GEL = 'cubic-bezier(.32,.72,0,1)';
@@ -15,15 +12,12 @@ window.Pencere = (() => {
       git(kutu, el.classList.contains('yn-ov') ? 'translateX(72px)' : el.classList.contains('zoom') ? 'scale(.92)' : 'translateY(32px) scale(.95)');
     } else git(el, bildirim ? 'translateX(48px)' : 'translateY(-6px) scale(.97)');
     setTimeout(() => {
-      // kalan bildirimler boşalan yere zıplamaz, kayar
       const kalan = bildirim && !az ? [...el.parentNode ? el.parentNode.children : []].filter(k => k !== el).map(k => [k, k.getBoundingClientRect().top]) : [];
       el.remove();
       kalan.forEach(([k, y]) => { const f = y - k.getBoundingClientRect().top; if (Math.abs(f) > 1) k.animate([{ transform: `translateY(${f}px)` }, { transform: 'none' }], { duration: 260, easing: GEL }); });
     }, ms);
   }
 
-  /* Alttan açılan panel: üst şeridinden tutulup aşağı çekilir. Parmağı birebir izler, yukarıda direnir;
-     bırakınca hızına göre kapanır ya da geri oturur. Açılırken de tutulabilir. */
   function surukle(panel, tut, { acik, kapat, perde }) {
     const dik = matchMedia('(max-aspect-ratio:1/1)');
     let d = null, temizle = 0;
@@ -53,10 +47,10 @@ window.Pencere = (() => {
     });
     const birak = e => {
       if (!d || e.pointerId !== d.id) return; const k = d; if (!k.on) { d = null; return; }
-      const [a, b] = [k.iz[0], k.iz[k.iz.length - 1]], v = performance.now() - b[0] > 80 ? 0 : (b[1] - a[1]) / Math.max(1, b[0] - a[0]); // px/ms
+      const [a, b] = [k.iz[0], k.iz[k.iz.length - 1]], v = performance.now() - b[0] > 80 ? 0 : (b[1] - a[1]) / Math.max(1, b[0] - a[0]);
       d = null;
       if (e.type === 'pointerup' && b[1] + v * 99 > k.h * .38) bitir(Math.round(Math.max(130, Math.min(340, (k.h - b[1]) / Math.max(v, 1.6))))); else bitir(0);
-      const yut = c => { c.stopImmediatePropagation(); c.preventDefault(); }; addEventListener('click', yut, true); setTimeout(() => removeEventListener('click', yut, true), 30); // sürükleme sekmeye basma sayılmaz
+      const yut = c => { c.stopImmediatePropagation(); c.preventDefault(); }; addEventListener('click', yut, true); setTimeout(() => removeEventListener('click', yut, true), 30);
     };
     tut.addEventListener('pointerup', birak); tut.addEventListener('pointercancel', birak);
   }

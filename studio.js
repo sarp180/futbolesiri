@@ -1,9 +1,3 @@
-// Tasarım Stüdyosu: tasarım düzeni (sayfa mimarisi) ve renk teması birbirinden bağımsız seçilir;
-// arka plan, kart, tipografi ve efektler de ayrı ayarlardır. "Tasarıma göre" seçenekleri düzenin kendi varsayılanını kullanır.
-// Kayıt (cihaza özel, localStorage): fe.layout = düzen, fe.color = renk teması, fe.studio = diğer ayarlar.
-// <head>'de eşzamanlı yüklenir: ayarlar sayfa boyanmadan önce <html>'e yazılır (yanıp sönme olmaz).
-// Uygulama: <html> üzerindeki data-* öznitelikleri + renk değişkenleri; görünüm layouts.css'te, ana sayfa yerleşimi layouts.js'te.
-// Önizleme: stüdyo, sitenin kendisini (index.html?preview) bir çerçevede taslak ayarlarla açar; Uygula'ya basılana kadar hiçbir şey kaydedilmez.
 (() => {
   const PREVIEW = /[?&]preview\b/.test(location.search);
   const LAYOUTS = {
@@ -16,7 +10,6 @@
     dashboard: { name: 'Esports Dashboard', nh: 222, ns: 10, bg: 'grid', card: 'solid', font: 'geo' },
     tahta:     { name: 'Okul Tahtası', tahta: true },
   };
-  // ns: koyu zeminin doygunluğu (düzenin kendi zemin rengi yoksa paletinki kullanılır)
   const PALETTES = {
     amber:    { name: 'Salon Kehribarı', hex: '#ffc23d', ns: 26 },
     grass:    { name: 'Çim Yeşili',      hex: '#0b7a43', ns: 30 },
@@ -32,7 +25,6 @@
   const FONTS = { salon: 'Salon', modern: 'Modern', geo: 'Geometrik', minimal: 'Minimal', sport: 'Sportif' };
   const BRIGHT = { auto: 'Tasarıma göre', dark: 'Karanlık', light: 'Aydınlık', system: 'Sistem' };
   const DEF = { layout: 'salon', palette: 'amber', accent: '', bright: 'auto', bg: 'auto', bgi: 60, card: 'auto', border: 50, shadow: 50, font: 'auto', anim: true, hover: true, bgmove: true, glow: 50, motion: 50 };
-  // Midnight Blue, sitenin özgün mavisi: üretmek yerine eski değerleri birebir koru
   const AMBER = ['255,194,61', '255,221,150', '210,150,30', '255,204,95', '255,232,185', '120,80,10', '255,210,120', '190,130,20'];
   const BLUE = ['59,130,246', '147,197,253', '37,99,235', '96,165,250', '191,219,254', '30,64,175', '125,176,255', '29,78,216'];
 
@@ -56,15 +48,13 @@
     const s = Object.assign({}, json('fe.studio') || {}, json('fe.color') || {});
     const lay = read('fe.layout');
     if (lay) s.layout = lay;
-    else if (read('fe.theme') === 'tahta') s.layout = 'tahta';           // eski tek tuşlu tema seçimi
+    else if (read('fe.theme') === 'tahta') s.layout = 'tahta';
     if (!json('fe.color') && read('fe.theme') === 'light') s.bright = 'light';
-    // Eski varsayılan (Midnight Gaming) bir kez yeni ana tasarıma taşınır; sonradan bilerek seçilirse kalır (fe.d2)
     if (s.layout === 'midnight' && !read('fe.d2')) { s.layout = 'salon'; if (!s.accent && s.palette === 'blue') s.palette = 'amber'; }
     return clean(s);
   }
   let S = load();
 
-  /* ---------------- renk hesabı ---------------- */
   const hexHsl = hex => {
     const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
@@ -79,10 +69,7 @@
     const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
     return f(0) + ',' + f(8) + ',' + f(4);
   };
-  // b1..b8: style.css'teki vurgu kanalları (b1 ana renk, b2/b4/b5/b7 açık, b3/b6/b8 koyu tonlar)
   const LADDER = [60, 79, 52, 68, 88, 38, 74, 46];
-  // Yeşil/camgöbeği gibi parlak tonlar aynı açıklıkta maviden çok daha açık görünür: beyaz yazı okunsun diye
-  // ana tonun parlaklığı Midnight Blue'nunkini (#3b82f6 ≈ 0.23) geçmeyene kadar bütün merdiven koyulaştırılır.
   const lum = rgb => rgb.split(',').map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
   const ramp = hex => {
     const [h, s] = hexHsl(hex), sat = Math.min(s, 92);
@@ -92,29 +79,24 @@
   const toHex = rgb => '#' + rgb.split(',').map(x => (+x).toString(16).padStart(2, '0')).join('');
 
   const mql = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
-  // Ayarların sayfaya yansıyan hali: "auto" seçenekleri düzenin varsayılanına çözülür
   function resolve(s) {
     const L = LAYOUTS[s.layout], P = PALETTES[s.palette];
     if (L.tahta) return { layout: 'tahta', mode: 'tahta' };
-    // Tasarıma göre: Sahne ve Petek karanlık, Akış aydınlık başlar; ötekilerde açık renkli palet de aydınlık yapar
     const light = s.bright === 'light' || (s.bright === 'system' && !!(mql && mql.matches)) || (s.bright === 'auto' && !!(L.light || (!L.sahne && P.light)));
     return { layout: L.tur ? 'salon' : s.layout, tur: L.tur || '', mode: light ? 'light' : 'dark', bg: s.bg === 'auto' ? L.bg : s.bg, card: s.card === 'auto' ? L.card : s.card, font: s.font === 'auto' ? L.font : s.font };
   }
   const VARS = ['--b1', '--b2', '--b3', '--b4', '--b5', '--b6', '--b7', '--b8', '--n1', '--n2', '--n3', '--bg', '--bg2'];
   function apply(s = S) {
     const r = document.documentElement, st = r.style, R = resolve(s), L = LAYOUTS[s.layout], P = PALETTES[s.palette];
-    r.dataset.layout = R.layout; if (R.tur) r.dataset.sahne = R.tur; else delete r.dataset.sahne; // Akış, Sahne'nin sade türüdür: iç ekranlar ortak
-    // Sahne ailesinin karanlık değerleri sahne.css'te [data-theme="dark"] altında; öteki düzenlerde karanlık, özniteliğin yokluğudur
+    r.dataset.layout = R.layout; if (R.tur) r.dataset.sahne = R.tur; else delete r.dataset.sahne;
     if (R.mode === 'dark' && !L.sahne) delete r.dataset.theme; else r.dataset.theme = R.mode;
     let bg = '#17331f';
     if (R.mode === 'tahta') {
-      // tahtanın kendi renkleri, zemini ve yazısı var
       VARS.forEach(v => st.removeProperty(v));
       for (const k of ['bg', 'card', 'font']) delete r.dataset[k];
     } else {
       const hex = s.accent || P.hex;
       (s.accent ? ramp(s.accent) : L.sahne ? ramp('#5b3fd6') : s.palette === 'blue' ? BLUE : s.palette === 'amber' ? AMBER : ramp(P.hex)).forEach((c, i) => st.setProperty('--b' + (i + 1), c));
-      // zemin: düzenin kendi tonu (Arena yeşil, Dashboard grafit…), yoksa paletin tonu
       const h = L.nh != null ? L.nh : hexHsl(hex)[0], ns = L.ns != null ? L.ns : s.accent ? 30 : P.ns;
       st.setProperty('--n1', hsl(h, ns * .8, 8)); st.setProperty('--n2', hsl(h, ns, 9.5)); st.setProperty('--n3', hsl(h, ns * 1.2, 3.5));
       const light = R.mode === 'light';
@@ -131,7 +113,7 @@
     r.dataset.anim = s.anim ? 'on' : 'off';
     r.dataset.hover = s.hover ? 'on' : 'off';
     r.dataset.bgmove = s.bgmove ? 'on' : 'off';
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = !L.sahne ? bg : R.mode === 'dark' ? '#221d32' : '#ffb35c'; // ana tasarımda rengi sonra sahne.js oyuna göre kurar
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = !L.sahne ? bg : R.mode === 'dark' ? '#221d32' : '#ffb35c';
     window.dispatchEvent(new Event('fe:tema'));
   }
   function save() {
@@ -143,7 +125,6 @@
       localStorage.setItem('fe.theme', resolve(S).mode);
     } catch (e) {}
   }
-  // Ana sayfanın yerleşimi düzene göre JS ile kurulur: düzen değişince açıksa yeniden çiz
   const rehome = () => { if (window.Home && document.querySelector('#app > .home')) window.Home.show(); };
   const yuz = () => { const R = resolve(S); return R.layout + (R.tur || ''); };
   function commit(next) {
@@ -153,8 +134,6 @@
     apply(); save();
     if (yuz() !== before) rehome();
   }
-  // Karanlık ↔ aydınlık: üst çubuktaki güneş/ay tuşu (index.html Theme). Yeni görünüm tuştan başlayan bir daireyle açılır;
-  // tarayıcı görünüm geçişini bilmiyorsa renkler yumuşayarak değişir, hareket kapalıysa iki görünüm birbirine karışır.
   function ton(tus) {
     const R = resolve(S), r = document.documentElement; if (R.mode === 'tahta') return;
     const yap = () => { S = clean(Object.assign({}, S, { bright: R.mode === 'dark' ? 'light' : 'dark' })); apply(); save(); };
@@ -169,7 +148,6 @@
   if (mql) mql.addEventListener('change', () => { if (S.bright === 'system') apply(); });
 
   if (PREVIEW) {
-    // Önizleme çerçevesi: taslağı stüdyodan alır, hiçbir şey kaydetmez
     window.addEventListener('message', e => {
       if (e.origin !== location.origin || !e.data || e.data.type !== 'fe-studio') return;
       const before = yuz();
@@ -179,10 +157,8 @@
     window.Studio = { open() {}, close() {}, ton() {}, get: () => Object.assign({}, S), resolve: () => resolve(S), LAYOUTS, PALETTES, preview: true };
     return;
   }
-  // başka sekmede uygulanırsa burada da
   window.addEventListener('storage', e => { if (e.key && e.key.startsWith('fe.') && ['fe.layout', 'fe.color', 'fe.studio'].includes(e.key)) { const b = yuz(); S = load(); apply(); if (yuz() !== b) rehome(); } });
 
-  /* ------------------------------ panel ------------------------------ */
   const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   const ICON = {
     layout: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
@@ -199,7 +175,6 @@
   const opt = (k, v, t, extra = '') => `<button type="button" class="st-opt" role="radio" data-k="${k}" data-v="${v}">${extra}<span>${t}</span></button>`;
   const range = (k, t) => `<label class="st-range"><span>${t}<output data-o="${k}"></output></span><input type="range" min="0" max="100" step="1" data-r="${k}"></label>`;
   const toggle = (k, t, d) => `<label class="st-tg"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" data-c="${k}"><i aria-hidden="true"></i></label>`;
-  // Düzen kartındaki küçük şema: her düzenin gerçek iskeleti (menü, giriş, kart dizilimi)
   const thumb = k => `<span class="lt lt-${k}" aria-hidden="true"><i class="lt-nav"></i><i class="lt-hero"><b></b><b></b><b></b></i><i class="lt-stats"></i><i class="lt-cards"><b></b><b></b><b></b><b></b></i><i class="lt-side"></i><i class="lt-rail"></i></span>`;
   const autoNote = (k, what) => `<button type="button" class="st-opt st-auto" role="radio" data-k="${k}" data-v="auto"><span>Tasarıma göre</span><small data-auto="${what}"></small></button>`;
   const PANES = {
@@ -268,7 +243,7 @@
     });
     dlg.addEventListener('keydown', e => {
       if (e.key === 'Escape') { e.stopPropagation(); close(); }
-      if (e.key === 'Tab') { // odak pencerede kalsın
+      if (e.key === 'Tab') {
         const f = [...dlg.querySelectorAll('.st-b button,.st-b input')].filter(x => x.offsetParent && !x.disabled);
         const a = f[0], z = f[f.length - 1];
         if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
@@ -279,7 +254,6 @@
   }
   function draft(patch) { D = clean(Object.assign({}, D, patch)); paint(); }
   function send() { if (frame && frameReady) frame.contentWindow.postMessage({ type: 'fe-studio', s: D }, location.origin); }
-  // Önizleme: site 1280 px (telefon: 390 px) genişliğinde çizilir, kutuya sığacak kadar küçültülür
   function fit() {
     if (!dlg || dlg.hidden || !frame) return;
     const v = dlg.querySelector('.st-view'), box = dlg.querySelector('.st-fr');

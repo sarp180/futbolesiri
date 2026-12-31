@@ -1,13 +1,8 @@
-// Semt 360° (eski adı Gaziemir 360°) — GeoGuessr tarzı oyun (Diğer Oyunlar)
-// Oyuncu girişte semtini seçer; tek başına ya da çevrimiçi düelloda (herkes kendi semtinde) oynanır.
-// Sokak görünümü: Google Street View embed · Harita: Leaflet + harita.js (OpenStreetMap verisi) · Sokak çizgileri: semt-data.js
-// index.html içindeki $, Store ve Home'u kullanır (oyun açıldığında hepsi tanımlı olur).
 const Geo = (() => {
-  const ROUNDS = 5, MAXSEEN = 5000, PASSES = 3; // PASSES: oyun başına elle "başka sokak" hakkı
+  const ROUNDS = 5, MAXSEEN = 5000, PASSES = 3;
   const BOS = 3, BOSMS = 6000;
   const BAD_KEY = 'fe.geoBad';
 
-  // Sonuç ekranında "hangi mahalle" bilgisi için mahalle merkezleri (OSM)
   const PLACES = [
     ['Hürriyet', 38.29867, 27.17863], ['Emrez', 38.35783, 27.13083], ['Zafer', 38.3346, 27.10561],
     ['Aktepe', 38.35281, 27.13033], ['Sarnıç', 38.29841, 27.16926], ['Binbaşı Reşatbey', 38.35333, 27.13554],
@@ -17,10 +12,6 @@ const Geo = (() => {
     ['Gazikent', 38.31147, 27.14055], ['Sevgi', 38.31204, 27.13392],
   ];
 
-  /* ---------- semtler ----------
-     Her semt aynı büyüklükte: c = dairenin merkezi, yarıçap RAD (4 km²). Alan eşit olduğu için puan da her semtte aynı hesaplanır:
-     küçük semtte oynayan kolay puan toplayamaz. Merkezler, sokakların dairede en yoğun ve en dengeli dağıldığı yer (denize kaymaz).
-     Mahalle adları sadece Gaziemir ve Sarnıç için var. */
   const RAD = 1130;
   const REGIONS = [
     { id: 'gaziemir', name: 'Gaziemir', c: [38.3223, 27.1336], places: PLACES },
@@ -28,14 +19,12 @@ const Geo = (() => {
     { id: 'buca', name: 'Buca', c: [38.3868, 27.1772] },
     { id: 'esrefpasa', name: 'Eşrefpaşa', c: [38.4088, 27.132] },
     { id: 'ucyol', name: 'Üçyol', c: [38.4012, 27.119] },
-    { id: 'goztepe', name: 'Göztepe', c: [38.3953, 27.0795] }, // batısı Fahrettin Altay Meydanı'nı da içine alır
+    { id: 'goztepe', name: 'Göztepe', c: [38.3953, 27.0795] },
     { id: 'balcova', name: 'Balçova', c: [38.3903, 27.0534] },
-    { id: 'menderes', name: 'Menderes', c: [38.2551, 27.1344] }, // ilçe merkezi (Cumaovası)
+    { id: 'menderes', name: 'Menderes', c: [38.2551, 27.1344] },
     { id: 'bornova', name: 'Bornova', c: [38.466, 27.2167] },
     { id: 'karsiyaka', name: 'Karşıyaka', c: [38.4661, 27.1046] },
   ];
-  // Sokak çizgileri semt-data.js'te gömülü: merkezden fark × 100000. İlk kullanımda [enlem, boylam] çiftlerine açılır,
-  // m = o parçanın sonuna kadarki toplam uzunluk (rastgele konum uzunluğa göre seçilsin diye).
   function streets(r) {
     if (r.segs) return r.segs;
     const segs = []; let m = 0;
@@ -46,42 +35,35 @@ const Geo = (() => {
     return (r.segs = segs);
   }
   const REG = Object.fromEntries(REGIONS.map(r => [r.id, r]));
-  let R = REGIONS[0]; // oynanan semt (aynı anda tek oyun açık)
+  let R = REGIONS[0];
 
-  /* ---------- yardımcılar ---------- */
   const rad = d => d * Math.PI / 180;
-  const dist = (a, b) => { // haversine, metre
+  const dist = (a, b) => {
     const dLa = rad(b[0] - a[0]), dLo = rad(b[1] - a[1]);
     const s = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLo / 2) ** 2;
     return 6371000 * 2 * Math.asin(Math.sqrt(s));
   };
   const fmtDist = m => m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 2 : 1).replace('.', ',') + ' km';
-  // Bütün semtler aynı büyüklükte, puan da aynı: 100 m ≈ 4.090, 300 m ≈ 2.740, 1 km ≈ 680.
   const score = m => m <= 25 ? 5000 : Math.round(5000 * Math.exp(-m / 500));
   const nearestPlace = p => (R.places || []).reduce((b, x) => { const d = dist(p, [x[1], x[2]]); return d < b[1] ? [x[0], d] : b; }, ['', Infinity])[0];
-  const inside = p => dist(p, R.c) <= RAD; // semtin dairesi
+  const inside = p => dist(p, R.c) <= RAD;
   const r5 = n => Math.round(n * 1e5) / 1e5;
-  // En iyi skorlar semt başına; eski kayıt tek sayıydı (Gaziemir)
   const bests = () => { const b = Store.get('geoBest', {}); return typeof b === 'number' ? { gaziemir: b } : (b || {}); };
 
-  // Eski sürümün nokta listeleri artık kullanılmıyor, tarayıcıda yer kaplamasın
   try { Object.keys(localStorage).filter(k => k.startsWith('fe.geoPool')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
 
-  /* ---------- rastgele konum · daha önce oynananlar · görüntüsü olmayanlar ---------- */
   const seenList = () => Store.get('geoSeen', []);
   function markSeen(p) {
     const s = seenList();
     s.push([r5(p[0]), r5(p[1])]);
     Store.set('geoSeen', s.slice(-MAXSEEN));
   }
-  // Görüntüsü olmadığı anlaşılan noktalar bu cihazda bir daha seçilmez.
   const badList = () => { try { return JSON.parse(localStorage.getItem(BAD_KEY)) || []; } catch (e) { return []; } };
   function markBad(p) {
     const b = badList(); b.push([r5(p[0]), r5(p[1])]);
     try { localStorage.setItem(BAD_KEY, JSON.stringify(b.slice(-3000))); } catch (e) {}
   }
   const near = (list, p, r) => list.some(s => Math.abs(s[0] - p[0]) < 0.0014 && Math.abs(s[1] - p[1]) < 0.0018 && dist(s, p) <= r);
-  // Hazır liste yok: semtin bütün sokaklarından, uzunluğu kadar şansla, rastgele bir metre.
   function randomSpot() {
     const segs = streets(R), x = Math.random() * segs[segs.length - 1].m;
     let lo = 0, hi = segs.length - 1;
@@ -89,8 +71,6 @@ const Geo = (() => {
     const { a, b } = segs[lo], t = Math.random();
     return [r5(a[0] + (b[0] - a[0]) * t), r5(a[1] + (b[1] - a[1]) * t)];
   }
-  // Oynanmış bir yerin yakınına düşme: önce 150 m uzağı dene, semt iyice gezildiyse mesafeyi kademeli kıs (oyun hiç tıkanmaz).
-  // Aynı oyunun turları da birbirinden uzak olsun.
   function pickPoint(used) {
     const seen = seenList(), bad = badList();
     for (const [gap, apart] of [[150, 400], [100, 300], [60, 200], [30, 100], [0, 0]]) for (let i = 0; i < 150; i++) {
@@ -100,7 +80,6 @@ const Geo = (() => {
     return randomSpot();
   }
 
-  /* ---------- Leaflet (sadece bu oyun açılınca yüklenir) ---------- */
   let leafletP = null;
   const loadLeaflet = () => leafletP || (leafletP = new Promise((ok, no) => {
     if (window.L) return ok(window.L);
@@ -110,7 +89,7 @@ const Geo = (() => {
     document.head.append(css);
     const s = document.createElement('script');
     s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-    s.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='; s.crossOrigin = 'anonymous'; // dosya değiştirilirse tarayıcı çalıştırmaz
+    s.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='; s.crossOrigin = 'anonymous';
     s.onload = () => ok(window.L);
     s.onerror = () => { leafletP = null; no(new Error('Leaflet yüklenemedi')); };
     document.head.append(s);
@@ -119,16 +98,12 @@ const Geo = (() => {
   const svUrl = p => 'https://maps.google.com/maps?q=&layer=c&cbll=' + p[0] + ',' + p[1] +
     '&cbp=11,' + Math.floor(Math.random() * 360) + ',0,0,0&output=svembed';
 
-  /* ---------- harita görünümü ---------- */
-  // Merkezden m metre uzaklıkta 96 köşeli halka
   const circle = (c, m) => Array.from({ length: 96 }, (_, i) => { const a = i * Math.PI / 48; return [c[0] + m * Math.cos(a) / 111195, c[1] + m * Math.sin(a) / (111195 * Math.cos(rad(c[0])))]; });
 
-  /* ---------- oyun ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => n.toLocaleString('tr-TR');
   const lastRegion = () => { try { return localStorage.getItem('fe.geoRegion') || 'gaziemir'; } catch (e) { return 'gaziemir'; } };
 
-  // Semt seçimi. Düelloda geri tuşu yok: odanın kendi üst çubuğu var.
   function picker(root, onPick, opts) {
     const b = bests(), last = lastRegion();
     root.innerHTML = `
@@ -152,9 +127,6 @@ const Geo = (() => {
     });
   }
 
-  // opts.two = [ad, ad]: tahtada iki kişi. Aynı sokağa bakıp sırayla işaretlerler; ilk işaret, ikincisi konana kadar gizlenir ve her tur öbürü başlar.
-  // Biri onaylayınca öbürüne CD saniye kalır: süre dolarsa haritadaki iğnesi sayılır, iğnesi yoksa o tur 0 puan alır.
-  // Tek oyun (5 tur; iki kişide 6). opts.duel = { progress(tur, toplam), done(toplam, log) } verilirse sonuç ekranını düello çizer.
   function play(root, region, opts, repick) {
     R = region;
     const duel = opts.duel, two = opts.two || null, N = two ? 6 : ROUNDS, COL = ['#ff5664', '#4a98ff'], CD = 60;
@@ -190,20 +162,13 @@ const Geo = (() => {
     const mobile = matchMedia('(max-aspect-ratio: 1/1)');
     let alive = true, map = null, L = null, layer = null, zone = null, pick = null, done = false;
     let round = 0, total = 0, cur = null, log = [], used = [], who = 0, picks = [null, null], tots = [0, 0], wins = [0, 0], cdT = null, busy = false, watchdog = null, passes = PASSES, bos = BOS, acildi = 0, bosT = null;
-    // Siyah ekran çıkarsa hak gitmez: sokak açılınca ilk BOSMS içinde geçilen, oyun başına BOS kez bedavadır
     const bedava = () => bos > 0 && Date.now() - acildi < BOSMS;
     const drawSkip = () => { const b = q('#skip'); b.textContent = passes ? `Başka sokak (${passes})` : bedava() ? 'Görüntü yoksa geç' : 'Pas hakkın bitti'; b.disabled = !passes && !bedava(); };
     drawSkip();
 
-    // Geri dönüşler ana sayfanın en üstüne değil, Diğer Oyunlar listesine
     const toList = () => Home.show('diger');
     if (!duel) q('.back').onclick = repick;
 
-    /* Harita: her cihazda aynı iki durum.
-       Kapalı: bilgisayar/tahtada köşede küçük önizleme (üstünde "Haritayı aç" örtüsü, yanlışlıkla işaret konmaz),
-               telefonda tamamen gizli, sağ altta "Harita" tuşu.
-       Açık:   büyük panel; kapat tuşu haritanın üstünde değil kendi başlık şeridinde, zoom tuşları sol altta.
-       Fareyle üzerine gelince büyüme yok (tahtada takılı kalıyordu); açmak/kapatmak hep bilinçli bir dokunuş. */
     const isOpen = () => gm.classList.contains('open');
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     function setOpen(on, anim = true) {
@@ -212,7 +177,6 @@ const Geo = (() => {
       gm.classList.toggle('open', on); geo.classList.toggle('map-open', on);
       if (map) { map.invalidateSize({ animate: false }); if (!pick) map.fitBounds(zone, { animate: false, padding: [14, 14] }); }
       q('#gsub').textContent = on ? (done ? 'Tur sonucu' : pick ? 'İşaretlendi' : two ? two[who] + ' işaretliyor' : 'Sokak parlak dairenin içinde') : '';
-      // Bilgisayar/tahtada köşeden büyüyüp küçülme (FLIP: son boyuta geç, eskisinden ölçekleyerek gel). Telefonda CSS kaydırması.
       if (!anim || mobile.matches || calm.matches || !a.width) return;
       const b = gm.getBoundingClientRect();
       if (!b.width) return;
@@ -224,7 +188,6 @@ const Geo = (() => {
     q('#mclose').onclick = e => { e.stopPropagation(); setOpen(false); };
     const onKey = e => { if (e.key === 'Escape' && isOpen()) setOpen(false); };
     document.addEventListener('keydown', onKey);
-    // Harita her boyut değiştirdiğinde (büyüme/küçülme animasyonu dahil) döşemeleri yeniden yerleştir.
     const ro = new ResizeObserver(() => { if (map) map.invalidateSize({ animate: false }); });
     ro.observe(q('#map'));
 
@@ -235,13 +198,11 @@ const Geo = (() => {
       map.fitBounds(zone, { animate: false, padding: [14, 14] });
     }
 
-    // İki kişide sıra: panel ve iğne sıradakinin renginde
     function turn(i) {
       who = i; geo.dataset.turn = i; pick = null; guessB.disabled = true;
       tip.textContent = two[i] + ', tahmin ettiğin yere dokun'; q('#gsub').textContent = isOpen() ? two[i] + ' işaretliyor' : '';
       geo.querySelectorAll('.g2').forEach((e, k) => e.classList.toggle('on', k === i));
     }
-    // Geri sayım: üst şeritte ve haritanın başlığında; son 10 saniyede kırmızı
     const cds = root.querySelectorAll('.geo-cd');
     function stopCd() { clearInterval(cdT); cdT = null; cds.forEach(e => { e.hidden = true; }); }
     function startCd() {
@@ -253,24 +214,21 @@ const Geo = (() => {
       };
       stopCd(); cdT = setInterval(tick, 250); tick();
     }
-    // Tahminden gerçek yere çizgi, ortasında uzaklık
     function trace(p, m, color) {
       L.polyline([p, cur], { className: 'geo-line', color: '#0d1615', weight: 9, opacity: .55, interactive: false }).addTo(layer);
       L.polyline([p, cur], { className: 'geo-line', color, weight: 4, interactive: false }).addTo(layer);
       if (m > 60) L.marker([(p[0] + cur[0]) / 2, (p[1] + cur[1]) / 2], { icon: L.divIcon({ className: 'geo-m', html: '<b>' + fmtDist(m) + '</b>', iconSize: [0, 0] }), interactive: false, keyboard: false }).addTo(layer);
     }
 
-    // Rastgele, oynanmamış bir konum. Görüntüsü olmayan yer show() içinde kendiliğinden atlanır.
     async function findPoint() {
       const p = pickPoint(used);
       used.push(p);
       return p;
     }
 
-    // Noktayı ekrana getir. Iframe 8 sn içinde yüklenmezse oyuncuyu bekletmeden başka sokağa geç (pas hakkından düşmez).
     function show(p) {
       cur = p;
-      markSeen(p); // açılan her nokta "oynandı" sayılır
+      markSeen(p);
       load.hidden = false;
       clearTimeout(watchdog);
       watchdog = setTimeout(() => { if (alive && !load.hidden) autoSkip('Görüntü gelmedi, başka sokağa geçiliyor…'); }, 8000);
@@ -337,10 +295,9 @@ const Geo = (() => {
       if (duel) duel.progress(round, total);
       guessB.disabled = true; done = true; gm.classList.add('done');
       q('#fabt').textContent = 'Sonuç';
-      trace(pick, m, '#ffc23d'); // gerçek yer bayrakla
+      trace(pick, m, '#ffc23d');
       L.marker(cur, { icon: Harita.flag(), keyboard: false, interactive: false }).addTo(layer);
       const last = round >= N;
-      // Tur sonucu haritanın alt şeridinde: harita ile sonuç kartı artık üst üste binmez
       gres.innerHTML = `
         <div class="gm-r1"><span class="geo-k">Tur ${round} / ${ROUNDS}</span><b class="gm-d">${fmtDist(m)}</b><span class="gm-p">+${fmt(pts)}</span></div>
         <div class="geo-bar"><i style="width:${(pts / 50).toFixed(1)}%"></i></div>
@@ -368,7 +325,6 @@ const Geo = (() => {
         q('#pick').onclick = repick; q('#home').onclick = toList;
         return;
       }
-      // liderlik tablosu: rekor mu? (cihazdaki semt rekoruna göre)
       const b = bests(), before = b[R.id] || 0;
       if (total > before) { b[R.id] = total; Store.set('geoBest', b); }
       if (window.FE) FE.logScore('geo', total, { mode: 'solo', pb: total > before, region: R.id });
@@ -388,10 +344,8 @@ const Geo = (() => {
       q('#home').onclick = toList;
     }
 
-    // Elle "başka sokak": oyun başına PASSES hak; bitince bu sokakta tahmin edilir. Geçilen yer bir daha seçilmez.
-    // Otomatik geçişler (görüntü gelmedi / doğrulamada görüntüsüz çıktı) haktan düşmez.
     q('#skip').onclick = () => {
-      if (busy || !cur || done || !res.hidden || picks.some(Boolean)) return; // iki kişide ilk işaret konduysa sokak değişmez
+      if (busy || !cur || done || !res.hidden || picks.some(Boolean)) return;
       if (bedava()) bos--; else if (passes) passes--; else return;
       acildi = 0; drawSkip();
       autoSkip('Başka bir sokağa geçiliyor…');
@@ -404,20 +358,18 @@ const Geo = (() => {
         const Lx = await loadLeaflet();
         if (!alive) return;
         L = Lx;
-        // Zoom tuşları sol altta (kapat tuşu ayrı başlık şeridinde, çakışmaz). Dokunmatikte iki parmak yeterli.
         zone = L.latLng(R.c).toBounds(RAD * 2);
         map = L.map(q('#map'), { zoomControl: false, attributionControl: true, minZoom: 13, zoomSnap: .25, maxBounds: zone.pad(.6), maxBoundsViscosity: .9 });
         if (!touch) L.control.zoom({ position: 'bottomleft' }).addTo(map);
         Harita.layer(map);
-        // Semt = parlak daire: dışı salonun rengiyle kararır, sınır tek düz çizgi
         const ring = circle(R.c, RAD), far = [[-85, -179], [-85, 179], [85, 179], [85, -179]];
-        const ak = Harita.acik(); // açık haritada dışarısı mor lacivert, halka beyaz üstüne mürekkep
+        const ak = Harita.acik();
         L.polygon([far, ring], { stroke: false, fillColor: ak ? '#17122e' : '#0d1615', fillOpacity: ak ? .5 : .72, interactive: false }).addTo(map);
         L.polygon(ring, { color: ak ? '#fff' : '#0d1615', weight: 9, opacity: ak ? 1 : .5, fill: false, interactive: false }).addTo(map);
         L.polygon(ring, { color: ak ? '#17122e' : '#fff0cc', weight: 4, fill: false, interactive: false }).addTo(map);
         layer = L.layerGroup().addTo(map);
         map.on('click', e => {
-          if (done || !cur || !isOpen()) return; // kapalıyken "Haritayı aç" örtüsü tıklamayı alır
+          if (done || !cur || !isOpen()) return;
           const p = [e.latlng.lat, e.latlng.lng];
           if (!inside(p)) { tip.textContent = 'Sokak dairenin dışında olamaz, içine dokun'; return; }
           pick = p;
@@ -438,15 +390,13 @@ const Geo = (() => {
   }
 
   return {
-    leaflet: loadLeaflet, // Futbol Haritası (mp/games/harita.js) da kullanır
+    leaflet: loadLeaflet,
     REGIONS: REGIONS.map(r => ({ id: r.id, name: r.name })),
     name: id => (REG[id] || REG.gaziemir).name,
-    // opts: { region, duel, onPick } — region verilmezse önce semt seçtirilir
     mount(root, opts = {}) {
       let stop = null;
       const back = () => { if (stop) stop(); stop = null; picker(root, go, opts); };
       const go = id => { if (opts.onPick) opts.onPick(id); stop = play(root, REG[id] || REGIONS[0], opts, back); };
-      // Tahtada ortak başlangıç ekranı, düelloda odanın içinde semt seçimi
       const setup = () => {
         if (stop) stop();
         const b = bests(); let id = lastRegion();

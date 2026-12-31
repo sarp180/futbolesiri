@@ -1,6 +1,3 @@
-// Resimli anlatım: her oyun üç adım. 1) ne yaparsın 2) ne olur 3) nasıl kazanırsın. Yazılar kısa, resimler kendi çizimimiz.
-// Başlangıç ekranında (start.js), "Nasıl oynanır?" penceresinde ve odadaki kurallar ekranında (mp/ui.js) aynı adımlar görünür.
-//   Rehber.html(ad) → <ol class="rh">…</ol>; ad: oyunun simgesi (art.js) ya da oda oyununun kimliği. Adımı yoksa boş metin
 const Rehber = (() => {
   const K = '#10201d', W = '#fff0cc', Y = '#ffc23d', R = '#ff4f5e', B = '#4a98ff', G = '#35c46a', M = '#7d8f88', D = '#22403a';
   const r = (x, y, w, h, c, q = 6, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${c}" ${e}/>`;
@@ -8,7 +5,6 @@ const Rehber = (() => {
   const p = (d, c, e = '') => `<path d="${d}" fill="${c}" ${e}/>`;
   const l = (d, c = W, w = 4, e = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
   const t = (x, y, s, c, m) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="900" text-anchor="middle" fill="${c}">${m}</text>`;
-  // işaret eden el: parmak ucu (x, y)
   const el = (x, y, c = 'vur') => `<g transform="translate(${x - 5} ${y + 5})"><g class="rh-${c}">${p('M0 0a5 5 0 0 1 10 0v15l10 2q7 2 6 9l-2 11q-1 6-7 6H7q-4 0-7-4l-9-13q-2-4 2-6t7 2z', W, `stroke="${K}" stroke-width="3" stroke-linejoin="round"`)}</g></g>`;
   const ok = (x, y, w = 22, c = Y) => l(`M${x} ${y}h${w}m-8-7l8 7-8 7`, c, 4.5);
   const yildiz = (x, y, s, c) => p(`M${x} ${y - s}l${s * .3} ${s * .65} ${s * .7} ${s * .08} ${-s * .52} ${s * .48} ${s * .14} ${s * .7}L${x} ${y + s * .57}l${-s * .62} ${s * .34} ${s * .14} ${-s * .7} ${-s * .52} ${-s * .48} ${s * .7} ${-s * .08}z`, c);
@@ -19,7 +15,6 @@ const Rehber = (() => {
   const kovan = (x, y, c) => p(`M${x - 13} ${y - 10}h26l-3 24h-20z`, W) + `<ellipse cx="${x}" cy="${y - 10}" rx="13" ry="5" fill="${c}"/>` + p(`M${x + 4} ${y - 8}q2 12 7 6v-8z`, c);
   const oyn = (x, y, n) => o(x, y, 12, n === 1 ? R : B) + t(x, y + 6, 17, '#fff', n);
 
-  // Resimler (120×80). Parametreli olanlar "ad:yazı" biçiminde çağrılır
   const C = {
     dokun: () => o(60, 36, 25, 'none', `stroke="${Y}" stroke-width="3" class="rh-hal"`) + r(28, 22, 64, 30, Y, 10) + el(62, 40),
     surukle: () => r(12, 20, 28, 28, D, 6, `stroke="${M}" stroke-width="2.500" stroke-dasharray="5 4"`) + ok(46, 34, 20) + r(76, 16, 32, 32, G, 7) + el(92, 36, 'kay'),
@@ -99,9 +94,7 @@ const Rehber = (() => {
     elma: () => `<g>${r(8, 20, 30, 40, G, 6)}${r(45, 20, 30, 40, Y, 6)}${r(82, 20, 30, 40, R, 6)}</g>` + t(23, 47, 18, K, 9) + t(60, 47, 18, K, 6) + t(97, 47, 18, K, 3),
   };
 
-  // Oyunlar: [resim|yazı ×3]
   const A = {
-    // futbol
     link: ['donen|İki takım döner, <b>Göster</b>’e bas', 'ikitak|İkisinde de oynamış futbolcuyu <b>yüksek sesle söyle</b>', 'puan:+1|İlk söyleyen <b>Bildim</b>’e basar, puanı alır'],
     gavel: ['kisi|Sıradaki futbolcu <b>satışa çıkar</b>', 'cekic|Sırayla <b>artır</b> ya da <b>pas</b> de', 'elma|Gizli güçler sonda açılır, <b>güçlü takım</b> kazanır'],
     cal: ['takvim|Her gün <b>3 gizli futbolcu</b> var', 'yaz|Soyadını tahmin et, <b>6 hakkın</b> var', 'elma|Yeşil harf <b>doğru yerde</b>, sarı <b>yanlış yerde</b>'],
@@ -117,7 +110,6 @@ const Rehber = (() => {
     scale: ['kiyas|İki futbolcu, <b>bir soru</b>', 'dokun|Doğru olana <b>bas</b>', 'puan:+50|Üst üste bilirsen <b>puan artar</b>'],
     search: ['ipucu|Futbolcunun kulüpleri <b>tek tek açılır</b>', 'yaz|Bilince adını <b>yaz</b>', 'puan:1000|<b>Erken bilen</b> çok puan alır'],
     map: ['ikitak|Bir kulübün <b>adı çıkar</b>', 'harita|Stadının yerine <b>haritada dokun</b>', 'isabet|<b>Yakın olan</b> çok puan alır'],
-    // futbol dışı
     blok: ['surukle|Parçayı <b>sürükle</b>, tahtaya bırak', 'sil|Sıra dolunca <b>silinir</b>', 'moloz|Çok sıra silen rakibine <b>moloz yollar</b>'],
     kule: ['kule|Kat kayarken ekrana <b>dokun</b>, kat insin', 'kes|Taşan kısım <b>kesilir</b>, kat daralır', 'tepe|<b>Hedef kata</b> ilk çıkan kazanır'],
     kasa: ['blof|Hırsız bir kasa <b>söyler</b>: doğru ya da <b>yalan</b>', 'kasa|İkiniz de <b>gizlice</b> bir kasaya basarsınız', 'kelepce|Aynı kasaysa para <b>bekçinin</b>, değilse <b>hırsızın</b>'],
@@ -140,11 +132,9 @@ const Rehber = (() => {
     pen: ['kaybol|Çizime iyi bak, <b>birazdan kaybolur</b>', 'cizim|Aklında kalanı <b>parmağınla çiz</b>', 'puan:%80|Ne kadar <b>benzerse</b> o kadar puan'],
     orbit: ['sapan|Gezegeninden <b>geri çek</b>, yön ver', 'egri|Gezegenler atışın yolunu <b>büker</b>', 'isabet|Rakibi vuran puan alır, <b>3 puan</b> kazandırır'],
     yakin: ['soru|Cevabı <b>sayı</b> olan bir soru gelir', 'gizli|Altı şıktan birine bas, <b>kimse görmez</b>', 'puan:+2|<b>Doğru bilen</b> 2, en yakın olan 1 puan alır'],
-    // kızlara özel
     podyum: ['juri|Üç jürinin <b>ne istediğini oku</b>', 'elbise|Dolaptan <b>kombinini yap</b>', 'puan:27|Jüriden <b>çok puan</b> alan kazanır'],
     bilek: ['soyle:Hangisi?|Soru <b>birinizi</b> anlatır', 'ayni|3, 2, 1: <b>aynı cevaba</b> basmaya çalışın', 'boncuk|Tutturunca bilekliğe <b>boncuk</b> takılır'],
   };
-  // Oda oyunlarının kimlikleri → simge adı
   const AD = { xox: 'grid', arena: 'bolt', emoji: 'smile', xy: 'scale', bul: 'search', harita: 'map', kor: 'sort', altmis: 'timer', goz: 'eye', ciz: 'pen', yorunge: 'orbit', dort: 'four', hafiza: 'cards', refleks: 'react', renk: 'odd', halat: 'rope', logo: 'mark', geo: 'pin' };
   const al = ad => A[ad] || A[AD[ad]];
   const html = ad => {

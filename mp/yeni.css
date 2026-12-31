@@ -1,5 +1,3 @@
-/* Blok Savaşı, Gökdelen, Kasa Soygunu, Ters Köşe (mp/games/blok|kule|kasa|ters.js). İskelet mp/pano.js; play.css ve dar.css'ten sonra yüklenir.
-   Ekran hiç kaymaz: tahtada iki alan ve ortada bilgi, kendi cihazında alan ve yanında (dik ekranda üstünde) bilgi. */
 .duo.duo.duo.pano.yn.yn{position:relative;overflow:hidden;height:100%;min-height:0;align-content:stretch;grid-template:minmax(0,1fr)/minmax(0,1.3fr) minmax(0,.86fr) minmax(0,1.3fr)}
 .duo.duo.duo.pano.yn.yn[data-role="player"]{grid-template:minmax(0,1fr)/minmax(0,1.7fr) minmax(230px,.8fr)}
 .duo.duo.duo.pano.yn.yn[data-role="player"] .du-p{grid-area:1/1}.duo.duo.duo.pano.yn.yn[data-role="player"] .du-m{grid-area:1/2}
@@ -7,12 +5,10 @@
 .yn .du-p{min-width:0}.yn .du-st{min-height:1.3em;overflow:hidden;text-overflow:ellipsis}
 .yn .pn-ask b{font-size:clamp(26px,2.5vw,54px)}
 .yn.solo .qz-sb{display:none}
-/* süresiz (tek başına): sayaç yerine boşluk kalmaz */
 .yn.sursuz .du-hud{display:none}
 .yn-say{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;font-family:var(--serif);font-weight:900;font-size:min(46vh,34vw);line-height:.8;color:var(--vurgu);text-shadow:0 .04em 0 rgba(0,0,0,.45);font-variant-numeric:tabular-nums}
 .yn-say[hidden]{display:none}.yn-say.vur{animation:ynSay .9s cubic-bezier(.22,1,.36,1)}
 @keyframes ynSay{from{transform:scale(1.7);opacity:0}30%{opacity:1}to{transform:none}}
-/* alanın üstünde beliren kısa yazı: +90, Tam!, 3 moloz geldi */
 .bk-yaz{position:absolute;inset:26% 0 auto;display:grid;justify-items:center;pointer-events:none;text-align:center}
 .bk-yaz b{font-family:var(--serif);font-weight:900;font-size:clamp(26px,3.6vw,70px);line-height:1;color:#fff0cc;-webkit-text-stroke:.16em #10201d;paint-order:stroke fill;animation:ynYaz 1.15s cubic-bezier(.22,1,.36,1) forwards}
 .bk-yaz b i{display:block;font-style:normal;font-size:.7em;color:var(--sun,#ffc23d)}.bk-yaz b.kotu{color:var(--no)}
@@ -20,22 +16,18 @@
 .yn .du-p{overflow:hidden}.yn .du-p.sars>.du-b{animation:ynSars .42s linear}
 @keyframes ynSars{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 
-/* ---------------- tek başına sonuç ---------------- */
 .yn-tek{justify-content:center;text-align:center;font-family:var(--serif);font-weight:900;font-size:clamp(34px,3.6vw,72px);line-height:1}
 .yn-puan{display:grid;justify-items:center;gap:8px;text-align:center}
 .yn-puan strong{font-family:var(--serif);font-weight:900;font-size:clamp(84px,9vw,190px);line-height:.85;font-variant-numeric:tabular-nums;color:var(--sun,#ffc23d)}
 .yn-puan span{font-size:clamp(19px,1.5vw,30px);font-weight:700}.yn-puan small{font-size:clamp(16px,1.2vw,24px);color:var(--mute)}
 
-/* tek başına: rekora kalan puan ve dolan çubuk */
 .yn.solo .pn-ask b{font-size:clamp(30px,3vw,64px)}.yn.solo .pn-ask span{font-size:clamp(18px,1.4vw,28px)}
 .yn-rk{width:min(100%,420px);height:clamp(12px,1.6vh,20px);margin:4px auto 0;border-radius:99px;background:rgba(var(--svy),.14);overflow:hidden}.yn-rk[hidden]{display:none}
 .yn-rk i{display:block;width:100%;height:100%;border-radius:99px;background:var(--sun,#ffc23d);transform-origin:0 50%;transform:scaleX(var(--u,0));transition:transform .4s cubic-bezier(.22,1,.36,1)}.yn-rk.gecti i{background:#35c46a}
 .yn-rk.gecti{animation:ynRk .6s cubic-bezier(.22,1,.36,1)}@keyframes ynRk{30%{transform:scale(1.08)}}
 
-/* ---------------- Blok Savaşı ---------------- */
 .bk-a{position:relative;flex:1;min-height:0;display:flex}
 .bk-a>svg{flex:1;min-width:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-/* parmak hep svg'nin kendisine değer: tepsi yeniden çizilince dokunulan parça silinir, bazı telefonlar o zaman sürüklemeyi kesebilir */
 .bk-a>svg *{pointer-events:none}
 .bk-sil{animation:bkSil .42s ease-out var(--d,0ms) both;transform-box:fill-box;transform-origin:center}
 @keyframes bkSil{0%{opacity:0}15%{opacity:1;transform:scale(1.12)}to{opacity:0;transform:scale(.2)}}
@@ -43,12 +35,10 @@
 .bk-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;min-height:0}.bk-m[hidden]{display:none}
 .bk-m figure{margin:0;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:4px}.bk-m svg{width:100%;min-height:0;max-height:30vh}
 .bk-m figcaption{max-width:100%;font-size:clamp(15px,1.1vw,21px);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bk-m figcaption b{font-variant-numeric:tabular-nums}
-/* tahta sadece ekran: herkesin tahtası yan yana, puanlar altlarında */
 .duo.duo.pn-blok[data-role="display"] .du-m{display:flex;width:100%}.pn-blok[data-role="display"] .bk-m{flex:1;grid-template-columns:repeat(min(var(--n,2),4),minmax(0,1fr));align-items:center;gap:clamp(14px,2vw,40px)}
 .pn-blok[data-role="display"] .bk-m svg{max-height:58vh}.pn-blok[data-role="display"] .bk-m:has(figure:nth-child(5)) svg{max-height:26vh}.pn-blok[data-role="display"] .qz-sb{display:none}
 .pn-blok[data-role="display"] .bk-m figcaption{font-size:clamp(20px,1.8vw,36px)}
 
-/* ---------------- Gökdelen ---------------- */
 .kl-a{position:relative;flex:1;min-height:0}.kl-a canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;cursor:pointer;touch-action:none}
 .kl-y{position:relative;height:clamp(120px,30vh,360px);width:18px;margin:clamp(26px,3vw,50px) auto 24px;border-radius:9px;background:linear-gradient(to top,#d6745c,#4a3d8c 45%,#0b1034);box-shadow:0 0 0 4px rgba(var(--svy),.14)}
 .kl-y::before{content:"";position:absolute;inset:-5px -16px auto;height:5px;border-radius:3px;background:var(--sun,#ffc23d)}.kl-y[hidden]{display:none}
@@ -56,7 +46,6 @@
 .kl-y i b{font-size:clamp(17px,1.4vw,28px);line-height:1}.kl-y i[data-s="0"]{right:14px}.kl-y i[data-s="1"]{left:14px;background:rgb(var(--p2))}
 .duo.duo.pn-kule[data-role="display"] .du-m{display:flex;width:min(1100px,100%);margin:0 auto}.pn-kule[data-role="display"] .qz-sb{align-self:stretch}
 
-/* ---------------- Kasa Soygunu ---------------- */
 .duo.duo.duo.pano.yn.yn.pn-kasa[data-role="local"]{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) minmax(0,1fr)}
 .duo.duo.duo.pano.yn.yn.pn-kasa[data-role="player"]{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
 .duo.duo.pn-kasa[data-role="display"] .du-m{display:flex;width:min(1400px,100%);margin:0 auto}.pn-kasa[data-role="display"] .qz-sb{align-self:stretch}
@@ -64,7 +53,6 @@
 .ks-rol{display:flex;align-items:center;justify-content:center;gap:12px;color:rgb(var(--pc))}.ks-rol b{font-family:var(--serif);font-weight:900;font-size:clamp(20px,8cqw,44px);line-height:1;color:var(--ink)}
 .ks-y{width:clamp(38px,15cqw,84px);height:auto;flex:none}
 .ks-s{flex:1 1 auto;min-height:0;max-height:620px;display:grid;grid-auto-rows:minmax(40px,1fr);gap:clamp(6px,1.2vh,14px)}
-/* Kasalar bilerek tepkisizdir: basılan kasa ötekilerden ayırt edilmez (rakip bakıp kopyalamasın) */
 :root[data-layout] .ks-b.ks-b{display:grid;place-items:center;min-width:0;min-height:0;padding:0 6px;border:0;border-radius:14px;outline:0;background:rgba(var(--pc),.2);box-shadow:inset 0 0 0 3px rgba(var(--pc),.42);color:var(--ink);font-family:var(--serif);font-weight:900;font-size:clamp(22px,13cqw,58px);line-height:1;font-variant-numeric:tabular-nums;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:none;transform:none;opacity:1;cursor:pointer}
 :root[data-layout] .pn-kasa:not([data-role="local"]) .ks-b.ks-b:focus-visible:not(:disabled){box-shadow:inset 0 0 0 3px var(--vurgu)}
 .ks-s.kapali{opacity:.32}
@@ -81,7 +69,6 @@
 @keyframes ksGel{from{transform:translateY(40px);opacity:0}}
 .ks-q[data-a="yaka"] b{color:var(--no)}.ks-q[data-a="kac"] b{color:var(--iyi-c)}
 
-/* ---------------- Ters Köşe ---------------- */
 .pn-ters .du-b{container-type:size}
 .tk-i{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,1.1fr);gap:clamp(6px,2cqh,20px);transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .tk-i.ters{transform:rotate(180deg)}
@@ -95,7 +82,6 @@
 :root[data-layout] .tk-b.tk-b{display:grid;place-items:center;min-width:0;min-height:0;padding:0 6px;border:0;border-radius:16px;background:rgba(var(--pc),.2);box-shadow:inset 0 0 0 3px rgba(var(--pc),.45);color:var(--ink);font-weight:850;font-size:clamp(17px,min(7.6cqw,8cqh),46px);line-height:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .tk-b svg{height:min(12cqh,15cqw);width:auto;display:block}
 :root[data-layout] .tk-b.tk-b.ok{background:var(--iyi);color:var(--iyi-y);box-shadow:inset 0 0 0 4px var(--iyi-c)}:root[data-layout] .tk-b.tk-b.no{background:var(--kotu);color:var(--kotu-y);box-shadow:inset 0 0 0 4px var(--kotu-c)}
-/* yön tuşları artı biçiminde; sayılarda iki büyük tuş; dokunma sorusunda koca bir tuş */
 .tk-i[data-t="ok"] .tk-c{grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr))}.tk-i[data-t="ok"] .tk-b:nth-child(1){grid-area:1/2}.tk-i[data-t="ok"] .tk-b:nth-child(2){grid-area:2/3}.tk-i[data-t="ok"] .tk-b:nth-child(3){grid-area:3/2}.tk-i[data-t="ok"] .tk-b:nth-child(4){grid-area:2/1}
 .tk-i:is([data-t="sayi"],[data-t="dur"]){grid-template-rows:auto 0 minmax(0,1fr)}.tk-i[data-t="dur"] .tk-c{grid-template-columns:minmax(0,1fr)}
 .tk-b .iri{font-family:var(--serif);font-weight:900;font-size:min(34cqw,46cqh)}.tk-b .ufak{font-family:var(--serif);font-weight:900;font-size:min(13cqw,17cqh)}
@@ -107,7 +93,6 @@
 @keyframes tkOk{from{border-color:var(--iyi-c);box-shadow:0 0 0 6px rgba(111,227,155,.35)}}@keyframes tkNo{from{border-color:#ff5b4a;box-shadow:0 0 0 6px rgba(255,91,74,.4)}}
 .duo.duo.pn-ters[data-role="display"] .du-m{display:flex;width:min(1100px,100%);margin:0 auto}.pn-ters[data-role="display"] .qz-sb{align-self:stretch;font-size:clamp(20px,1.8vw,36px)}
 
-/* ---------------- dik ekran: bilgi üstte; aynı ekranda iki alan yan yana ---------------- */
 @media (max-aspect-ratio:1/1){
   .duo.duo.duo.pano.yn.yn.yn[data-role="local"]{grid-template:auto minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:8px}
   .duo.duo.duo.pano.yn.yn.yn[data-role="local"] .du-m{grid-area:1/1/2/3;gap:6px}.duo.duo.duo.pano.yn.yn.yn[data-role="local"] .du-p{grid-area:auto;grid-row:2}
@@ -125,7 +110,6 @@
   .ks-sahne{padding-top:28px}.ks-kim{min-height:clamp(30px,6vw,64px)}.ks-kim .ks-y{width:clamp(28px,6vw,64px)}.ks-kim:has(i+i) .ks-y{width:clamp(22px,4.6vw,48px)}.ks-k>b{font-size:clamp(20px,4vw,40px)}
   .pn-kasa[data-role="player"] .ks-s{grid-template-columns:repeat(2,minmax(0,1fr))}.pn-kasa[data-role="player"] .ks-b:last-child{grid-column:1/-1}
 }
-/* ---------------- yatık telefon ---------------- */
 @media (max-height:500px) and (min-aspect-ratio:1/1){
   .duo.duo.duo.pano.yn.yn{gap:6px 10px}.yn .du-p.du-p{padding:5px 8px;gap:4px;border-width:3px;border-radius:14px}.yn .du-p header{min-height:0}.yn .du-n{font-size:15px}.yn .du-s.du-s{font-size:24px}.yn .pn-who{font-size:17px}
   .yn .du-st.du-st{font-size:13px;min-height:1.2em}.yn .du-m{gap:6px}.yn .du-hud{font-size:13px;gap:6px}.yn .mp-clock.mp-clock{width:42px;height:42px}.yn .mp-clock.mp-clock b{font-size:18px}.yn .pn-ask b.pn-ask b,.yn .pn-ask b{font-size:19px}.yn .pn-ask span{font-size:13px}

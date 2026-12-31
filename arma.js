@@ -1,10 +1,5 @@
-// Arma Bulmaca — kulüp armasından takımı bul (Logo Quiz). Tek başına, çevrimiçi ya da tahtada iki kişi (two).
-// Armalar: Wikipedia/Wikimedia küçük görselleri (her biri tek tek kontrol edildi).
-// index.html içindeki $, Store ve Home'u kullanır.
 const Crest = (() => {
-  // [görünen ad, lig, görsel adresi (https:// olmadan)]
   const CLUBS = [
-    // Süper Lig
     ["Galatasaray","Süper Lig","thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Galatasaray_S.K._Logo_2026_5-stars.svg/330px-Galatasaray_S.K._Logo_2026_5-stars.svg.png"],
     ["Fenerbahçe","Süper Lig","thumb.wikimedia.org/wikipedia/en/thumb/3/39/Fenerbah%C3%A7e.svg/330px-Fenerbah%C3%A7e.svg.png"],
     ["Beşiktaş","Süper Lig","thumb.wikimedia.org/wikipedia/commons/thumb/d/da/BesiktasJK-Logo.svg/330px-BesiktasJK-Logo.svg.png"],
@@ -22,12 +17,10 @@ const Crest = (() => {
     ["Rizespor","Süper Lig","thumb.wikimedia.org/wikipedia/en/thumb/9/9c/%C3%87aykur_Rizespor_logo.svg/330px-%C3%87aykur_Rizespor_logo.svg.png"],
     ["Eyüpspor","Süper Lig","thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Ey%C3%BCpspor_Logosu.png/330px-Ey%C3%BCpspor_Logosu.png"],
 
-    // Türkiye
     ["Bursaspor","Türkiye","thumb.wikimedia.org/wikipedia/en/thumb/3/3c/Bursaspor_logo.svg/330px-Bursaspor_logo.svg.png"],
     ["Altay","Türkiye","upload.wikimedia.org/wikipedia/en/6/6c/Altay_SK_logo.png"],
     ["Karşıyaka","Türkiye","thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Ksk_logo.png/330px-Ksk_logo.png"],
 
-    // Premier League
     ["Arsenal","Premier League","thumb.wikimedia.org/wikipedia/en/thumb/5/53/Arsenal_FC.svg/330px-Arsenal_FC.svg.png"],
     ["Aston Villa","Premier League","thumb.wikimedia.org/wikipedia/en/thumb/9/9a/Aston_Villa_FC_new_crest.svg/330px-Aston_Villa_FC_new_crest.svg.png"],
     ["Chelsea","Premier League","thumb.wikimedia.org/wikipedia/en/thumb/c/cc/Chelsea_FC.svg/330px-Chelsea_FC.svg.png"],
@@ -43,7 +36,6 @@ const Crest = (() => {
     ["Crystal Palace","Premier League","thumb.wikimedia.org/wikipedia/en/thumb/a/a2/Crystal_Palace_FC_logo_%282022%29.svg/330px-Crystal_Palace_FC_logo_%282022%29.svg.png"],
     ["Leicester City","Premier League","thumb.wikimedia.org/wikipedia/en/thumb/2/2d/Leicester_City_crest.svg/330px-Leicester_City_crest.svg.png"],
 
-    // La Liga
     ["Real Madrid","La Liga","thumb.wikimedia.org/wikipedia/en/thumb/5/56/Real_Madrid_CF.svg/330px-Real_Madrid_CF.svg.png"],
     ["Barcelona","La Liga","thumb.wikimedia.org/wikipedia/en/thumb/4/47/FC_Barcelona_%28crest%29.svg/330px-FC_Barcelona_%28crest%29.svg.png"],
     ["Atlético Madrid","La Liga","thumb.wikimedia.org/wikipedia/en/thumb/f/f9/Atletico_Madrid_Logo_2024.svg/330px-Atletico_Madrid_Logo_2024.svg.png"],
@@ -55,7 +47,6 @@ const Crest = (() => {
     ["Real Sociedad","La Liga","thumb.wikimedia.org/wikipedia/en/thumb/f/f1/Real_Sociedad_logo.svg/330px-Real_Sociedad_logo.svg.png"],
     ["Celta Vigo","La Liga","thumb.wikimedia.org/wikipedia/en/thumb/1/12/RC_Celta_de_Vigo_logo.svg/330px-RC_Celta_de_Vigo_logo.svg.png"],
 
-    // Serie A
     ["Juventus","Serie A","thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Juventus_FC_-_logo_black_%28Italy%2C_2020%29.svg/330px-Juventus_FC_-_logo_black_%28Italy%2C_2020%29.svg.png"],
     ["Inter","Serie A","thumb.wikimedia.org/wikipedia/commons/thumb/0/05/FC_Internazionale_Milano_2021.svg/330px-FC_Internazionale_Milano_2021.svg.png"],
     ["Milan","Serie A","thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Logo_of_AC_Milan.svg/330px-Logo_of_AC_Milan.svg.png"],
@@ -67,7 +58,6 @@ const Crest = (() => {
     ["Torino","Serie A","thumb.wikimedia.org/wikipedia/en/thumb/2/2e/Torino_FC_Logo.svg/330px-Torino_FC_Logo.svg.png"],
     ["Bologna","Serie A","thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Bologna_F.C._1909_logo.svg/330px-Bologna_F.C._1909_logo.svg.png"],
 
-    // Bundesliga
     ["Bayern Münih","Bundesliga","thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/FC_Bayern_M%C3%BCnchen_logo_%282024%29.svg/330px-FC_Bayern_M%C3%BCnchen_logo_%282024%29.svg.png"],
     ["Borussia Dortmund","Bundesliga","thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Borussia_Dortmund_logo.svg/330px-Borussia_Dortmund_logo.svg.png"],
     ["Bayer Leverkusen","Bundesliga","thumb.wikimedia.org/wikipedia/en/thumb/5/59/Bayer_04_Leverkusen_logo.svg/330px-Bayer_04_Leverkusen_logo.svg.png"],
@@ -79,7 +69,6 @@ const Crest = (() => {
     ["Wolfsburg","Bundesliga","thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/VfL_Wolfsburg_logo_2026.svg/330px-VfL_Wolfsburg_logo_2026.svg.png"],
     ["Werder Bremen","Bundesliga","thumb.wikimedia.org/wikipedia/commons/thumb/b/be/SV-Werder-Bremen-Logo.svg/330px-SV-Werder-Bremen-Logo.svg.png"],
 
-    // Ligue 1
     ["PSG","Ligue 1","thumb.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C..svg/330px-Paris_Saint-Germain_F.C..svg.png"],
     ["Marsilya","Ligue 1","thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Olympique_de_Marseille_2026_logo.svg/330px-Olympique_de_Marseille_2026_logo.svg.png"],
     ["Lyon","Ligue 1","thumb.wikimedia.org/wikipedia/en/thumb/1/1c/Olympique_Lyonnais_logo.svg/330px-Olympique_Lyonnais_logo.svg.png"],
@@ -87,52 +76,42 @@ const Crest = (() => {
     ["Lille","Ligue 1","thumb.wikimedia.org/wikipedia/en/thumb/3/3f/Lille_OSC_2018_logo.svg/330px-Lille_OSC_2018_logo.svg.png"],
     ["Nice","Ligue 1","thumb.wikimedia.org/wikipedia/en/thumb/2/2e/OGC_Nice_logo.svg/330px-OGC_Nice_logo.svg.png"],
 
-    // Eredivisie
     ["Ajax","Eredivisie","thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Logo_AFC_Ajax_%281928-1991%2C_2025-%29.png/330px-Logo_AFC_Ajax_%281928-1991%2C_2025-%29.png"],
     ["PSV","Eredivisie","thumb.wikimedia.org/wikipedia/en/thumb/0/05/PSV_Eindhoven.svg/330px-PSV_Eindhoven.svg.png"],
     ["Feyenoord","Eredivisie","thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Feyenoord_logo_since_2024.svg/330px-Feyenoord_logo_since_2024.svg.png"],
 
-    // Portekiz
     ["Porto","Portekiz","thumb.wikimedia.org/wikipedia/en/thumb/f/f1/FC_Porto.svg/330px-FC_Porto.svg.png"],
     ["Benfica","Portekiz","thumb.wikimedia.org/wikipedia/en/thumb/a/a2/SL_Benfica_logo.svg/330px-SL_Benfica_logo.svg.png"],
     ["Sporting","Portekiz","thumb.wikimedia.org/wikipedia/en/thumb/9/97/Sporting_Clube_de_Portugal_logo_%282026%29.svg/330px-Sporting_Clube_de_Portugal_logo_%282026%29.svg.png"],
 
-    // İskoçya
     ["Celtic","İskoçya","thumb.wikimedia.org/wikipedia/en/thumb/7/71/Celtic_FC_crest.svg/330px-Celtic_FC_crest.svg.png"],
     ["Rangers","İskoçya","thumb.wikimedia.org/wikipedia/en/thumb/4/43/Rangers_FC.svg/330px-Rangers_FC.svg.png"],
 
-    // Belçika
     ["Club Brugge","Belçika","thumb.wikimedia.org/wikipedia/en/thumb/d/d0/Club_Brugge_KV_logo.svg/330px-Club_Brugge_KV_logo.svg.png"],
 
-    // Ukrayna
     ["Şahtar Donetsk","Ukrayna","thumb.wikimedia.org/wikipedia/en/thumb/a/a1/FC_Shakhtar_Donetsk.svg/330px-FC_Shakhtar_Donetsk.svg.png"],
 
-    // Yunanistan
     ["Olympiakos","Yunanistan","thumb.wikimedia.org/wikipedia/en/thumb/a/a2/Olympiacos_FC_crest.svg/330px-Olympiacos_FC_crest.svg.png"],
     ["Panathinaikos","Yunanistan","thumb.wikimedia.org/wikipedia/en/thumb/8/84/Panathinaikos_F.C._logo.svg/330px-Panathinaikos_F.C._logo.svg.png"],
 
-    // Avusturya
     ["Salzburg","Avusturya","thumb.wikimedia.org/wikipedia/en/thumb/7/77/FC_Red_Bull_Salzburg_logo.svg/330px-FC_Red_Bull_Salzburg_logo.svg.png"],
 
-    // Danimarka
     ["Kopenhag","Danimarka","thumb.wikimedia.org/wikipedia/en/thumb/2/26/FC_Copenhagen_logo.svg/330px-FC_Copenhagen_logo.svg.png"],
   ];
 
-  const Q = 10;                       // tur başına soru
-  const BASE = [1000, 600, 300];      // çok bulanık / bulanık / net
+  const Q = 10;
+  const BASE = [1000, 600, 300];
   const LEVELS = ['çok bulanık', 'bulanık', 'net'];
   const MODES = {
     tumu:   ['tümü', 'bütün ligler', () => true],
     turkiye:['türkiye', 'Süper Lig ve Türk kulüpleri', c => c[1] === 'Süper Lig' || c[1] === 'Türkiye'],
     avrupa: ['avrupa', 'Premier League, La Liga, Serie A, Bundesliga ve diğerleri', c => c[1] !== 'Süper Lig' && c[1] !== 'Türkiye'],
   };
-  // Seri çarpanı: üst üste doğru sayısına göre
   const mult = s => s >= 6 ? 3 : s >= 4 ? 2.5 : s >= 3 ? 2 : s >= 2 ? 1.5 : 1;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const url = c => 'https://' + c[2];
 
-  // Kırık görsel koruması: görsel önceden yüklenir; 8 sn içinde gelmezse o kulüp bu oturumda atlanır.
   const broken = new Set();
   const preload = c => new Promise(ok => {
     if (broken.has(c[0])) return ok(false);
@@ -143,14 +122,13 @@ const Crest = (() => {
   });
 
   const stats = () => Object.assign({ best: 0, bestAt: 0, games: 0, bestStreak: 0, history: [] }, Store.get('crest', {}));
-  const loggedIn = () => !!Store.push; // firebase.js giriş yapılınca eşitlemeyi bağlar
+  const loggedIn = () => !!Store.push;
 
   return {
-    // Çevrimiçi düello (social.js) aynı kulüp listesini ve puanlamayı kullanır
     lib: { CLUBS, Q, BASE, LEVELS, mult, url, preload },
     mount(root) {
       let alive = true, mode = 'tumu';
-      let S = null; // tur durumu
+      let S = null;
       const toList = () => Home.show('bolumler');
 
       let stopS = null;
@@ -165,9 +143,8 @@ const Crest = (() => {
         });
       }
 
-      // Tahtada iki kişi: arma ortada kendi kendine netleşir, şıklar iki yanda, ilk doğru bilen alır (sahne: kapis.js)
       let stage = null;
-      const LV_MS = 5000; // her bulanıklık basamağının süresi; en son net hali iki katı kalır
+      const LV_MS = 5000;
       function two(names) {
         if (stage) stage.stop();
         if (stopS) { stopS(); stopS = null; }
@@ -231,7 +208,6 @@ const Crest = (() => {
         next();
       }
 
-      // Sıradaki soruyu hazırla: görseli yüklenebilen bir kulüp bul, 3 yanlış şık seç (ikisi mümkünse aynı ligden).
       async function next() {
         if (S.i >= Q) return finish();
         S.done = false; S.lv = 0;
@@ -248,11 +224,10 @@ const Crest = (() => {
         if (!c) { wait.textContent = 'Armalar yüklenemedi. İnternet bağlantını kontrol et.'; return; }
         S.cur = c;
         const same = shuffle(S.all.filter(x => x !== c && x[1] === c[1])).slice(0, 2);
-        // kalan yanlış şıklar da SEÇİLEN kategoriden (Türkiye modunda yabancı takım karışmasın)
         const rest = shuffle(S.all.filter(x => x !== c && !same.includes(x))).slice(0, 3 - same.length);
         S.opts = shuffle([c, ...same, ...rest]);
         img.src = url(c);
-        img.onerror = () => { broken.add(c[0]); next(); }; // görsel son anda bozulursa soruyu değiştir
+        img.onerror = () => { broken.add(c[0]); next(); };
         wait.hidden = true;
         $('#qn', root).textContent = (S.i + 1) + '/' + Q;
         $('#opts', root).innerHTML = S.opts.map((o, k) => `<button class="cr-opt" data-k="${k}"><i>${k + 1}</i>${esc(o[0])}</button>`).join('');
@@ -312,8 +287,8 @@ const Crest = (() => {
         if (record) { st.best = S.score; st.bestAt = Date.now(); }
         st.bestStreak = Math.max(st.bestStreak, S.best);
         st.history = [{ s: S.score, c: S.right, m: mode, at: Date.now() }].concat(st.history).slice(0, 20);
-        Store.set('crest', st); // giriş yapılmışsa Firebase hesabına da yazılır
-        if (window.FE) FE.logScore('arma', S.score, { mode: 'solo', pb: record }); // liderlik tablosu
+        Store.set('crest', st);
+        if (window.FE) FE.logScore('arma', S.score, { mode: 'solo', pb: record });
         root.innerHTML = `
           <section class="cr cr-end">
             <div class="geo-card wide">
@@ -329,7 +304,6 @@ const Crest = (() => {
         $('#home', root).onclick = toList;
       }
 
-      // Klavye: 1–4 şık, H ipucu, Enter sonraki
       const key = e => {
         if (!S || !root.querySelector('.cr-main') || e.target.tagName === 'INPUT') return;
         if (/^[1-4]$/.test(e.key) && !S.done) answer(+e.key - 1);

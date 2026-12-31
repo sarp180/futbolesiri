@@ -1,13 +1,7 @@
-// Kanka Bilekliği: rakip değil takımsınız. Soru sırayla birinizi anlatır; o kendi cevabına, arkadaşı tahminine AYNI ANDA basar.
-// Aynı kafadaysanız ipe bir boncuk dizilir, değilseniz ip düğüm olur. Sonunda ikinizin adını taşıyan bir bileklik kalır. (Kızlara özel; görünüm: pembe.css)
-//   sorular(n)      → n soru: { q: '{ad} …', c: [4 cevap] }; son oyunlarda çıkanlar en sona atılır (fe.k.bilek.son)
-//   boncuk(b, r)    → 0,0 merkezli SVG parçası; b: { s: biçim, r: renk } | { harf } | { dugum: true }
-//   halka(adlar, l) → bitmiş bileklik (SVG)
 const Bilek = (() => {
   const { rnd, pick, shuffle, esc } = Kapis;
   const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
-  // Her satır: soru | cevaplar (oyunda dördü rastgele seçilir). {ad} hep yalın durur, ek almaz.
   const SORU = `
 {ad} cumartesi sabahı ne yapar?|Öğlene kadar uyur|Dizi açar|Dışarı çıkar|Odasını toplar|Kahvaltı hazırlar
 {ad} hangi süper gücü seçer?|Görünmezlik|Uçmak|Zamanı durdurmak|Zihin okumak|Işınlanmak
@@ -90,13 +84,12 @@ const Bilek = (() => {
 {ad} robot alsa ona ne yaptırır?|Ödev|Temizlik|Yemek|Masaj|Sohbet`.trim().split('\n').map(l => { const [q, ...c] = l.split('|'); return { q, c }; });
 
   function sorular(n) {
-    const son = ls.get('fe.k.bilek.son', []), yas = i => son.lastIndexOf(i); // -1: hiç çıkmadı ya da çok oldu
+    const son = ls.get('fe.k.bilek.son', []), yas = i => son.lastIndexOf(i);
     const l = shuffle([...SORU.keys()]).sort((a, b) => yas(a) - yas(b)).slice(0, n);
     ls.set('fe.k.bilek.son', son.concat(l).slice(-60));
     return shuffle(l).map(i => ({ q: SORU[i].q, c: shuffle(SORU[i].c).slice(0, 4) }));
   }
 
-  /* ---------- boncuklar ---------- */
   const RENK = ['#ff5fa2', '#ff9ac6', '#b07cff', '#7cc4ff', '#5fd6b4', '#ffd24a', '#ff8a5c', '#fff4ee'], ALTIN = '#ffc93d';
   const BICIM = {
     top: '<circle r="20"/>', kalp: '<path d="M0 19C-26 2-22-19-9-18Q-2-17 0-9Q2-17 9-18C22-19 26 2 0 19Z"/>',
@@ -112,10 +105,8 @@ const Bilek = (() => {
     const parlak = b.s === 'tac' ? '' : '<ellipse cx="-7" cy="-9" rx="5" ry="3.2" transform="rotate(-35 -7 -9)" fill="#fff" opacity=".75"/>';
     return `<g transform="scale(${r / 20})"><g fill="${b.r}" stroke="${b.r === ALTIN ? '#a86a00' : '#5e1338'}" stroke-opacity="${b.r === ALTIN ? .9 : .45}" stroke-width="2.4" stroke-linejoin="round">${BICIM[b.s]}</g>${b.s === 'cicek' ? '<circle r="5.5" fill="#fff6cf"/>' : parlak}</g>`;
   }
-  // seçilecek üç boncuk: üst üste üç doğru yapınca altın olanlar gelir
   const uclu = altin => { const s = shuffle(altin ? ['kalp', 'yildiz', 'tac', 'cicek'] : ['top', 'kalp', 'yildiz', 'cicek', 'kup', 'damla']).slice(0, 3), r = shuffle(RENK); return s.map((x, i) => ({ s: x, r: altin ? ALTIN : r[i] })); };
 
-  // oyundaki ip: iki ucu yukarıda sarkan ip, soldan sağa dolar
   const ip = (n, l) => {
     const X = i => 40 + (i + .5) * 720 / n, Y = x => 34 + 78 * Math.sin((x - 20) / 760 * Math.PI), r = Math.min(34, 340 / n);
     return `<svg class="bl-ip" viewBox="0 0 800 150" role="img" aria-label="${n} boncukluk ip, ${l.filter(b => !b.dugum).length} boncuk dizildi"><path d="${Array.from({ length: 41 }, (_, i) => { const x = 20 + i * 19; return (i ? 'L' : 'M') + x + ' ' + Y(x).toFixed(1); }).join('')}" fill="none" stroke="#ff9ac6" stroke-width="5" stroke-linecap="round"/>${Array.from({ length: n }, (_, i) => `<g transform="translate(${X(i).toFixed(1)} ${Y(X(i)).toFixed(1)})">${l[i] ? `<g class="${i === l.length - 1 ? 'bl-yeni' : ''}">${boncuk(l[i], r)}</g>` : `<circle r="7" fill="#561d3c" stroke="#ff9ac6" stroke-width="2.5"/>`}</g>`).join('')}</svg>`;
@@ -123,13 +114,11 @@ const Bilek = (() => {
   function halka(adlar, l) {
     const h = s => [...s.toLocaleUpperCase('tr').replace(/\s+/g, '')].slice(0, 9).map(harf => ({ harf })), kalp = { s: 'kalp', r: '#ff5fa2' };
     const alt = [...h(adlar[0]), kalp, ...h(adlar[1])], hepsi = [...alt, ...l], n = hepsi.length, R = 200, r = Math.min(27, Math.PI * R / n * .94);
-    // adlar halkanın altında ortalanır ve soldan sağa okunur
     return `<svg class="bl-halka" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" role="img" aria-label="${esc(adlar.join(' ve '))} bilekliği"><circle cx="250" cy="250" r="${R}" fill="none" stroke="#ff9ac6" stroke-width="6"/>${hepsi.map((b, i) => { const a = Math.PI / 2 - (i - (alt.length - 1) / 2) * 2 * Math.PI / n; return `<g transform="translate(${(250 + R * Math.cos(a)).toFixed(1)} ${(250 + R * Math.sin(a)).toFixed(1)}) rotate(${(a * 180 / Math.PI - 90).toFixed(1)})">${boncuk(b, r)}</g>`; }).join('')}</svg>`;
   }
   const UNVAN = [[90, 'Ruh ikizi'], [70, 'Süper kanka'], [45, 'Sağlam arkadaş'], [0, 'Daha çok sır paylaşın']];
   const unvan = y => UNVAN.find(u => y >= u[0])[1];
 
-  // Bilekliği resim olarak indir (1200 × 1200)
   async function kaydet(adlar, l, y) {
     const ic = halka(adlar, l).replace(/^<svg[^>]*>|<\/svg>$/g, ''), s = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 500 500"><rect width="500" height="500" fill="#3d1429"/>${ic}<g font-family="Arial,Helvetica,sans-serif" font-weight="800" text-anchor="middle"><text x="250" y="252" font-size="74" fill="#ff7ab6">%${y}</text><text x="250" y="288" font-size="${unvan(y).length > 15 ? 17 : 24}" fill="#ffe4f0">${unvan(y)}</text></g></svg>`;
     const u = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })), im = new Image();
@@ -139,7 +128,6 @@ const Bilek = (() => {
     a.href = URL.createObjectURL(b); a.download = 'kanka-bilekligi.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  // Sonuç: bileklik, uyum yüzdesi, kim kaç bildi (tek ekran ve çevrimiçi oyunda ortak)
   const yuzde = l => Math.round(l.filter(b => !b.dugum).length / l.length * 100);
   function bitis(iki, l, bildi, sordu) {
     const N = l.length, n = l.filter(b => !b.dugum).length, y = yuzde(l);
@@ -147,7 +135,6 @@ const Bilek = (() => {
   }
   const kaydetTusu = (b, iki, l) => { b.onclick = async () => { b.disabled = true; try { await kaydet(iki, l, yuzde(l)); b.textContent = 'Kaydedildi'; } catch (e) { b.textContent = 'Kaydedilemedi, tekrar dene'; } b.disabled = false; }; };
 
-  /* ---------- oyun ---------- */
   const oyun = Kapis.game({
     id: 'bilek', oda: { id: 'bilek' }, no: '28', icon: 'bilek', title: 'Kanka Bilekliği', line: 'Birbirinizi ne kadar tanıyorsunuz? Aynı anda basın, bilekliğinizi dizin.', list: 'pembe', modes: ['two'], cls: 'kp-bilek',
     cfg: { n: 12, dusun: 6 },
@@ -163,7 +150,6 @@ const Bilek = (() => {
         if (++r >= N) return S.after(500, sonuc);
         const s = soru[r]; kim = (ilk + r) % 2; bas = [null, null]; acik = false; sec = null; sordu[1 - kim]++;
         S.hud(`${r + 1} / ${N}`, seri > 1 ? `${seri} kez üst üste` : ''); S.$('.bl-s h2').textContent = s.q.replace('{ad}', isim(kim)); go('Düşünün'); S.turn(kim);
-        // cevapların sırası iki tarafta farklı: arkadaşının elinin yerine bakmak işe yaramaz
         S.P.forEach((P, i) => { P.r.classList.remove('done'); P.b.innerHTML = `<p class="bl-rol">${i === kim ? 'Kendi cevabını seç' : `<b>${esc(isim(kim))}</b> ne der?`}</p>` + shuffle(s.c).map(c => `<button type="button" class="qz-c" disabled>${esc(c)}</button>`).join(''); S.st(i, ''); });
         S.clock(cfg.dusun * 1000);
         [3, 2, 1].forEach(k => S.after((cfg.dusun - k) * 1000, () => go(k, 'say')));

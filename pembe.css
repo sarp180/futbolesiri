@@ -1,8 +1,3 @@
-/* =========================================================
-   KIZLARA ÖZEL: pembe bölüm (layouts.js salon() #pembe) ve oyunları (podyum.js, bilek.js)
-   Oyun açıkken <html class="pembe"> olur (index.html): 1. oyuncu pembe, 2. oyuncu lila. Ana tasarımın pembe renkleri
-   sahne.css'te, öteki düzenlerinki burada: bütün tuşlar, pencereler ve klavye kendiliğinden uyar.
-   ========================================================= */
 :root.pembe:not([data-layout="salon"]){
   --p1:255,104,164;--p2:184,148,255;
   --hall:#2a0b1c;--hall-2:#3d1429;--hall-3:#5a1f40;--sun:#ff7ab6;--sun-lo:#b32e6e;--cream:#ffe4f0;
@@ -11,10 +6,8 @@
 :root.pembe:not([data-layout="salon"]) .sx-modes .on small{color:#7a3a5a}
 :root.pembe:not([data-layout="salon"]) :is(.du-p,.du-end>div)[data-s="0"]{--pb:#521636}
 :root.pembe:not([data-layout="salon"]) :is(.du-p,.du-end>div)[data-s="1"]{--pb:#35215f}
-/* tek seçenekli "nasıl oynayacaksın" satırı boşuna yer tutmasın */
 .sx-modes[style$="--m:1"]{display:none}
 
-/* ---------------- ana sayfadaki bölüm: pembe dükkân, çizgili tente ---------------- */
 .cab[data-c="pembe"]{--c:#c2266f;--c2:#941950;--v:#ffc4de;--cream:#fff3f8}
 .lay-salon .links [data-go="pembe"]{color:#ff9ac6}
 .lay-salon .links [data-go="pembe"]:is(:hover,[aria-current]){color:#ffc4de}
@@ -26,7 +19,6 @@
 .sa-pembe .cabs::before{display:none}
 .sa-pembe .cab::after{opacity:0!important}
 
-/* ---------------- Podyum ---------------- */
 .kp-podyum .duo{grid-template-columns:minmax(0,1.5fr) minmax(0,.86fr) minmax(0,1.5fr)}
 .kp-podyum .kp-b{position:relative}
 .kp-podyum .du-p{gap:clamp(8px,1vh,14px)}
@@ -67,7 +59,6 @@
 .pd-w1{white-space:nowrap}
 .pd-chip{display:inline-block;width:1em;height:1em;margin-right:.28em;border-radius:50%;background:var(--k);box-shadow:0 0 0 2px #33091d;vertical-align:-.12em}
 
-/* defile gösterisi */
 .pd-show{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1fr);border-radius:22px;overflow:hidden;background:#190510;animation:pdKarar .4s}
 @keyframes pdKarar{from{opacity:0}}
 .pd-isik{position:absolute;top:-6%;width:46%;height:112%;background:linear-gradient(rgba(255,196,222,.42),rgba(255,196,222,.04));clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);transform-origin:50% 0;animation:pdIsik 3.4s ease-in-out infinite alternate}
@@ -103,7 +94,6 @@
 .pd-gece p{display:flex;flex-direction:column;gap:4px;text-align:left}
 .pd-gece small{font-size:clamp(16px,1.1vw,22px);font-weight:700;color:#ffb3d3}.pd-gece b{font-family:var(--serif);font-weight:900;font-size:clamp(32px,2.8vw,58px);line-height:.95;color:var(--vurgu);overflow-wrap:anywhere}.pd-gece span{font-size:clamp(17px,1.2vw,24px);font-weight:650}
 
-/* ---------------- Kanka Bilekliği ---------------- */
 .kp-bilek .duo{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)}
 .kp-bilek .du-m{justify-content:space-between}
 .kp-bilek .qz-c{justify-content:center;text-align:center;font-weight:700;touch-action:manipulation}
@@ -138,7 +128,6 @@
 .bl-ks div{--pc:var(--p1);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:clamp(17px,1.3vw,26px)}.bl-ks [data-s="1"]{--pc:var(--p2)}
 .bl-ks b{color:rgb(var(--pc));font-weight:850;overflow-wrap:anywhere}
 
-/* ---------------- küçük ekranlar ---------------- */
 @media (max-width:1100px){
   .sa-pembe{grid-template-columns:minmax(0,1fr);row-gap:0}
   .sa-pembe .cabs{grid-column:1;grid-row:auto;margin-top:22px}

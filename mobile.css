@@ -1,13 +1,4 @@
-/* =========================================================
-   MOBİL DÜZEN (telefon, ≤640px): masaüstünün küçültülmüşü değil, uygulama gibi ayrı bir yerleşim.
-   - Üst çubuk: logo + ad, sağda sadece sohbet / arkadaşlar (bildirim rozetleri onlarda) ve hesap.
-   - Alt sekme çubuğu (layouts.js .m-tabs): Ana sayfa, Oyunlar, Diğer, Liderlik, Tasarım; başparmak erişiminde.
-   - Giriş alanı kısa: ilk ekranda oyunlar başlar. Kartlar yatay ve içeriği kadar uzun, süs ikonu yok.
-   - Boşluk ölçeği: 8 / 12 / 16 / 24 / 32. Cam efekti sadece üst ve alt çubukta.
-   Safe area: body zaten env(safe-area-inset-*) ile içeri alınır (style.css, dikey ekran); sabit alt çubuk ayrıca hesaplar.
-   ========================================================= */
 
-/* ---------------- alt sekme çubuğu (bütün düzenler) ---------------- */
 .m-tabs{display:none}
 @media (max-width:640px),(max-width:860px) and (max-aspect-ratio:1/1){
   .m-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:20;left:0;right:0;bottom:0;
@@ -21,19 +12,16 @@
   [data-theme="light"] .m-tabs button[aria-current]{color:rgb(var(--b3))}
   [data-theme="tahta"] .m-tabs button[aria-current]{color:var(--v)}
   .m-tabs button:is(:active,.basili){background:rgba(var(--edge),.06)}
-  /* içerik çubuğun altında kalmasın */
   .home{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   .home .foot{padding-bottom:16px}
   .home.lay-dash .dash-rail{padding-bottom:24px}
 }
 
 @media (max-width:640px){
-  /* ---------------- üst çubuk ---------------- */
   .home{padding-inline:12px}
   .home .nav:not(.dash-top){margin:8px 0 0;top:calc(8px + env(safe-area-inset-top,0px));padding:6px 6px 6px 12px;gap:8px;border-radius:16px;min-height:52px}
   .home .brand{font-size:16px;font-weight:700;gap:9px;letter-spacing:-.02em}
   .home .brand .logo{width:24px;height:24px}
-  /* sekme çubuğunda olanlar üstte tekrar etmez (Sahne ve Akış'ta sekme çubuğu yok, tema tuşu üstte kalır) */
   .home:not(.lay-sahne,.lay-akis,.lay-petek) .nav-r :is(#theme,.lb-ico,.menu-btn,.nav-cta){display:none!important}
   .home .nav-r{gap:6px}
   .home .nav-r :is(.chat-btn,.theme-btn){width:40px;height:40px}
@@ -43,7 +31,6 @@
   .home .acct .big.sm{padding:9px 14px;font-size:14px}
   .lay-arc .nav-flat,.lay-arena .nav-arena{margin:0 -12px;border-radius:0;top:0;padding-top:calc(8px + env(safe-area-inset-top,0px))}
 
-  /* ---------------- giriş alanı ---------------- */
   .lay-mid .hero{padding-block:28px 20px}
   .lay-mid .pill{display:none}
   .home .hero-t{font-size:clamp(46px,14.5vw,60px);margin:0 0 10px;line-height:.95}
@@ -53,7 +40,6 @@
   .home .hero-a .big{flex:1 1 0;width:auto;min-height:50px;padding:12px 10px;font-size:15px}
   .home .hero-a .big:first-child{flex-grow:1.35}
   .hero .pitch{display:none}
-  /* istatistik: tek satır, dört sütun */
   .band{margin:0 0 24px}
   .band ul{grid-template-columns:repeat(4,minmax(0,1fr))}
   .band li,.band li:nth-child(3){padding:12px 4px;border-left:1px solid var(--line-s);border-top:0;align-items:center;text-align:center;gap:2px}
@@ -61,13 +47,11 @@
   .band b{font-size:22px}
   .band span{font-size:11px;line-height:1.25}
 
-  /* ---------------- bölüm başlıkları ---------------- */
   .home .games,.home .how{padding-block:12px 20px}
   .home .sec-h{margin-bottom:12px;padding-bottom:10px;gap:4px;flex-direction:column;align-items:flex-start}
   .home .sec-h h2{font-size:26px}
   .home .sec-h p{font-size:13px}
 
-  /* ---------------- Midnight kartları: yatay, içerik kadar ---------------- */
   .home .grid{gap:10px}
   .gc-mid{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:auto auto auto;column-gap:12px;row-gap:3px;align-items:center;padding:14px 14px 12px;min-height:0;border-radius:16px}
   .gc-mid .g-top{display:contents}
@@ -79,7 +63,6 @@
   .gc-mid .go{grid-column:1/-1;grid-row:3;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line-s);font-size:14px}
   .gc-mid .go .g-on{margin-left:auto}
 
-  /* ---------------- Arctic ---------------- */
   .arc-hero{padding:28px 0 24px;gap:20px}
   .lay-arc .hero-a{margin-top:20px}
   .arc-stats>div{padding:10px 0}
@@ -95,8 +78,6 @@
   .gc-arc.feat .go{right:14px;bottom:14px}
   .lay-arc .how li{padding-top:12px}
 
-  /* ---------------- Arena ---------------- */
-  /* telefonda önce oyunlar: tabela ve liderler ilk bölümden sonra */
   .home.lay-arena{display:flex;flex-direction:column}
   .lay-arena>.nav{order:0}.lay-arena>.ar-hero{order:1}.lay-arena>#bolumler{order:2}.lay-arena>.ar-row{order:3}.lay-arena>#diger{order:4}.lay-arena>.foot{order:5}
   .ar-potd .ar-shirt{display:none}
@@ -123,7 +104,6 @@
   .gc-arena .dsc{font-size:13.5px}
   .gc-arena .mc-f{padding:8px 14px 12px}
 
-  /* ---------------- Dashboard ---------------- */
   .dash-main{padding:0 12px 16px}
   .lay-dash .dash-top{margin:0 -12px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}
   .lay-dash .dash-top .nav-r :is(#theme,.lb-ico,.menu-btn){display:none!important}
@@ -136,20 +116,17 @@
   .dash-grid{gap:8px}
   .gc-dash{padding:12px}
 
-  /* ---------------- nasıl oynanır, alt bilgi ---------------- */
   .home .how ol{gap:8px}
   .home .how li{padding:14px 16px;gap:4px}
   .home .foot{padding-top:16px;font-size:12px}
 }
 
-/* çok dar telefon (375 ve altı) */
 @media (max-width:380px){
   .home .hero-a .big{font-size:14px;padding-inline:8px}
   .band b{font-size:20px}
   .gc-mid .ttl{font-size:18px}
 }
 
-/* yatay telefon: giriş alanı kısa, sekme çubuğu inceltilmiş */
 @media (max-height:500px) and (orientation:landscape){
   .m-tabs button{min-height:40px;flex-direction:row;gap:6px}
 }

@@ -1,16 +1,6 @@
-// futbolesiri — sosyal katman: küfür filtresi, genel sohbet ve çevrimiçi düellolar (liderlik, profil, yönetim: panel.js)
-// Firestore işlerini firebase.js'in window.FE arayüzü yapar; burası ekranları çizer.
-// index.html içindeki $, Home, mountScreen ile Bomb.lib ve Crest.lib'i kullanır.
 
-/* =========================================================
-   Küfür / argo filtresi
-   Kelime Türkçe karakterlerden, rakamlı yazımlardan (4=a, 1=i, 0=o…) ve harf uzatmalardan
-   arındırılıp listeyle karşılaştırılır; eşleşen kelimenin ilk harfi kalır, gerisi * olur.
-   ========================================================= */
 const Clean = (() => {
-  // Kelimenin tamamı eşleşmeli (kısa olduğu için başka kelimelerin içinde geçebilenler)
   const EXACT = new Set(['aq', 'amk', 'amq', 'mk', 'oc', 'sg', 'pic', 'got', 'ibne', 'ass', 'dick', 'fag', 'mal']);
-  // Kelime bununla başlıyorsa (ekli halleri de yakalansın)
   const PREFIX = ['amina', 'aminako', 'amcik', 'orospu', 'orosbu', 'oruspu', 'siktir', 'sikerim', 'sikeyim', 'sikiyim', 'sikik', 'yarrak',
     'yarak', 'yavsak', 'gotveren', 'gotos', 'godos', 'ibneler', 'kahpe', 'pezevenk', 'kaltak', 'surtuk', 'serefsiz', 'gerizekali',
     'dangalak', 'pust', 'salak', 'aptal', 'hiyar', 'fuck', 'shit', 'bitch', 'asshole', 'motherf', 'cunt', 'bastard', 'whore', 'slut',
@@ -20,7 +10,7 @@ const Clean = (() => {
     .replace(/[013457@$!]/g, c => LEET[c])
     .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o')
     .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '')
-    .replace(/(.)\1+/g, '$1'); // siiiiktir → siktir
+    .replace(/(.)\1+/g, '$1');
   const bad = w => { const b = base(w); if (!b) return false; if (EXACT.has(b)) return true; return PREFIX.some(p => b.startsWith(p.replace(/(.)\1+/g, '$1'))); };
   return {
     bad,
@@ -29,10 +19,7 @@ const Clean = (() => {
 })();
 window.Clean = Clean;
 
-/* ---------------- ortak yardımcılar ---------------- */
-// Oyun içi skor kartlarında oyuncu avatarı (fotoğraf + seçtiği çerçeve, animasyonlu olanlar dahil)
 const avx = (u, name, cls = 'sm') => (window.FE && FE.avHTML ? FE.avHTML(u, name || '?', cls) : '');
-// İçerik gerçekten değiştiyse yeniden çiz (yoksa çerçeve animasyonları her güncellemede baştan başlardı)
 function setHTML(el, html) {
   if (!el || el._h === html) return;
   el.innerHTML = html; el._h = html;
@@ -41,7 +28,6 @@ function setHTML(el, html) {
 const Soc = {
   esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   hhmm: d => (d && d.toDate ? d.toDate() : d instanceof Date ? d : null)?.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) || '',
-  // firebase.js bir modül; sayfadan sonra yüklenir. Hazır olmasını bekle (en fazla 8 sn).
   fe: () => new Promise(ok => {
     const t0 = Date.now();
     const f = () => { if (window.FE) return window.FE.ready().then(() => ok(window.FE)); if (Date.now() - t0 > 8000) return ok(null); setTimeout(f, 150); };
@@ -50,21 +36,17 @@ const Soc = {
   shuffle: a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
 };
 
-/* =========================================================
-   Sohbet kutusu (genel sohbet ve oda içi sohbet aynı bileşeni kullanır)
-   ========================================================= */
 function chatBox(el, { subscribe, send, empty, me }) {
   el.classList.add('cb');
   el.innerHTML = `<div class="cb-list" aria-live="polite"><p class="cb-empty">Yükleniyor…</p></div>
     <form class="cb-form" autocomplete="off"><input maxlength="300" placeholder="Mesaj yaz…" autocomplete="off"><button class="big sm" type="submit">Gönder</button></form>
     <p class="cb-err" hidden></p>`;
   const list = el.querySelector('.cb-list'), form = el.querySelector('form'), inp = form.querySelector('input'), err = el.querySelector('.cb-err');
-  inp.addEventListener('keydown', e => e.stopPropagation()); // oyunların klavye dinleyicilerine gitmesin
+  inp.addEventListener('keydown', e => e.stopPropagation());
   let last = 0, stick = true;
   list.addEventListener('scroll', () => { stick = list.scrollHeight - list.scrollTop - list.clientHeight < 60; });
   const unsub = subscribe((msgs, e) => {
     if (!msgs) { list.innerHTML = '<p class="cb-empty">Sohbet açılamadı' + (e && e.code === 'permission-denied' ? '' : '') + '.</p>'; return; }
-    // aynı kişinin art arda yazdıkları tek öbek: ad başta, saat sonda bir kez
     const ms = x => (x.at && x.at.toMillis ? x.at.toMillis() : +x.at || 0), same = (a, b) => a && b && a.from === b.from && Math.abs(ms(a) - ms(b)) < 5 * 60000;
     list.innerHTML = msgs.length ? msgs.map((m, i) => `
       <div class="cb-m ${m.from === me ? 'mine' : ''} ${m.pending ? 'pending' : ''} ${same(msgs[i - 1], m) ? 'cont' : ''}">
@@ -85,18 +67,10 @@ function chatBox(el, { subscribe, send, empty, me }) {
   return () => unsub && unsub();
 }
 
-/* =========================================================
-   Ekranlar: liderlik tablosu, profil, başkasının profili ve yönetim paneli panel.js'te bu nesneye eklenir
-   ========================================================= */
 const Social = {};
 window.Social = Social;
 
-/* =========================================================
-   Çevrimiçi düellolar (oyun odaları)
-   rooms/{id} = { game, players:[a,b], names:{uid:ad}, state, status }
-   ========================================================= */
 const Online = {
-  // Davet kabul edilince odayı kuran tarafın hazırladığı başlangıç durumu
   async initState(game, players) {
     if (game === 'arma') {
       const C = Crest.lib.CLUBS, idx = Soc.shuffle([...C.keys()]).slice(0, Crest.lib.Q);
@@ -108,13 +82,12 @@ const Online = {
       });
       return { qs: qs.map(q => q.join(',')), p: {} };
     }
-    if (game === 'geo') return { p: {} }; // herkes kendi semtini odada seçer
-    if (Duel[game]) return Duel[game].init(players); // ortak, auction, gizli (duello.js)
+    if (game === 'geo') return { p: {} };
+    if (Duel[game]) return Duel[game].init(players);
     if (game === 'bomba') {
       const L = Bomb.lib;
       await L.loadData();
       const seed = L.seedName(new Set()), key = L.norm(seed);
-      // 2–6 oyuncu: sıra karıştırılmış oyuncu listesinde döner, canı biten atlanır, son kalan kazanır
       const order = Soc.shuffle(players);
       return { T: 15000, order, lives: Object.fromEntries(players.map(u => [u, 3])), turn: order[0],
         chain: [{ n: seed, who: '' }], used: [key], letter: L.nextLetter(key), left: 15000, frozen: false, seq: 1, ev: null, over: null, why: null };
@@ -122,12 +95,11 @@ const Online = {
     throw new Error('Bilinmeyen oyun: ' + game);
   },
   open(rid) { mountScreen(root => mountRoom(root, rid)); },
-  active: null, // açık oda: { leave(), rid, info: { game, status, host } }
+  active: null,
   lobbyFor(game) {
     const a = Online.active, me = window.FE && FE.user();
     return a && a.info && me && a.info.status === 'wait' && a.info.game === game && a.info.host === me.uid ? a.rid : null;
   },
-  // Çıkış yapılırken: açık maç varsa rakibe hükmen bırakılır (en fazla 2,5 sn beklenir, sonra yine de çıkılır)
   leaveActive() {
     const a = Online.active;
     if (!a) return Promise.resolve();
@@ -138,13 +110,10 @@ window.Online = Online;
 
 function mountRoom(root, rid) {
   let alive = true, off = [], gameOff = null;
-  // Telefonda oda sohbeti oyunu kapatmasın: üst çubuktaki küçük tuşla alttan açılır, okunmamış sayısı tuşta görünür.
   root.innerHTML = `<section class="rm"><div class="top"><button class="back">← Oyunlar</button><span class="crumb">Düello</span><button class="sbtn rm-ct" type="button">Sohbet <i hidden></i></button></div>
     <div class="rm-body"><div class="rm-game" id="rg"><p class="lb-empty">Oda açılıyor…</p></div><aside class="rm-chat"><p class="rm-chat-h">Oda sohbeti <button class="rm-cx" type="button" aria-label="Sohbeti kapat">×</button></p><div id="rc"></div></aside></div></section>`;
   const sec = $('.rm', root), badge = $('.rm-ct i', root);
   let seenN = -1, lastSeenMsg = null;
-  // Oda sohbeti oyunun üstünde sağda küçük bir pencere: geniş ekranda açık başlar, telefonda kapalı; tercih saklanır.
-  // focus: sadece kullanıcı açınca imleç sohbete gider (açılışta oyunun yazı kutusundan çalmasın)
   const setOpen = (on, focus = true) => {
     if (on && focus) window.FE?.closePanel?.();
     sec.classList.toggle('chat-open', on);
@@ -160,7 +129,6 @@ function mountRoom(root, rid) {
     const me = fe && fe.user();
     if (!me) { $('#rg', root).innerHTML = '<p class="lb-empty">Düello için giriş yapmalısın.</p>'; return; }
     const room = fe.room(rid);
-    // ---- bekleme alanı (grup oyunu, oda sahibi başlatana kadar) ----
     const GN = { bomba: 'Futbolcu Bombası', geo: 'Semt 360°', takim5: '5 Takım Avı' };
     function waitRoom(d) {
       const host = d.host === me.uid, n = d.players.length, pending = (d.invited || []).filter(u => !d.players.includes(u));
@@ -201,7 +169,6 @@ function mountRoom(root, rid) {
         if (seenN < 0 || sec.classList.contains('chat-open')) seenN = msgs.length;
         const n = msgs.slice(seenN).filter(m => m.from !== me.uid).length;
         badge.hidden = !n; badge.textContent = n;
-        // oyun oynarken oda sohbetine yazılınca kısa bildirim (sohbet görünmüyorsa: telefonda kapalı sheet)
         const lastM = msgs[msgs.length - 1];
         if (lastM && lastM.id !== lastSeenMsg) {
           if (lastSeenMsg !== null && lastM.from !== me.uid && getComputedStyle($('.rm-chat', root)).display === 'none' && fe.notifyChat)
@@ -233,14 +200,13 @@ function mountRoom(root, rid) {
     }));
   })();
   $('.back', root).onclick = () => Home.show('bolumler');
-  // Odadan ayrıl (maçı rakibe bırak). Birden çok kez çağrılabilir; ilk çağrı yazar.
   let leaving = null;
   const leaveGame = () => leaving || (leaving = Promise.resolve(
     gameOff && gameOff.leave ? gameOff.leave()
       : window.FE && FE.user() ? FE.room(rid).tx(r => {
           if (r.status !== 'wait') return null;
           const me = FE.user().uid;
-          if (r.host === me) return { status: 'over' };                     // sahip çıkarsa bekleme alanı kapanır
+          if (r.host === me) return { status: 'over' };
           if (!r.players.includes(me)) return null;
           const names = Object.assign({}, r.names); delete names[me];
           return { players: r.players.filter(u => u !== me), names };
@@ -248,13 +214,12 @@ function mountRoom(root, rid) {
   Online.active = { leave: leaveGame, rid, info: null };
   return () => {
     alive = false; off.forEach(f => f && f());
-    leaveGame(); // ekran hangi yolla kapanırsa kapansın (profil, başka oda, çıkış) bitmemiş maç rakibe bırakılır: hayalet maç kalmaz
-    if (gameOff && gameOff.stop) gameOff.stop(); // sayaçlar/zamanlayıcılar durur: ekran kapanınca odaya yazmaya devam etmesin
+    leaveGame();
+    if (gameOff && gameOff.stop) gameOff.stop();
     if (Online.active && Online.active.leave === leaveGame) Online.active = null;
   };
 }
 
-/* ---------- ortak sonuç kartı ---------- */
 function duelResult(ctx, { myScore, oppScore, win, tie, why, unit, game, region }) {
   const { root, names, opp } = ctx;
   root.classList.remove('geo-duel');
@@ -271,9 +236,6 @@ function duelResult(ctx, { myScore, oppScore, win, tie, why, unit, game, region 
   ctx.fe.logScore(game, myScore, { mode: 'duel', win, region });
 }
 
-/* =========================================================
-   Arma Bulmaca düellosu: ikisi de aynı 10 armayı kendi hızında çözer, rakibin ilerlemesi canlı görünür.
-   ========================================================= */
 function crestDuel(ctx) {
   const { root, room, me, opp, names } = ctx, L = Crest.lib;
   let S = null, qs = null, i = 0, score = 0, streak = 0, right = 0, lv = 0, done = false, answered = false, ended = false, left = false;
@@ -288,7 +250,7 @@ function crestDuel(ctx) {
   const q = s => $(s, root);
   const push = () => room.update({ ['state.p.' + me]: { i, score, right, streak, done, left } });
   const bar = () => {
-    if (!S || !q('#dbar')) return; // sonuç ekranına geçildiyse çizme
+    if (!S || !q('#dbar')) return;
     const o = (S.state.p || {})[opp] || { i: 0, score: 0 };
     const row = (who, p, isMe) => `<div class="rm-pl ${isMe ? 'me' : ''}"><span>${avx(isMe ? me : opp, names[isMe ? me : opp])}${isMe ? 'Sen' : '@' + Soc.esc(names[opp] || 'rakip')}</span>
       <i><b style="width:${(p.i / L.Q) * 100}%"></b></i><em>${p.i}/${L.Q}</em><strong>${p.score.toLocaleString('tr-TR')}</strong></div>`;
@@ -356,16 +318,10 @@ function crestDuel(ctx) {
   };
 }
 
-/* =========================================================
-   Futbolcu Bombası 1v1: sırası gelen oyuncunun tarayıcısı süreyi yönetir ve odaya yazar;
-   rakip aynı bombayı canlı izler. Yazarken süre durur (en fazla 4 sn), yanlış isim kutuyu sallar.
-   ========================================================= */
 function bombDuel(ctx) {
   const { root, room, me, opp, names } = ctx, B = Bomb.lib;
-  // Oyuncu sırası (eski 2 kişilik odalarda 'order' yok: oyuncu listesi kullanılır)
   const orderOf = st => st.order || ctx.players || [me, opp];
   const aliveOf = st => orderOf(st).filter(u => st.lives[u] > 0);
-  // from'dan sonra sırası gelen, canı olan oyuncu (from hariç); kimse yoksa from
   const nextAlive = (st, from) => { const o = orderOf(st), i = o.indexOf(from); for (let k = 1; k <= o.length; k++) { const u = o[(i + k) % o.length]; if (u !== from && st.lives[u] > 0) return u; } return from; };
   const nm = u => u === me ? 'sen' : '@' + (names[u] || '?');
   const many = () => S && orderOf(S.state).length > 2;
@@ -397,7 +353,6 @@ function bombDuel(ctx) {
     if (was !== frozen) pushTick(true);
   });
   q('#bf').onsubmit = e => { e.preventDefault(); submit(); };
-  // Sırası gelen yanıt vermiyorsa (bağlantısı koptu) diğerleri onu eler; tek kişi kalırsa oyun biter
   q('#claim').onclick = () => room.tx(d => {
     const st = d.state, t = st.turn;
     if (st.over || t === me || st.lives[t] <= 0) return null;
@@ -447,10 +402,8 @@ function bombDuel(ctx) {
       paintBomb(left);
       if (left <= 0) explode();
     } else if (S) {
-      // rakibin sırası: son bildirilen süreden geriye say
       if (!S.state.frozen) left = Math.max(0, left - dt);
       paintBomb(left);
-      // 25 sn boyunca odadan haber gelmezse "hükmen kazan" seçeneği
       const quiet = Date.now() - seenAt > 25000;
       if (quiet !== stallShown) { stallShown = quiet; q('#stall').hidden = !quiet; }
     }
@@ -506,7 +459,7 @@ function bombDuel(ctx) {
     const st = S.state, lives = st.lives[me] - 1, after = Object.assign({}, st.lives, { [me]: lives });
     const rest = orderOf(st).filter(u => after[u] > 0);
     const patch = { ['state.lives.' + me]: lives, 'state.seq': st.seq + 1, 'state.ev': { t: 'boom', by: me }, 'state.left': st.T, 'state.frozen': false, 'state.turn': nextAlive({ ...st, lives: after }, me) };
-    if (rest.length <= 1) { patch['state.over'] = rest[0] || opp; patch['state.why'] = ''; }   // son kalan kazanır
+    if (rest.length <= 1) { patch['state.over'] = rest[0] || opp; patch['state.why'] = ''; }
     else {
       const seed = B.seedName(new Set(st.used)), k = B.norm(seed);
       patch['state.chain'] = st.chain.concat([{ n: seed, who: '' }]); patch['state.used'] = st.used.concat([k]); patch['state.letter'] = B.nextLetter(k);
@@ -527,7 +480,6 @@ function bombDuel(ctx) {
     const st = S.state, said = u => st.chain.filter(c => c.who === u).length;
     if (S.status !== 'over') room.update({ status: 'over' }).catch(() => {});
     if (orderOf(st).length <= 2) return duelResult(ctx, { myScore: said(me), oppScore: said(opp), win: st.over === me, tie: false, why: st.why || '', unit: 'Söylenen isim sayısı', game: 'bomba' });
-    // grup: son kalan 1., diğerleri söylediği isim sayısına göre
     const rank = orderOf(st).map(u => ({ uid: u, score: said(u), label: u === st.over ? 'son kalan' : st.lives[u] > 0 ? '' : 'elendi' }))
       .sort((a, b) => (b.uid === st.over) - (a.uid === st.over) || b.score - a.score);
     groupResult(ctx, { rank, winner: st.over, why: st.why || '', unit: 'Sayılar: söylenen isim', game: 'bomba' });
@@ -535,7 +487,7 @@ function bombDuel(ctx) {
   B.loadData().then(() => { if (!ended) { last = performance.now(); loop = setInterval(tick, 50); } });
   return {
     onState(d) {
-      if (ended && !q('#pl')) return; // sonuç ekranındayken gelen güncellemeler
+      if (ended && !q('#pl')) return;
       S = d; seenAt = Date.now();
       if (stallShown) { stallShown = false; q('#stall').hidden = true; }
       if (!B.idx()) { B.loadData().then(() => { if (!ended) this.onState(S); }); return; }
@@ -544,11 +496,10 @@ function bombDuel(ctx) {
         const first = seq === 0; seq = st.seq;
         if (!first && st.ev && st.ev.t === 'boom') boomFx(st.ev.by === me, st.ev.by);
         startTurnLocal();
-      } else if (!myTurn()) left = st.left; // rakibin bildirdiği güncel süre
+      } else if (!myTurn()) left = st.left;
       if (st.over) { render(); return setTimeout(finish, st.ev && st.ev.t === 'boom' ? 1700 : 0); }
       render();
     },
-    // Ayrılan elenir; sıra ondaysa sıradakine geçer; tek kişi kalırsa o kazanır
     leave() {
       const p = !ended && S && !S.state.over ? room.tx(d => {
         const st = d.state;
@@ -565,11 +516,6 @@ function bombDuel(ctx) {
   };
 }
 
-/* =========================================================
-   Semt 360° düellosu: iki oyuncu da kendi cihazında kendi semtini seçer, 5 tur oynar.
-   Skorlar canlı görünür; ikisi de bitirince toplam puanı yüksek olan kazanır.
-   ========================================================= */
-// Çok oyunculu sonuç: sıralama listesi. rank: [{ uid, score, label }] (en iyi önce)
 function groupResult(ctx, { rank, why, unit, game, region, winner }) {
   const { root, names, me } = ctx;
   root.classList.remove('geo-duel');
@@ -629,7 +575,6 @@ function geoDuel(ctx) {
         unit: 'Sen ' + Geo.name(mine.region || 'gaziemir') + ', @' + (names[opp] || 'rakip') + ' ' + (o.region ? Geo.name(o.region) : '—') + ' oynadı',
         game: 'geo', region: mine.region });
     }
-    // grup: herkes kendi semtinde; puana göre sıralama (ayrılanlar sonda)
     const rank = [{ uid: me, score: mine.score, label: Geo.name(mine.region || 'gaziemir') }]
       .concat(others.map(u => { const p = P(u); return { uid: u, score: p.score || 0, label: p.left && !p.done ? 'ayrıldı' : p.region ? Geo.name(p.region) : '' }; }))
       .sort((x, y) => (x.label === 'ayrıldı') - (y.label === 'ayrıldı') || y.score - x.score);
@@ -650,12 +595,6 @@ function geoDuel(ctx) {
   };
 }
 
-/* =========================================================
-   Profil: fotoğraf, çerçeve. Kilitli çerçeveler haftalık 1.liklerle açılır.
-   ========================================================= */
-// Profil fotoğrafı yerleştirme: resmi sürükleyerek kaydır, kaydırıcı / iki parmak / fare tekeriyle yakınlaştır.
-// Resim çerçeveyi her zaman doldurur (boşluk kalmaz). Kaydet → 320 px JPEG (belge sınırına sığana kadar kalite düşer).
-// Vazgeçilirse null döner.
 function cropPhoto(src) {
   return new Promise(async (resolve, reject) => {
     if (src instanceof Blob && !/^image\//.test(src.type)) return reject(new Error('Bir resim dosyası seç.'));
@@ -674,8 +613,8 @@ function cropPhoto(src) {
     document.body.append(ov);
     const cv = ov.querySelector('canvas'), st = ov.querySelector('.crop-st'), rng = ov.querySelector('input[type=range]');
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    let S = 300, z = 1, ox = 0, oy = 0;                          // ox/oy: resmin merkezinin çerçeve merkezine uzaklığı (css px)
-    const cover = () => Math.max(S / img.width, S / img.height);  // z=1: resim çerçeveyi tam doldurur
+    let S = 300, z = 1, ox = 0, oy = 0;
+    const cover = () => Math.max(S / img.width, S / img.height);
     const clamp = () => {
       const sc = cover() * z, mx = (img.width * sc - S) / 2, my = (img.height * sc - S) / 2;
       ox = Math.max(-mx, Math.min(mx, ox)); oy = Math.max(-my, Math.min(my, oy));
@@ -692,7 +631,6 @@ function cropPhoto(src) {
       cv.width = cv.height = Math.round(S * dpr); cv.style.width = cv.style.height = S + 'px';
       clamp(); draw();
     };
-    // (cx, cy) noktası sabit kalacak şekilde yakınlaştır: parmakların / imlecin altındaki yer kaymaz
     const setZ = (nz, cx = S / 2, cy = S / 2) => {
       nz = Math.max(1, Math.min(4, nz));
       const k = nz / z;
@@ -719,7 +657,6 @@ function cropPhoto(src) {
     st.addEventListener('wheel', e => { e.preventDefault(); const r = st.getBoundingClientRect(); setZ(z * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
     rng.oninput = () => setZ(+rng.value);
     ov.querySelectorAll('[data-z]').forEach(b => b.onclick = () => setZ(z + 0.25 * b.dataset.z));
-    // klavye: ok tuşları kaydırır, + / − yakınlaştırır, Esc vazgeçer, Enter kaydeder
     const key = e => {
       e.stopPropagation();
       const k = { ArrowLeft: [10, 0], ArrowRight: [-10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }[e.key];
@@ -734,7 +671,6 @@ function cropPhoto(src) {
     const save = () => {
       const N = 640, out = document.createElement('canvas'), k = N / S, sc = cover() * z * k, w = img.width * sc, h = img.height * sc;
       out.width = out.height = N;
-      // Büyük fotoğrafı tek adımda küçültmek ayrıntıyı bulanıklaştırır: hedefe yaklaşana kadar yarıya yarıya küçült
       let src = img, sw = img.width, sh = img.height;
       while (sw / 2 >= w && sh / 2 >= h) {
         const c = document.createElement('canvas'); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2);
@@ -743,7 +679,6 @@ function cropPhoto(src) {
       }
       const g = out.getContext('2d'); g.imageSmoothingQuality = 'high';
       g.drawImage(src, N / 2 + ox * k - w / 2, N / 2 + oy * k - h / 2, w, h);
-      // 640 px: büyütme penceresinde bile keskin kalır; belge sınırı için kalite gerekirse kademeli düşer
       for (const q of [0.92, 0.88, 0.82, 0.75, 0.65, 0.55]) { const url = out.toDataURL('image/jpeg', q); if (url.length <= 240000) return finish(url); }
       ov.remove(); reject(new Error('Resim çok büyük.'));
     };

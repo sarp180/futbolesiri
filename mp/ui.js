@@ -1,9 +1,3 @@
-// Ortak oda arayüzü: bütün yeni oyunlar aynı ekranlardan geçer.
-//   kurulum (oynama biçimi + oyunun desteklediği ayarlar) → bekleme odası (kod, QR, oyuncular, takımlar)
-//   → kurallar → oyun (oyunun kendi arayüzü, MP.ui[oyun]) → sonuç (kazanan, fark, istatistik) → tekrar / çık.
-// Oynama biçimleri: tek ekran (tahtada, MP.local), telefon kumandası (tahta ekran olur, telefonlar QR ile katılır), çevrimiçi oda.
-// Ortak parçalar: MP.ac (futbolcu otomatik önerisi), MP.clock (sunucu saatine göre geri sayım).
-// Kullanır: mp/core.js, mp/net.js, mp/qr.js, mp/pdb.js; index.html ($, Home), social.js (Soc.esc), firebase.js (FE.user, varsa).
 (function (G) {
   const MP = G.MP;
   MP.ui = MP.ui || {};
@@ -12,9 +6,6 @@
   const myName = () => { try { return (G.FE && FE.user && FE.user() && FE.user().username) || localStorage.getItem('fe.mp.name') || ''; } catch (e) { return ''; } };
   const joinURL = code => location.origin + location.pathname + '?oda=' + code;
 
-  /* ---------------- futbolcu otomatik önerisi ----------------
-     input'un altına liste açar; her harfte güncellenir. ↑/↓ ile seçilir, Enter seçiliyi (yoksa yazılanı) gönderir,
-     dokununca o isimle gönderir. exclude: bu oyunda kullanılmış isimler (önerilmez). Ekran klavyesi (vk.js) de input olayı üretir. */
   MP.ac = (input, { submit, exclude = () => new Set(), filter } = {}) => {
     const box = document.createElement('ul');
     box.className = 'mp-ac'; box.hidden = true; box.setAttribute('role', 'listbox');
@@ -25,7 +16,6 @@
     const paint = () => {
       box.innerHTML = items.map((p, i) => `<li role="option" data-i="${i}" class="${i === hi ? 'on' : ''}" aria-selected="${i === hi}"><b>${esc(p.name)}</b><small>${esc([p.nat, ...p.clubs.slice(0, 2)].filter(Boolean).join(' · '))}</small></li>`).join('');
       box.hidden = !items.length;
-      // sitenin klavyesi açıksa öneriler onun üst şeridinde, değilse kutunun altında durur
       const slot = typeof VK !== 'undefined' && VK.slot;
       if (slot ? box.parentNode !== slot : box.previousElementSibling !== input) { if (slot) slot.append(box); else input.after(box); }
     };
@@ -41,10 +31,8 @@
     return { clear() { input.value = ''; items = []; paint(); }, refresh: update };
   };
 
-  // Geri sayım: son an (sunucu saati) ve şimdiki sunucu saati → kalan sn; çubuk ve yazı her karede güncellenir
   MP.clock = (el, now) => {
     let dl = 0, total = 1, raf = 0, gz = false;
-    // gizle(true): süre tutmaca oyunlarında saat kopya vermesin. Rakam bulanık ve sabit (saniyede bir değişmez), halka döner ama düzgün hızda değil.
     const egri = u => u + .045 * Math.sin(u * 6 * Math.PI);
     const loop = () => {
       const left = Math.max(0, dl - now()), u = left / total;
@@ -57,14 +45,12 @@
     return { set(d, span) { if (d !== dl) { dl = d; total = span || Math.max(1000, d - now()); } }, gizle(on) { gz = !!on; el.classList.toggle('gizli', gz); }, stop() { cancelAnimationFrame(raf); } };
   };
 
-  // Tek başına oynanan oyunların rekoru bu cihazda durur. Anahtar: oyun + (varsa) zorluk/süre gibi ayar (g.rk)
   MP.rekor = {
     ad: (gid, cfg) => 'fe.rekor.' + gid + (MP.games[gid].rk ? '.' + MP.games[gid].rk(cfg) : ''),
     al(k) { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } },
     koy(k, n) { try { localStorage.setItem(k, n); } catch (e) {} },
   };
 
-  // Oyunun büyük veri dosyası (ör. Zincir için bomba-data.js) sadece o oyun açılınca yüklenir
   const loaded = {};
   MP.need = srcs => Promise.all((srcs || []).map(src => loaded[src] || (loaded[src] = new Promise((ok, no) => {
     const s = document.createElement('script'); s.src = src; s.onload = ok;
@@ -72,10 +58,7 @@
     document.head.append(s);
   }))));
 
-  /* ---------------- çevrimiçi oda: kur, katıl ---------------- */
-  // Oda kur (son kullanılan ayarlarla) → kod
   MP.kur = (gid, cfg, phone) => MP.create(gid, cfg || MP.cfg(MP.games[gid], (() => { try { return JSON.parse(localStorage.getItem('fe.mp.' + gid)).cfg; } catch (e) { return {}; } })()), !!phone);
-  // Odaya gir. ad verilirse (odayı kuran, daveti kabul eden) isim formu sorulmadan bekleme odası açılır. → temizleme fonksiyonu
   MP.gir = (root, code, { back, ad, display }) => {
     let off = () => {};
     const room = conn => { off(); off = MP.shell(root, conn, { back }); };
@@ -84,24 +67,20 @@
     else MP.join(root, code, { back, onRoom: room });
     return () => off();
   };
-  // Başka bir ekrandan (davet, sohbet) doğrudan odaya
   MP.git = code => window.mountScreen(app => MP.gir(app, code, { back: () => Home.show(), ad: myName() }));
 
-  /* ---------------- giriş: oyun kartından ---------------- */
-  // MP.open(root, oyun, künye) → temizleme fonksiyonu (Home ekran değişince çağırır)
   MP.open = (root, gid, meta) => {
     const g = MP.games[gid];
     let cleanup = () => {};
     const KEY = 'fe.mp.' + gid;
     const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
     const cfg = MP.cfg(g, saved.cfg);
-    // Kurulum bütün oyunlarla ortak ekrandan (start.js); burada sadece bu oyunun ayarları ve kuralları verilir
     function setup(msg) {
       cleanup(); cleanup = () => {};
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ cfg })); } catch (e) {} };
       cleanup = Start.mount(root, {
         icon: meta.icon, title: g.title, line: meta.line, list: meta.list, err: typeof msg === 'string' ? msg : '',
-        modes: g.tek ? ['two', 'solo', 'phone', 'online'] : ['two', 'phone', 'online'], min: Math.max(2, g.min), max: g.yerel || g.max, // yerel: aynı ekrana sığan oyuncu
+        modes: g.tek ? ['two', 'solo', 'phone', 'online'] : ['two', 'phone', 'online'], min: Math.max(2, g.min), max: g.yerel || g.max,
         rules: m => (m === 'two' && MP.duoRules && MP.duoRules[gid] ? MP.duoRules[gid] : g.rules)(cfg),
         opts: Object.keys(g.settings).map(k => {
           const s = Object.assign({}, MP.SET[k], g.settings[k]), fmt = k === 'rounds' ? v => v + ' tur' : s.fmt || (MP.SET[k] && MP.SET[k].fmt) || String;
@@ -114,7 +93,7 @@
             await MP.need(g.need);
             const c = MP.local(gid, cfg, names);
             c.send({ t: 'start', as: c.ids[0] });
-            c.send({ t: 'go', as: c.ids[0] }); // kurallar zaten "Nasıl oynanır?"da: tahtada ikinci bir ekran açılmaz
+            c.send({ t: 'go', as: c.ids[0] });
             return room(c);
           }
           gir(await MP.kur(gid, cfg, mode === 'phone'), mode === 'phone' ? { display: true } : { ad: myName() || names[0] });
@@ -137,7 +116,6 @@
     seg.querySelectorAll('button').forEach(b => b.onclick = () => on(k, opts[+b.dataset.i]));
   });
 
-  /* ---------------- katılma: kod → isim → oda ---------------- */
   MP.join = async (root, code, { back, onRoom }) => {
     root.innerHTML = `<section class="a mp"><div class="top"><button class="back" type="button">← Çık</button><span class="crumb">Oda ${esc(code)}</span><span></span></div><div class="mp-center"><p class="mp-d">Oda aranıyor…</p></div></section>`;
     $('.back', root).onclick = () => back();
@@ -166,10 +144,9 @@
     };
   };
 
-  /* ---------------- oda kabuğu ---------------- */
   MP.shell = (root, conn, { back }) => {
     let view = null, inst = null, gid = null, clock = null, phase = '', setsOpen = false;
-    const kok = document.documentElement, pembe = kok.classList.contains('pembe'); // kızlara özel oyunun odası da pembe olur, çıkınca eski hali döner
+    const kok = document.documentElement, pembe = kok.classList.contains('pembe');
     root.innerHTML = `<section class="a mp mp-room"><div class="top"><button class="back" type="button">← Çık</button><span class="crumb" id="mp-cr"></span><span class="mp-net" id="mp-net" hidden>Bağlantı koptu, yeniden bağlanılıyor…</span>${Tam.dugme}</div><div class="mp-body" id="mp-body"></div><div class="mp-toast" id="mp-toast" role="status" aria-live="polite"></div></section>`;
     const body = $('#mp-body', root);
     let tt = 0;
@@ -186,7 +163,7 @@
     });
     function render(v) {
       view = v; gid = v.game;
-      const g = MP.games[v.game], host = v.local || v.host === v.me, role = v.me === 'L' ? 'local' : v.me === 'D' ? 'display' : 'player'; // tek başına: kendi alanı olan tek oyuncu
+      const g = MP.games[v.game], host = v.local || v.host === v.me, role = v.me === 'L' ? 'local' : v.me === 'D' ? 'display' : 'player';
       $('#mp-cr', root).textContent = g.title; kok.classList.toggle('pembe', !!g.pembe); if (window.Sahne) Sahne.oda(v.game);
       root.firstElementChild.dataset.role = role; root.firstElementChild.dataset.phase = v.phase;
       if (v.phase !== 'play' && inst) { inst.destroy && inst.destroy(); inst = null; }
@@ -244,13 +221,12 @@
       body.innerHTML = `<div class="mp-center"><div class="mp-card mp-result">${ui.result(v)}
         <div class="mp-row">${host ? '<button class="big" type="button" id="mp-again">Tekrar oyna</button>' + (v.local ? '' : '<button class="big ghost" type="button" id="mp-oda">Odaya dön</button>') : '<p class="mp-wait">Oda sahibi yeni oyunu başlatabilir.</p>'}<button class="big ghost" type="button" id="mp-out">Başka oyun seç</button></div></div></div>`;
       if (ui.after) ui.after(v, body);
-      const a = $('#mp-again', body); if (a) a.onclick = () => { a.disabled = true; send({ t: 'again' }); send({ t: 'start' }); send({ t: 'go' }); }; // kurallar okundu: doğrudan yeni oyun. Oyuncu eksikse bekleme odasında kalınır
+      const a = $('#mp-again', body); if (a) a.onclick = () => { a.disabled = true; send({ t: 'again' }); send({ t: 'start' }); send({ t: 'go' }); };
       const od = $('#mp-oda', body); if (od) od.onclick = () => send({ t: 'again' });
       $('#mp-out', body).onclick = () => { stop(); conn.close(true); Home.show(); };
     }
     return () => { stop(); conn.close(true); };
   };
-  // Bekleme odasından arkadaş çağırma: arkadaşa oda kodlu mesaj gider (firebase.js callRoom), bildirimdeki "Katıl" ile gelir
   function cagir(g, code, toast) {
     const ov = document.createElement('div'), l = FE.friends().sort((a, b) => b.online - a.online || a.username.localeCompare(b.username, 'tr'));
     ov.className = 'dlg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Arkadaş çağır');
@@ -268,7 +244,6 @@
     return '';
   }
 
-  // ?oda=KOD bağlantısıyla gelen doğrudan katılma ekranına düşer
   MP.route = () => {
     const c = new URLSearchParams(location.search).get('oda');
     if (!c || !MP.isCode(c.toUpperCase())) return false;
