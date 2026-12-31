@@ -1,5 +1,5 @@
-import * as T from './three.js?v=20261231a';
-import { Yap, M, D, cok, daire, delik, dort, yildiz, yuv, kalp, kalkan, isaret } from './alet.js?v=20261231a';
+import * as T from './three.js?v=20261231b';
+import { Yap, M, D, cok, daire, delik, dort, yildiz, yuv, kalp, kalkan, isaret } from './alet.js?v=20261231b';
 
 const { sin, cos, PI, abs, max, min, hypot, floor } = Math, IKI = PI * 2;
 const don = (n, f) => { for (let i = 0; i < n; i++) f(i, i / n * IKI); };

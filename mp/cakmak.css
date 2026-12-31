@@ -36,7 +36,7 @@
 .ck-ates strong{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-weight:900;font-size:clamp(48px,7vw,130px);line-height:1;color:var(--alev)}
 .ck-kagit.yan{position:relative;display:grid;gap:clamp(12px,2.2vh,24px);width:100%;padding-block:clamp(26px,6vh,66px);box-shadow:none;-webkit-mask-image:linear-gradient(to top,transparent var(--yan),#000 calc(var(--yan) + 5%));mask-image:linear-gradient(to top,transparent var(--yan),#000 calc(var(--yan) + 5%))}
 .ck-kagit.yan::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(to top,#2a1408 var(--yan),#7a2c08 calc(var(--yan) + 6%),var(--alev) calc(var(--yan) + 10%),rgba(255,194,61,.7) calc(var(--yan) + 15%),transparent calc(var(--yan) + 26%))}
-.ck-kagit.yan i{height:clamp(9px,1.5vh,17px);border-radius:9px;background:#d9c998}.ck-kagit.yan i:nth-child(2){width:88%}.ck-kagit.yan i:nth-child(3){width:56%}
+.ck-kagit.yan i{height:clamp(9px,1.5vh,17px);border-radius:10px;background:#d9c998}.ck-kagit.yan i:nth-child(2){width:88%}.ck-kagit.yan i:nth-child(3){width:56%}
 .ck-alevler{position:absolute;left:1%;right:1%;bottom:calc(var(--yan) - 2%);display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;animation:ckSon 3s .35s both}
 .ck-alevler svg{flex:1 1 0;min-width:0;height:clamp(40px,9vh,96px);margin-inline:-4%;transform-origin:50% 100%;animation:ckAlevB calc(.34s + var(--i)*.05s) ease-in-out calc(var(--i)*-.13s) infinite alternate}
 .ck-alevler svg:nth-child(even){height:clamp(28px,6vh,66px)}
@@ -99,7 +99,7 @@
 }
 @media (max-width:600px),(max-height:500px){
   .ck-halka{padding-top:18px}.ck-ks{gap:6px}
-  :root[data-layout] .ck-k.ck-k{min-height:44px;max-width:48%;gap:6px;padding:4px 16px 4px 8px;border-radius:11px}.ck-k .mp-av{font-size:19px}.ck-ad b{font-size:15px}.ck-ad small{font-size:12px}
+  :root[data-layout] .ck-k.ck-k{min-height:44px;max-width:48%;gap:6px;padding:4px 16px 4px 8px;border-radius:12px}.ck-k .mp-av{font-size:19px}.ck-ad b{font-size:15px}.ck-ad small{font-size:12px}
   .n7 .ck-k:not(.rol):not(.sec),.n7.secim .ck-k:not(.sec){display:none!important}
   .ucan{height:38px}.ck-say{gap:9px;font-size:15px}.ck-ust{font-size:16px}
 }
@@ -115,7 +115,7 @@
   :root[data-layout] .ck-kart.ck-kart{min-height:74px;padding:8px}.ck-kart b{font-size:18px}.ck-kart span{display:none}
   .ck-kagit{padding:12px 18px}.ck-kagit b{font-size:23px}.ck-kagit span{margin-bottom:4px;font-size:15px}.ck-kagit.yan{padding-block:12px;gap:6px}.ck-kagit.yan i{height:7px}.ck-ates strong{font-size:38px}
   .ck-y{padding:6px 10px;gap:4px;border-radius:14px}.ck-y h3{font-size:17px}.ck-y small{font-size:14px}
-  .ck-sec{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}:root[data-layout] .ck-sec button{flex-direction:column;gap:2px;font-size:15px;border-radius:11px}.ck-sec svg{height:auto;flex:1 1 0}
+  .ck-sec{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}:root[data-layout] .ck-sec button{flex-direction:column;gap:2px;font-size:15px;border-radius:12px}.ck-sec svg{height:auto;flex:1 1 0}
   :root[data-layout] .ck-k.ck-k{max-width:190px}
   .ck.secim{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto minmax(0,1fr);column-gap:16px}.ck.secim .ck-ust{grid-column:1/-1}
   .ck.secim .ck-halka{padding-top:4px;min-height:0;overflow-y:auto;display:grid;align-content:safe center}.ck.secim .ucan{display:none}

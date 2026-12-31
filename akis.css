@@ -2,7 +2,7 @@
 :root[data-sahne="akis"][data-layout="salon"][data-theme="dark"]{--ak:#12151c;--ak-g:#0e1117;--ak-i:#222836;--ak-t:#262c39;--ak-s:0,0,0;--mute:#b4bccb;--k:#f1f4f9;--kr:226,233,245;--svy:226,233,245;--edge:226,233,245;--kutu:#0c0f15;--alan:#0c0f15;--karo:#0c0f15;--kontur:#0c0f15;--delik:#0a0d12}
 :root[data-sahne="akis"][data-layout="salon"][data-font="salon"]{--serif:'Gabarito','Onest',system-ui,sans-serif}
 
-.home.lay-akis{--u:clamp(15px,min(1vw,1.85vh),26px);--hh:max(64px,calc(var(--u)*4.4));position:relative;height:100%;padding:0;overflow:hidden;overflow:clip;overscroll-behavior:none;color:var(--k);background:var(--ak);font-size:var(--u);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.home.lay-akis{--u:clamp(15px,min(1vw,1.85vh),26px);--hh:max(64px,calc(var(--u)*4.4));position:relative;height:100%;padding:0;overflow:clip;overscroll-behavior:none;color:var(--k);background:var(--ak);font-size:var(--u);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .lay-akis button{font-family:inherit;touch-action:manipulation}
 .lay-akis :is(.ak-g,.ak-o){position:absolute;inset:0;z-index:1}
 .lay-akis [hidden]{display:none!important}
@@ -63,7 +63,7 @@
   .ak-k{--h:clamp(68px,min(18.8vw,9.4vh),124px);flex:none;width:100%;max-width:calc(var(--h)*6.4);margin:auto auto 0}
 }
 @media (max-height:500px) and (min-aspect-ratio:21/20){
-  .home.lay-akis{--hh:52px;font-size:15px}.lay-akis .s-hd .s-l{display:none}.ak-y{width:44vw;left:max(24px,env(safe-area-inset-left,0px))}.ak-k{--h:62px;margin-top:18px}.ak-y p{margin-top:.8em;font-size:15.5px}.lay-akis .s-hd{right:0;width:auto}
+  .home.lay-akis{--hh:52px;font-size:15px}.lay-akis .s-hd .s-l{display:none}.ak-y{width:44vw;left:max(24px,env(safe-area-inset-left,0px))}.ak-k{--h:62px;margin-top:18px}.ak-y p{margin-top:.8em;font-size:16px}.lay-akis .s-hd{right:0;width:auto}
 }
 
 @media (prefers-reduced-motion:reduce){.lay-akis *{animation:none!important;transition:none!important}.lay-akis:not(.giris) .ak-o{animation:akBelir .3s!important}}

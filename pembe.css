@@ -143,7 +143,7 @@
   .pd-j{gap:6px}.pd-jr{grid-template-columns:40px minmax(0,1fr)}.pd-jr p{font-size:15px;padding:6px 10px;line-height:1.2}
   .kp-podyum .du-p{padding:8px}
   .pd-w,[data-s="1"] .pd-w:not(.tek){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.62fr) minmax(0,1fr)}.pd-w.tek{grid-template-rows:minmax(0,1fr)}.kp-podyum .du-p{gap:6px}.kp-podyum .du-st{font-size:14px;min-height:1.2em}
-  .pd-m{order:-1}.pd-k small{font-size:11.5px;white-space:normal;line-height:1}.pd-c{border-width:3px;border-radius:9px;padding:1px}
+  .pd-m{order:-1}.pd-k small{font-size:12px;white-space:normal;line-height:1}.pd-c{border-width:3px;border-radius:10px;padding:1px}
   .pd-c.al{border-width:3px}.pd-c.al::after{font-size:11px;padding:0 5px 1px;bottom:1px}
   .pd-ok{min-height:50px;font-size:17px!important;padding-inline:6px}
   .kp-podyum .kp-b:has(.pd-show){min-height:78vh}

@@ -29,7 +29,7 @@ const Sahne = (() => {
       c = sade() ? kar(RENK[i] || '#e3e7ee', '#f3f5f8', .68) : petek() ? kar(RENK[i] || '#e4e3ea', '#efeef3', .74) : ham;
       yaz({ c, ca: kar(c, '#ffffff', .42), ck: kar(c, '#2a0f5e', .08), 'hall-2': kar(c, '#ffffff', .93), 'hall-3': kar(c, '#ffffff', .7), ust: kar(c, '#ffffff', .48), v0: ham });
     }
-    s.setProperty('--nesne', simdi ? `url(${sade() && window.Akis && Akis.resim(i) || kucuk(i)})` : 'none'); kok.classList.toggle('s-var', !!simdi);
+    s.setProperty('--nesne', simdi ? `url(${sade() && window.Akis && Akis.resim(i) || kucuk(i)})` : 'none'); s.setProperty('--nesne-b', simdi ? `url(nesne/p-${i}.webp)` : 'none'); kok.classList.toggle('s-var', !!simdi);
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c;
   }
   addEventListener('fe:tema', () => renk(odak));
@@ -97,6 +97,10 @@ const Sahne = (() => {
   const kutu = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.width } : null; };
   let gecis = null;
 
+  const YENI = Date.now() < Date.parse('2027-01-18') ? ['kasa', 'boya', 'kedi', 'penguen', 'klon', 'blok', 'kule', 'ters', 'aci'] : [], SAY = 'fe.sayac';
+  const sayac = () => { try { return JSON.parse(localStorage.getItem(SAY)) || {}; } catch (e) { return {}; } };
+  const oynandi = i => { try { const s = sayac(); s[i] = (+s[i] || 0) + 1; localStorage.setItem(SAY, JSON.stringify(s)); } catch (e) {} };
+  const gozde = () => Object.entries(sayac()).filter(x => RENK[x[0]] && x[1] > 2).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
   let ev = null, sonOyun = null;
   const KUPA = '<svg viewBox="0 0 24 24" aria-hidden="true" class="ln"><path d="M6 9H4.500a2.500 2.500 0 0 1 0-5H6M18 9h1.500a2.500 2.500 0 0 0 0-5H18M4 22h16M10 14.700V17c0 .6-.5 1-1 1.200C7.800 18.800 7 20.200 7 22M14 14.700V17c0 .6.5 1 1 1.200 1.200.6 2 2 2 3.800M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>';
   const SIRA_TUS = `<button class="s-tb" type="button" data-lb aria-label="Sıralama" title="Sıralama">${KUPA}</button>`;
@@ -120,9 +124,10 @@ const Sahne = (() => {
     let sec = null, bol = 'hep', L = {}, mesgul = false, cark = 0, son = performance.now();
     const cv = cevir(ob, () => L.os, () => oyna());
 
+    const fav = gozde();
     OYUN.forEach(o => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 's-o'; b.dataset.i = o.i; b.setAttribute('aria-label', o.t + ': ' + o.k);
-      b.innerHTML = `<i><img src="${kucuk(o.i)}" alt="" draggable="false"></i><b>${esc(o.t)}</b>`; ri.append(b); o.el = b; o.im = b.firstChild;
+      b.innerHTML = `<i><img src="${kucuk(o.i)}" alt="" draggable="false"></i><b>${esc(o.t)}</b>${fav.includes(o.i) ? '<em class="s-et fav">Gözde</em>' : YENI.includes(o.i) ? '<em class="s-et">Yeni</em>' : ''}`; ri.append(b); o.el = b; o.im = b.firstChild;
       b.onpointerdown = b.onpointerenter = () => yukle(o.i);
       b.onclick = () => { son = performance.now(); sec === o ? oyna() : git(o); };
     });
@@ -299,6 +304,6 @@ const Sahne = (() => {
     if (once && b) $('.s-oy').animate([{ transform: `translate(${once.x - b.x}px,${once.y - b.y}px) scale(${once.s / b.s})` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.4,.1,.2,1)' });
     else $('.s-oy').animate([{ transform: 'translateY(30%) scale(.4) rotate(-20deg)', opacity: 0 }, { offset: .6, transform: 'translateY(-8%) scale(1.08) rotate(4deg)', opacity: 1 }, { transform: 'none' }], { duration: 640, easing: 'ease-out' });
   }
-  return { acik, renk, oda, home, vitrin, vitrinKur, RENK, BASLIK, bolumde, KUPA, SIRA_TUS, kucuk, durgun, birak: k => { gecis = k; } };
+  return { oynandi, acik, renk, oda, home, vitrin, vitrinKur, RENK, BASLIK, bolumde, KUPA, SIRA_TUS, kucuk, durgun, birak: k => { gecis = k; } };
 })();
 window.Sahne = Sahne;

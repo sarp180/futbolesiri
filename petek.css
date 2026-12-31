@@ -3,7 +3,7 @@
 :root[data-sahne="petek"][data-layout="salon"][data-theme="dark"]{--k:#f6f4ef;--mute:#b9b6bf;--kr:240,238,246;--svy:240,238,246;--edge:240,238,246;--tus-s:#2a2834;--kutu:#0b0b0f;--alan:#0b0b0f;--karo:#0b0b0f;--kontur:#0b0b0f;--delik:#09090c;--gece:#08080b;--pasif:#2a2a33;--pasif-y:#a3a0ac;--yer:#9a97a4;
   --pk:#0b0b0f;--pk-m:#1b1b23;--pk-y1:#25252f;--pk-y2:#17171e;--pk-c:rgba(255,255,255,.09);--pk-d:.55}
 
-.home.lay-petek{--u:clamp(15px,min(1vw,1.85vh),28px);--hh:max(62px,calc(var(--u)*4.300));position:relative;height:100%;padding:0;overflow:hidden;overflow:clip;overscroll-behavior:none;color:var(--k);background:radial-gradient(70% 78% at 50% 54%,var(--pk-m),var(--pk) 76%);font-size:var(--u);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.home.lay-petek{--u:clamp(15px,min(1vw,1.85vh),28px);--hh:max(62px,calc(var(--u)*4.300));position:relative;height:100%;padding:0;overflow:clip;overscroll-behavior:none;color:var(--k);background:radial-gradient(70% 78% at 50% 54%,var(--pk-m),var(--pk) 76%);font-size:var(--u);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .lay-petek button{font-family:inherit;touch-action:manipulation}.lay-petek [hidden]{display:none!important}
 .pk-tanim{position:absolute;width:0;height:0}.pk-y1{stop-color:var(--pk-y1)}.pk-y2{stop-color:var(--pk-y2)}
 
@@ -84,7 +84,7 @@
 :root[data-sahne="petek"] .s-vt .s-gl{z-index:1;top:75%;background:radial-gradient(closest-side,rgba(10,6,24,.42),transparent)}
 :root[data-sahne="petek"][data-layout="salon"][data-font] .sx-go{border-radius:20px!important;font-stretch:104%;font-weight:800!important}
 :root[data-sahne="petek"][data-layout="salon"][data-font] .sx-go:hover:not(:disabled){font-stretch:118%}
-:root[data-sahne="petek"] .sx-modes button{border-radius:20px}:root[data-sahne="petek"] .sx-n{border-radius:18px}:root[data-sahne="petek"] .sx-n .pno{border-radius:13px}
+:root[data-sahne="petek"] .sx-modes button{border-radius:20px}:root[data-sahne="petek"] .sx-n{border-radius:18px}:root[data-sahne="petek"] .sx-n .pno{border-radius:12px}
 @media not all and (min-width:861px) and (min-aspect-ratio:1/1){:root[data-sahne="petek"] .s-vt .s-ob{width:calc(var(--os)*.720);height:calc(var(--os)*.720)}:root[data-sahne="petek"] .s-vt .s-gl{top:78%;width:calc(var(--os)*.440);left:calc(50% - var(--os)*.220);height:calc(var(--os)*.080)}}
 @media (min-width:861px) and (min-aspect-ratio:1/1){
   :root[data-sahne="petek"] .sx-in{--os:min(30vw,40vh);grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);grid-template-areas:"vt ad" "vt yz" "vt sag" "nas sag" "rh rh";grid-template-rows:auto auto 1fr auto auto;padding-inline:clamp(8px,2.400vw,52px)}

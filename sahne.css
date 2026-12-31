@@ -43,7 +43,7 @@
 .s-var[data-layout="salon"] .top>.crumb:not([id="cnt"]):not(:empty)::before{content:"";display:inline-block;vertical-align:middle;width:2.1em;height:2.1em;margin:-.6em .35em -.5em 0;background:var(--nesne) center/contain no-repeat}
 :root[data-layout="salon"][data-font] .top .crumb{font-family:var(--serif);font-weight:850;font-stretch:88%;font-size:clamp(19px,1.35vw,27px);letter-spacing:0}
 
-.home.lay-sahne{--u:clamp(15px,min(1vw,1.85vh),30px);position:relative;height:100%;padding:0;overflow:hidden;overflow:clip;overscroll-behavior:none;color:var(--k);font-size:var(--u);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.home.lay-sahne{--u:clamp(15px,min(1vw,1.85vh),30px);position:relative;height:100%;padding:0;overflow:clip;overscroll-behavior:none;color:var(--k);font-size:var(--u);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .lay-sahne button{font-family:inherit;touch-action:manipulation}
 .lay-sahne .s-bg,.lay-sahne .s-bg div,.lay-sahne .s-sh{position:absolute;inset:0;z-index:0}
 .lay-sahne .s-bg div{background:var(--c) radial-gradient(90% 80% at 50% 26%,var(--ca),var(--c) 58%,var(--ck))}
@@ -64,7 +64,7 @@
 .s-ad{margin:0;text-align:center;font-family:var(--serif);font-weight:860;line-height:.94;letter-spacing:0;white-space:nowrap;pointer-events:none;font-kerning:none;color:var(--k)}
 .lay-sahne .s-ad{position:absolute;z-index:2;left:0;right:0;top:var(--ay)}
 .s-s{display:block;width:max-content;margin:0 auto;animation:sYay .8s cubic-bezier(.3,1.45,.5,1) backwards}
-.s-s s{display:inline-block;overflow:hidden;overflow:clip;padding:.3em .02em .24em;margin:-.3em -.02em -.24em;text-decoration:none;vertical-align:top}
+.s-s s{display:inline-block;overflow:clip;padding:.3em .02em .24em;margin:-.3em -.02em -.24em;text-decoration:none;vertical-align:top}
 .s-s u{display:inline-block;text-decoration:none;animation:sGir .62s var(--ea) both;animation-delay:calc(var(--n)*26ms + .1s)}
 .s-ad.hm :is(.s-s,u){animation:none}.s-ad.ck u{animation:sCik .24s ease-in both;animation-delay:calc(var(--n)*8ms)}.s-ad.ck .s-s{animation:none}
 @keyframes sYay{from{transform:scaleX(.45)}}@keyframes sGir{from{transform:translateY(125%) rotate(14deg)}}@keyframes sCik{to{transform:translateY(-125%) rotate(-8deg)}}
@@ -113,7 +113,7 @@
   .s-hd .nav-r{gap:5px}:root[data-layout="salon"][data-font] .s-hd :is(.theme-btn,.chat-btn){width:44px;height:44px}
   :root[data-layout="salon"][data-font] .s-hd .acct .big.sm{min-height:44px;padding:0 14px;font-size:15px}.s-hd .acct-n{display:none}:root[data-layout="salon"][data-font] .s-hd .acct-pill{min-height:44px;padding:3px}
   .s-bl button.s-tl{display:block;background:var(--tus);color:var(--tus-y)}.s-bl{justify-content:flex-start;overflow-x:auto;padding:0 10px}.s-bl::before{content:"";margin-left:auto}.s-bl::after{content:"";margin-right:auto}.s-bl button{font-size:15px;padding:0 13px}
-  .lay-sahne .s-an{left:16px;width:calc(100vw - 172px);font-size:15.5px;line-height:1.25}.s-an small{font-size:13.5px;margin-top:4px}.lay-sahne .s-go{right:14px}.lay-sahne .s-go button{min-height:60px;padding:0 28px;font-size:25px}
+  .lay-sahne .s-an{left:16px;width:calc(100vw - 172px);font-size:16px;line-height:1.25}.s-an small{font-size:14px;margin-top:4px}.lay-sahne .s-go{right:14px}.lay-sahne .s-go button{min-height:60px;padding:0 28px;font-size:25px}
 }
 .s-tb{display:none!important}
 @media (max-width:460px),(max-height:500px) and (orientation:landscape){.s-hd .s-kp.s-kp{display:none}.s-tb.s-tb{display:grid!important;place-items:center;width:44px;padding:0!important}.s-tb svg{width:20px;height:20px}}
@@ -123,7 +123,7 @@
 @media (max-width:345px){.s-hd .s-lg span{display:none}:root[data-layout="salon"][data-font] .s-hd:has(.adm-btn) :is(.theme-btn,.chat-btn){width:36px;height:40px}}
 @media (max-width:760px),(max-height:500px){.lay-sahne .s-rf{overflow-y:auto;-webkit-mask:linear-gradient(transparent,#000 14px);mask:linear-gradient(transparent,#000 14px)}}
 @media (max-height:500px) and (orientation:landscape){
-  .s-hd{right:auto;width:46vw;padding:0 10px}.s-lg{font-size:15px;line-height:.95;text-align:left}.s-lg img{width:32px;height:32px}.s-lg b{display:block}:root[data-layout="salon"][data-font] .s-hd :is(.theme-btn,.chat-btn){width:40px;height:40px}:root[data-layout="salon"][data-font] .s-hd .acct .big.sm{min-height:40px;padding:0 13px;font-size:14.5px}.s-hd .acct-n{display:none}
+  .s-hd{right:auto;width:46vw;padding:0 10px}.s-lg{font-size:15px;line-height:.95;text-align:left}.s-lg img{width:32px;height:32px}.s-lg b{display:block}:root[data-layout="salon"][data-font] .s-hd :is(.theme-btn,.chat-btn){width:40px;height:40px}:root[data-layout="salon"][data-font] .s-hd .acct .big.sm{min-height:40px;padding:0 13px;font-size:15px}.s-hd .acct-n{display:none}
   .lay-sahne .s-ad{right:54%}.s-bl{left:46vw;justify-content:flex-start;overflow-x:auto}.lay-sahne .s-rf{left:46vw}.lay-sahne .s-sh{right:54vw}.s-zm{width:62vw}.lay-sahne .s-an{width:21vw;font-size:14px;line-height:1.2}.s-an small{display:none}.lay-sahne .s-go{right:calc(54vw + 10px)}.lay-sahne .s-go button{min-height:54px;padding:0 24px;font-size:22px}
 }
 @media (max-height:500px) and (orientation:landscape) and (max-width:760px){.lay-sahne .s-lg span{display:none}:root[data-layout="salon"][data-font] .lay-sahne .s-hd:has(.adm-btn) :is(.theme-btn,.chat-btn){width:36px}}
@@ -205,7 +205,7 @@
 [data-layout="salon"] :is(.du-s,.a-p .mo,.q-pl .sc,.board .p .sc,.du-end strong){font-family:var(--serif);font-stretch:104%;font-weight:800}
 [data-layout="salon"] .pno{font-stretch:92%;box-shadow:none}
 [data-layout="salon"] .mp-clock b{font-stretch:80%}
-[data-layout="salon"] .du-buzz{border-radius:36px;font-stretch:84%}
+[data-layout="salon"] .du-buzz{border-radius:32px;font-stretch:84%}
 
 :root[data-layout="salon"] :is(.du-p,.du-end>div,.du-tx,.xo-pad,.xo-side,.a-p,.q-pl,.board .p){--pb:var(--pb0)}
 :root[data-layout="salon"] :is(.du-p,.du-end>div,.du-tx)[data-s="1"],:root[data-layout="salon"] :is(.xo-pad,.xo-side)[data-s="O"]{--pb:var(--pb1)}
