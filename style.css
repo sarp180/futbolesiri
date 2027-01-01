@@ -2298,3 +2298,7 @@ img,.av.ph{image-rendering:high-quality}
 .yz :is(h2,h3,p){text-align:left}.yz h2{padding-right:54px}.yz h3{margin:20px 0 6px;font-size:1.2em}.yz .dlg-b p{margin:0;font-size:max(16px,1em);line-height:1.5;color:var(--ink);text-wrap:pretty;-webkit-user-select:text;user-select:text}.yz a{color:inherit;text-decoration:underline;text-underline-offset:3px}.yz .dlg-b .yz-t{margin-top:20px;color:var(--mute)}
 @media (pointer:coarse){.alt :is(button,a){min-height:44px}.lay-sahne>.alt,.lay-petek>.alt{height:44px}.lay-sahne.alt-sabit .s-rf{bottom:44px}.lay-petek.alt-sabit :is(.pk-an,.pk-ne){margin-bottom:36px}}
 :is(.lay-sahne.acilis,.lay-sahne.cik,.lay-petek.topta)>.alt{visibility:hidden}
+.fx-lobby>.cb{flex:1;min-height:0}
+.fx-knl{flex:none;display:flex;gap:6px;padding:6px 8px 2px}
+.fx-knl button{flex:1;min-height:44px;border-radius:12px;font-weight:700;color:var(--mute);background:transparent}
+.fx-knl button.on{color:var(--ink);background:rgba(127,127,140,.22)}

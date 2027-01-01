@@ -2,15 +2,15 @@ const assert = require('assert'), fs = require('fs'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '../firebase.js'), 'utf8').replace(/\r\n/g, '\n');
 const a = src.indexOf("const DAVET = 'fe.davet'"), b = src.indexOf('function showCalls()'); assert(a > 0 && b > a);
 let now = 1e6, haber = 0; const depo = {};
-const G = new Function('localStorage', 'Date', 'sentChanged', 'setTimeout', 'INVITE_TTL', 'kim', `let me = { uid: 'ben' }; kim.ol = u => { me = u && { uid: u }; };\n${src.slice(a, b)}\nreturn { davetli, davetYaz, tekDavet };`);
-const kim = {}, { davetli, davetYaz, tekDavet } = G({ getItem: k => depo[k] || null, setItem: (k, v) => { depo[k] = v; } }, { now: () => now }, () => { haber++; }, () => 0, 120000, kim);
+const G = new Function('localStorage', 'Date', 'sentChanged', 'setTimeout', 'DAVET_ARA', 'kim', `let me = { uid: 'ben' }; kim.ol = u => { me = u && { uid: u }; };\n${src.slice(a, b)}\nreturn { davetli, davetYaz, tekDavet };`);
+const kim = {}, { davetli, davetYaz, tekDavet } = G({ getItem: k => depo[k] || null, setItem: (k, v) => { depo[k] = v; } }, { now: () => now }, () => { haber++; }, () => 0, 15000, kim);
 (async () => {
   let giden = 0; const yolla = () => tekDavet('ali', async () => { giden++; return 'ok'; });
   assert.strictEqual(davetli('ali'), false); assert.strictEqual(await yolla(), 'ok'); assert(davetli('ali') && haber > 0, 'gönderince tuş griye döner');
   await assert.rejects(yolla, /davetli/); await assert.rejects(yolla, /davetli/); assert.strictEqual(giden, 1, 'ikinci davet gitmez');
   assert(!davetli('veli')); await tekDavet('veli', async () => {});
   kim.ol('oteki'); assert(!davetli('ali'), 'aynı tahtadaki başka hesap etkilenmez'); kim.ol('ben');
-  now += 119000; assert(davetli('ali')); now += 1001; assert(!davetli('ali'), 'iki dakika sonra yeniden açılır'); await yolla(); assert.strictEqual(giden, 2);
+  now += 14000; assert(davetli('ali')); now += 1001; assert(!davetli('ali'), 'on beş saniye sonra yeniden açılır'); await yolla(); assert.strictEqual(giden, 2);
   davetYaz('ali', 0); assert(!davetli('ali'), 'kabul edilince açılır');
   await assert.rejects(tekDavet('ali', async () => { throw new Error('ağ'); }), /ağ/); assert(!davetli('ali'), 'gitmeyen davet tuşu kapatmaz');
   giden = 0; const r = await Promise.allSettled([yolla(), yolla(), yolla()]); assert.strictEqual(giden, 1); assert.strictEqual(r.filter(x => x.status === 'fulfilled').length, 1);

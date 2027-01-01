@@ -1,5 +1,5 @@
-import { kur, model, T } from './atolye.js?v=20270101b';
-import { DURUS } from './modeller.js?v=20270101b';
+import { kur, model, T } from './atolye.js?v=20270101c';
+import { DURUS } from './modeller.js?v=20270101c';
 
 const D = 30, ACI = 14, BOY = 2 * D * Math.tan(ACI * Math.PI / 360), R = 1.12;
 export const durus = ad => DURUS[ad] || [.24, -.42];

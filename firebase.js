@@ -60,7 +60,7 @@ const ERR = {
   taken: 'Bu kullanıcı adı alınmış ya da daha önce kullanılmış.',
   same: 'Zaten bu adı kullanıyorsun.',
   cooldown: 'Kullanıcı adını 7 günde bir değiştirebilirsin.',
-  davetli: 'Bu arkadaşını az önce davet ettin. Cevap gelmezse 2 dakika sonra tekrar çağırabilirsin.',
+  davetli: 'Bu arkadaşını az önce davet ettin. Birkaç saniye sonra tekrar çağırabilirsin.',
   badname: 'Kullanıcı adı 3–20 karakter olmalı: küçük harf, rakam, _ ve .'
 };
 const errText = e => ERR[e?.code] || ERR[e?.message]
@@ -457,6 +457,14 @@ frBtn.innerHTML = FR_SVG;
 frBtn.append($p.tabBadge = h('i', { hidden: true }));
 let curTab = (() => { try { return localStorage.getItem('fe.fxTab') || 'chat'; } catch (e) { return 'chat'; } })();
 let lobbyOff = null;
+const KANAL = { tr: 'lobby', en: 'lobbyen' };
+const kanal = () => { let k = ''; try { k = localStorage.getItem('fe.sohbet'); } catch (e) {} return KANAL[k] ? k : window.DIL && DIL.en ? 'en' : 'tr'; };
+function kanalSec(k) {
+  if (k === kanal()) return;
+  try { localStorage.setItem('fe.sohbet', k); } catch (e) {}
+  if (lobbyOff) { lobbyOff(); lobbyOff = null; }
+  lobbyUnread = 0; renderTab(); showTab('chat');
+}
 
 {
   $p.me = h('small');
@@ -466,6 +474,7 @@ let lobbyOff = null;
   $p.head = h('header', { class: 'fx-h' }, $p.tabs, h('button', { class: 'fx-x', 'aria-label': 'Paneli kapat', onclick: () => togglePanel(false) }, xIcon()));
 
   $p.lobby = h('div', { class: 'fx-v fx-lobby' });
+  $p.kanal = h('div', { class: 'fx-knl', role: 'group', 'aria-label': 'Sohbet dili' }, ...[['tr', 'Türkçe'], ['en', 'English']].map(([k, t]) => h('button', { type: 'button', translate: 'no', lang: k, 'data-k': k, onclick: () => kanalSec(k) }, t)));
 
   $p.addIn = h('input', { placeholder: 'Kullanıcı adıyla arkadaş ekle', maxlength: 21, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   $p.addMsg = h('p', { class: 'fx-note', role: 'status' });
@@ -509,7 +518,10 @@ function showTab(t) {
   $p.home.hidden = t !== 'friends' || !!openChat;
   $p.chat.hidden = t !== 'friends' || !openChat;
   if (t === 'chat' && isOpen() && !lobbyOff && me && window.chatBox) {
-    lobbyOff = window.chatBox($p.lobby, { subscribe: cb => window.FE.lobby.on(cb), send: x => window.FE.lobby.send(x), empty: 'Henüz mesaj yok. İlk merhabayı sen de.', me: me.uid });
+    const k = kanal();
+    $p.kanal.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.k === k); b.setAttribute('aria-pressed', b.dataset.k === k); });
+    $p.lbox = h('div'); $p.lobby.replaceChildren($p.kanal, $p.lbox);
+    lobbyOff = window.chatBox($p.lbox, { subscribe: cb => window.FE.lobby.on(cb, k), send: x => window.FE.lobby.send(x, k), empty: 'Henüz mesaj yok. İlk merhabayı sen de.', me: me.uid });
   }
   if (t !== 'chat' && lobbyOff) { lobbyOff(); lobbyOff = null; $p.lobby.replaceChildren(); }
   if (isOpen() && canHover()) setTimeout(() => (t === 'chat' ? $p.lobby.querySelector('input') : openChat ? $p.sendIn : null)?.focus({ preventScroll: true }), 60);
@@ -767,17 +779,19 @@ onAuthStateChanged(auth, async user => {
 let lobbyUnread = 0, chatToast = null;
 const lobbyVisible = () => isOpen() && curTab === 'chat';
 function startLobbyWatch(uid) {
-  let first = true;
-  subs.push(onSnapshot(query(collection(db, 'lobby'), orderBy('at', 'desc'), limit(1)), s => {
-    if (first) { first = false; return; }
-    s.docChanges().forEach(ch => {
-      if (ch.type !== 'added') return;
-      const m = ch.doc.data();
-      if (m.from === uid || lobbyVisible()) return;
-      lobbyUnread++; renderTab();
-      notifyChat('@' + m.name + ' genel sohbette', m.text, () => togglePanel(true, 'chat'));
-    });
-  }, e => logErr('Genel sohbet bildirimi', e)));
+  Object.entries(KANAL).forEach(([k, ad]) => {
+    let first = true;
+    subs.push(onSnapshot(query(collection(db, ad), orderBy('at', 'desc'), limit(1)), s => {
+      if (first) { first = false; return; }
+      s.docChanges().forEach(ch => {
+        if (ch.type !== 'added') return;
+        const m = ch.doc.data();
+        if (m.from === uid || k !== kanal() || lobbyVisible()) return;
+        lobbyUnread++; renderTab();
+        notifyChat('@' + m.name + ' genel sohbette', m.text, () => togglePanel(true, 'chat'));
+      });
+    }, e => logErr('Genel sohbet bildirimi', e)));
+  });
 }
 function notifyChat(who, text, open) {
   const body = clean(String(text || '')).slice(0, 90);
@@ -838,19 +852,19 @@ function watchPresence() {
 
 const GAMES = { ortak: 'Ortak Oyuncu yarışı', auction: 'Açık Artırma düellosu', gizli: 'Gizli Futbolcu düellosu', bomba: 'Futbolcu Bombası (2–6 kişi)', arma: 'Arma Bulmaca düellosu', geo: 'Semt 360° (2–6 kişi)', takim5: '5 Takım Avı (2–6 kişi)', yemek: 'Lezzet Mezatı düellosu' };
 const GROUP = new Set(['bomba', 'geo', 'takim5']);
-const INVITE_TTL = 2 * 60 * 1000;
+const INVITE_TTL = 2 * 60 * 1000, DAVET_ARA = 15000;
 const ODA_RE = /Oda kodu: ([A-HJ-NP-Z2-9]{5})$/, ODA_TTL = 10 * 60 * 1000;
 const odaKodu = t => (String(t || '').match(ODA_RE) || [])[1];
 const odayaGir = code => { document.querySelectorAll('.inv-toast[data-oda="' + code + '"]').forEach(Pencere.kaldir); togglePanel(false); window.MP.git(code); };
-const calls = new Set();
-const callRoom = (uid, title, code) => tekDavet(uid, () => { calls.add(uid + '|' + code); return sendTo(uid, title + ' oynayalım! Oda kodu: ' + code); });
+const calls = new Set(), cagrim = new Set();
+const callRoom = (uid, title, code) => tekDavet(uid, () => { cagrim.add(uid + '|' + code); return sendTo(uid, title + ' oynayalım! Oda kodu: ' + code); });
 const DAVET = 'fe.davet', davetler = () => { try { return JSON.parse(localStorage.getItem(DAVET)) || {}; } catch (e) { return {}; } };
-const davetli = uid => !!me && Date.now() - (davetler()[me.uid + '|' + uid] || 0) < INVITE_TTL;
+const davetli = uid => !!me && Date.now() - (davetler()[me.uid + '|' + uid] || 0) < DAVET_ARA;
 function davetYaz(uid, at) {
-  const l = davetler(), k = me.uid + '|' + uid; Object.keys(l).forEach(x => { if (Date.now() - l[x] >= INVITE_TTL) delete l[x]; });
+  const l = davetler(), k = me.uid + '|' + uid; Object.keys(l).forEach(x => { if (Date.now() - l[x] >= DAVET_ARA) delete l[x]; });
   if (at) l[k] = at; else delete l[k];
   try { localStorage.setItem(DAVET, JSON.stringify(l)); } catch (e) {}
-  sentChanged(); if (at) setTimeout(sentChanged, INVITE_TTL + 100);
+  sentChanged(); if (at) setTimeout(sentChanged, DAVET_ARA + 100);
 }
 async function tekDavet(uid, gonder) {
   if (davetli(uid)) throw new Error('davetli');
@@ -859,11 +873,12 @@ async function tekDavet(uid, gonder) {
 }
 function showCalls() {
   friends.forEach((f, uid) => {
-    const code = f.unread && odaKodu(f.last), k = uid + '|' + code;
-    if (!code || calls.has(k) || Date.now() - (f.lastAt?.toMillis?.() || Date.now()) > ODA_TTL) return;
+    const code = f.unread && odaKodu(f.last), k = uid + '|' + code + '|' + (f.lastAt?.toMillis?.() || 0);
+    if (!code || cagrim.has(uid + '|' + code) || calls.has(k) || Date.now() - (f.lastAt?.toMillis?.() || Date.now()) > ODA_TTL) return;
     calls.add(k);
+    document.querySelectorAll('.inv-toast[data-kim="' + uid + '"]').forEach(Pencere.kaldir);
     const t = toast('', 'invite');
-    t.dataset.oda = code;
+    t.dataset.oda = code; t.dataset.kim = uid;
     t.replaceChildren(
       h('p', {}, h('b', {}, '@' + f.username), ' seni ', h('b', {}, String(f.last).split(' oynayalım!')[0].slice(0, 30)), ' için çağırıyor.'),
       h('div', { class: 'inv-acts' },
@@ -929,7 +944,7 @@ function listenInvites(uid) {
           h('button', { class: 'big ghost sm', onclick: () => { Pencere.kaldir(t); updateDoc(doc(db, 'invites', d.id), { status: 'declined' }).catch(e => logErr('Daveti reddetme', e)); } }, 'Reddet')));
       setTimeout(() => Pencere.kaldir(t), INVITE_TTL);
     });
-    document.querySelectorAll('.inv-toast.invite').forEach(t => { if (!live.has(t.dataset.id)) Pencere.kaldir(t); });
+    document.querySelectorAll('.inv-toast.invite[data-id]').forEach(t => { if (!live.has(t.dataset.id)) Pencere.kaldir(t); });
   }, e => logErr('Davetleri dinleme', e)));
   subs.push(onSnapshot(query(collection(db, 'invites'), where('from', '==', uid)), s => {
     s.docChanges().forEach(ch => {
@@ -939,7 +954,7 @@ function listenInvites(uid) {
         const at = v.at?.toMillis?.() || Date.now(), left = at + INVITE_TTL - Date.now();
         if (left > 0) { sent.set(key, { s: 'pending', id: ch.doc.id, at }); setTimeout(sentChanged, left + 100); }
         else deleteDoc(ch.doc.ref).catch(() => {});
-      } else if (v.status === 'declined') sent.set(key, { s: 'declined', id: ch.doc.id, at: Date.now() });
+      } else if (v.status === 'declined') { sent.set(key, { s: 'declined', id: ch.doc.id, at: Date.now() }); if (ch.type === 'modified') davetYaz(v.to, 0); }
       else { sent.delete(key); if (ch.type === 'modified') davetYaz(v.to, 0); }
       if (v.status === 'accepted' && v.room) {
         deleteDoc(ch.doc.ref).catch(() => {});
@@ -1015,7 +1030,7 @@ window.FE = {
   friends: () => [...friends.entries()].map(([uid, f]) => ({ uid, username: f.username, online: isOnline(uid), seen: seenText(uid) })),
   onFriends(cb) { friendWatchers.add(cb); return () => friendWatchers.delete(cb); },
   davetli,
-  inviteState(uid, game) { const x = sent.get(uid + '|' + game); return x && x.s === 'declined' ? 'declined' : davetli(uid) ? 'pending' : x ? 'expired' : ''; },
+  inviteState(uid, game) { const x = sent.get(uid + '|' + game); return davetli(uid) || x && x.s === 'pending' && Date.now() - x.at < INVITE_TTL ? 'pending' : x ? (x.s === 'declined' ? 'declined' : 'expired') : ''; },
   openAuth: mode => openAuth(mode || 'in'),
   openPanel: t => togglePanel(true, t),
   closePanel: () => togglePanel(false),
@@ -1163,6 +1178,8 @@ window.FE = {
   async invite(to, game) {
     if (!me) throw new Error('Giriş yapmalısın');
     return tekDavet(to, async () => {
+      const eski = [...sent].filter(([k, x]) => x.s === 'pending' && k.startsWith(to + '|')).map(([, x]) => x.id);
+      await Promise.all(eski.map(id => deleteDoc(doc(db, 'invites', id)).catch(() => {})));
       const f = friends.get(to), inv = { from: me.uid, fromName: me.username, to, toName: f ? f.username : '', game, status: 'pending', at: serverTimestamp() };
       if (!GROUP.has(game)) return addDoc(collection(db, 'invites'), { ...inv, room: null });
       let rid = window.Online?.lobbyFor?.(game);
@@ -1199,13 +1216,13 @@ window.FE = {
   },
 
   lobby: {
-    on: cb => onSnapshot(query(collection(db, 'lobby'), orderBy('at', 'desc'), limit(60)),
+    on: (cb, k) => onSnapshot(query(collection(db, KANAL[k] || KANAL.tr), orderBy('at', 'desc'), limit(60)),
       s => cb(s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }), pending: d.metadata.hasPendingWrites })).reverse()),
       e => { logErr('Genel sohbet dinleme', e); cb(null, e); }),
-    send: text => {
+    send: (text, k) => {
       const t = clean(String(text).trim()).slice(0, 300);
       if (!t || !me) return Promise.resolve();
-      return addDoc(collection(db, 'lobby'), { from: me.uid, name: me.username, text: t, at: serverTimestamp() }).catch(e => { logErr('Genel sohbete yazma', e); throw e; });
+      return addDoc(collection(db, KANAL[k] || KANAL.tr), { from: me.uid, name: me.username, text: t, at: serverTimestamp() }).catch(e => { logErr('Genel sohbete yazma', e); throw e; });
     },
   },
 

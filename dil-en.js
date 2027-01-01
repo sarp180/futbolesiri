@@ -3416,6 +3416,11 @@ Sorulardaki ve oyuncu kayıtlarındaki bilgiler hatalı veya eski olabilir. Oyun
 ornek@mail.com¦name@mail.com
 İletişim:¦Contact:
 İş birliği, reklam, satın alma teklifi ve diğer konular için:¦For partnerships, advertising, purchase offers and anything else:
+Sohbet dili¦Chat language
+Bu arkadaşını az önce davet ettin. Birkaç saniye sonra tekrar çağırabilirsin.¦You just invited this friend. You can invite them again in a few seconds.
+*{}* seni *{}* için çağırıyor.¦*{}* wants to play *{}* with you.
+*{}* seni *{}* için davet ediyor.¦*{}* invites you to play *{}*.
+Tekrar davet et¦Invite again
 {} cumartesi sabahı ne yapar?¦What does {} do on a Saturday morning?
 Öğlene kadar uyur¦Sleeps till noon
 Dizi açar¦Watches a series

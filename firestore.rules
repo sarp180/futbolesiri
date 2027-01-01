@@ -200,6 +200,15 @@ service cloud.firestore {
       }
     }
 
+    match /lobbyen/{mid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && d().keys().hasOnly(['from', 'name', 'text', 'at'])
+        && d().from == uid() && d().name == myName()
+        && d().text is string && d().text.size() > 0 && d().text.size() <= 300
+        && d().at == request.time;
+      allow update, delete: if false;
+    }
     match /lobby/{mid} {
       allow read: if signedIn();
       allow create: if signedIn()
