@@ -79,7 +79,7 @@ const Sahne = (() => {
     olcer.style.fontStretch = st + '%'; olcer.textContent = s; return olcer.getBoundingClientRect().width / 100;
   };
   function satirlar(t, bol) {
-    const T = t.toLocaleUpperCase('tr').split(' ');
+    if (window.DIL) t = DIL.t(t); const T = (window.DIL && DIL.en ? t.toUpperCase() : t.toLocaleUpperCase('tr')).split(' ');
     if (!bol || T.length < 2 || t.length < 9) return [T.join(' ')];
     let en = null;
     for (let k = 1; k < T.length; k++) { const a = T.slice(0, k).join(' '), b = T.slice(k).join(' '), d = Math.max(a.length, b.length); if (!en || d < en.d) en = { d, l: [a, b] }; }
@@ -115,9 +115,9 @@ const Sahne = (() => {
       <div class="s-ob" role="button" tabindex="0"><div class="s-ox"><div class="s-oy"><canvas></canvas></div></div></div>
       <p class="s-an" aria-live="polite"></p><div class="s-go"><button type="button" data-tam>Oyna</button></div>
       <nav class="s-bl" aria-label="Bölümler"><button class="s-tl" type="button" data-ne>Ne oynasak?</button>${Object.entries(BASLIK).map(([k, t]) => `<button type="button" data-b="${k}">${t}</button>`).join('')}${SIRA_TUS}</nav>
-      <main class="s-rf"><div class="s-ri"></div></main></div>`;
+      <main class="s-rf"><div class="s-ri"></div></main>${Alt.html()}</div>`;
     const root = app.firstElementChild, $ = s => root.querySelector(s), AZ = durgun(), canli = () => root.isConnected;
-    const ob = $('.s-ob'), ox = $('.s-ox'), oy = $('.s-oy'), gl = $('.s-gl'), rf = $('.s-rf'), ri = $('.s-ri'), bl = $('.s-bl'), T = tabla($('canvas'));
+    const ob = $('.s-ob'), ox = $('.s-ox'), oy = $('.s-oy'), gl = $('.s-gl'), rf = $('.s-rf'), alt = $('.alt'), ri = $('.s-ri'), bl = $('.s-bl'), T = tabla($('canvas'));
     const hep = new Map(c.games.concat(c.explore).map(g => [g.icon, g]));
     const OYUN = Object.keys(RENK).filter(i => hep.has(i)).map(i => { const g = hep.get(i); return { i, g, t: g.title, d: g.desc, k: g.kisa || g.desc, on: g.online, b: Art.group(i), c: RENK[i] }; });
     const M = new Map(OYUN.map(o => [o.i, o]));
@@ -141,7 +141,7 @@ const Sahne = (() => {
       if (yatik) { const w = W * .46; v = { hh: 46, ay: 52, ah: H * .2, os: H * .56, ox: w / 2, oy: H * .57, zy: H * .83, by: H * .87, ny: 0, nh: 52, ry: 52, w, sut: 4 }; }
       else if (tel) { const sah = Math.min(H * .52, 440); v = { hh: 58, ay: 62, ah: sah * .25, os: Math.min(W * .74, sah * .66), ox: W / 2, oy: 62 + sah * .475, zy: 62 + sah * .76, by: 62 + sah * .91, ny: 62 + sah * 1.02, nh: 52, ry: 62 + sah * 1.02 + 52, w: W, sut: 4 }; }
       else { const hh = u * 4.4, sah = H * (dik ? .44 : .545); v = { hh, ay: hh - u * .4, ah: sah * (dik ? .25 : .36), os: sah * (dik ? .64 : .8), ox: W / 2, oy: hh + (sah - hh) * (dik ? .59 : .56), zy: hh + (sah - hh) * (dik ? .96 : .965), by: hh + (sah - hh) * (dik ? .86 : .76), ny: sah + u * .5, nh: u * 3.4, ry: sah + u * 4, w: W, sut: 0 }; }
-      L = { ...v, W, H, u, tel, yatik, dik };
+      L = { ...v, W, H, u, tel, yatik, dik }; const yer = v.sut ? rf : root; if (alt.parentNode !== yer) yer.append(alt); root.classList.toggle('alt-sabit', !v.sut);
       for (const k of ['hh', 'ay', 'os', 'ox', 'oy', 'zy', 'by', 'ny', 'nh', 'ry']) root.style.setProperty('--' + k, v[k] + 'px');
     }
     function diz(ilk) {

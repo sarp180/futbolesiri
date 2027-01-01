@@ -245,6 +245,8 @@ async function autoUnlock() {
 }
 
 const ADMIN_UIDS = ['WQCej7MSsTMCkTY5eE8V1lqtlfk1'];
+const MOD = ['mami'];
+const isModMe = () => !!auth.currentUser && !!me && MOD.includes(me.username);
 const isAdminMe = () => !!auth.currentUser && ADMIN_UIDS.includes(auth.currentUser.uid);
 
 const TG_URL = 'https://fe-telegram.futbolesiri.workers.dev';
@@ -296,7 +298,7 @@ function renderAcct() {
     slot.append(h('button', { class: 'big ghost sm', onclick: () => openAuth('in') }, 'Giriş yap'));
   } else {
     const name = me?.username || '…';
-    if (isAdminMe()) slot.append(h('button', { class: 'theme-btn adm-btn', type: 'button', title: 'Yönetim paneli', 'aria-label': 'Yönetim paneli', onclick: () => window.Social && Social.admin() },
+    if (isAdminMe() || isModMe()) slot.append(h('button', { class: 'theme-btn adm-btn', type: 'button', title: 'Yönetim paneli', 'aria-label': 'Yönetim paneli', onclick: () => window.Social && (isAdminMe() ? Social.admin() : Social.ozet()) },
       (() => { const i = h('span'); i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5l-8-3zm0 2.2 6 2.2V11c0 3.9-2.5 7.6-6 8.9-3.5-1.3-6-5-6-8.9V6.4l6-2.2zM11 7v6h2V7h-2zm0 8v2h2v-2h-2z"/></svg>'; return i; })()));
     slot.append(h('button', { class: 'acct-pill', onclick: () => window.Social && Social.profile(), title: 'Profilin' },
       me ? avEl(me.uid, name) : h('span', { class: 'av' }, '…'), h('span', { class: 'acct-n' + (isGod(me) ? ' un god notitle' : '') }, name)));
@@ -1023,7 +1025,14 @@ window.FE = {
   notifyGame: game => tgNotify('game', game),
   rename: renameUser, renameEvery: RENAME_MS, errText,
   signOut: () => doSignOut(),
-  isAdmin: isAdminMe,
+  isAdmin: isAdminMe, isMod: isModMe,
+  async bul(ad) {
+    if (!/^[a-z0-9_.]{3,20}$/.test(ad)) return null;
+    const s = await getDoc(doc(db, 'usernames', ad));
+    if (!s.exists()) return null;
+    const u = await this.loadUser(s.data().uid);
+    return u ? { uid: s.data().uid, username: u.username } : null;
+  },
   stats: () => myStats,
   admin: {
     async users() { const s = await getDocs(collection(db, 'users')); return s.docs.map(d => ({ uid: d.id, ...d.data() })); },

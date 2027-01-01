@@ -125,7 +125,7 @@
   MP.ui.bilek = {
     mount(el, api) {
       const F = MP.pano(el, api, { cls: 'od kp-bilek od-bilek', center: '<div class="bl-s od-b"><h2></h2><div class="bl-go" aria-live="assertive"></div><div class="bl-tel"></div></div>' }), x = F.P[0], goEl = F.$('.bl-go'); let v = null, key = '', raf = 0, boy = -1, sent = -1;
-      const go = (t, c = '') => { if (goEl.textContent === String(t) && goEl.className === 'bl-go ' + c) return; goEl.className = 'bl-go ' + c; goEl.textContent = t; };
+      let sonGo = null; const go = (t, c = '') => { if (sonGo === String(t) && goEl.className === 'bl-go ' + c) return; goEl.className = 'bl-go ' + c; goEl.textContent = sonGo = String(t); };
       const acik = () => v && x.id && sent !== v.g.r && !v.g.done.includes(v.me) && (v.g.stage === 'bas' || (v.g.stage === 'dusun' && api.now() >= v.g.deadline));
       const loop = () => { raf = requestAnimationFrame(loop); if (!v) return; const g = v.g; if (g.stage === 'dusun') { const s = Math.ceil((g.deadline - api.now()) / 1000); if (s <= 0) { go('BAS!', 'bas'); ac(); } else go(s <= 3 ? s : 'Düşünün', s <= 3 ? 'say' : ''); } };
       const ac = () => { if (acik()) x.b.querySelectorAll('.qz-c').forEach(b => { b.disabled = false; }); };

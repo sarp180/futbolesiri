@@ -43,9 +43,9 @@ const Petek = (() => {
         <div class="nav-r"><button class="theme-btn s-kp pk-kp" type="button" data-lb aria-label="Sıralama" title="Sıralama">${Sahne.KUPA}</button><button class="theme-btn" id="theme" type="button"></button><div class="acct" id="acct">${window.Studio && Studio.preview ? '<button class="big ghost sm" type="button" tabindex="-1">Giriş yap</button>' : ''}</div></div></header>
       <p class="pk-an" aria-hidden="true"></p>
       <button class="pk-ne" type="button" data-ne><img src="nesne/i-top.webp" alt="">Ne oynasak?</button>
-      <div class="pk-tp" aria-hidden="true" hidden><img src="nesne/i-top.webp" alt=""></div></div>`;
+      <div class="pk-tp" aria-hidden="true" hidden><img src="nesne/i-top.webp" alt=""></div>${Alt.html()}</div>`;
     const root = app.firstElementChild, $ = s => root.querySelector(s), S = sayfa = {}, canli = () => root.isConnected && sayfa === S;
-    const rf = $('.pk-r'), ig = $('.pk-i'), an = $('.pk-an'), isi = $('.pk-isi'), bl = $('.pk-b'), top = $('.pk-tp'), lg = $('.s-lg img'), yay = Akis.yay;
+    const rf = $('.pk-r'), alt = $('.alt'), ig = $('.pk-i'), an = $('.pk-an'), isi = $('.pk-isi'), bl = $('.pk-b'), top = $('.pk-tp'), lg = $('.s-lg img'), yay = Akis.yay;
     OYUN.forEach(o => { o.el = ig.querySelector(`[data-i="${o.i}"]`); o.lt = o.el.querySelector('.pk-l'); o.isik = o.el.querySelector('.pk-h'); Object.assign(o, { x: yay(0, .5, .82), y: yay(0, .5, .82), s: yay(0, .38, .62), l: yay(0, .22, 1), ex: yay(0, .3, .8), ey: yay(0, .3, .8), hx: 0, hy: 0, var: false, son: '' }); });
     const kx = yay(0, .55, .8), ky = yay(0, .55, .8), ix = yay(0, .45, .9), iy = yay(0, .45, .9), io = yay(0, .4, 1);
     let W = 1, H = 1, w = 100, OX = 0, OY = 0, R = 1, kay = false, faz = 'oyun', dongu = 0, on = 0, ust = null, dokunus = performance.now(), dalgalar = [], tut = null, atla = false, B = null;
@@ -54,10 +54,12 @@ const Petek = (() => {
       W = root.clientWidth; H = root.clientHeight; const tel = W <= 760 || H <= 500, l = OYUN.filter(o => Sahne.bolumde(o.b, bol)), n = l.length, u = parseFloat(getComputedStyle(root).fontSize), ustu = $('.s-hd').offsetHeight + (tel ? 0 : u * .3), pay = u * 1.1;
       let d; kay = false; root.classList.remove('kose');
       if (!tel) {
+        if (alt.parentNode !== root) root.append(alt); H -= alt.offsetHeight;
         d = satirlar(n, W - pay * 2, H - ustu - pay); const bos = (W - (d.l[d.l.length - 1]) * d.w) / 2;
         if (bos < $('.pk-ne').offsetWidth + u * 1.8 - d.w * .1) { d = satirlar(n, W - pay * 2, H - ustu - u * 5); OY = ustu + (H - ustu - u * 4.6) / 2; } else { root.classList.add('kose'); OY = ustu + (H - ustu - pay * .6) / 2; root.style.setProperty('--ko', bos + 'px'); }
         d.w = min(d.w, u * 15); if (d.w < 104) kay = true;
       } else kay = true;
+      if (kay) rf.append(alt); root.classList.toggle('alt-sabit', !kay);
       if (kay) { const g = max(4, round((W - 12) / 104)), s = []; let k = n; while (k > 0) { const a = min(k, g - (s.length % 2 ? 0 : 1)); s.push(a); k -= a; } d = { l: s, w: (W - 12) / g }; }
       w = d.w; OX = W / 2; const m = merkezler(d.l, w), boy = (d.l.length - 1) * w * K3 + w / K3;
       root.classList.toggle('kayar', kay); if (kay) { const y0 = ustu + 6; ig.style.height = y0 + boy + u * 1.4 + 'px'; OY = y0 + boy / 2; } else { ig.style.height = ''; rf.scrollTop = 0; }

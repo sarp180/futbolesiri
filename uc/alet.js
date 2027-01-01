@@ -1,4 +1,4 @@
-import * as T from './three.js?v=20261231b';
+import * as T from './three.js?v=20270101a';
 
 export const M = {
   ak: ['#f8f6f1', .34], sut: ['#ffffff', .22], kara: ['#1c1b29', .3], gece: ['#262a4d', .34], kirmizi: ['#e5243a', .26], mavi: ['#1f62ea', .26], sari: ['#ffbf12', .28], yesil: ['#14a354', .32], pembe: ['#ff5a9c', .3],

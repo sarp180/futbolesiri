@@ -110,7 +110,7 @@ const Start = (() => {
       save(); err('');
       const b = $1('.sx-go', body), t = b.textContent;
       busy = true; b.disabled = true;
-      try { stop(); window.Sahne && Sahne.oynandi && Sahne.oynandi(o.icon); await o.go({ mode, names: mode === 'two' ? Array.from({ length: n }, (_, i) => (names[i] || '').trim() || 'Oyuncu ' + (i + 1)) : [(names[0] || '').trim() || (user() && user().username) || 'Sen'] }); }
+      try { stop(); window.Sahne && Sahne.oynandi && Sahne.oynandi(o.icon); await o.go({ mode, names: mode === 'two' ? Array.from({ length: n }, (_, i) => (names[i] || '').trim() || (window.DIL && DIL.en ? 'Player ' : 'Oyuncu ') + (i + 1)) : [(names[0] || '').trim() || (user() && user().username) || (window.DIL && DIL.en ? 'You' : 'Sen')] }); }
       catch (e) { err(e.message || 'Başlatılamadı, tekrar dene.'); }
       busy = false; if (b.isConnected) { b.disabled = false; b.textContent = t; }
     }

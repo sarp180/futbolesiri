@@ -2283,3 +2283,18 @@ img,.av.ph{image-rendering:high-quality}
 .bm-p em{display:inline-flex;align-items:center;gap:3px;letter-spacing:0}
 .bm-p em svg{display:block;width:1.5em;height:1.5em;fill:currentColor;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
 .bm-p em svg.bos{fill:none}
+:lang(en) .un.god:not(.notitle)::after{content:"Izmir Legend"}
+.dil-btn{font-weight:800;font-size:14px;letter-spacing:0;line-height:1}
+.alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 22px;padding:0 14px;font:500 14px/1.2 var(--disp,inherit);color:var(--mute)}
+.alt :is(button,a,span){display:inline-flex;align-items:center;min-height:34px;padding:0;font:inherit;color:inherit;background:none;text-decoration:none;white-space:nowrap}
+.alt :is(button,a):hover{color:var(--k,var(--ink));text-decoration:underline;text-underline-offset:3px}
+.home>.alt{position:relative;max-width:1080px;margin:0 auto;padding-block:20px calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.lay-sahne>.alt,.lay-petek>.alt{position:absolute;z-index:4;left:0;right:0;bottom:0;max-width:none;height:36px;padding-block:0;border:0;flex-wrap:nowrap}
+.lay-sahne.alt-sabit .s-rf{bottom:36px}
+.lay-petek.alt-sabit :is(.pk-an,.pk-ne){margin-bottom:28px}
+:is(.s-rf,.pk-r,.ak-r)>.alt{padding-block:14px calc(18px + env(safe-area-inset-bottom,0px))}
+.pk-r>.alt{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.yz .dlg-b{max-width:min(720px,100%);max-height:min(86dvh,900px);overflow-y:auto;overscroll-behavior:contain;text-align:left}
+.yz :is(h2,h3,p){text-align:left}.yz h2{padding-right:54px}.yz h3{margin:20px 0 6px;font-size:1.2em}.yz .dlg-b p{margin:0;font-size:max(16px,1em);line-height:1.5;color:var(--ink);text-wrap:pretty;-webkit-user-select:text;user-select:text}.yz a{color:inherit;text-decoration:underline;text-underline-offset:3px}.yz .dlg-b .yz-t{margin-top:20px;color:var(--mute)}
+@media (pointer:coarse){.alt :is(button,a){min-height:44px}.lay-sahne>.alt,.lay-petek>.alt{height:44px}.lay-sahne.alt-sabit .s-rf{bottom:44px}.lay-petek.alt-sabit :is(.pk-an,.pk-ne){margin-bottom:36px}}
+:is(.lay-sahne.acilis,.lay-sahne.cik,.lay-petek.topta)>.alt{visibility:hidden}

@@ -157,3 +157,4 @@
 @media (prefers-reduced-motion:reduce){.pd-isik,.pd-flas,.yuru,.pd-g.yeni,.sars,.pd-y.w .pd-doll,.pd-show,.bl-go,.bl-yeni,.bl-halka{animation:none!important}.pd-kart{transition:none}}
 [data-anim="off"] :is(.pd-isik,.pd-flas,.yuru,.pd-g,.sars,.pd-doll,.bl-go,.bl-yeni,.bl-halka){animation:none!important}
 @media (max-width:560px){.pd-k small{display:none}.pd-k{grid-template-rows:repeat(5,minmax(0,1fr))}}
+:lang(en) .pd-c.al::after{content:"Steal"}

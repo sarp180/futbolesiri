@@ -29,7 +29,7 @@ const Layouts = (() => {
     <li><b>Bilen kazanır</b><span>En çok puanı toplayan ya da en güçlü kadroyu kuran kazanır.</span></li></ol></section>`;
   const tabItem = (attr, ic, t) => `<button ${attr}>${svg(I[ic], 'ln')}<span>${t}</span></button>`;
   const tabs = () => `<nav class="m-tabs" aria-label="Alt menü">${tabItem('data-go="top"', 'home', 'Ana sayfa')}${tabItem('data-go="bolumler"', 'grid', 'Oyunlar')}${tabItem('data-go="diger"', 'compass', 'Diğer')}${tabItem('data-lb', 'trophy', 'Liderlik')}${tabItem('data-studio', 'palette', 'Tasarım')}</nav>`;
-  const foot = () => '<footer class="foot">futbolesiri · futbol bilgi oyunları</footer>';
+  const foot = () => Alt.html();
   const counts = c => ({ total: c.games.length + c.explore.length, online: [...c.games, ...c.explore].filter(g => g.online).length });
   const gi = (c, g) => `<span class="gi" aria-hidden="true">${svg(c.icons[g.icon] || '')}</span>`;
   const onl = g => g.online ? '<small class="g-on">Çevrimiçi</small>' : '';

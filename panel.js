@@ -175,7 +175,7 @@ Social.profile = function () {
           ${st ? `<dl class="pr-st"><div><dt>Oyun</dt><dd>${n(st.games)}</dd></div><div><dt>Galibiyet</dt><dd>${n(st.wins)}</dd></div><div><dt>Giriş günü</dt><dd>${n(st.logins)}</dd></div><div><dt>Üst üste gün</dt><dd>${n(st.streak)}</dd></div></dl>` : ''}
           <div class="pr-go">
             <button class="big ghost" id="fr" type="button">${ic('chat')}Arkadaşlar ve mesajlar</button>
-            ${fe.isAdmin && fe.isAdmin() ? `<button class="big ghost" id="admo" type="button">${ic('shield')}Yönetim paneli</button>` : ''}
+            ${(fe.isAdmin && fe.isAdmin()) || (fe.isMod && fe.isMod()) ? `<button class="big ghost" id="admo" type="button">${ic('shield')}Yönetim paneli</button>` : ''}
             <button class="big ghost" id="out" type="button">${ic('out')}<span>Çıkış yap</span></button>
           </div>
         </aside>
@@ -204,7 +204,7 @@ Social.profile = function () {
         t.src = ph;
       }
       $('#fr', root).onclick = () => fe.openPanel('friends');
-      const admo = $('#admo', root); if (admo) admo.onclick = () => Social.admin();
+      const admo = $('#admo', root); if (admo) admo.onclick = () => (fe.isAdmin() ? Social.admin() : Social.ozet());
       leave('#out', () => fe.signOut());
     }
     function leave(id, fn) {
@@ -362,22 +362,55 @@ document.addEventListener('click', e => {
   Social.user(uid);
 }, true);
 
+const Yn = (() => {
+  const { n } = Pn, esc = s => Soc.esc(s);
+  const ms = t => t?.toMillis?.() || 0;
+  const date = t => (t ? new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Bilinmiyor');
+  const when = t => (t ? new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Bilinmiyor');
+  const ad = g => esc(GAME_NAMES[g] || g);
+  const gore = rows => {
+    const per = new Map();
+    for (const r of rows) {
+      const a = per.get(r.game) || { game: r.game, n: 0, d: 0, w: 0, best: 0 };
+      a.n++; if (r.mode === 'duel') { a.d++; if (r.win) a.w++; }
+      a.best = Math.max(a.best, r.score || 0); per.set(r.game, a);
+    }
+    return [...per.values()].sort((x, y) => y.n - x.n);
+  };
+  const tablo = list => `<table class="uk-t"><thead><tr><th scope="col">Oyun</th><th scope="col">En iyi</th><th scope="col">Oynama</th><th scope="col">Düello</th></tr></thead><tbody>${list.map(a => `<tr><th scope="row">${ad(a.game)}</th><td><b>${n(a.best)}</b></td><td>${n(a.n)}</td><td>${a.d ? n(a.w) + ' / ' + n(a.d) : '–'}</td></tr>`).join('')}</tbody></table>`;
+  const gecmis = (list, zaman) => `<table class="uk-t"><thead><tr><th scope="col">Oyun</th><th scope="col">Skor</th><th scope="col">Sonuç</th><th scope="col">Zaman</th></tr></thead><tbody>${list.slice(0, 300).map(r => `<tr><th scope="row">${ad(r.game)}${r.region ? ', ' + esc((Geo.REGIONS.find(x => x.id === r.region) || { name: r.region }).name) : ''}</th><td><b>${n(r.score)}</b></td>
+    <td>${r.mode === 'duel' ? (r.win ? '<b class="ok">Kazandı</b>' : 'Kaybetti') : r.pb ? '<b class="ok">Rekor</b>' : 'Tek kişilik'}</td><td>${zaman(ms(r.at))}</td></tr>`).join('')}</tbody></table>${list.length > 300 ? '<p class="yn-mt">En yeni 300 oyun gösteriliyor.</p>' : ''}`;
+  function days(scores) {
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const out = Array.from({ length: 14 }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() - 13 + i); return { d, n: 0 }; });
+    const key = d => d.getFullYear() * 1e4 + d.getMonth() * 100 + d.getDate(), at = new Map(out.map(x => [key(x.d), x]));
+    for (const r of scores) { const x = at.get(key(new Date(ms(r.at)))); if (x) x.n++; }
+    return out;
+  }
+  function chart(list) {
+    const max = Math.max(1, ...list.map(x => x.n)), step = [1, 2, 5].flatMap(k => [k, k * 10, k * 100, k * 1000]).sort((a, b) => a - b).find(s => s * 4 >= max) || 5000;
+    const lines = Math.ceil(max / step), top = lines * step, peak = list.findIndex(x => x.n === max);
+    const name = (d, i) => (i === 13 ? 'Bugün' : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }));
+    return `<div class="yn-ch" style="--k:${lines}"><div class="yn-y" aria-hidden="true">${Array.from({ length: lines + 1 }, (_, i) => `<span>${n(top - i * step)}</span>`).join('')}</div>
+      <ul>${list.map((x, i) => `<li tabindex="0" aria-label="${name(x.d, i)}: ${x.n} oyun"><i style="height:${x.n / top * 100}%"></i>${x.n && (i === peak || i === 13) ? `<b style="bottom:${x.n / top * 100}%">${n(x.n)}</b>` : ''}
+        <em>${n(x.n)} oyun<small>${x.d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</small></em><span class="${i % 3 === 1 ? '' : 'l'}">${name(x.d, i)}</span></li>`).join('')}</ul></div>`;
+  }
+  return { ms, date, when, ad, gore, tablo, gecmis, days, chart };
+})();
+
 Social.admin = function () {
   mountScreen(root => {
-    const { ic, n, none } = Pn, esc = Soc.esc, DAY = 864e5;
+    const { ic, n, none } = Pn, { ms, date, when, chart, days } = Yn, esc = Soc.esc, DAY = 864e5;
     let alive = true, fe = null, users = [], bans = new Map(), byUser = new Map(), scores = [], fails = [];
     const st = { q: '', show: 'all', sort: 'seen', dir: -1 };
     root.innerHTML = `<section class="pn yn">${Pn.top('Yönetim paneli')}<div class="yn-w" id="aw">${Pn.wait()}</div></section>`;
     $('.back', root).onclick = () => Home.show();
     const aw = $('#aw', root);
-    const ms = t => t?.toMillis?.() || 0;
     const ago = t => {
       if (!t) return 'Hiç';
       const m = Math.round((Date.now() - t) / 60000);
       return m < 1 ? 'Az önce' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce';
     };
-    const date = t => (t ? new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Bilinmiyor');
-    const when = t => (t ? new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Bilinmiyor');
     const online = u => u.state === 'online' && Date.now() - ms(u.lastSeen) < 90000;
     const sum = u => u._s || (u._s = (byUser.get(u.uid) || []).reduce((a, r) => { a.n++; if (r.mode === 'duel') { a.d++; if (r.win) a.w++; } return a; }, { n: 0, d: 0, w: 0 }));
 
@@ -393,23 +426,8 @@ Social.admin = function () {
       for (const r of scores) { if (!byUser.has(r.uid)) byUser.set(r.uid, []); byUser.get(r.uid).push(r); }
       draw();
     }
-    function days() {
-      const start = new Date(); start.setHours(0, 0, 0, 0);
-      const out = Array.from({ length: 14 }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() - 13 + i); return { d, n: 0 }; });
-      const key = d => d.getFullYear() * 1e4 + d.getMonth() * 100 + d.getDate(), at = new Map(out.map(x => [key(x.d), x]));
-      for (const r of scores) { const x = at.get(key(new Date(ms(r.at)))); if (x) x.n++; }
-      return out;
-    }
-    function chart(list) {
-      const max = Math.max(1, ...list.map(x => x.n)), step = [1, 2, 5].flatMap(k => [k, k * 10, k * 100, k * 1000]).sort((a, b) => a - b).find(s => s * 4 >= max) || 5000;
-      const lines = Math.ceil(max / step), top = lines * step, peak = list.findIndex(x => x.n === max);
-      const name = (d, i) => (i === 13 ? 'Bugün' : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }));
-      return `<div class="yn-ch" style="--k:${lines}"><div class="yn-y" aria-hidden="true">${Array.from({ length: lines + 1 }, (_, i) => `<span>${n(top - i * step)}</span>`).join('')}</div>
-        <ul>${list.map((x, i) => `<li tabindex="0" aria-label="${name(x.d, i)}: ${x.n} oyun"><i style="height:${x.n / top * 100}%"></i>${x.n && (i === peak || i === 13) ? `<b style="bottom:${x.n / top * 100}%">${n(x.n)}</b>` : ''}
-          <em>${n(x.n)} oyun<small>${x.d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</small></em><span class="${i % 3 === 1 ? '' : 'l'}">${name(x.d, i)}</span></li>`).join('')}</ul></div>`;
-    }
     function draw() {
-      const cur = fe.admin.current(), live = !!(cur && cur.on), list = days();
+      const cur = fe.admin.current(), live = !!(cur && cur.on), list = days(scores);
       aw.innerHTML = `
         ${fails.length ? `<p class="yn-er" role="alert">Yüklenemeyen bölüm: ${esc(fails.join(', '))}</p>` : ''}
         <dl class="yn-st">
@@ -456,14 +474,7 @@ Social.admin = function () {
       ul.querySelectorAll('tbody tr').forEach(r => r.onclick = () => { r.querySelector('button').focus({ preventScroll: true }); person(users.find(u => u.uid === r.dataset.u)); });
     }
     function person(u) {
-      const rows = (byUser.get(u.uid) || []).slice().sort((x, y) => ms(y.at) - ms(x.at)), s = sum(u);
-      const GN = r => esc(GAME_NAMES[r.game] || r.game), reg = r => (r.region ? ', ' + esc((Geo.REGIONS.find(x => x.id === r.region) || { name: r.region }).name) : '');
-      const per = new Map();
-      for (const r of rows) {
-        const a = per.get(r.game) || { game: r.game, n: 0, d: 0, w: 0, best: 0 };
-        a.n++; if (r.mode === 'duel') { a.d++; if (r.win) a.w++; }
-        a.best = Math.max(a.best, r.score || 0); per.set(r.game, a);
-      }
+      const rows = (byUser.get(u.uid) || []).slice().sort((x, y) => ms(y.at) - ms(x.at)), s = sum(u), per = Yn.gore(rows);
       const { box, close } = Pn.layer('yn-ov', '<aside class="yn-dr"></aside>', '@' + u.username + ' ayrıntıları');
       const self = fe.user() && fe.user().uid === u.uid;
       function paint(open) {
@@ -478,15 +489,11 @@ Social.admin = function () {
           <dl class="pr-st yn-in"><div><dt>Oyun</dt><dd>${n(s.n)}</dd></div><div><dt>Düello galibiyeti</dt><dd>${n(s.w)} / ${n(s.d)}</dd></div><div><dt>Oynadığı gün</dt><dd>${n(new Set(rows.map(r => r.day)).size)}</dd></div>
             <div><dt>Giriş günü</dt><dd>${n(u.logins)}</dd></div><div><dt>Üst üste gün</dt><dd>${n(u.streak)}</dd></div><div><dt>Açık çerçeve</dt><dd>${n((u.unlocked || []).length)}</dd></div></dl>
           <p class="yn-mt">Kayıt: ${date(ms(u.createdAt))}. Takılı çerçeve: ${worn && worn.id ? esc(worn.name) : 'yok'}.</p>
-          ${rows.length ? `<h3>Oyunlara göre</h3><table class="uk-t"><thead><tr><th scope="col">Oyun</th><th scope="col">En iyi</th><th scope="col">Oynama</th><th scope="col">Düello</th></tr></thead><tbody>${[...per.values()].sort((x, y) => y.n - x.n).map(a => `<tr><th scope="row">${GN(a)}</th><td><b>${n(a.best)}</b></td><td>${n(a.n)}</td><td>${a.d ? n(a.w) + ' / ' + n(a.d) : 'Yok'}</td></tr>`).join('')}</tbody></table>
-          <div class="yn-hh"><h3>Oyun geçmişi</h3>${per.size > 1 ? `<select id="dg" aria-label="Oyuna göre süz"><option value="">Bütün oyunlar</option>${[...per.values()].map(a => `<option value="${esc(a.game)}">${GN(a)}</option>`).join('')}</select>` : ''}</div><div id="dh"></div>` : none('Hiç oyun kaydı yok.')}`;
+          ${rows.length ? `<h3>Oyunlara göre</h3>${Yn.tablo(per)}
+          <div class="yn-hh"><h3>Oyun geçmişi</h3>${per.length > 1 ? `<select id="dg" aria-label="Oyuna göre süz"><option value="">Bütün oyunlar</option>${per.map(a => `<option value="${esc(a.game)}">${Yn.ad(a.game)}</option>`).join('')}</select>` : ''}</div><div id="dh"></div>` : none('Hiç oyun kaydı yok.')}`;
         fe.paint(box);
         box.querySelector('.pn-x').onclick = close;
-        const hist = g => {
-          const list = rows.filter(r => !g || r.game === g);
-          $('#dh', box).innerHTML = `<table class="uk-t"><thead><tr><th scope="col">Oyun</th><th scope="col">Skor</th><th scope="col">Sonuç</th><th scope="col">Zaman</th></tr></thead><tbody>${list.slice(0, 300).map(r => `<tr><th scope="row">${GN(r)}${reg(r)}</th><td><b>${n(r.score)}</b></td>
-            <td>${r.mode === 'duel' ? (r.win ? '<b class="ok">Kazandı</b>' : 'Kaybetti') : r.pb ? '<b class="ok">Rekor</b>' : 'Tek kişilik'}</td><td>${when(ms(r.at))}</td></tr>`).join('')}</tbody></table>${list.length > 300 ? '<p class="yn-mt">En yeni 300 oyun gösteriliyor.</p>' : ''}`;
-        };
+        const hist = g => { $('#dh', box).innerHTML = Yn.gecmis(rows.filter(r => !g || r.game === g), when); };
         if (rows.length) hist('');
         const sel = $('#dg', box); if (sel) sel.onchange = () => hist(sel.value);
         box.querySelectorAll('[data-a]').forEach(b => b.onclick = () => (b.dataset.a === 'view' ? Social.user(u.uid) : ACT[b.dataset.a]()));
@@ -555,5 +562,76 @@ Social.admin = function () {
     }
     load();
     return () => { alive = false; document.querySelector('.yn-ov')?.remove(); };
+  });
+};
+
+Social.ozet = function () {
+  mountScreen(root => {
+    const { ic, n, none } = Pn, { ms, date } = Yn, esc = Soc.esc;
+    let alive = true, fe = null, scores = [], kisi = [], sira = 0, bekle = 0;
+    root.innerHTML = `<section class="pn yn yo">${Pn.top('Yönetim paneli')}<div class="yn-w" id="aw">${Pn.wait()}</div></section>`;
+    $('.back', root).onclick = () => Home.show();
+    const aw = $('#aw', root);
+
+    async function load() {
+      fe = await Soc.fe();
+      if (!alive) return;
+      if (!fe || !fe.isMod || !fe.isMod()) { aw.innerHTML = none('Bu sayfa sana açık değil.'); return; }
+      try { scores = await fe.admin.scores(); }
+      catch (e) { if (alive) aw.innerHTML = none('Veriler yüklenemedi.'); return; }
+      if (!alive) return;
+      const by = new Map();
+      for (const r of scores) { const k = by.get(r.uid); if (k) k.n++; else by.set(r.uid, { uid: r.uid, username: String(r.username || ''), n: 1 }); }
+      kisi = [...by.values()].sort((a, b) => b.n - a.n);
+      draw();
+    }
+    function draw() {
+      const list = Yn.days(scores), hafta = list.slice(-7).reduce((a, x) => a + x.n, 0);
+      aw.innerHTML = `
+        <dl class="yn-st">
+          <div><dt>Toplam oyun</dt><dd>${n(scores.length)}${scores.length >= 10000 ? '+' : ''}</dd></div><div><dt>Bugün oynanan</dt><dd>${n(list[13].n)}</dd></div>
+          <div><dt>Son 7 günde oynanan</dt><dd>${n(hafta)}</dd></div><div><dt>Düello</dt><dd>${n(scores.filter(r => r.mode === 'duel').length)}</dd></div>
+        </dl>
+        <section class="yn-u"><div class="yn-uh"><h2>Oyuncu ara</h2><label class="yn-q">${ic('search')}<input id="q" type="search" maxlength="21" placeholder="Oyuncu adı yaz" aria-label="Oyuncu ara" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+          <div id="ul" aria-live="polite"></div></section>
+        <section><h2>Son 14 günde oynanan oyun</h2>${Yn.chart(list)}</section>
+        <section><h2>Oyunlara göre</h2><table class="uk-t"><thead><tr><th scope="col">Oyun</th><th scope="col">Oynama</th><th scope="col">Düello</th></tr></thead><tbody>${Yn.gore(scores).map(a => `<tr><th scope="row">${Yn.ad(a.game)}</th><td><b>${n(a.n)}</b></td><td>${n(a.d)}</td></tr>`).join('')}</tbody></table></section>`;
+      const q = $('#q', root);
+      q.addEventListener('keydown', e => e.stopPropagation());
+      q.oninput = () => { clearTimeout(bekle); const no = ++sira; bekle = setTimeout(() => ara(q.value.trim().replace(/^@/, '').toLowerCase(), no), 300); };
+    }
+    async function ara(s, no) {
+      const ul = $('#ul', root);
+      if (!s) { ul.innerHTML = ''; return; }
+      if (s.length < 2) { ul.innerHTML = none('En az 2 harf yaz.'); return; }
+      let list = kisi.filter(k => k.username.includes(s)).sort((a, b) => (b.username === s) - (a.username === s) || b.username.startsWith(s) - a.username.startsWith(s) || b.n - a.n).slice(0, 8);
+      if (!list.some(k => k.username === s)) {
+        let tam = null, hata = false;
+        try { tam = await fe.bul(s); } catch (e) { hata = true; }
+        if (!alive || no !== sira) return;
+        if (tam) list = [{ n: 0, ...kisi.find(k => k.uid === tam.uid), ...tam }, ...list.filter(k => k.uid !== tam.uid)];
+        else if (hata && !list.length) { ul.innerHTML = none('Arama yapılamadı.'); return; }
+      }
+      if (!list.length) { ul.innerHTML = none('Bu isimde oyuncu yok.'); return; }
+      ul.innerHTML = `<ul class="yo-l">${list.map(k => `<li><button type="button" data-u="${esc(k.uid)}">${fe.avHTML(k.uid, k.username)}<b translate="no">@${esc(k.username)}</b><small>${n(k.n)} oyun</small></button></li>`).join('')}</ul>`;
+      fe.paint(ul);
+      ul.querySelectorAll('[data-u]').forEach(b => b.onclick = () => kart(list.find(k => k.uid === b.dataset.u)));
+    }
+    async function kart(k) {
+      const { ov, box, close } = Pn.layer('yn-ov', `<aside class="yn-dr">${Pn.wait(4)}</aside>`, '@' + k.username + ' ayrıntıları');
+      const X = `<button class="pn-x" type="button" aria-label="Kapat">${ic('x')}</button>`;
+      let u = null;
+      try { u = await fe.loadUser(k.uid); } catch (e) {}
+      if (!ov.isConnected) return;
+      if (!u) { box.innerHTML = X + none('Oyuncu bulunamadı.'); box.querySelector('.pn-x').onclick = close; return; }
+      const rows = scores.filter(r => r.uid === k.uid).sort((a, b) => ms(b.at) - ms(a.at)), d = rows.filter(r => r.mode === 'duel');
+      box.innerHTML = `${X}<div class="uk-h">${fe.avHTML(k.uid, u.username, 'xl')}<div><h2 translate="no">@${esc(u.username || k.username)}</h2><p>Kayıt: ${date(ms(u.createdAt))}</p></div></div>
+        <dl class="pr-st yn-in yo-uc"><div><dt>Oyun</dt><dd>${n(rows.length)}</dd></div><div><dt>Düello galibiyeti</dt><dd>${n(d.filter(r => r.win).length)} / ${n(d.length)}</dd></div><div><dt>Oynadığı gün</dt><dd>${n(new Set(rows.map(r => r.day)).size)}</dd></div></dl>
+        ${rows.length ? `<h3>Oyunlara göre</h3>${Yn.tablo(Yn.gore(rows))}<h3>Oyun geçmişi</h3>${Yn.gecmis(rows, date)}` : none('Hiç oyun kaydı yok.')}`;
+      fe.paint(box);
+      box.querySelector('.pn-x').onclick = close;
+    }
+    load().catch(e => { console.error('Özet', e); if (alive) aw.innerHTML = none('Veriler yüklenemedi.'); });
+    return () => { alive = false; clearTimeout(bekle); document.querySelector('.yn-ov')?.remove(); };
   });
 };

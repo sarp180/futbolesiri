@@ -8,7 +8,7 @@ const Akis = (() => {
 
   let G = null, soz = null;
   const agir = () => { try { return sessionStorage.getItem('fe.uc') === '0'; } catch (e) { return false; } };
-  function motor() { return soz = soz || (agir() ? Promise.reject() : import('./uc/cizim.js?v=20261231b').then(m => m.ac())).catch(() => resimle()).then(g => { G = g; return g; }); }
+  function motor() { return soz = soz || (agir() ? Promise.reject() : import('./uc/cizim.js?v=20270101a').then(m => m.ac())).catch(() => resimle()).then(g => { G = g; return g; }); }
   function resimle() {
     const k = document.createElement('div'), h = [], im = {}, al = ad => im[ad] || (im[ad] = Object.assign(new Image(), { src: `nesne/i-${ad}.webp` }));
     return { tuval: k, resim: true, durus: () => [0, 0], boyut() {}, hazirla: al, hazir: ad => !!im[ad] && im[ad].complete && im[ad].naturalWidth > 0, derle: async () => {}, hafiflet: () => false,
@@ -29,7 +29,7 @@ const Akis = (() => {
         <header class="s-hd"><button class="s-lg" type="button" aria-label="Futbol Esiri, girişe dön"><i class="ak-lt"><img src="nesne/i-top.webp" alt=""></i><span>Futbol <b>Esiri</b></span></button>
           <button class="s-l" type="button" data-ne>Rastgele oyun</button><button class="s-l" type="button" data-lb>Sıralama</button>
           <div class="nav-r"><button class="theme-btn s-kp" type="button" data-lb aria-label="Sıralama" title="Sıralama">${Sahne.KUPA}</button><button class="theme-btn" id="theme" type="button"></button><div class="acct" id="acct">${window.Studio && Studio.preview ? '<button class="big ghost sm" type="button" tabindex="-1">Giriş yap</button>' : ''}</div></div></header>
-        <main class="ak-r"><nav class="ak-b" aria-label="Bölümler">${Object.entries(Sahne.BASLIK).map(([k, t]) => `<button type="button" data-b="${k}">${t}</button>`).join('')}${Sahne.SIRA_TUS}</nav><div class="ak-i">${OYUN.map(o => `<button class="ak-n" type="button" data-i="${o.i}" aria-label="${esc(o.t)}: ${esc(o.k)}"><i></i><b>${esc(o.t)}</b></button>`).join('')}</div></main>
+        <main class="ak-r"><nav class="ak-b" aria-label="Bölümler">${Object.entries(Sahne.BASLIK).map(([k, t]) => `<button type="button" data-b="${k}">${t}</button>`).join('')}${Sahne.SIRA_TUS}</nav><div class="ak-i">${OYUN.map(o => `<button class="ak-n" type="button" data-i="${o.i}" aria-label="${esc(o.t)}: ${esc(o.k)}"><i></i><b>${esc(o.t)}</b></button>`).join('')}</div>${Alt.html()}</main>
       </section>
       <section class="ak-g"${gecti ? ' hidden' : ''}><div class="ak-y"><h1>Futbol<br>Esiri</h1><p>${OYUN.length} oyun. Aynı ekranda iki kişi ya da çevrimiçi.</p>
         <div class="ak-k" role="slider" tabindex="0" aria-label="Oyunlara geçmek için topu kaleye kaydır" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>Kaleye kaydır</span><i class="ak-iz"></i><em class="ak-kl">${KALE}</em><i class="ak-tp"><img src="nesne/i-top.webp" alt="" draggable="false"></i></div></div></section>
@@ -50,7 +50,7 @@ const Akis = (() => {
     }
     const olanlar = () => OYUN.filter(o => Sahne.bolumde(o.b, bol));
     function diz() {
-      const l = olanlar(), tel = W <= 760, n = l.length, w = ig.clientWidth || W, yk = rf.clientHeight - parseFloat(getComputedStyle(rf).paddingTop) - bl.offsetHeight - 30, yaz = tel ? 13.5 : sik(W * .0098, 15, 22), ad = yaz * 2.35 + 26; let s = 0, im2 = 0;
+      const l = olanlar(), tel = W <= 760, n = l.length, w = ig.clientWidth || W, yk = rf.clientHeight - parseFloat(getComputedStyle(rf).paddingTop) - bl.offsetHeight - 30 - (W > 760 ? rf.lastElementChild.offsetHeight : 0), yaz = tel ? 13.5 : sik(W * .0098, 15, 22), ad = yaz * 2.35 + 26; let s = 0, im2 = 0;
       for (let k = tel ? 2 : 3; k <= (tel ? 3 : 13); k++) { const g = w / k, b = min(g * .74, yk / Math.ceil(n / k) - ad, tel ? 150 : W * (n < 7 ? .165 : .13)); if (b >= im2 && b >= (tel ? 84 : 92) && g >= yaz * 8.4) { im2 = b; s = k; } }
       if (!s) { s = max(tel ? 3 : 4, Math.floor(w / (tel ? 150 : H < 500 ? 122 : 172))); im2 = min(w / s * .72, 190); } im = Math.round(im2); const r = Math.ceil(n / s), sira = max(im + ad, min(yk / r, (im + ad) * 1.22));
       ig.style.cssText = `--sut:${s};--en:${Math.floor(min(w / s, max(im * 1.8, yaz * 9.5)))}px;--boy:${Math.floor(yk)}px;--im:${im}px;--yz:${yaz}px;--sira:${Math.floor(sira)}px`;

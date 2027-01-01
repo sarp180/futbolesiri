@@ -1,6 +1,6 @@
-import * as T from './three.js?v=20261231b';
-import { Yap } from './alet.js?v=20261231b';
-import { MODEL } from './modeller.js?v=20261231b';
+import * as T from './three.js?v=20270101a';
+import { Yap } from './alet.js?v=20270101a';
+import { MODEL } from './modeller.js?v=20270101a';
 
 export function isikKutusu(rend) {
   const s = new T.Scene(), oda = new T.Mesh(new T.BoxGeometry(20, 14, 20), new T.MeshBasicMaterial({ color: new T.Color(.74, .76, .82), side: T.BackSide })); s.add(oda);

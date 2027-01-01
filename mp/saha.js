@@ -30,7 +30,7 @@
           if (x.son !== s) { x.son = s; x.p.textContent = s; x.p.classList.remove('bump'); void x.p.offsetWidth; x.p.classList.add('bump'); }
         });
       },
-      yaz(a, b) { if (y[0].textContent !== a) y[0].textContent = a; if (y[1].textContent !== (b || '')) y[1].textContent = b || ''; },
+      yaz(...m) { m.length = 2; m.forEach((t, i) => { t = t || ''; if (y[i].ham !== t) y[i].textContent = y[i].ham = t; }); },
     };
   };
 })(globalThis);

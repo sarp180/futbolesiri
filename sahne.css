@@ -304,3 +304,8 @@
 :root[data-anim="off"] #app:empty::before{animation:none}
 @media (prefers-reduced-motion:reduce){:root #app:empty::before{animation:none!important}}
 [data-theme="light"] .tk-w{-webkit-text-stroke:.07em #17122e;paint-order:stroke fill}
+.s-hd .acct .big.sm{white-space:nowrap}
+@media (max-width:460px){.s-hd.s-hd .nav-r{gap:4px}.s-hd .s-lg{font-size:15px;gap:6px}.s-hd .s-lg img{width:34px;height:34px}:root[data-layout="salon"][data-font] .s-hd.s-hd :is(.theme-btn,.chat-btn){width:38px;height:42px}:root[data-layout="salon"][data-font] .s-hd.s-hd .acct .big.sm{min-height:42px;padding:0 12px;font-size:14px}}
+@media (max-width:385px){.s-hd .s-lg span,.lay-sahne .s-an small{display:none}}
+@media (max-height:500px) and (orientation:landscape){:root[data-layout="salon"][data-font] .s-hd.s-hd :is(.theme-btn,.chat-btn){width:36px}.s-hd.s-hd .nav-r{gap:4px}}
+@media (max-height:500px) and (orientation:landscape) and (max-width:860px){.lay-sahne .s-lg span{display:none}}

@@ -140,7 +140,7 @@ Duel.yemek = {
     const q = s => root.querySelector(s), card = q('#card');
     const guard = local ? { seen() {}, stop() {} } : stallGuard(ctx, q('.dz'), () => !!(S && !S.state.over && S.state.turn === opp));
     function setCard(f) {
-      const t = D().ing[f].n, cs = q('#cs');
+      const t = window.DIL ? DIL.t(D().ing[f].n) : D().ing[f].n, cs = q('#cs');
       q('#cg').textContent = D().n + ' için';
       cs.textContent = t;
       const w = card.clientWidth || 300, len = Math.max(...t.split(' ').map(x => x.length), 4);

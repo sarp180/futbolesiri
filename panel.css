@@ -373,3 +373,11 @@
   .uk-t :is(th,td){padding-inline:5px;white-space:normal}
 }
 [data-theme="light"]:not([data-layout="salon"]) :is(.sg,.sr-g) button.on{color:#fff}
+.yo .yn-st{grid-template-columns:repeat(4,minmax(0,1fr))}
+.yo .yn-w .uk-t{margin-top:14px}
+.yo-l{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:0;padding:0}
+.yo-l button{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 16px;border-radius:14px;text-align:left;color:var(--ink);background:var(--sf2)}
+.yo-l b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yo-l small{flex:none;font-size:.92em;color:var(--mute)}
+@media (max-width:760px){.yo .yn-st{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}.yo .yn-q{flex:1 1 100%}}
+.pr-st.yo-uc{grid-template-columns:repeat(3,minmax(0,1fr))}
