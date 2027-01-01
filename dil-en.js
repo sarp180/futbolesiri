@@ -379,10 +379,10 @@ Kazan, hakkında ne dendiğini öğren¦Win and find out what was said
 Sır Oyunu¦Secrets Game
 Çakmak sana neden verildi? Taş kağıt makası kazan, öğren. Kaybedersen sır yanar.¦Why were you given the lighter? Win rock paper scissors to find out. Lose and the secret burns.
 Biri fısıldar, çakmak birine gider. Taş kağıt makası kazanan alan, sırrı öğrenir.¦Someone whispers and the lighter goes to a player. If they win rock paper scissors, they learn the secret.
-Semt 360°¦Izmir 360°
-İzmir sokağını haritada bul¦Find the Izmir street on the map
+Semt 360°¦Street 360°
+Sokağı haritada bul¦Find the street on the map
 GeoGuessr tarzı¦GeoGuessr style
-Gerçek bir İzmir sokağına ışınlan, haritada yerini bul.¦Drop into a real street in Izmir and find it on the map.
+Gerçek bir sokağa ışınlan, haritada yerini bul.¦Drop into a real street and find it on the map.
 Lezzet Mezatı¦Flavour Auction
 En iyi malzemeyi kap¦Grab the best ingredients
 Yemek Açık Artırması¦Food Auction
@@ -783,13 +783,13 @@ Futbolcu Bombası düellolarında haftanın 1.si ol¦Finish 1st of the week in P
 Arma Ustası¦Badge Master
 Arma Bulmaca düellolarında haftanın 1.si ol¦Finish 1st of the week in Badge Quiz duels
 {} Şampiyonu¦{} Champion
-Semt 360°: {} haftalık 1.si ol¦Izmir 360°: finish 1st of the week in {}
+Semt 360°: {} haftalık 1.si ol¦Street 360°: finish 1st of the week in {}
 Kurucu¦Founder
 Yalnız yönetici verebilir¦Only the admin can give this
 Turnuva Şampiyonu¦Tournament Champion
 Gol Kralı¦Top Scorer
 Semt Allahı¦Izmir Legend
-Semt 360°: aynı hafta tüm semtlerde 1. ol¦Izmir 360°: finish 1st in every district in the same week
+Semt 360°: aynı hafta bütün İzmir semtlerinde 1. ol¦Street 360°: finish 1st in every Izmir district in the same week
 Yeni çerçeve açıldı: {}. Profilinden takabilirsin.¦New frame unlocked: {}. Put it on from your profile.
 Serin {}. günde. {} gün daha gelirsen {} çerçevesi açılır.¦Your streak is on day {}. Come back {} more day~s to unlock the {} frame.
 Serin {}. günde.¦Your streak is on day {}.
@@ -868,7 +868,7 @@ Açık Artırma düellosu¦Player Auction duel
 Gizli Futbolcu düellosu¦Mystery Player duel
 Futbolcu Bombası (2–6 kişi)¦Player Bomb (2–6 players)
 Arma Bulmaca düellosu¦Badge Quiz duel
-Semt 360° (2–6 kişi)¦Izmir 360° (2–6 players)
+Semt 360° (2–6 kişi)¦Street 360° (2–6 players)
 5 Takım Avı (2–6 kişi)¦5 Club Hunt (2–6 players)
 Lezzet Mezatı düellosu¦Flavour Auction duel
 {} oynayalım! Oda kodu: {}¦Let's play {}! Room code: {}
@@ -1018,7 +1018,7 @@ Semt değiştir¦Change district
 Diğer oyunlar¦Other games
 Diğer Oyunlar¦Other games
 {} turda daha yakındı¦closer in {} round~s
-Semt 360° · {} · oyun bitti¦Izmir 360° · {} · game over
+Semt 360° · {} · oyun bitti¦Street 360° · {} · game over
 {}'yı avucunun içi gibi biliyorsun.¦You know {} like the back of your hand.
 Sokakları iyi tanıyorsun.¦You know these streets well.
 Sokaklar seni şaşırttı. Bir oyun daha?¦The streets caught you out. Another game?
@@ -1029,7 +1029,7 @@ Sokak dairenin dışında olamaz, içine dokun¦The street can't be outside the 
 Emin misin? Yerini değiştirmek için tekrar dokun¦Sure? Tap again to move your pin
 Onayla¦Confirm
 Harita ya da sokak listesi yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.¦The map or street list could not be loaded. Check your connection and try again.
-Gerçek bir İzmir sokağına düş, haritada yerini bul.¦Land in a real street in Izmir and find it on the map.
+Gerçek bir sokağa düş, haritada yerini bul.¦Land in a real street and find it on the map.
 İkiniz de aynı sokağa bakarsınız. Tabelaları ve binaları inceleyin.¦You both see the same street. Study the signs and buildings.
 *Sırayla* haritada yerini işaretlersiniz. İlk işaret, ikincisi konana kadar gizli kalır; o sırada öbürü bakmasın.¦*Take turns* pinning it on the map. The first pin stays hidden until the second is placed, so no peeking.
 Biriniz onaylayınca öbürünün *1 dakikası* başlar. Süre dolarsa haritadaki iğnesi sayılır, iğne yoksa 0 puan.¦Once one of you confirms, the other has *1 minute*. When time runs out their current pin counts; no pin, 0 points.
@@ -1245,7 +1245,7 @@ Yanlış cevap *2 saniye* götürür. Saati biten durur, diğeri devam eder. {} 
 Koyduğun yer *değişmez* ve sıradaki ismi bilmezsin.¦Placements are *final* and you don't know who's next.
 Doğru sırada duran her ikili *100 puan*. {} tur.¦Every pair in the right order is *100 points*. {} rounds.
 Bir kulüp çıkar. *Sırayla* stadının yerini haritada işaretlersiniz.¦A club appears. *Take turns* pinning its stadium on the map.
-15 km içinde *1000 puan*, uzaklaştıkça azalır.¦*1000 points* within 15 km, fewer the further away you are.
+15 km içinde *1000 puan*, uzaklaştıkça azalır.¦*1000 points* within 9 miles, fewer the further away you are.
 Rakibin nereyi seçtiği tur bitince görünür. {} kulüp.¦You see your rival's pin when the round ends. {} clubs.
 Lev Yaşin¦Lev Yashin
 2026 Dünya Kupası'nı hangi ülke kazandı?¦Which country won the 2026 World Cup?
@@ -1384,6 +1384,9 @@ Bombayı kap!¦Grab the bomb!
 Tuvali boya¦Paint the canvas
 Üstünden ilk geçen patlatır¦First one over it sets it off
 Kendi renginden başla, sürükle¦Start on your colour and drag
+{} logo · en hızlısı {} sn¦{} logo~s · fastest {} s
+Oda sohbeti¦Room chat
+semt seçiyor¦choosing a district
 en kokuşmuş¦is the smelliest
 çorabı en çok kokan¦has the smelliest socks
 horlayınca bütün apartmanı uyandıracak¦would wake the whole building with their snoring
@@ -1974,7 +1977,7 @@ Tur sonunda futbolcu gösterilir.¦The player is shown after each round.
 İpucu {} / {} · şimdi bilirsen {}¦Hint {} / {} · worth {} now
 Ekranda bir kulüp çıkar. Haritada stadının olduğu yere dokun, *Tahmini gönder*.¦A club appears. Tap its stadium's location on the map and press *Send guess*.
 Tahmini gönder¦Send guess
-15 km içinde *1000* puan; uzaklaştıkça azalır (Türkiye kulüplerinde 500 km, Avrupa kulüplerinde 1500 km sonra puan yok).¦*1000* points within 15 km, fewer further away (none beyond 500 km for Turkish clubs or 1500 km for European clubs).
+15 km içinde *1000* puan; uzaklaştıkça azalır (Türkiye kulüplerinde 500 km, Avrupa kulüplerinde 1500 km sonra puan yok).¦*1000* points within 9 miles, fewer further away (none beyond 310 miles for Turkish clubs or 930 miles for European clubs).
 {} kulüp, her biri *{} sn*.{}¦{} clubs, *{} s* each.{}
 {} kulüp, her biri *{} sn*.¦{} clubs, *{} s* each.
 Tur sonunda gerçek yer ve herkesin tahmini haritada görünür.¦The real location and everyone's guesses appear on the map after each round.
@@ -2170,6 +2173,9 @@ Gönderilemedi: {}¦Could not send: {}
 Oyuncular bekleniyor¦Waiting for players
 En fazla {} oyuncu: takım modunu aç¦Up to {} players: turn on team mode
 En fazla {} oyuncu oynayabilir¦Up to {} players can play
+{}. kat · {} tam oturan¦Floor {} · {} perfect drop~s
+{}. kat¦Floor {}
+{} tam oturan¦{} perfect drop~s
 Coğrafya¦Geography
 metre¦metres
 {} metre¦{} metres
@@ -2222,52 +2228,52 @@ Oscar¦Oscars
 taş¦tiles
 pul¦checkers
 kare¦squares
-Nil Nehri yaklaşık kaç kilometredir?¦About how many kilometres long is the Nile?
-Amazon Nehri yaklaşık kaç kilometredir?¦About how many kilometres long is the Amazon?
-Kızılırmak kaç kilometredir?¦How many kilometres long is the Kızılırmak, the longest river entirely in Türkiye?
-Everest Dağı kaç metredir?¦How many metres high is Mount Everest?
-K2 Dağı kaç metredir?¦How many metres high is K2?
-Ağrı Dağı kaç metredir?¦How many metres high is Mount Ararat?
-Erciyes Dağı yaklaşık kaç metredir?¦About how many metres high is Mount Erciyes in Türkiye?
-Uludağ'ın zirvesi kaç metredir?¦How many metres high is the summit of Uludağ in Türkiye?
-Kilimanjaro Dağı kaç metredir?¦How many metres high is Mount Kilimanjaro?
-Japonya'daki Fuji Dağı kaç metredir?¦How many metres high is Mount Fuji in Japan?
-Van Gölü'nün en derin yeri kaç metredir?¦How many metres deep is Lake Van in Türkiye at its deepest point?
-Baykal Gölü'nün en derin yeri kaç metredir?¦How many metres deep is Lake Baikal at its deepest point?
-Mariana Çukuru'nun en derin yeri yaklaşık kaç metredir?¦About how many metres deep is the Mariana Trench at its deepest point?
-Karadeniz'in en derin yeri yaklaşık kaç metredir?¦About how many metres deep is the Black Sea at its deepest point?
-İstanbul Boğazı'nın en dar yeri yaklaşık kaç metredir?¦About how many metres wide is the Bosphorus at its narrowest point?
-Venezuela'daki Angel Şelalesi kaç metredir?¦How many metres high is Angel Falls in Venezuela?
-Dünya'nın çevresi ekvatorda yaklaşık kaç kilometredir?¦About how many kilometres is the Earth's circumference at the equator?
-Ekvator ile Kuzey Kutbu arası yaklaşık kaç kilometredir?¦About how many kilometres is it from the equator to the North Pole?
-Türkiye'nin yüzölçümü yaklaşık kaç kilometrekaredir?¦About how many square kilometres is Türkiye?
-Rusya'nın yüzölçümü yaklaşık kaç milyon kilometrekaredir?¦About how many million square kilometres is Russia?
-Büyük Sahra Çölü yaklaşık kaç kilometrekaredir?¦About how many square kilometres is the Sahara Desert?
+Nil Nehri yaklaşık kaç kilometredir?¦About how many miles long is the Nile?
+Amazon Nehri yaklaşık kaç kilometredir?¦About how many miles long is the Amazon?
+Kızılırmak kaç kilometredir?¦How many miles long is the Kızılırmak, the longest river entirely in Türkiye?
+Everest Dağı kaç metredir?¦How many feet high is Mount Everest?
+K2 Dağı kaç metredir?¦How many feet high is K2?
+Ağrı Dağı kaç metredir?¦How many feet high is Mount Ararat?
+Erciyes Dağı yaklaşık kaç metredir?¦About how many feet high is Mount Erciyes in Türkiye?
+Uludağ'ın zirvesi kaç metredir?¦How many feet high is the summit of Uludağ in Türkiye?
+Kilimanjaro Dağı kaç metredir?¦How many feet high is Mount Kilimanjaro?
+Japonya'daki Fuji Dağı kaç metredir?¦How many feet high is Mount Fuji in Japan?
+Van Gölü'nün en derin yeri kaç metredir?¦How many feet deep is Lake Van in Türkiye at its deepest point?
+Baykal Gölü'nün en derin yeri kaç metredir?¦How many feet deep is Lake Baikal at its deepest point?
+Mariana Çukuru'nun en derin yeri yaklaşık kaç metredir?¦About how many feet deep is the Mariana Trench at its deepest point?
+Karadeniz'in en derin yeri yaklaşık kaç metredir?¦About how many feet deep is the Black Sea at its deepest point?
+İstanbul Boğazı'nın en dar yeri yaklaşık kaç metredir?¦About how many feet wide is the Bosphorus at its narrowest point?
+Venezuela'daki Angel Şelalesi kaç metredir?¦How many feet high is Angel Falls in Venezuela?
+Dünya'nın çevresi ekvatorda yaklaşık kaç kilometredir?¦About how many miles is the Earth's circumference at the equator?
+Ekvator ile Kuzey Kutbu arası yaklaşık kaç kilometredir?¦About how many miles is it from the equator to the North Pole?
+Türkiye'nin yüzölçümü yaklaşık kaç kilometrekaredir?¦About how many square miles is Türkiye?
+Rusya'nın yüzölçümü yaklaşık kaç milyon kilometrekaredir?¦About how many million square miles is Russia?
+Büyük Sahra Çölü yaklaşık kaç kilometrekaredir?¦About how many square miles is the Sahara Desert?
 Türkiye'de kaç il var?¦How many provinces does Türkiye have?
 Afrika'da Birleşmiş Milletler üyesi kaç ülke var?¦How many African countries are members of the United Nations?
 Birleşmiş Milletler'in kaç üye ülkesi var?¦How many member countries does the United Nations have?
 Rusya'da kaç saat dilimi kullanılır?¦How many time zones does Russia use?
 Dünya yüzeyinin yaklaşık yüzde kaçı sularla kaplıdır?¦About what percentage of the Earth's surface is covered by water?
-Dünya'da ölçülen en soğuk hava sıfırın altında yaklaşık kaç derecedir?¦About how many degrees below zero (°C) was the coldest air ever measured on Earth?
-İstanbul ile Ankara arası kara yoluyla yaklaşık kaç kilometredir?¦About how many kilometres is it by road from Istanbul to Ankara?
-Eyfel Kulesi antenleriyle birlikte kaç metredir?¦How many metres tall is the Eiffel Tower, including its antennas?
+Dünya'da ölçülen en soğuk hava sıfırın altında yaklaşık kaç derecedir?¦About how many degrees below zero (°F) was the coldest air ever measured on Earth?
+İstanbul ile Ankara arası kara yoluyla yaklaşık kaç kilometredir?¦About how many miles is it by road from Istanbul to Ankara?
+Eyfel Kulesi antenleriyle birlikte kaç metredir?¦How many feet tall is the Eiffel Tower, including its antennas?
 Eyfel Kulesi'nin tepesine kadar kaç basamak var?¦How many steps are there to the top of the Eiffel Tower?
-Dubai'deki Burç Halife kaç metredir?¦How many metres tall is the Burj Khalifa in Dubai?
+Dubai'deki Burç Halife kaç metredir?¦How many feet tall is the Burj Khalifa in Dubai?
 Empire State Binası kaç katlıdır?¦How many floors does the Empire State Building have?
-Keops Piramidi ilk yapıldığında yaklaşık kaç metreydi?¦About how many metres tall was the Great Pyramid of Giza when it was built?
-Özgürlük Heykeli kaidesiyle birlikte kaç metredir?¦How many metres tall is the Statue of Liberty, including its pedestal?
-Pisa Kulesi yaklaşık kaç metredir?¦About how many metres tall is the Leaning Tower of Pisa?
-Londra'daki Big Ben saat kulesi kaç metredir?¦How many metres tall is the Big Ben clock tower in London?
-Hindistan'daki Tac Mahal yaklaşık kaç metredir?¦About how many metres tall is the Taj Mahal in India?
-1915 Çanakkale Köprüsü'nün iki kulesi arası kaç metredir?¦How many metres apart are the two towers of the 1915 Çanakkale Bridge in Türkiye?
-Yavuz Sultan Selim Köprüsü'nün iki kulesi arası kaç metredir?¦How many metres apart are the two towers of the Yavuz Sultan Selim Bridge in Istanbul?
-San Francisco'daki Golden Gate Köprüsü'nün iki kulesi arası kaç metredir?¦How many metres apart are the two towers of the Golden Gate Bridge in San Francisco?
-İngiltere ile Fransa arasındaki Manş Tüneli yaklaşık kaç kilometredir?¦About how many kilometres long is the Channel Tunnel between England and France?
-Süveyş Kanalı yaklaşık kaç kilometredir?¦About how many kilometres long is the Suez Canal?
-Panama Kanalı yaklaşık kaç kilometredir?¦About how many kilometres long is the Panama Canal?
-Bütün kollarıyla Çin Seddi yaklaşık kaç kilometredir?¦About how many kilometres long is the Great Wall of China, including all its branches?
+Keops Piramidi ilk yapıldığında yaklaşık kaç metreydi?¦About how many feet tall was the Great Pyramid of Giza when it was built?
+Özgürlük Heykeli kaidesiyle birlikte kaç metredir?¦How many feet tall is the Statue of Liberty, including its pedestal?
+Pisa Kulesi yaklaşık kaç metredir?¦About how many feet tall is the Leaning Tower of Pisa?
+Londra'daki Big Ben saat kulesi kaç metredir?¦How many feet tall is the Big Ben clock tower in London?
+Hindistan'daki Tac Mahal yaklaşık kaç metredir?¦About how many feet tall is the Taj Mahal in India?
+1915 Çanakkale Köprüsü'nün iki kulesi arası kaç metredir?¦How many feet apart are the two towers of the 1915 Çanakkale Bridge in Türkiye?
+Yavuz Sultan Selim Köprüsü'nün iki kulesi arası kaç metredir?¦How many feet apart are the two towers of the Yavuz Sultan Selim Bridge in Istanbul?
+San Francisco'daki Golden Gate Köprüsü'nün iki kulesi arası kaç metredir?¦How many feet apart are the two towers of the Golden Gate Bridge in San Francisco?
+İngiltere ile Fransa arasındaki Manş Tüneli yaklaşık kaç kilometredir?¦About how many miles long is the Channel Tunnel between England and France?
+Süveyş Kanalı yaklaşık kaç kilometredir?¦About how many miles long is the Suez Canal?
+Panama Kanalı yaklaşık kaç kilometredir?¦About how many miles long is the Panama Canal?
+Bütün kollarıyla Çin Seddi yaklaşık kaç kilometredir?¦About how many miles long is the Great Wall of China, including all its branches?
 Roma'daki Kolezyum yaklaşık kaç kişi alıyordu?¦About how many people could the Colosseum in Rome hold?
-Büyük bir mavi balina yaklaşık kaç metre olur?¦About how many metres long does a large blue whale grow?
+Büyük bir mavi balina yaklaşık kaç metre olur?¦About how many feet long does a large blue whale grow?
 Zürafanın boynunda kaç omur var?¦How many vertebrae are in a giraffe's neck?
 Ahtapotun kaç kalbi var?¦How many hearts does an octopus have?
 Yetişkin bir köpeğin kaç dişi var?¦How many teeth does an adult dog have?
@@ -2279,9 +2285,9 @@ Tavşanların gebeliği yaklaşık kaç gün sürer?¦About how many days are ra
 Tavuk yumurtasından civciv kaç günde çıkar?¦How many days does a chicken egg take to hatch?
 Yengecin kıskaçlarıyla birlikte kaç bacağı var?¦How many legs does a crab have, including its claws?
 Bal arısının kaç gözü var?¦How many eyes does a honeybee have?
-Devekuşu saatte yaklaşık kaç kilometre hızla koşar?¦About how many kilometres per hour can an ostrich run?
-Bir devekuşu yumurtası yaklaşık kaç gramdır?¦About how many grams does an ostrich egg weigh?
-Zürafanın dili yaklaşık kaç santimetredir?¦About how many centimetres long is a giraffe's tongue?
+Devekuşu saatte yaklaşık kaç kilometre hızla koşar?¦About how many miles per hour can an ostrich run?
+Bir devekuşu yumurtası yaklaşık kaç gramdır?¦About how many pounds does an ostrich egg weigh?
+Zürafanın dili yaklaşık kaç santimetredir?¦About how many inches long is a giraffe's tongue?
 Bir kirpinin sırtında yaklaşık kaç diken var?¦About how many spines does a hedgehog have on its back?
 Koala günde yaklaşık kaç saat uyur?¦About how many hours a day does a koala sleep?
 Yetişkin bir insanın vücudunda kaç kemik var?¦How many bones are in the adult human body?
@@ -2295,19 +2301,19 @@ Bir insan ayağında kaç kemik var?¦How many bones are in the human foot?
 Yetişkin insanın kalbi günde yaklaşık kaç kez atar?¦About how many times a day does an adult's heart beat?
 Yetişkin insan günde yaklaşık kaç kez nefes alır?¦About how many breaths does an adult take a day?
 İnsan dakikada yaklaşık kaç kez göz kırpar?¦About how many times a minute does a person blink?
-Yetişkin insanın vücudunda yaklaşık kaç litre kan var?¦About how many litres of blood are in an adult's body?
+Yetişkin insanın vücudunda yaklaşık kaç litre kan var?¦About how many gallons of blood are in an adult's body?
 İnsanın başında yaklaşık kaç saç teli var?¦About how many hairs are on a human head?
-Saç bir ayda yaklaşık kaç milimetre uzar?¦About how many millimetres does hair grow in a month?
-Yetişkin insanın beyni yaklaşık kaç gramdır?¦About how many grams does an adult's brain weigh?
+Saç bir ayda yaklaşık kaç milimetre uzar?¦About how many inches does hair grow in a month?
+Yetişkin insanın beyni yaklaşık kaç gramdır?¦About how many pounds does an adult's brain weigh?
 Bir alyuvar yaklaşık kaç gün yaşar?¦About how many days does a red blood cell live?
 Yetişkin insan vücudunun yaklaşık yüzde kaçı sudur?¦About what percentage of an adult's body is water?
 İnsan beyninde yaklaşık kaç milyar sinir hücresi var?¦About how many billion nerve cells are in the human brain?
-Ay'ın Dünya'ya ortalama uzaklığı kaç kilometredir?¦How many kilometres is the Moon from the Earth on average?
-Güneş'in Dünya'ya uzaklığı yaklaşık kaç milyon kilometredir?¦About how many million kilometres is the Sun from the Earth?
+Ay'ın Dünya'ya ortalama uzaklığı kaç kilometredir?¦How many miles is the Moon from the Earth on average?
+Güneş'in Dünya'ya uzaklığı yaklaşık kaç milyon kilometredir?¦About how many million miles is the Sun from the Earth?
 Güneş ışığı Dünya'ya yaklaşık kaç saniyede gelir?¦About how many seconds does sunlight take to reach the Earth?
-Işık boşlukta saniyede yaklaşık kaç kilometre yol alır?¦About how many kilometres does light travel per second in a vacuum?
-Güneş'in yüzeyi yaklaşık kaç derecedir?¦About how many degrees (°C) is the surface of the Sun?
-Venüs'ün yüzeyi yaklaşık kaç derecedir?¦About how many degrees (°C) is the surface of Venus?
+Işık boşlukta saniyede yaklaşık kaç kilometre yol alır?¦About how many miles does light travel per second in a vacuum?
+Güneş'in yüzeyi yaklaşık kaç derecedir?¦About how many degrees (°F) is the surface of the Sun?
+Venüs'ün yüzeyi yaklaşık kaç derecedir?¦About how many degrees (°F) is the surface of Venus?
 Merkür, Güneş'in çevresini kaç günde dolanır?¦How many days does Mercury take to orbit the Sun?
 Mars, Güneş'in çevresini kaç günde dolanır?¦How many days does Mars take to orbit the Sun?
 Venüs kendi çevresinde kaç günde döner?¦How many days does Venus take to spin once on its axis?
@@ -2315,14 +2321,14 @@ Jüpiter, Güneş'in çevresini yaklaşık kaç yılda dolanır?¦About how many
 Satürn, Güneş'in çevresini yaklaşık kaç yılda dolanır?¦About how many years does Saturn take to orbit the Sun?
 Neptün, Güneş'in çevresini yaklaşık kaç yılda dolanır?¦About how many years does Neptune take to orbit the Sun?
 Jüpiter'de bir gün yaklaşık kaç saat sürer?¦About how many hours long is a day on Jupiter?
-Dünya'nın ekvatordaki çapı kaç kilometredir?¦How many kilometres is the Earth's diameter at the equator?
-Ay'ın çapı yaklaşık kaç kilometredir?¦About how many kilometres is the Moon's diameter?
-Mars'ın çapı yaklaşık kaç kilometredir?¦About how many kilometres is the diameter of Mars?
-Jüpiter'in ekvatordaki çapı kaç kilometredir?¦How many kilometres is Jupiter's diameter at the equator?
-Güneş'in çapı yaklaşık kaç kilometredir?¦About how many kilometres is the Sun's diameter?
-Mars'taki Olympus Dağı yaklaşık kaç kilometre yüksektir?¦About how many kilometres high is Olympus Mons on Mars?
-Uluslararası Uzay İstasyonu yaklaşık kaç kilometre yüksekte uçar?¦About how many kilometres above the Earth does the International Space Station fly?
-Uluslararası Uzay İstasyonu saatte yaklaşık kaç kilometre hızla gider?¦About how many kilometres per hour does the International Space Station travel?
+Dünya'nın ekvatordaki çapı kaç kilometredir?¦How many miles is the Earth's diameter at the equator?
+Ay'ın çapı yaklaşık kaç kilometredir?¦About how many miles is the Moon's diameter?
+Mars'ın çapı yaklaşık kaç kilometredir?¦About how many miles is the diameter of Mars?
+Jüpiter'in ekvatordaki çapı kaç kilometredir?¦How many miles is Jupiter's diameter at the equator?
+Güneş'in çapı yaklaşık kaç kilometredir?¦About how many miles is the Sun's diameter?
+Mars'taki Olympus Dağı yaklaşık kaç kilometre yüksektir?¦About how many miles high is Olympus Mons on Mars?
+Uluslararası Uzay İstasyonu yaklaşık kaç kilometre yüksekte uçar?¦About how many miles above the Earth does the International Space Station fly?
+Uluslararası Uzay İstasyonu saatte yaklaşık kaç kilometre hızla gider?¦About how many miles per hour does the International Space Station travel?
 Uluslararası Uzay İstasyonu günde yaklaşık kaç kez Dünya'yı dolanır?¦About how many times a day does the International Space Station orbit the Earth?
 Apollo görevlerinde kaç kişi Ay'da yürüdü?¦How many people walked on the Moon during the Apollo missions?
 Halley kuyruklu yıldızı yaklaşık kaç yılda bir görünür?¦About how many years pass between appearances of Halley's Comet?
@@ -2361,24 +2367,24 @@ Kanuni Sultan Süleyman kaç yıl tahtta kaldı?¦For how many years did Suleima
 İngiltere ile Fransa arasındaki Yüz Yıl Savaşları kaç yıl sürdü?¦How many years did the Hundred Years' War between England and France last?
 Periyodik tabloda kaç element var?¦How many elements are in the periodic table?
 Altının atom numarası kaçtır?¦What is the atomic number of gold?
-Altın yaklaşık kaç derecede erir?¦At about how many degrees (°C) does gold melt?
-Demir yaklaşık kaç derecede erir?¦At about how many degrees (°C) does iron melt?
-Mutlak sıfır, sıfırın altında yaklaşık kaç derecedir?¦About how many degrees below zero (°C) is absolute zero?
-Ses, 20 derecelik havada saniyede yaklaşık kaç metre yol alır?¦About how many metres per second does sound travel in air at 20 °C?
-Everest'in zirvesinde su yaklaşık kaç derecede kaynar?¦At about how many degrees (°C) does water boil on the summit of Everest?
+Altın yaklaşık kaç derecede erir?¦At about how many degrees (°F) does gold melt?
+Demir yaklaşık kaç derecede erir?¦At about how many degrees (°F) does iron melt?
+Mutlak sıfır, sıfırın altında yaklaşık kaç derecedir?¦About how many degrees below zero (°F) is absolute zero?
+Ses, 20 derecelik havada saniyede yaklaşık kaç metre yol alır?¦About how many feet per second does sound travel in air at 68 °F?
+Everest'in zirvesinde su yaklaşık kaç derecede kaynar?¦At about how many degrees (°F) does water boil on the summit of Everest?
 Soluduğumuz havanın yaklaşık yüzde kaçı azottur?¦About what percentage of the air we breathe is nitrogen?
 Soluduğumuz havanın yaklaşık yüzde kaçı oksijendir?¦About what percentage of the air we breathe is oxygen?
 Su donunca hacmi yaklaşık yüzde kaç artar?¦By about what percentage does water expand when it freezes?
-Bir litre deniz suyunda ortalama yaklaşık kaç gram tuz var?¦About how many grams of salt are in a litre of seawater on average?
-Bir kara mili yaklaşık kaç metredir?¦About how many metres are in a mile?
-Bir deniz mili kaç metredir?¦How many metres are in a nautical mile?
-Bir varil petrol yaklaşık kaç litredir?¦About how many litres are in a barrel of oil?
+Bir litre deniz suyunda ortalama yaklaşık kaç gram tuz var?¦About how many ounces of salt are in a gallon of seawater on average?
+Bir kara mili yaklaşık kaç metredir?¦About how many feet are in a mile?
+Bir deniz mili kaç metredir?¦How many feet are in a nautical mile?
+Bir varil petrol yaklaşık kaç litredir?¦About how many gallons are in a barrel of oil?
 Bir ons altın yaklaşık kaç gramdır?¦About how many grams are in a troy ounce of gold?
 Bir günde kaç saniye var?¦How many seconds are in a day?
 Bir haftada kaç dakika var?¦How many minutes are in a week?
 365 günlük bir yılda kaç saat var?¦How many hours are in a 365-day year?
 1'den 100'e kadar olan sayıların toplamı kaçtır?¦What is the sum of the numbers from 1 to 100?
-A4 kâğıdın uzun kenarı kaç milimetredir?¦How many millimetres is the long side of an A4 sheet?
+A4 kâğıdın uzun kenarı kaç milimetredir?¦How many inches is the long side of an A4 sheet?
 Karpuzun yaklaşık yüzde kaçı sudur?¦About what percentage of a watermelon is water?
 Salatalığın yaklaşık yüzde kaçı sudur?¦About what percentage of a cucumber is water?
 Standart bir piyanoda kaç tuş var?¦How many keys does a standard piano have?
@@ -2387,21 +2393,21 @@ Rus alfabesinde kaç harf var?¦How many letters are in the Russian alphabet?
 Yunan alfabesinde kaç harf var?¦How many letters are in the Greek alphabet?
 İstiklal Marşı'nın tamamı kaç dizedir?¦How many lines are in the full Turkish national anthem?
 Kur'an-ı Kerim'de kaç sure var?¦How many surahs are in the Quran?
-Mona Lisa tablosunun yüksekliği kaç santimetredir?¦How many centimetres tall is the Mona Lisa?
-Michelangelo'nun Davut heykeli yaklaşık kaç santimetredir?¦About how many centimetres tall is Michelangelo's David?
+Mona Lisa tablosunun yüksekliği kaç santimetredir?¦How many inches tall is the Mona Lisa?
+Michelangelo'nun Davut heykeli yaklaşık kaç santimetredir?¦About how many feet tall is Michelangelo's David?
 Titanik filmi kaç Oscar kazandı?¦How many Oscars did the film Titanic win?
 Okey takımında sahte okeylerle birlikte kaç taş var?¦How many tiles are in a set for the Turkish game Okey, including the false jokers?
 Domino takımında kaç taş var?¦How many tiles are in a standard domino set?
 Tavlada iki oyuncunun toplam kaç pulu var?¦How many checkers do the two backgammon players have in total?
 Satranç tahtasında kaç kare var?¦How many individual squares are on a chessboard?
 Klasik Rubik küpünün dışında toplam kaç renkli kare var?¦How many coloured squares are on the outside of a classic Rubik's Cube?
-Maraton koşusu kaç metredir?¦How many metres long is a marathon?
-Basketbol potasının çemberi yerden kaç santimetre yüksektedir?¦How many centimetres above the floor is a basketball hoop?
-Erkekler voleybolunda file kaç santimetre yüksektedir?¦How many centimetres high is the net in men's volleyball?
-Kadınlar voleybolunda file kaç santimetre yüksektedir?¦How many centimetres high is the net in women's volleyball?
-Masa tenisi masasının uzunluğu kaç santimetredir?¦How many centimetres long is a table tennis table?
-Erkekler gülle atmada gülle kaç gramdır?¦How many grams does the men's shot put weigh?
-Erkekler cirit atmada cirit en az kaç gramdır?¦How many grams must a men's javelin weigh at least?
+Maraton koşusu kaç metredir?¦How many miles long is a marathon?
+Basketbol potasının çemberi yerden kaç santimetre yüksektedir?¦How many feet above the floor is a basketball hoop?
+Erkekler voleybolunda file kaç santimetre yüksektedir?¦How many feet high is the net in men's volleyball?
+Kadınlar voleybolunda file kaç santimetre yüksektedir?¦How many feet high is the net in women's volleyball?
+Masa tenisi masasının uzunluğu kaç santimetredir?¦How many feet long is a table tennis table?
+Erkekler gülle atmada gülle kaç gramdır?¦How many pounds does the men's shot put weigh?
+Erkekler cirit atmada cirit en az kaç gramdır?¦How many pounds must a men's javelin weigh at least?
 Dartta tek okla en çok kaç puan alınır?¦What is the highest score with a single dart?
 Sahte Sözlük¦Fake Dictionary
 Transfer Geçmişi¦Transfer History
@@ -2418,7 +2424,7 @@ Tüm zamanlar¦All time
 Herkes¦Everyone
 Bütün semtler¦All districts
 Bu haftanın semt birincileri¦This week's district winners
-Semtinde birinci olan o semtin çerçevesini, bütün semtlerde birinci olan Semt Allahı ünvanını kazanır.¦Win a district to earn its frame; win every district to earn the Izmir Legend title.
+Semtinde birinci olan o semtin çerçevesini, bütün İzmir semtlerinde birinci olan Semt Allahı ünvanını kazanır.¦Win a district to earn its frame; win every Izmir district to earn the Izmir Legend title.
 Henüz birinci yok¦No winner yet
 Bağlantı kurulamadı.¦Could not connect.
 Tablo açılamadı: Firestore kuralları yayınlanmamış olabilir.¦The table could not be opened.
@@ -2519,7 +2525,7 @@ skorlar¦scores
 engeller¦blocks
 {}: {} oyun¦{}: {} game~s
 Duyuru metni¦Announcement text
-Örn. Bu akşam 20.00'de Semt 360 turnuvası var!¦E.g. Izmir 360° tournament tonight at 20:00!
+Örn. Bu akşam 20.00'de Semt 360 turnuvası var!¦E.g. Street 360° tournament tonight at 20:00!
 Süz¦Filter
 Kullanıcı ara¦Search users
 Kullanıcı¦Users
@@ -2754,7 +2760,7 @@ Kendine *çarpma*! Çok yıldızı olan kazanır¦*Don't hit* yourself! The most
 Biri çakmağı tutana *gizlice fısıldar*¦Someone *secretly whispers* to the player with the lighter
 O da çakmağı *söze uyan kişiye* verir¦They give it to *whoever fits the words*
 Taş kağıt makası kazanırsa *sırrı öğrenir*¦Win rock paper scissors to *learn the secret*
-Bir İzmir sokağındasın, *etrafına bak*¦You're on a street in Izmir, so *look around*
+Bir sokaktasın, *etrafına bak*¦You're on a street, so *look around*
 Nerede olduğunu *haritada işaretle*¦*Pin* where you are on the map
 Bir *yemek* gelir, temeli hazırdır¦A *dish* appears with its base ready
 Malzemeler için *artır* ya da *pas* de¦*Raise* or *pass* for each ingredient
@@ -3421,6 +3427,10 @@ Bu arkadaşını az önce davet ettin. Birkaç saniye sonra tekrar çağırabili
 *{}* seni *{}* için çağırıyor.¦*{}* wants to play *{}* with you.
 *{}* seni *{}* için davet ediyor.¦*{}* invites you to play *{}*.
 Tekrar davet et¦Invite again
+Bu semti avucunun içi gibi biliyorsun.¦You know this district like the back of your hand.
+Bölge¦Region
+{}. tur · {}¦Round {} · {}
+Amerika¦USA
 {} cumartesi sabahı ne yapar?¦What does {} do on a Saturday morning?
 Öğlene kadar uyur¦Sleeps till noon
 Dizi açar¦Watches a series

@@ -184,7 +184,7 @@ const FRAMES = [
   { id: 'vip', cat: 'ozel', name: 'VIP', need: 'Yalnız yönetici verebilir', anim: true },
   { id: 'turnuva', cat: 'ozel', name: 'Turnuva Şampiyonu', need: 'Yalnız yönetici verebilir', anim: true },
   { id: 'golkrali', cat: 'ozel', name: 'Gol Kralı', need: 'Yalnız yönetici verebilir', anim: true },
-  { id: GOD, cat: 'sampiyon', name: 'Semt Allahı', title: 'Semt Allahı', need: 'Semt 360°: aynı hafta tüm semtlerde 1. ol', anim: true },
+  { id: GOD, cat: 'sampiyon', name: 'Semt Allahı', title: 'Semt Allahı', need: 'Semt 360°: aynı hafta bütün İzmir semtlerinde 1. ol', anim: true },
 ];
 const FRAME = Object.fromEntries(FRAMES.map(f => [f.id, f]));
 const okPhoto = s => typeof s === 'string' && s.length < 250000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
@@ -1143,7 +1143,7 @@ window.FE = {
       let all = true;
       for (const r of REGIONS) {
         const top = leader(rows.filter(x => x.game === 'geo' && x.mode === 'solo' && (x.region || 'gaziemir') === r.id), 'best') === me.uid;
-        if (top) got.add('semt-' + r.id); else all = false;
+        if (top) got.add('semt-' + r.id); else if (!r.e || r.e === 'İzmir') all = false;
       }
       if (all) got.add(GOD);
       if (wk === lastWk && rows.length && !weeks.some(w => w.startsWith(wk + ':'))) {

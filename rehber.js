@@ -120,7 +120,7 @@ const Rehber = (() => {
     penguen: ['penguen|Kendi pengueninden <b>ok çek</b>, yönü ver', 'dusen|Hepsi <b>aynı anda</b> kayar, rakibi suya it', 'buz|Buz her tur <b>küçülür</b>. Son kalan kazanır'],
     klon: ['yildiz|Topu parmağınla götür, <b>yıldız topla</b>', 'klon|Her yıldızda <b>eski halin</b> peşine takılır', 'carp|Kendine <b>çarpma</b>! Çok yıldızı olan kazanır'],
     cakmak: ['fisilda|Biri çakmağı tutana <b>gizlice fısıldar</b>', 'cakmak|O da çakmağı <b>söze uyan kişiye</b> verir', 'tkm|Taş kağıt makası kazanırsa <b>sırrı öğrenir</b>'],
-    pin: ['sokak|Bir İzmir sokağındasın, <b>etrafına bak</b>', 'harita|Nerede olduğunu <b>haritada işaretle</b>', 'isabet|<b>Yakın olan</b> çok puan alır'],
+    pin: ['sokak|Bir sokaktasın, <b>etrafına bak</b>', 'harita|Nerede olduğunu <b>haritada işaretle</b>', 'isabet|<b>Yakın olan</b> çok puan alır'],
     food: ['yemek|Bir <b>yemek</b> gelir, temeli hazırdır', 'cekic|Malzemeler için <b>artır</b> ya da <b>pas</b> de', 'elma|Yakışan malzeme <b>çok puan</b> getirir'],
     mark: ['logolar|Dört logonun <b>biri gerçek</b>', 'goz|Rengine ve şekline <b>iyi bak</b>', 'dokun|Gerçeğe <b>önce dokunan</b> çok puan alır'],
     rope: ['islem|Kendi <b>işlemini çöz</b>', 'ip|Doğru cevap halatı <b>sana çeker</b>', 'kupa|Çizgiyi <b>geçiren</b> kazanır'],

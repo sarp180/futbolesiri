@@ -7,10 +7,10 @@
     koy(l) { try { G.localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {} },
   };
   function siklar(q, rnd) {
-    const c = q.c, yuz = /yüzde/.test(q.b + q.s), top = q.y ? 2025 : yuz ? 99 : Infinity, hane = String(c).length, z = 10 ** Math.max(0, Math.min(hane - 2, String(c).match(/0*$/)[0].length));
+    const c = q.c, yuz = /yüzde/.test(q.b + q.s), top = q.y ? 2025 : yuz ? 99 : Infinity, dip = /sıfırın altında/.test(q.s) ? 20 : 1, hane = String(c).length, z = 10 ** Math.max(0, Math.min(hane - 2, String(c).match(/0*$/)[0].length));
     const adim = q.y ? (c >= 1900 ? 3 + rnd() * 9 : c >= 1500 ? 8 + rnd() * 25 : 20 + rnd() * 60) : yuz ? 4 + rnd() * 7 : 0, g = 1.14 + rnd() * .3, oy = () => .75 + rnd() * .5;
     const l = [c], alt = Math.floor(rnd() * N);
-    const asagi = () => { const p = l[0], v = Math.min(p - z, Math.round((adim ? p - adim * oy() : p / (1 + (g - 1) * oy())) / z) * z); if (v < 1) return false; l.unshift(v); return true; };
+    const asagi = () => { const p = l[0], v = Math.min(p - z, Math.round((adim ? p - adim * oy() : p / (1 + (g - 1) * oy())) / z) * z); if (v < dip) return false; l.unshift(v); return true; };
     const yukari = () => { const p = l[l.length - 1], v = Math.max(p + z, Math.round((adim ? p + adim * oy() : p * (1 + (g - 1) * oy())) / z) * z); if (v > top) return false; l.push(v); return true; };
     for (let i = 0; i < alt && asagi(); i++);
     while (l.length < N && yukari());
@@ -74,6 +74,19 @@
     result(st, ctx) { const r = MP.ranking(ctx, st.stats); r.rows.forEach(x => { x.alt = x.tam ? `${x.tam} tam isabet` : 'Tam isabet yok'; }); return r; },
   });
 
+  const EN = G.DIL && G.DIL.en, OLCU = { km: [.621371, 'miles'], metre: [3.28084, 'feet'], 'km²': [.386102, 'square miles'], 'milyon km²': [.386102, 'million square miles'], 'milyon km': [.621371, 'million miles'], '°C': [1.8, '°F', 32], 'km/saat': [.621371, 'mph'], cm: [.393701, 'inches'], mm: [.0393701, 'inches'], litre: [.264172, 'gallons'], gram: [.00220462, 'pounds'] };
+  const OZEL = [[/kara mili/, 3.28154, 'feet'], [/Maraton/, .000621371, 'miles'], [/Davut|çember|file kaç|Masa tenisi/, .0328084, 'feet'], [/sıfırın altında/, 1.8, '°F', -32], [/deniz suyunda/, .133526, 'ounces'], [/ons altın/, 1, 'grams']];
+  const olcu = q => { if (!EN || q.y || !OLCU[q.b]) return null; const o = OZEL.find(x => x[0].test(q.s)); return o ? o.slice(1) : OLCU[q.b]; };
+  const cevir = (n, q, l) => {
+    const o = olcu(q); if (!o) return n;
+    const v = Math.max(n * o[0] + (o[2] || 0), 0), z = l && l.length ? 10 ** Math.min(...l.map(x => String(x).match(/0*$/)[0].length)) / 10 : 1;
+    return v < 1 ? +v.toFixed(2) : v < 20 ? +v.toFixed(1) : z > 1 ? Math.round(v / z) * z : Math.round(v);
+  };
+  const goster = (n, q, l) => { if (!EN) return yaz(n, q); const v = cevir(n, q, l); return q.y ? String(v) : v.toLocaleString('en-US'); };
+  const fark = (a, c, q, l) => { if (!EN) return yaz(Math.abs(a - c)); return (+Math.abs(cevir(a, q, l) - cevir(c, q, l)).toFixed(2)).toLocaleString('en-US'); };
+  const birim = q => (olcu(q) || [0, q.b])[1];
+  Object.assign(MP.yakin, { cevir, goster, birim });
+
   if (!MP.pano) return;
 
   MP.ui.yakin = {
@@ -95,14 +108,14 @@
         const g = v.g, rev = g.stage === 'rev', kilit = !rev && (g.done.includes(x.id) || x.bekle === g.round), l = g.sik[x.id];
         x.r.classList.toggle('rev', rev); x.r.classList.toggle('done', kilit); x.r.classList.toggle('on', rev && g.best.includes(x.id));
         if (!l) { x.l.innerHTML = ''; return; }
-        if (x.no !== g.round) { x.no = g.round; x.l.innerHTML = l.map((n, i) => `<button type="button" class="yk-t" data-i="${i}">${yaz(n, g.q)}</button>`).join(''); }
+        if (x.no !== g.round) { x.no = g.round; x.l.innerHTML = l.map((n, i) => `<button type="button" class="yk-t" data-i="${i}">${goster(n, g.q, l)}</button>`).join(''); }
         [...x.l.children].forEach((b, i) => {
           b.disabled = rev || kilit;
           b.className = 'yk-t' + (!rev ? '' : l[i] === g.sol ? ' dogru' : ' sonuk') + (rev && g.ans[x.id] === l[i] ? ' benim' : '');
         });
         if (!rev) return F.st(x, kilit ? 'Seçimin kilitlendi' : '');
         const f = g.fark[x.id], al = g.al[x.id];
-        F.st(x, f == null ? 'Seçim yok' : (f ? `${yaz(f)} ${g.q.b} uzakta` : 'Tam isabet!') + (al ? ' · +' + al : ''), al ? 'ok' : 'no');
+        F.st(x, f == null ? 'Seçim yok' : (f ? `${fark(g.ans[x.id], g.sol, g.q, l)} ${birim(g.q)} uzakta` : 'Tam isabet!') + (al ? ' · +' + al : ''), al ? 'ok' : 'no');
       }
       function cizgi() {
         const g = v.g, ps = v.players.filter(p => !p.spec).slice(0, 2), far = Math.max(1, ...Object.values(g.fark));
@@ -112,11 +125,11 @@
       return {
         update(nv) {
           v = nv; const g = v.g, rev = g.stage === 'rev';
-          F.sync(v, true, `Tur ${g.round} / ${g.n}`, g.q.k, p => (rev ? `<i class="sb-p${g.best.includes(p.id) ? '' : ' no'}">${g.ans[p.id] == null ? '–' : yaz(g.ans[p.id], g.q)}</i>` : g.done.includes(p.id) ? '<i class="sb-ok">Hazır</i>' : ''));
+          F.sync(v, true, `Tur ${g.round} / ${g.n}`, g.q.k, p => (rev ? `<i class="sb-p${g.best.includes(p.id) ? '' : ' no'}">${g.ans[p.id] == null ? '–' : goster(g.ans[p.id], g.q, g.sik[p.id])}</i>` : g.done.includes(p.id) ? '<i class="sb-ok">Hazır</i>' : ''));
           F.clock.set(g.deadline, rev ? REV : v.cfg.time * 1000);
-          F.$('.yk-q b').textContent = g.q.s; F.$('.yk-q span').textContent = g.q.y ? '' : `Birim: ${g.q.b}`; F.$('.yk-q span').hidden = rev || g.q.y;
+          F.$('.yk-q b').textContent = g.q.s; F.$('.yk-q span').textContent = g.q.y ? '' : `Birim: ${birim(g.q)}`; F.$('.yk-q span').hidden = rev || g.q.y;
           F.$('.yk-r').hidden = !rev;
-          if (rev) { F.$('.yk-r strong').textContent = yaz(g.sol, g.q) + (g.q.y ? '' : ' ' + g.q.b); cizgi(); }
+          if (rev) { F.$('.yk-r strong').textContent = goster(g.sol, g.q, Object.values(g.sik)[0]) + (g.q.y ? '' : ' ' + birim(g.q)); cizgi(); }
           F.P.forEach(x => { if (x.id) paint(x); });
         },
         destroy() { document.removeEventListener('keydown', key); F.clock.stop(); },

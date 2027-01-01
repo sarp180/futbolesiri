@@ -122,7 +122,7 @@ const Takim5 = {
             <div class="top"><button class="back">← Oyunlar</button><span class="crumb">5 Takım Avı · bitti</span><span></span></div>
             <div class="geo-card wide">
               <p class="geo-k">5 Takım Avı · ${T5.ROUNDS} tur</p>
-              <p class="geo-big">${solo ? S.sc[0] + '<small> puan</small>' : Soc.esc(rank[0].p) + (rank[1] && rank[1].s === rank[0].s ? ' · berabere' : ' kazandı')}</p>
+              <p class="geo-big">${solo ? S.sc[0] + '<small> puan</small>' : (rank[1] && rank[1].s === rank[0].s ? 'Berabere' : Soc.esc(rank[0].p) + ' kazandı')}</p>
               <ol class="geo-log">${solo ? S.log.map(x => `<li><span>${x.r + 1}. ${Soc.esc(x.n)}</span><b>${x.pts ? '✓' : '✗'}</b><i>+${x.pts}</i></li>`).join('')
                 : rank.map((x, i) => `<li><span>${i + 1}. ${Soc.esc(x.p)}</span><b></b><i>${x.s}</i></li>`).join('')}</ol>
               <div class="a-btns"><button class="big" id="again">Tekrar oyna</button><button class="big ghost" id="home">Başka oyun seç</button></div>

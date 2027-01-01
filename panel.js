@@ -49,14 +49,17 @@ Social.leaderboard = function () {
       ['ortak', 'Ortak Oyuncu', 'link', 'doğru'], ['gizli', 'Gizli Futbolcu', 'ask', 'puan'], ['takim5', '5 Takım Avı', 'target', 'puan'], ['yemek', 'Lezzet Mezatı', 'food', 'puan']];
     const DUEL = ['auction', 'ortak', 'gizli', 'yemek'];
     const REGIONS = Geo.REGIONS, regOf = r => r.region || 'gaziemir';
+    const grOf = id => (REGIONS.find(r => r.id === id) || REGIONS[0]).g;
+    const bolge = () => st.region === 'all' ? '' : st.region.startsWith('g:') ? st.region.slice(2) : grOf(st.region);
     if (!GAMES.some(g => g[0] === st.game)) st.game = 'all';
+    if (st.region !== 'all' && !REGIONS.some(r => r.id === st.region || 'g:' + r.g === st.region)) st.region = 'all';
     root.innerHTML = `<section class="pn sr">${Pn.top('Liderlik tablosu')}
       <div class="sr-w">
         <nav class="sr-g" id="tg" aria-label="Oyun seç"></nav>
         <div class="sr-m">
           <div class="sr-h"><h1 id="th"></h1><div class="sr-f">
             <div class="sg" id="tm" role="group" aria-label="Oyun türü"></div><div class="sg" id="tp" role="group" aria-label="Zaman"></div><div class="sg" id="ts" role="group" aria-label="Kimler"></div></div></div>
-          <div class="sg sr-r" id="tr" role="group" aria-label="Semt"></div>
+          <div class="sg sr-r" id="tb1" role="group" aria-label="Bölge"></div><div class="sg sr-r" id="tr" role="group" aria-label="Semt"></div>
           <div id="tb" aria-live="polite">${wait()}</div>
           <p class="sr-n" id="tn"></p>
           <section class="sr-c" id="ch" hidden></section>
@@ -82,18 +85,24 @@ Social.leaderboard = function () {
       Pn.seg($('#tm', root), [['solo', 'Tek kişilik'], ['duel', 'Düello']], st.mode, pick('mode'));
       Pn.seg($('#tp', root), [['day', 'Bugün'], ['week', 'Bu hafta'], ['all', 'Tüm zamanlar']], st.period, pick('period'));
       Pn.seg($('#ts', root), [['all', 'Herkes'], ['friends', 'Arkadaşlar']], st.scope, pick('scope'));
-      $('#tr', root).hidden = st.game !== 'geo';
-      Pn.seg($('#tr', root), [['all', 'Bütün semtler']].concat(REGIONS.map(r => [r.id, r.name])), st.region, pick('region'));
+      const gr = bolge();
+      $('#tb1', root).hidden = st.game !== 'geo'; $('#tr', root).hidden = st.game !== 'geo' || !gr;
+      Pn.seg($('#tb1', root), [['all', 'Bütün semtler']].concat(Geo.GROUPS.map(g => ['g:' + g.id, g.name])), gr ? 'g:' + gr : 'all', pick('region'));
+      if (gr) {
+        const tr = $('#tr', root), l = REGIONS.filter(r => r.g === gr); tr.innerHTML = '';
+        Pn.seg(tr, [['g:' + gr, 'Hepsi']].concat(l.map(r => [r.id, r.name])), st.region, pick('region'));
+        l.forEach((r, i) => { if (!i || l[i - 1].e !== r.e) tr.children[tr.children.length - l.length + i].before(Object.assign(document.createElement('h3'), { className: 'sx-ey', textContent: r.e })); });
+      }
     }
     async function champs(fe, my) {
       const el = $('#ch', root);
       if (st.game !== 'geo') { el.hidden = true; return; }
       const rows = await fe.scores({ game: 'geo', period: 'week' }).catch(() => []);
       if (!alive || my !== token) return;
-      el.innerHTML = `<h2>Bu haftanın semt birincileri</h2><p>Semtinde birinci olan o semtin çerçevesini, bütün semtlerde birinci olan Semt Allahı ünvanını kazanır.</p><ul>${REGIONS.map(r => {
+      el.innerHTML = `<h2>Bu haftanın semt birincileri</h2><p>Semtinde birinci olan o semtin çerçevesini, bütün İzmir semtlerinde birinci olan Semt Allahı ünvanını kazanır.</p>${Geo.GROUPS.filter(g => !bolge() || g.id === bolge()).map(g => `<h3>${g.name}</h3>${[...new Set(REGIONS.filter(r => r.g === g.id).map(r => r.e))].map(e => `<h4>${e}</h4><ul>${REGIONS.filter(r => r.g === g.id && r.e === e).map(r => {
         const best = rows.filter(x => x.mode === 'solo' && regOf(x) === r.id).sort((a, b) => b.score - a.score)[0];
         return `<li><span>${Soc.esc(r.name)}</span>${best ? `${fe.avHTML(best.uid, best.username)}<b>${fe.nameHTML(best.uid, best.username)}</b><em>${n(best.score)}</em>` : '<b class="no">Henüz birinci yok</b>'}</li>`;
-      }).join('')}</ul>`;
+      }).join('')}</ul>`).join('')}`).join('')}`;
       el.hidden = false; fe.paint(el);
     }
     async function load() {
@@ -109,7 +118,7 @@ Social.leaderboard = function () {
       catch (e) { if (!stale()) fail(e.code === 'permission-denied' ? 'Tablo açılamadı: Firestore kuralları yayınlanmamış olabilir.' : 'Tablo açılamadı.'); return; }
       if (stale()) return;
       rows = rows.filter(r => r.mode === st.mode);
-      if (st.game === 'geo' && st.region !== 'all') rows = rows.filter(r => regOf(r) === st.region);
+      if (st.game === 'geo' && st.region !== 'all') rows = rows.filter(r => (st.region.startsWith('g:') ? 'g:' + grOf(regOf(r)) : regOf(r)) === st.region);
       champs(fe, my);
       if (st.scope === 'friends') {
         if (!me) { tb.innerHTML = none('Arkadaşlarını görmek için giriş yap.', '<button class="big" type="button">Giriş yap</button>'); tb.querySelector('button').onclick = () => fe.openAuth(); return; }

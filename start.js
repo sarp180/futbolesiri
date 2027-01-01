@@ -50,6 +50,7 @@ const Start = (() => {
     const allOpts = () => (o.opts || []).filter(x => !x.only || x.only.includes(mode));
     const opts = () => allOpts().filter(x => !x.main), mains = () => allOpts().filter(x => x.main);
     const val = x => (x.vals.find(v => v[0] === x.val) || x.vals[0])[1];
+    const grup = x => (x.vals.find(v => v[0] === x.val) || x.vals[0])[2], sonG = {};
     const back = () => { stop(); Home.show(o.list || 'bolumler'); };
     const stop = () => { if (off) { off(); off = null; } };
 
@@ -72,6 +73,22 @@ const Start = (() => {
       $$('[data-m]', mds).forEach(b => b.onclick = () => { mode = b.dataset.m; save(); modes(); draw(); });
     }
 
+    const secim = (x, i, v, j) => `<button type="button" data-q="${i}" data-j="${j}" class="${v[0] === x.val ? 'on' : ''}">${esc(v[1])}</button>`;
+    const iller = (x, i) => `<div class="seg sx-al">${[...new Set(x.vals.filter(v => v[2] === grup(x)).map(v => v[3]))].map(e => `<section><h3 class="sx-ey">${esc(e)}</h3><div>${x.vals.map((v, j) => (v[2] === grup(x) && v[3] === e ? secim(x, i, v, j) : '')).join('')}</div></section>`).join('')}</div>`;
+    function sigdir() {
+      if (!body.isConnected) return removeEventListener('resize', sigdir);
+      const al = $1('.sx-al', body), go = $1('.sx-go', body), sx = $1('.sx', root); if (!al || !go) return;
+      al.style.maxHeight = ''; al.classList.remove('kay');
+      const son = innerWidth > 700 && innerWidth > innerHeight ? $1('.sx-in', root) : go;
+      for (let i = 0; i < 4; i++) {
+        const fark = Math.ceil(son.getBoundingClientRect().bottom + sx.scrollTop + scrollY - innerHeight + 8), h = al.offsetHeight, v = Math.max(Math.min(h, innerHeight < 380 ? 60 : innerHeight < 500 ? 88 : 138), h - fark);
+        if (fark <= 0 || v >= h) break;
+        al.style.maxHeight = v + 'px'; al.classList.add('kay');
+      }
+      const s = $1('.on', al); if (s) al.scrollTop += s.getBoundingClientRect().top - al.getBoundingClientRect().top - (al.clientHeight - s.offsetHeight) / 2;
+    }
+    addEventListener('resize', sigdir); document.fonts && document.fonts.ready.then(sigdir);
+
     const nameBox = i => `<label class="sx-n sx-n${i}">${Art.who(i + 1)}<input data-i="${i}" maxlength="14" placeholder="Oyuncu ${i + 1}" aria-label="${i + 1}. oyuncunun adı" autocomplete="off" spellcheck="false" value="${esc(names[i] || '')}">${i >= min && i === n - 1 ? '<button type="button" class="sx-del" aria-label="Oyuncuyu çıkar">×</button>' : ''}</label>`;
     const optHTML = () => {
       const l = opts(); if (!l.length) return '';
@@ -86,7 +103,7 @@ const Start = (() => {
       body.innerHTML =
         (mode === 'two' ? `<div class="sx-names">${Array.from({ length: n }, (_, i) => nameBox(i)).join('')}${n < max ? '<button type="button" class="sbtn sx-add">+ Oyuncu ekle</button>' : ''}</div>` : '')
         + (invite ? '<div class="sx-fr"></div>' : '')
-        + (invite ? '' : mains().map((x, i) => `<div class="sx-main"><h2>${esc(x.label)}</h2><div class="seg">${x.vals.map((v, j) => `<button type="button" data-q="${i}" data-j="${j}" class="${v[0] === x.val ? 'on' : ''}">${esc(v[1])}</button>`).join('')}</div></div>`).join(''))
+        + (invite ? '' : mains().map((x, i) => `<div class="sx-main${x.gr ? ' sx-mg' : ''}"><h2>${esc(x.label)}</h2>${x.gr ? `<div class="seg sx-gr" role="group" aria-label="Bölge">${x.gr.map(g => `<button type="button" data-g="${i}" data-k="${g.id}" class="${g.id === grup(x) ? 'on' : ''}" aria-pressed="${g.id === grup(x)}">${g.svg}<span>${g.name}</span></button>`).join('')}</div>` : ''}${x.gr ? iller(x, i) : `<div class="seg">${x.vals.map((v, j) => secim(x, i, v, j)).join('')}</div>`}</div>`).join(''))
         + (note ? `<p class="sx-note">${note}</p>` : '')
         + (invite ? '' : `<button class="big sx-go" type="button" data-tam>${mode === 'online' ? 'Oda kur' : mode === 'phone' ? 'QR kodunu aç' : 'BAŞLA'}</button>`)
         + (mode === 'online' && o.join ? '<form class="sx-join"><span>Kodun mu var?</span><input maxlength="5" placeholder="K7M2Q" aria-label="Oda kodu" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="big ghost" type="submit">Katıl</button></form>' : '')
@@ -97,6 +114,11 @@ const Start = (() => {
       const ob = $1('.sx-ob', body); if (ob) ob.onclick = () => { open = !open; draw(); };
       $$('[data-o]', body).forEach(b => b.onclick = () => { const x = opts()[+b.dataset.o]; x.val = x.vals[+b.dataset.j][0]; x.set(x.val); draw(); });
       $$('[data-q]', body).forEach(b => b.onclick = () => { const x = mains()[+b.dataset.q]; x.val = x.vals[+b.dataset.j][0]; x.set(x.val); draw(); });
+      $$('.sx-gr [data-g]', body).forEach(b => b.onclick = () => {
+        const x = mains()[+b.dataset.g], k = b.dataset.k; if (k === grup(x)) return;
+        sonG[grup(x)] = x.val; x.val = sonG[k] || x.vals.find(v => v[2] === k)[0]; x.set(x.val); draw(); $1(`.sx-gr [data-k="${k}"]`, body).focus({ preventScroll: true });
+      });
+      sigdir();
       const join = $1('.sx-join', body);
       if (join) join.onsubmit = e => { e.preventDefault(); const m = o.join(join.querySelector('input').value.trim().toUpperCase()); if (m) err(m); };
       const go = $1('.sx-go', body);

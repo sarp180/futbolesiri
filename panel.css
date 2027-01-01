@@ -381,3 +381,11 @@
 .yo-l small{flex:none;font-size:.92em;color:var(--mute)}
 @media (max-width:760px){.yo .yn-st{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}.yo .yn-q{flex:1 1 100%}}
 .pr-st.yo-uc{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sr-c h3{margin-top:18px;font-size:1.35em}
+.sr-c h4{margin-top:6px;font-size:1.08em;color:var(--mute)}
+.sr-r .sx-ey{flex:0 0 100%}
+.sr-r[hidden]{display:none}
+#tb1{margin-bottom:8px}
+@media (max-width:700px){.sr-r .sx-ey{flex:none;align-self:center;margin:0 4px 0 12px}}
+:root[data-layout] #tr.sg:has(.sx-ey){border-radius:26px;padding:12px 16px;row-gap:4px}
+#tr.sg .sx-ey{margin:10px 0 2px 12px}

@@ -41,12 +41,13 @@
     if (ozel.has(s)) return s;
     let r = tam.get(s); if (r !== undefined) return r;
     if (!HARF.test(s)) return s;
+    const km = /^(\d[\d.]*) km$/.exec(s); if (km) { const n = km[1].replace(/\./g, '') * .621371; return (n < 10 ? +n.toFixed(1) : Math.round(n).toLocaleString('en-US')) + ' mi'; }
     if (SES.test(s) && s.length > 1 && s === ust(s)) { r = buyuk.get(s); if (r !== undefined) return r; }
     for (const k of kalip) {
       if (k.iz && !s.includes(k.iz)) continue;
       const m = k.re.exec(s); if (!m) continue;
       const h = m.slice(1); if (h.some(x => x.length > 60 && /[.!?] /.test(x))) continue;
-      return doldur(k.en, h.map(x => (d < 4 && x ? cevir(x, d + 1) : x)));
+      return doldur(k.en, h.map(x => (/^\d+,\d$/.test(x) ? x.replace(',', '.') : d < 4 && x ? cevir(x, d + 1) : x)));
     }
     if (/^\*[^*]+\*$/.test(s)) return '*' + cevir(s.slice(1, -1), d) + '*';
     const b = s.search(SES); if (b >= 0 && b < 3) { const kc = s[b] === ust(s[b]) ? s[b].toLocaleLowerCase('tr') : ust(s[b]); r = tam.get(s.slice(0, b) + kc + s.slice(b + 1)); if (r !== undefined) { const i = r.search(SES); return d || kc === ust(kc) ? r : r.slice(0, i) + r[i].toUpperCase() + r.slice(i + 1); } }

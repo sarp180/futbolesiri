@@ -24,15 +24,46 @@ const Geo = (() => {
     { id: 'menderes', name: 'Menderes', c: [38.2551, 27.1344] },
     { id: 'bornova', name: 'Bornova', c: [38.466, 27.2167] },
     { id: 'karsiyaka', name: 'Karşıyaka', c: [38.4661, 27.1046] },
+    { id: 'nv-strip', g: 'amerika', e: 'Nevada', name: 'Las Vegas Strip', c: [36.1147, -115.1728] },
+    { id: 'nv-fremont', g: 'amerika', e: 'Nevada', name: 'Fremont', c: [36.1675, -115.14] },
+    { id: 'nv-chinatown', g: 'amerika', e: 'Nevada', name: 'Chinatown', c: [36.1262, -115.1975] },
+    { id: 'nv-summerlin', g: 'amerika', e: 'Nevada', name: 'Summerlin', c: [36.188, -115.301] },
+    { id: 'nv-kuzey', g: 'amerika', e: 'Nevada', name: 'North Las Vegas', c: [36.199, -115.118] },
+    { id: 'nv-henderson', g: 'amerika', e: 'Nevada', name: 'Henderson', c: [36.033, -114.983] },
+    { id: 'nv-boulder', g: 'amerika', e: 'Nevada', name: 'Boulder City', c: [35.976, -114.837] },
+    { id: 'nv-reno', g: 'amerika', e: 'Nevada', name: 'Reno', c: [39.5265, -119.813] },
+    { id: 'ca-hollywood', g: 'amerika', e: 'California', name: 'Hollywood', c: [34.1, -118.33] },
+    { id: 'ca-beverly', g: 'amerika', e: 'California', name: 'Beverly Hills', c: [34.072, -118.403] },
+    { id: 'ca-santamonica', g: 'amerika', e: 'California', name: 'Santa Monica', c: [34.02, -118.488] },
+    { id: 'ca-venice', g: 'amerika', e: 'California', name: 'Venice Beach', c: [33.992, -118.464] },
+    { id: 'ca-dtla', g: 'amerika', e: 'California', name: 'Downtown LA', c: [34.045, -118.251] },
+    { id: 'ca-compton', g: 'amerika', e: 'California', name: 'Compton', c: [33.896, -118.221] },
+    { id: 'ca-longbeach', g: 'amerika', e: 'California', name: 'Long Beach', c: [33.773, -118.185] },
+    { id: 'ca-pasadena', g: 'amerika', e: 'California', name: 'Pasadena', c: [34.147, -118.144] },
+    { id: 'ca-sf', g: 'amerika', e: 'California', name: 'San Francisco', c: [37.792, -122.413] },
+    { id: 'ca-sandiego', g: 'amerika', e: 'California', name: 'San Diego', c: [32.718, -117.158] },
+  ].map(r => ({ g: 'turkiye', e: 'İzmir', ...r }));
+  const ABD = '<svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path stroke="#c8323b" stroke-width="2.9" d="M0 1.4h30M0 7.1h30M0 12.8h30M0 18.5h30"/><path fill="#2b4a9b" d="M0 0h14v11.4H0z"/><path fill="#fff" d="M2 2h2v2H2zM6 2h2v2H6zM10 2h2v2h-2zM4 5h2v2H4zM8 5h2v2H8zM2 8h2v2H2zM6 8h2v2H6zM10 8h2v2h-2z"/></svg>';
+  const GROUPS = [
+    { id: 'turkiye', name: 'Türkiye', svg: '<svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#d8202c" d="M0 0h30v20H0z"/><circle cx="11.5" cy="10" r="5.4" fill="#fff"/><circle cx="13" cy="10" r="4.3" fill="#d8202c"/><path fill="#fff" d="m16.2 10 4.6-1.5-2.9 3.9V7.6l2.9 3.9z"/></svg>' },
+    { id: 'amerika', name: 'Amerika', svg: ABD },
   ];
+  const SURUM = (document.currentScript && document.currentScript.src.split('?')[1]) || '';
+  let abdP = null;
+  const yollar = r => r.g !== 'amerika' || window.SEMT_ABD ? Promise.resolve() : abdP || (abdP = new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = 'semt-abd.js' + (SURUM ? '?' + SURUM : '');
+    s.onload = () => ok(); s.onerror = () => { abdP = null; s.remove(); no(new Error('Sokak çizgileri yüklenemedi')); };
+    document.head.append(s);
+  }));
   function streets(r) {
     if (r.segs) return r.segs;
     const segs = []; let m = 0;
-    for (const l of (typeof SEMT_ROADS !== 'undefined' && SEMT_ROADS[r.id]) || []) {
+    for (const l of (r.g === 'amerika' ? window.SEMT_ABD && SEMT_ABD[r.id] : typeof SEMT_ROADS !== 'undefined' && SEMT_ROADS[r.id]) || []) {
       const at = i => [r.c[0] + l[i] / 1e5, r.c[1] + l[i + 1] / 1e5];
       for (let i = 2; i < l.length; i += 2) { const a = at(i - 2), b = at(i); m += dist(a, b); segs.push({ a, b, m }); }
     }
-    return (r.segs = segs);
+    if (segs.length) r.segs = segs;
+    return segs;
   }
   const REG = Object.fromEntries(REGIONS.map(r => [r.id, r]));
   let R = REGIONS[0];
@@ -43,7 +74,8 @@ const Geo = (() => {
     const s = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLo / 2) ** 2;
     return 6371000 * 2 * Math.asin(Math.sqrt(s));
   };
-  const fmtDist = m => m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 2 : 1).replace('.', ',') + ' km';
+  const EN = window.DIL && DIL.en;
+  const fmtDist = m => EN ? (m < 304.8 ? Math.round(m * 3.28084) + ' ft' : (m / 1609.344).toFixed(m < 16093 ? 2 : 1) + ' mi') : m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 2 : 1).replace('.', ',') + ' km';
   const score = m => m <= 25 ? 5000 : Math.round(5000 * Math.exp(-m / 500));
   const nearestPlace = p => (R.places || []).reduce((b, x) => { const d = dist(p, [x[1], x[2]]); return d < b[1] ? [x[0], d] : b; }, ['', Infinity])[0];
   const inside = p => dist(p, R.c) <= RAD;
@@ -105,7 +137,7 @@ const Geo = (() => {
   const lastRegion = () => { try { return localStorage.getItem('fe.geoRegion') || 'gaziemir'; } catch (e) { return 'gaziemir'; } };
 
   function picker(root, onPick, opts) {
-    const b = bests(), last = lastRegion();
+    const b = bests(), last = lastRegion(), grup = (REG[last] || REGIONS[0]).g;
     root.innerHTML = `
       <section class="geo-pick">
         ${opts.duel ? '' : '<div class="top"><button class="back">← Oyunlar</button><span class="crumb">Semt 360°</span><span></span></div>'}
@@ -115,12 +147,17 @@ const Geo = (() => {
             <h1>Semtini seç</h1>
             <p>Gerçek bir sokağa düş, haritada yerini bul. Bütün semtler aynı büyüklükte.</p>
           </div>
-          <div class="gp-grid">${REGIONS.map(r => `
-            <button class="gp-r ${r.id === last ? 'on' : ''}" data-r="${r.id}"><b>${esc(r.name)}</b><small>${b[r.id] ? 'Rekorun ' + fmt(b[r.id]) : 'Henüz oynamadın'}</small></button>`).join('')}
+          <div class="seg sx-gr gp-t" role="group" aria-label="Bölge">${GROUPS.map(g => `<button type="button" data-g="${g.id}" class="${g.id === grup ? 'on' : ''}" aria-pressed="${g.id === grup}">${g.svg}<span>${g.name}</span></button>`).join('')}</div>
+          <div class="gp-grid">${REGIONS.map((r, i) => `${r.e && r.e !== (REGIONS[i - 1] || {}).e ? `<h2 class="sx-ey" data-b="${r.g}" ${r.g === grup ? '' : 'hidden'}>${r.e}</h2>` : ''}
+            <button class="gp-r ${r.id === last ? 'on' : ''}" data-b="${r.g}" ${r.g === grup ? '' : 'hidden'} data-r="${r.id}"><b>${esc(r.name)}</b><small>${b[r.id] ? 'Rekorun ' + fmt(b[r.id]) : 'Henüz oynamadın'}</small></button>`).join('')}
           </div>
         </div>
       </section>`;
     if (!opts.duel) $('.back', root).onclick = () => Home.show('diger');
+    root.querySelectorAll('.gp-t [data-g]').forEach(x => x.onclick = () => {
+      root.querySelectorAll('.gp-t [data-g]').forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', y === x); });
+      root.querySelectorAll('.gp-grid [data-b]').forEach(y => { y.hidden = y.dataset.b !== x.dataset.g; });
+    });
     root.querySelectorAll('[data-r]').forEach(x => x.onclick = () => {
       try { localStorage.setItem('fe.geoRegion', x.dataset.r); } catch (e) {}
       onPick(x.dataset.r);
@@ -333,7 +370,7 @@ const Geo = (() => {
         <div class="geo-card wide">
           <p class="geo-k">Semt 360° · ${esc(R.name)} · oyun bitti</p>
           <p class="geo-big">${fmt(total)}<small> / ${fmt(ROUNDS * 5000)}</small></p>
-          <p class="geo-sub">${total >= 20000 ? esc(R.name) + '\'yı avucunun içi gibi biliyorsun.' : total >= 12000 ? 'Sokakları iyi tanıyorsun.' : 'Sokaklar seni şaşırttı. Bir oyun daha?'}${total > before && before ? ' <b>Yeni rekor!</b>' : ''}</p>
+          <p class="geo-sub">${total >= 20000 ? 'Bu semti avucunun içi gibi biliyorsun.' : total >= 12000 ? 'Sokakları iyi tanıyorsun.' : 'Sokaklar seni şaşırttı. Bir oyun daha?'}${total > before && before ? ' <b>Yeni rekor!</b>' : ''}</p>
           <ol class="geo-log">${log.map((x, i) => `<li><span>${i + 1}. tur · ${esc(x.place)}</span><b>${fmtDist(x.m)}</b><i>+${fmt(x.pts)}</i></li>`).join('')}</ol>
           ${best ? `<p class="geo-sub">En iyi tahmin: <b>${fmtDist(best.m)}</b></p>` : ''}
           <div class="a-btns"><button class="big" id="again">Tekrar oyna</button><button class="big ghost" id="pick">Semt değiştir</button><button class="big ghost" id="home">Diğer Oyunlar</button></div>
@@ -354,9 +391,9 @@ const Geo = (() => {
 
     (async () => {
       try {
-        if (!streets(R).length) throw new Error('Sokak çizgileri yok: semt-data.js yüklenemedi');
-        const Lx = await loadLeaflet();
+        const [Lx] = await Promise.all([loadLeaflet(), yollar(R)]);
         if (!alive) return;
+        if (!streets(R).length) throw new Error('Sokak çizgileri yok: ' + R.id);
         L = Lx;
         zone = L.latLng(R.c).toBounds(RAD * 2);
         map = L.map(q('#map'), { zoomControl: false, attributionControl: true, minZoom: 13, zoomSnap: .25, maxBounds: zone.pad(.6), maxBoundsViscosity: .9 });
@@ -391,7 +428,8 @@ const Geo = (() => {
 
   return {
     leaflet: loadLeaflet,
-    REGIONS: REGIONS.map(r => ({ id: r.id, name: r.name })),
+    REGIONS: REGIONS.map(r => ({ id: r.id, name: r.name, g: r.g, e: r.e })),
+    GROUPS: GROUPS.map(g => ({ id: g.id, name: g.name, svg: g.svg })),
     name: id => (REG[id] || REG.gaziemir).name,
     mount(root, opts = {}) {
       let stop = null;
@@ -399,12 +437,12 @@ const Geo = (() => {
       const go = id => { if (opts.onPick) opts.onPick(id); stop = play(root, REG[id] || REGIONS[0], opts, back); };
       const setup = () => {
         if (stop) stop();
-        const b = bests(); let id = lastRegion();
+        const b = bests(); let id = REG[lastRegion()] ? lastRegion() : 'gaziemir';
         loadLeaflet().then(Harita.warm, () => {});
         stop = Start.mount(root, {
-          icon: 'pin', no: '16', title: 'Semt 360°', line: 'Gerçek bir İzmir sokağına düş, haritada yerini bul.', list: 'diger', modes: ['two', 'solo', 'online'], invite: 'geo',
+          icon: 'pin', no: '16', title: 'Semt 360°', line: 'Gerçek bir sokağa düş, haritada yerini bul.', list: 'diger', modes: ['two', 'solo', 'online'], invite: 'geo',
           rules: m => m === 'two' ? ['İkiniz de aynı sokağa bakarsınız. Tabelaları ve binaları inceleyin.', '<b>Sırayla</b> haritada yerini işaretlersiniz. İlk işaret, ikincisi konana kadar gizli kalır; o sırada öbürü bakmasın.', 'Biriniz onaylayınca öbürünün <b>1 dakikası</b> başlar. Süre dolarsa haritadaki iğnesi sayılır, iğne yoksa 0 puan.', 'Yakın olan daha çok puan alır: tur başına en fazla <b>5.000</b>. 6 tur oynanır, her tur öbürünüz başlar.'] : ['Bir sokağın ortasındasın. Etrafına bak, tabelaları ve binaları incele.', 'Haritada olduğun yeri işaretle. Ne kadar yakınsan o kadar puan: tur başına en fazla <b>5.000</b>.', ROUNDS + ' tur oynanır. Her semtin ayrı haftalık birincisi var.'],
-          opts: [{ label: 'Semtini seç', main: true, only: ['two', 'solo'], vals: REGIONS.map(r => [r.id, r.name]), val: id, set: v => { id = v; try { localStorage.setItem('fe.geoRegion', v); } catch (e) {} } }],
+          opts: [{ label: 'Semtini seç', main: true, only: ['two', 'solo'], gr: GROUPS, vals: REGIONS.map(r => [r.id, r.name, r.g, r.e]), val: id, set: v => { id = v; yollar(REG[v] || REGIONS[0]).catch(() => {}); try { localStorage.setItem('fe.geoRegion', v); } catch (e) {} } }],
           note: m => (b[id] && m === 'solo' ? 'Bu semtte rekorun: <b>' + fmt(b[id]) + '</b>' : ''),
           go: a => { stop = play(root, REG[id] || REGIONS[0], a.mode === 'two' ? { ...opts, two: a.names } : opts, setup); },
         });

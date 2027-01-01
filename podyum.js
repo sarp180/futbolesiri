@@ -108,7 +108,7 @@ const Podyum = (() => {
   ];
   const renkSoz = r => `<b class="pd-w1"><i class="pd-chip" style="--k:${RENK[r][1]}"></i>${RENK[r][0].toLocaleLowerCase('tr')}</b>`;
   const desenSoz = d => `<b class="pd-w1"><svg class="pd-chip" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="url(#pd-pembe-${d})"/></svg>${DESEN[d].toLocaleLowerCase('tr')}</b>`;
-  const bol = (n, l) => l[Math.min(n, l.length - 1)];
+  const bol = (n, l) => l[Math.max(0, Math.min(n, l.length - 1))];
   const KURAL = {
     cok:   { t: q => `En az iki parça ${renkSoz(q.r)} olsun.`, p: (l, q) => bol(l.filter(x => x.r === q.r).length, [2, 6, 10]) },
     yok:   { t: q => `Hiç ${renkSoz(q.r)} görmek istemiyorum.`, p: (l, q) => bol(l.filter(x => x.r === q.r).length, [10, 5, 1]) },
