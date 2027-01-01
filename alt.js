@@ -1,5 +1,5 @@
 window.Alt = (() => {
-  const POSTA = 'sarptokatli@gmail.com';
+  const POSTA = 'futbolesirii@gmail.com';
   const YAZI = {
     gizlilik: ['Gizlilik ve güvenlik', [
       ['Hangi bilgiler tutulur', 'Oyunların çoğu hesap açmadan oynanır. Hesap açarsan e-posta adresin, kullanıcı adın, kayıt tarihin, son görülme zamanın, skorların, arkadaş listen ve sohbet mesajların saklanır. Profil fotoğrafı ve tanıtım yazısı isteğe bağlıdır.'],

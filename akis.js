@@ -8,7 +8,7 @@ const Akis = (() => {
 
   let G = null, soz = null;
   const agir = () => { try { return sessionStorage.getItem('fe.uc') === '0'; } catch (e) { return false; } };
-  function motor() { return soz = soz || (agir() ? Promise.reject() : import('./uc/cizim.js?v=20270101a').then(m => m.ac())).catch(() => resimle()).then(g => { G = g; return g; }); }
+  function motor() { return soz = soz || (agir() ? Promise.reject() : import('./uc/cizim.js?v=20270101b').then(m => m.ac())).catch(() => resimle()).then(g => { G = g; return g; }); }
   function resimle() {
     const k = document.createElement('div'), h = [], im = {}, al = ad => im[ad] || (im[ad] = Object.assign(new Image(), { src: `nesne/i-${ad}.webp` }));
     return { tuval: k, resim: true, durus: () => [0, 0], boyut() {}, hazirla: al, hazir: ad => !!im[ad] && im[ad].complete && im[ad].naturalWidth > 0, derle: async () => {}, hafiflet: () => false,
